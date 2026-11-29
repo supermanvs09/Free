@@ -2,6 +2,8 @@
 
 > **Screenshots of okta.com for internal design research only. Do not copy Okta's text, images or icons onto our site; use them as reference for our own work.**
 
+**Start here:** [USE-FOR-OUR-SITE.md](USE-FOR-OUR-SITE.md) (what to take and why, including Okta's videos), [_people/](_people/README.md) (130 photos of real people, sorted), [_videos/](_videos/) (frame sheets of 22 videos).
+
 Captured 2026-11-29 with headless Chromium (Playwright, default settings), 1440x900, JPEG q70. Robots.txt checked first (nothing visited is disallowed). Cookie banner dismissed with its 'Reject All' button. Each folder: `01.jpg...` viewport shots while scrolling (800px steps, max 14), `el-*.jpg` element crops, `notes.md` (job, best sentences, ideas mapped to our pages, icon notes, then full verbatim section-by-section structure), `extract.json` (raw text, image URLs, links). `_assets/` holds a few directly linked icons/illustrations.
 
 Skipped: `/okta-ai/` and `/why-okta/` (404, no such pages; Okta AI is covered inside 04-ITP), `/products/customer-identity/` (redirects off-domain to auth0.com, so not kept). No bot checks or logins hit. Forms (contact sales, AI assessment) were viewed only, never submitted.
