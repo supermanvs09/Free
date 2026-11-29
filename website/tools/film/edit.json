@@ -1,0 +1,20 @@
+{
+  "fps": 25,
+  "duration": 126,
+  "music": { "file": "614.mp3", "title": "Silent Descent", "source": "https://mixkit.co/free-stock-music/", "start": 0, "fadeIn": 1.5, "fadeOut": 6 },
+  "shots": [
+    { "at": 1, "end": 8.5, "clip": 42343, "in": 4, "note": "night city, aerial" },
+    { "at": 8.5, "end": 12.5, "clip": 46639, "in": 12, "note": "hooded attacker at a laptop" },
+    { "at": 12.5, "end": 16.5, "clip": 4915, "in": 3, "note": "phone in hands, dark" },
+    { "at": 16.5, "end": 21, "clip": 47321, "in": 4, "note": "code, hands typing, blue" },
+    { "at": 21, "end": 25, "clip": 41642, "in": 1, "note": "developer at blue screens" },
+    { "at": 25, "end": 28, "clip": 41643, "in": 0.5, "note": "developer, keyboard" },
+    { "at": 28, "end": 31, "clip": 46635, "in": 3, "note": "code reflected in glasses" },
+    { "at": 38, "end": 42, "clip": 43527, "in": 0.5, "note": "under 'Can it?': lit keyboard" },
+    { "at": 42, "end": 46, "clip": 42645, "in": 2, "note": "under 'Should it?': a person thinking" },
+    { "at": 66, "end": 71, "clip": 42664, "in": 1, "note": "analyst at a dashboard" },
+    { "at": 71, "end": 76, "clip": 23106, "in": 5, "note": "security operations room" },
+    { "at": 76, "end": 82.5, "clip": 39782, "in": 2, "note": "phone at night" },
+    { "at": 103, "end": 108, "clip": 23375, "in": 8, "note": "team in the server room" }
+  ]
+}
