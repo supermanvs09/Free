@@ -1,12 +1,12 @@
-import { Benefits, CirmOverview, Feature, RiskEngine, ThreatResponses, Wide } from '../../components/showcase.jsx';
-import CirmPipeline from '../../components/CirmPipeline.jsx';
+import { CirmOverview, RiskEngine, ThreatResponses } from '../../components/showcase.jsx';
+import { Page, Hero, Stats, Benefits, Rows, Row, Quote, Faq, Related } from '../../components/ent/Ent.jsx';
+import { Brand } from '../../components/Dash.jsx';
+import { FOUNDER_QUOTE } from '../../data/company.js';
 import { useState } from 'react';
 import { Seo } from '../../lib/head.jsx';
 import { PRODUCTS } from '../../data/products.js';
-import { Icon, Reveal, SectionHead, cx } from '../../components/ui.jsx';
 import { CtaBand, ResearchRow } from '../../components/blocks.jsx';
-import { Hero, Integrations, Faq, Compare, Points, LINKS, ACC } from '../../components/ProductKit.jsx';
-import { Connectors } from '../../components/viz/adapid.jsx';
+import { Compare, LINKS } from '../../components/ProductKit.jsx';
 import { IdentityTimelines } from '../../components/Changes.jsx';
 
 const p = PRODUCTS.adapid;
@@ -66,27 +66,59 @@ const FAQ = [
 
 export default function Cirm() {
   return (
-    <>
+    <Page>
       <Seo title={p.seoTitle} description={p.description} path={p.path} crumbs={[{ name: 'adapID AI', path: p.path }]} />
-      <Hero glance={[['Protects', 'People and machine identities across your IdP, cloud and SaaS'], ['Stops', 'Account takeover, insider misuse and over-privileged keys'], ['Deploys', 'Read-only to assess; scoped permissions only for the actions you enable'], ['Shows', 'A live risk score with the reason for every point']]} layout="stack" acc="adap" crumbs={[{ name: 'adapID AI' }]} eyebrow="adapID AI · Continuous identity risk management"
-        title={<>Know the moment a trusted identity stops acting like itself.</>}
-        lead="adapID learns how every person and service account normally works, and acts the moment behaviour shifts: step up, hold or revoke, in seconds.">
-      </Hero>
+      <Hero
+        crumbs={[{ name: 'Products', to: '/' }, { name: 'adapID AI' }]}
+        title="Know the moment a trusted identity stops acting like itself."
+        lead="adapID scores every person and service account against its own normal, for the whole session, and steps up, holds or revokes access the moment behaviour shifts."
+        secondary={{ label: 'See a session held', to: '#two-endings' }}
+        photo="/img/photos/p-glance.webp" pos="40% 40%" alt="A treasury manager at his desk, holding a cup of tea"
+        float={<SessionCard />}
+      />
 
-      {/* the platform view: every stage CIRM runs on every identity */}
-      <section className="sec" aria-labelledby="pipe-h">
-        <div className="wrap">
-          <div className="island tone-d px-4 py-14 md:px-10 md:py-20">
-            <SectionHead id="pipe-h" eyebrow="One platform view" title="From first signal to contained session, on every identity." lead="Continuous, on every identity. Not a nightly report." />
-            <Reveal up className="mx-auto mt-12 max-w-[1120px]"><CirmPipeline /></Reveal>
-          </div>
+      <Stats title="Most breaches now begin with a login that looks valid." items={[p.stats[0], p.stats[1]]} />
+
+      <Benefits id="ben-h" title="What changes when every identity is scored all session long" items={[
+        ['watch', 'Risk read all session, not only at sign-in', 'Behaviour, device and context are scored for as long as the session lives, so a replayed token or a quiet insider is caught after a clean login.'],
+        ['act', 'A response sized to the risk', 'Your policy decides: ask for proof, hold the session or revoke every token, in seconds and through the identity provider you already run.'],
+        ['join', 'One score from every signal', 'Your IdP, HR system, EDR, email security and cloud logs feed one score, with the reason for every point written in plain language.'],
+      ]} />
+
+      <Rows id="how-h" title="How adapID decides, from first signal to contained session">
+        <Row label="Risk engine" title="Every session, re-scored as it happens" lead="A good login is where account takeover starts, not where it ends. adapID keeps reading behaviour, device health and context, and re-scores the identity the moment any of them changes." bullets={['Baseline per person and per service account', 'Impossible travel, new devices and replayed sessions', 'Transfer learning, so scoring starts on day one']}>
+          <RiskEngine />
+        </Row>
+        <Row flip tone="stone" label="Identity posture" title="Every identity risk, ranked in one view" lead="People, admins, service accounts and machine identities from every source, scored and ranked, with the fixes that remove the most risk first.">
+          <CirmOverview />
+        </Row>
+        <Row label="Automated response" title="Act in seconds, through the controls you already run" lead="When the score crosses your line, adapID acts on the session itself, and every step is logged for the SOC and the auditor." bullets={['Step-up MFA in Okta, Entra ID or your own IdP', 'Hold or end the session in every connected app', 'Open a case with the timeline and evidence attached']}>
+          <ThreatResponses />
+        </Row>
+      </Rows>
+
+      <section className="e-sec e-rule" id="two-endings" aria-labelledby="chg-h">
+        <div className="e-wrap">
+          <h2 id="chg-h" className="e-h2" style={{ maxWidth: '20ch' }}>The same stolen password. Two endings.</h2>
+          <p className="e-lead" style={{ marginTop: 20, maxWidth: 680 }}>Password and MFA both pass. In one ending the attacker stays for 47 days. In the other, for one second.</p>
+          <div style={{ marginTop: 56 }}><IdentityTimelines /></div>
         </div>
       </section>
 
-      <section className="sec" aria-labelledby="itdr-h">
-        <div className="wrap">
-          <SectionHead id="itdr-h" acc={ACC.adap} eyebrow="Continuous identity risk management" title="Detection raises an alert. Risk management changes the outcome." lead="adapID acts on the session itself, through the controls you already run." />
-          <Reveal className="mt-12">
+      <section className="e-sec" aria-labelledby="pol-h">
+        <div className="e-wrap e-row">
+          <div>
+            <h2 id="pol-h" className="e-h2" style={{ fontSize: 'clamp(28px, 2.6vw, 38px)' }}>Your thresholds. Your responses. Applied in seconds.</h2>
+            <p className="e-lead">Low risk passes unnoticed. Rising risk asks for proof. High risk is held or revoked automatically. Drag the score to see your policy act.</p>
+          </div>
+          <div className="e-panel stone"><div className="e-panel-in"><RiskPolicy /></div></div>
+        </div>
+      </section>
+
+      <section className="e-sec e-rule" aria-labelledby="cmp-h">
+        <div className="e-wrap">
+          <h2 id="cmp-h" className="e-h2" style={{ maxWidth: '22ch' }}>Detection raises an alert. Risk management changes the outcome.</h2>
+          <div style={{ marginTop: 48 }}>
             <Compare acc="adap" caption="adapID CIRM compared with SIEM rules and ITDR" cols={['SIEM rules', 'ITDR', 'adapID CIRM']} rows={[
               ['When it acts', 'After an alert', 'After detection', 'Continuously, before misuse'],
               ['What it tells you', 'A rule matched', 'An attack is under way', 'A 0 to 100 score with the reason for every point'],
@@ -94,60 +126,41 @@ export default function Cirm() {
               ['Ready from', 'Rules written by hand', 'After tuning', 'Day one, with transfer learning'],
               ['Machine identities', false, 'Limited', 'With NHI Security'],
             ]} />
-          </Reveal>
+          </div>
         </div>
       </section>
 
-      <Wide id="ov-h" eyebrow="Identity posture" title="See every identity risk in one place" lead="People, accounts, machine identities and admins across every source, scored and ranked, with the fixes that matter first.">
-        <CirmOverview />
-      </Wide>
-      <Feature id="eng-h" title="Protection that never sleeps" lead="Session hijacking and token theft happen after a good login. adapID keeps watching behaviour, device health and context for the whole session, and re-scores risk the moment any of it changes.">
-        <RiskEngine />
-      </Feature>
-      <Feature id="resp-h" flip title="Automated responses, in real time" lead="Policies act on changes in identity, device or context, as they happen:" bullets={['Step-up MFA, on demand', 'Session termination', 'Workflows, such as dropping to read-only access']}>
-        <ThreatResponses />
-      </Feature>
-      <Benefits title="What you get" lead="adapID joins identity signals with what your security tools already see, so threats are found sooner and answered on their own." items={[
-          ['watch', 'Always-on protection', 'Continuous monitoring and AI-driven detection throughout every session, not only at sign-in.'],
-          ['route', 'Automated threat response', 'Flexible, adaptive controls that act in seconds to stop a threat in progress.'],
-          ['hub', 'Connected intelligence', 'Signals from across your stack, joined up for better access decisions.'],
-        ]} />
+      <Quote photo={`/img/people/${FOUNDER_QUOTE.img}.webp`} pos="50% 20%" text={FOUNDER_QUOTE.text} name={FOUNDER_QUOTE.name} role={`${FOUNDER_QUOTE.role}, Deep Algorithms`} source={FOUNDER_QUOTE.source} href={FOUNDER_QUOTE.href} />
 
-
-      <section className="sec" aria-labelledby="chg-h">
-        <div className="wrap">
-          <SectionHead align="left" id="chg-h" acc={ACC.adap} eyebrow="What changes" title="The same stolen password. Two endings." lead="Password and MFA both pass. One ending gives the attacker 47 days. The other, one second." />
-          <div className="mt-12"><IdentityTimelines /></div>
+      <section className="e-sec tight" aria-labelledby="con-h">
+        <div className="e-wrap">
+          <h2 id="con-h" className="e-h2" style={{ fontSize: 'clamp(28px, 2.6vw, 38px)' }}>Works with the identity stack you already run</h2>
+          <ul className="e-logos">
+            {[['okta', 'Okta'], ['entra', 'Microsoft Entra ID'], ['ad', 'Active Directory'], ['m365', 'Microsoft 365'], ['google', 'Google Workspace'], ['aws', 'AWS'], ['github', 'GitHub'], ['atlassian', 'Atlassian'], ['salesforce', 'Salesforce'], ['slack', 'Slack']].map(([k, n]) => <li key={k}><Brand k={k} s={22} />{n}</li>)}
+          </ul>
         </div>
       </section>
 
-      <section className="sec" aria-labelledby="sig-h">
-        <div className="wrap">
-          <SectionHead align="left" id="sig-h" acc={ACC.adap} eyebrow="How the score is built" title="Passing MFA is not proof. Behaviour is." lead="Every identity scored against its own normal. Every point shows its reason." />
-          <div className="mt-12"><Points items={SIGNALS} acc="adap" /></div>
-        </div>
-      </section>
-
-      <section className="sec" aria-labelledby="pol-h">
-        <div className="wrap grid items-center gap-12 lg:grid-cols-[.8fr_1.2fr] lg:gap-16">
-          <Reveal>
-            <p className="eyebrow" style={{ '--acc': ACC.adap }}>From score to action</p>
-            <h2 id="pol-h" className="t-h2 mt-6">Your thresholds. Your responses. Applied in seconds.</h2>
-            <p className="t-lead mt-5">Low risk passes unnoticed. Rising risk asks for proof. High risk is held or revoked automatically, and every step is logged for the SOC and the auditor.</p>
-          </Reveal>
-          <Reveal delay={100}><RiskPolicy /></Reveal>
-        </div>
-      </section>
-
-      <section className="sec-tight" aria-labelledby="con-h">
-        <div className="wrap">
-          <Reveal><p className="kicker mb-6" id="con-h">Works with the identity stack you already run</p></Reveal>
-          <Reveal delay={80}><Connectors keys={['okta', 'entra', 'ad', 'm365', 'google', 'aws', 'github', 'atlassian', 'salesforce', 'slack']} /></Reveal>
-        </div>
-      </section>
       <Faq items={FAQ} />
       <ResearchRow slugs={p.research} title="Blogs on identity attacks" />
-      <CtaBand related={[LINKS.zenstra, LINKS.nhi, LINKS.icms]} relatedTitle="Other Deep Algorithms products" accent="adap" title={p.cta.title} body={p.cta.body} />
+      <Related title="Other Deep Algorithms products" items={[LINKS.zenstra, LINKS.nhi, LINKS.icms]} />
+      <CtaBand title={p.cta.title} body={p.cta.body} />
+    </Page>
+  );
+}
+
+/* The card that floats over the hero photograph: one session, held. Sample data. */
+function SessionCard() {
+  return (
+    <>
+      <div className="e-float-h"><b>adapID · live session</b><span className="e-pill crit">Held</span></div>
+      <div className="e-score"><b>94</b><span className="e-small">risk · was 12 at 09:12</span></div>
+      <div className="e-meter"><i style={{ width: '94%', background: 'linear-gradient(90deg,#1a7f4b,#b26a00 55%,#c62f2f)' }} /></div>
+      <div style={{ marginTop: 12 }}>
+        {[['Sign-in from a new city', '+38'], ['Payee added 2 min ago', '+22'], ['Typing unlike his own', '+18']].map(([t, v]) => (
+          <div key={t} className="e-float-row"><span>{t}</span><span className="e-pill warn">{v}</span></div>
+        ))}
+      </div>
     </>
   );
 }

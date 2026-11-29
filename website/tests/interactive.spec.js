@@ -108,7 +108,7 @@ test('home: the AI-SPM section leads with its name, then the promise', async ({ 
 });
 
 test('every hero rolls the customer logos, with a pause control', async ({ page }) => {
-  for (const path of ['/adapid-ai']) {
+  for (const path of ['/adapid-ai/nhi-security']) {
     await page.goto(path);
     const roll = page.locator('.marquee').first();
     await expect(roll).toBeAttached();
