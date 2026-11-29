@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark" class="pbt-red">
+<html lang="en" data-theme="dark" class="pbt-dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,7 +8,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#051530" />
-    <script>(function(){var r=document.documentElement;r.classList.add('js');try{localStorage.removeItem('da-theme')}catch(e){}})();</script>
+    <script>(function(){var r=document.documentElement;r.classList.add('js');try{localStorage.removeItem('da-theme');if(localStorage.getItem('pb-theme')==='light')r.classList.remove('pbt-dark')}catch(e){}})();</script>
     <!--app-head-->
       <script>
       /* home intro: cover the page before it paints, so the menu never flashes before the logo */

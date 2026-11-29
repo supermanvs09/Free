@@ -60,3 +60,15 @@ test('the Promptbreak note: closing leaves a small tab, the tab can be closed to
   await tab.waitForTimeout(1500);
   await expect(tab.getByRole('complementary', { name: 'Promptbreak challenge' })).toHaveCount(0);
 });
+
+test('promptbreak opens black and green; the switch brings back cream and green, and is remembered', async ({ page }) => {
+  await page.goto('/promptbreak');
+  const html = page.locator('html');
+  await expect(html).toHaveClass(/pbt-dark/);
+  await page.getByRole('button', { name: 'Switch to the light theme' }).click();
+  await expect(html).not.toHaveClass(/pbt-dark/);
+  await page.reload();
+  await expect(html).not.toHaveClass(/pbt-dark/);
+  await page.getByRole('button', { name: 'Switch to the dark theme' }).click();
+  await expect(html).toHaveClass(/pbt-dark/);
+});

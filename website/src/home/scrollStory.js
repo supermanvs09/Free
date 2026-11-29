@@ -8,7 +8,6 @@
    4  the posture screen rises and scales up into place
    5  cards settle in one after another
    6  the certifications panel slides up over the dark page like a sheet
-   7  the closing call glows up from a horizon
 
    GSAP and ScrollTrigger load after first paint; reduced motion gets the
    finished page. Smooth scrolling (Lenis) drives ScrollTrigger directly. */
@@ -87,13 +86,6 @@ export async function startScrollStory(root) {
       });
     });
 
-    // 7 the closing glow
-    root.querySelectorAll('.cta-glow').forEach((c) => {
-      gsap.fromTo(c, { opacity: 0, scaleY: 0.4 }, {
-        opacity: 1, scaleY: 1, ease: 'none', transformOrigin: '50% 100%',
-        scrollTrigger: { trigger: c.parentElement, start: 'top 90%', end: 'top 30%', scrub: 0.6 },
-      });
-    });
   }, root);
   ScrollTrigger.refresh();
   return () => { off(); ctx.revert(); };

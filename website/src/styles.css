@@ -1994,8 +1994,6 @@ html.is-translated font { background: none !important; box-shadow: none !importa
 .hero-pic .fh { max-width: 780px; margin: 0 auto; }
 .db-table .mono, .db-table em, .db-table td b.mono { white-space: nowrap; }
 .pf-panel { width: min(90%, 560px); }
-/* the closing call outside the home page: the blue horizon is always fully lit */
-[data-cta] .cta-glow { opacity: 1; }
 /* hero headlines break into even lines: one or two on product pages */
 .hero-h1 { text-wrap: balance; }
 [data-cta].dx { font-family: inherit; }
@@ -2255,8 +2253,6 @@ html.intro-pre body::after { background: var(--ink-base); }
 :root .ai-band :is(.ai-big, h2) { color: #fff; }
 :root .ai-band .ai-sub { color: rgb(232 239 255 / .9); }
 /* brand field 2: the closing call to action glows cobalt */
-/* the closing call keeps its blue horizon arc (home.css .cta-glow); cobalt light on top */
-:root .hz-cta .cta-glow { background: radial-gradient(closest-side, rgb(190 214 255 / .9), rgb(47 111 236 / .8) 30%, rgb(26 70 200 / .38) 60%, transparent 100%); opacity: 1; }
 :root .dx-band.ink.hz-cta.hz-cta { padding-top: clamp(96px, 9vw, 140px); }
 :root .hz-cta .dx-btn { background: #2f6fec; border-color: #2f6fec; }
 :root .hz-cta .dx-btn:hover { background: #4a82f0; border-color: #4a82f0; }
@@ -2299,7 +2295,6 @@ a.ind-field-card:hover .ind-field-img img { transform: scale(1.04); }
 .ind-partners li { display: inline-flex; flex-direction: column; gap: 4px; padding: 14px 22px; border-radius: 16px; background: var(--color-bg-1); box-shadow: inset 0 0 0 1px var(--color-line); text-align: left; }
 .ind-partners b { font-size: 18px; font-weight: 600; } .ind-partners span { font-size: 14px; color: var(--color-ink-3); }
 .ind-eco .ig-row { margin-top: 18px; }
-:root .hz-cta .cta-glow { bottom: -80%; filter: blur(6px); box-shadow: 0 -1px 0 rgb(190 214 255 / .55), 0 -24px 90px -10px rgb(47 111 236 / .55); }
 
 /* ==========================================================================
    Stone (Nov 2026): the surfaces our pictures sit on take a warm stone,

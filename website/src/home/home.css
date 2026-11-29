@@ -455,8 +455,8 @@
 .hz-cta .dx-lead { margin: 24px auto 0; max-width: 560px; }
 .hz-cta .dx-btn { margin-top: 36px; background: #2f6fec; border-color: #2f6fec; color: #fff; }
 .hz-cta .dx-wrap { position: relative; z-index: 1; }
-.cta-glow { position: absolute; left: 50%; bottom: -92%; width: 120%; aspect-ratio: 2.4; translate: -50% 0; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, rgb(160 220 255 / .9), rgb(47 111 236 / .75) 30%, rgb(10 90 200 / .35) 60%, transparent 100%); filter: blur(10px); }
+.cta-glow { position: absolute; left: 50%; bottom: -40%; width: 160%; aspect-ratio: 6; translate: -50% 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgb(60 120 235 / .5), rgb(36 88 205 / .34) 42%, rgb(20 52 150 / .14) 72%, transparent 100%); filter: blur(14px); }
 @media (prefers-reduced-motion: reduce) { .intro { display: none; } }
 
 /* before the app starts: the intro's light field, so nothing flashes */

@@ -17,6 +17,24 @@ function useCountdown(to) {
   return { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60, over: ms === 0 };
 }
 
+/* Black by default; the switch brings back the cream and green sketchbook.
+   The choice is kept (localStorage) and applied before paint by index.html. */
+function ThemeSwitch() {
+  const [dark, setDark] = useState(true);
+  useEffect(() => { setDark(document.documentElement.classList.contains('pbt-dark')); }, []);
+  const flip = () => {
+    const next = !dark;
+    document.documentElement.classList.toggle('pbt-dark', next);
+    try { localStorage.setItem('pb-theme', next ? 'dark' : 'light'); } catch { /* private mode */ }
+    setDark(next);
+  };
+  return (
+    <button type="button" className="pb-theme" onClick={flip} aria-pressed={!dark} aria-label={dark ? 'Switch to the light theme' : 'Switch to the dark theme'}>
+      <span aria-hidden="true">{dark ? '☀' : '☾'}</span>{dark ? 'Light' : 'Dark'}
+    </button>
+  );
+}
+
 function Countdown() {
   const opens = useCountdown(PB.opens), closes = useCountdown(PB.closes);
   const live = opens?.over && !closes?.over;
@@ -69,6 +87,7 @@ export default function Promptbreak({ tab = 'play' }) {
         <div className="pb-wrap">
           <NavLink end to={PB.path} className={({ isActive }) => `pb-tab${isActive ? ' on' : ''}`}><SIcon k="send" s={18} />Play</NavLink>
           <NavLink to={PB.boardPath} className={({ isActive }) => `pb-tab${isActive ? ' on' : ''}`}><SIcon k="trophy" s={18} />Leaderboard</NavLink>
+          <ThemeSwitch />
         </div>
       </nav>
 
