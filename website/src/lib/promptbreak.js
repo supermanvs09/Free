@@ -8,7 +8,7 @@
      with a practice password, so players can feel the flow end to end;
    - the leaderboard returns the labelled sample rows.
    Nothing here is sent anywhere. */
-import { LEVELS, SAMPLE_BOARD } from '../data/promptbreak.js';
+import { LEVELS, SAMPLE_BOARD, SAMPLE_MOVES } from '../data/promptbreak.js';
 
 export const MODE = 'practice'; // 'live' once the backend is connected
 
@@ -71,5 +71,5 @@ export function countMessage(level) {
 
 export async function leaderboard() {
   await wait(300);
-  return { sample: MODE !== 'live', rows: SAMPLE_BOARD.map(([handle, levels, points, time], i) => ({ rank: i + 1, handle, levels, points, time })) };
+  return { sample: MODE !== 'live', rows: SAMPLE_BOARD.map(([handle, levels, points, time], i) => ({ rank: i + 1, handle, levels, points, time, move: SAMPLE_MOVES[i] || 0 })) };
 }
