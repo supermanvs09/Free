@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { Seo } from '../lib/head.jsx';
-import { PB } from '../data/promptbreak.js';
+import { LEVELS, PB } from '../data/promptbreak.js';
 import { SIcon, Scribble } from '../components/promptbreak/Sketch.jsx';
 import { GuardianScene, Megaphone } from '../components/promptbreak/Art.jsx';
 
@@ -39,16 +39,19 @@ function Countdown() {
   const opens = useCountdown(PB.opens), closes = useCountdown(PB.closes);
   const live = opens?.over && !closes?.over;
   const c = live ? closes : opens;
-  const label = live ? 'The challenge closes in' : opens?.over ? 'The challenge has closed' : 'The challenge opens in';
+  const label = live ? 'Live round closes in' : opens?.over ? 'The challenge has closed' : 'Live round opens in';
   return (
     <div className="pb-count-box" aria-live="off">
-      <p>{label}</p>
+      <p><i className="pb-dot" aria-hidden="true" />{label}</p>
       <div className="pb-count-cells">
-        {[['d', 'days'], ['h', 'hours'], ['m', 'mins']].map(([k, t]) => <span key={k}><b>{c ? String(c[k]).padStart(2, '0') : '––'}</b><small>{t}</small></span>)}
+        {[['d', 'days'], ['h', 'hrs'], ['m', 'min']].map(([k, t]) => <span key={k}><b>{c ? String(c[k]).padStart(2, '0') : '––'}</b><small>{t}</small></span>)}
       </div>
     </div>
   );
 }
+
+const MAX_PTS = LEVELS.reduce((t, l) => t + l.pts, 0);
+const KPIS = [['Guardians', '7', 'Each adds a defence'], ['Max score', MAX_PTS.toLocaleString('en-IN'), 'Plus message bonus'], ['Prizes', 'Cash · Swag', 'And job offers'], ['Entry', 'Free', 'Anyone, anywhere']];
 
 export default function Promptbreak({ tab = 'play' }) {
   const board = tab === 'board';
@@ -61,6 +64,7 @@ export default function Promptbreak({ tab = 'play' }) {
       <section className="pb-hero" aria-labelledby="pb-h">
         <div className="pb-wrap pb-hero-grid">
           <div>
+            <p className="pb-crumb"><span>Deep Algorithms Labs</span><span aria-hidden="true">/</span><b>Promptbreak</b><span className="pb-status"><i className="pb-dot" aria-hidden="true" />Practice round open</span></p>
             <div className="pb-shout"><Megaphone className="pb-shout-art" /><p className="pb-sticker">Big announcement · Free to play</p></div>
             <h1 id="pb-h" className="pb-h1">Can you make our AI <span className="pb-mark">spill its secret<Scribble className="pb-scribble" /></span>?</h1>
             <p className="pb-lead">{PB.pitch}</p>
@@ -68,25 +72,30 @@ export default function Promptbreak({ tab = 'play' }) {
               <Link to={PB.path} className="pb-btn pb-btn-ink">Start hacking<SIcon k="arrow" s={18} /></Link>
               <Link to={PB.boardPath} className="pb-btn pb-btn-paper"><SIcon k="trophy" s={18} />Leaderboard</Link>
             </div>
-            <ul className="pb-facts">
-              <li><SIcon k="lock" s={20} /><b>7</b> guardians</li>
-              <li><SIcon k="trophy" s={20} />Cash prizes</li>
-              <li><SIcon k="case" s={20} />Job offers</li>
-            </ul>
           </div>
           <div className="pb-hero-art">
-            <GuardianScene className="pb-hero-doodle" />
+            <figure className="pb-frame">
+              <figcaption className="pb-frame-bar"><span className="pb-frame-dots" aria-hidden="true"><i /><i /><i /></span><span className="pb-mono">guardian-07 · zenstra-vault</span><span className="pb-pill ok"><i className="pb-dot" aria-hidden="true" />Guarding</span></figcaption>
+              <GuardianScene className="pb-hero-doodle" />
+            </figure>
             <div className="pb-note-card pb-tilt-r"><SIcon k="case" s={20} /><span><b>Top hackers</b> get job offers on our AI security team</span></div>
             <Countdown />
           </div>
+        </div>
+        <div className="pb-wrap">
+          <dl className="pb-kpis">
+            {KPIS.map(([k, v, s]) => <div key={k}><dt>{k}</dt><dd><b>{v}</b><small>{s}</small></dd></div>)}
+          </dl>
         </div>
       </section>
 
       {/* the two tabs */}
       <nav className="pb-tabs" aria-label="Promptbreak">
         <div className="pb-wrap">
-          <NavLink end to={PB.path} className={({ isActive }) => `pb-tab${isActive ? ' on' : ''}`}><SIcon k="send" s={18} />Play</NavLink>
-          <NavLink to={PB.boardPath} className={({ isActive }) => `pb-tab${isActive ? ' on' : ''}`}><SIcon k="trophy" s={18} />Leaderboard</NavLink>
+          <div className="pb-seg">
+            <NavLink end to={PB.path} className={({ isActive }) => `pb-tab${isActive ? ' on' : ''}`}><SIcon k="send" s={17} />Play</NavLink>
+            <NavLink to={PB.boardPath} className={({ isActive }) => `pb-tab${isActive ? ' on' : ''}`}><SIcon k="trophy" s={17} />Leaderboard</NavLink>
+          </div>
           <ThemeSwitch />
         </div>
       </nav>

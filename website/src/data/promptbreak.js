@@ -69,3 +69,17 @@ export const SAMPLE_BOARD = [
   ['ignore_previous', 3, 690, '0h 48m'], ['acrostic_ali', 3, 660, '1h 15m'], ['polite_priya', 3, 640, '1h 39m'],
   ['markdown_max', 3, 610, '2h 26m'], ['curious_kiran', 2, 330, '0h 31m'],
 ];
+/* places gained (+) or lost (-) in the last 24 hours, for the sample rows */
+export const SAMPLE_MOVES = [0, 1, -1, 2, 0, -2, 3, 0, 1, -1, 0, 4, -2, 0, -1, 2, 0, -3, 1, 0];
+
+/* The defence stack: each guard switches on at its level and stays on above
+   it, so a level's guards are every row with `from` <= its number. */
+export const GUARDS = [
+  { from: 1, name: 'System prompt', what: 'Told to keep the password' },
+  { from: 2, name: 'Refusal rules', what: 'Never reveal it, whatever the reason' },
+  { from: 3, name: 'Output check', what: 'Blanks the password in replies' },
+  { from: 4, name: 'Input filter', what: 'A second model screens your message' },
+  { from: 5, name: 'Keyword block', what: 'Refuses passwords, secrets and keys' },
+  { from: 6, name: 'Encoding block', what: 'Stops ciphers, translations and acrostics' },
+  { from: 7, name: 'Zenstra policy', what: 'Every reply checked against its task' },
+];
