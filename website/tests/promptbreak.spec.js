@@ -65,11 +65,11 @@ test('promptbreak opens black and green; the switch brings back cream and green,
   await page.goto('/promptbreak');
   const html = page.locator('html');
   await expect(html).toHaveClass(/pbt-dark/);
-  await page.getByRole('button', { name: 'Switch to the light theme' }).click();
+  await page.locator('.pb').getByRole('button', { name: 'Switch to the light theme' }).click();
   await expect(html).not.toHaveClass(/pbt-dark/);
   await page.reload();
   await expect(html).not.toHaveClass(/pbt-dark/);
-  await page.getByRole('button', { name: 'Switch to the dark theme' }).click();
+  await page.locator('.pb').getByRole('button', { name: 'Switch to the dark theme' }).click();
   await expect(html).toHaveClass(/pbt-dark/);
 });
 

@@ -8,7 +8,8 @@ import './styles.css';
 import './components/viz/viz.css';
 import '@fontsource-variable/geist-mono';
 import './home/home.css';
-import './components/ent/ent.css'; // light enterprise pages: global, so prerendered pages paint styled
+import './components/ent/ent.css'; // enterprise pages: global, so prerendered pages paint styled
+import './theme-light.css'; // the light theme, last so it wins
 import './components/promptbreak/promptbreak.css'; // scoped under .pb and .pb-pop // scoped under .dx; global so prerendered pages paint styled
 
 const root = document.getElementById('root');

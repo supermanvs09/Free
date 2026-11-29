@@ -134,39 +134,34 @@
 
 @media (prefers-reduced-motion: reduce) { .e-card, .e-btn { transition: none; } .e-card:hover { transform: none; } }
 
-/* The site's own colour tokens, set light inside these pages, so the shared
-   components (cards, tables, the timelines) read correctly on the light page.
-   The header and the page behind it follow while a .ent page is shown. */
-.ent, :root:has(.page .ent) header {
-  --color-bg: #f6f4f0; --color-bg-1: #ffffff; --color-bg-2: #ebe7e0; --color-bg-3: #e2ddd4;
-  --color-ink: #111318; --color-ink-2: #4a4f5c; --color-ink-3: #6a6f7b;
-  --color-line: rgb(17 19 24 / 0.1); --color-line-2: rgb(17 19 24 / 0.17);
-  --color-cyan-2: #1f4fe0; --color-sky: #1f4fe0; --color-focus: #1f4fe0;
-  --color-zen: #4050c8; --color-adap: #1f4fe0; --color-icms: #8a5600;
-  --color-ok: #1a7f4b; --color-warn: #8a5400; --color-crit: #b02a20; --color-hold: #bf5612;
-  --color-fg: #111318; --color-on-acc: #ffffff; --hl: 30%;
-  color-scheme: light;
-}
-.ent .card { background: #fff; border-color: var(--color-line); box-shadow: 0 1px 2px rgb(17 19 24 / .04), 0 18px 40px -26px rgb(17 19 24 / .3); }
-.ent .tone-d { --color-bg: #0b0e13; --color-bg-1: #12161d; --color-bg-2: #1a1f28; --color-ink: #f2f3f5; --color-ink-2: #c3c8d1; --color-ink-3: #8f97a5; --color-line: rgb(255 255 255 / .09); --color-line-2: rgb(255 255 255 / .16); color-scheme: dark; color: var(--color-ink); }
-:root:has(.page .ent) body { background: #f6f4f0; }
-:root:has(.page .ent) .backdrop { display: none; }
-:root:has(.page .ent) header { color: var(--color-ink); }
-:root:has(.page .ent) header .hdr-logo.on-l { opacity: 1; }
-:root:has(.page .ent) header .hdr-logo.on-d { opacity: 0; }
-:root:has(.page .ent) header .hdr-bg { background-color: rgb(246 244 240 / .86) !important; backdrop-filter: blur(16px); border-color: transparent !important; }
-:root:has(.page .ent) header .hdr-bg.solid { border-color: var(--color-line) !important; }
-:root:has(.page .ent) header .btn-primary { background: var(--color-ink); color: #fff; box-shadow: none; }
-:root:has(.page .ent) header .btn-primary:hover { background: #2b2f38; }
 /* shared pieces that carry their own dark-theme look, set back to light here */
-:root .ent .chg-with.chg-with { background: linear-gradient(180deg, color-mix(in oklab, var(--acc) 8%, #fff), #fff 60%); }
-:root .ent .chg-without.chg-without { background: color-mix(in oklab, var(--color-crit) 4%, #fff); }
+:root[data-theme='light'] .chg-with.chg-with { background: linear-gradient(180deg, color-mix(in oklab, var(--acc) 8%, #fff), #fff 60%); }
+:root[data-theme='light'] .chg-without.chg-without { background: color-mix(in oklab, var(--color-crit) 4%, #fff); }
 .ent .e-panel.stone .sc-fit { max-width: 100%; }
 /* the closing call stays a dark band with its blue horizon */
 .ent [data-cta] { --color-ink: #f2f3f5; --color-ink-2: #c3c8d1; --color-ink-3: #8f97a5; color: #fff; color-scheme: dark; }
 .ent [data-cta] :is(h2, .dx-h2) { color: #fff; }
 .ent [data-cta] .dx-lead { color: rgb(255 255 255 / .78); }
 @media (max-width: 1023px) {
-  :root:has(.page .ent) header .hdr-home, :root:has(.page .ent) header .mm-btn { background: rgb(255 255 255 / .9) !important; box-shadow: 0 0 0 1px rgb(17 19 24 / .08), 0 10px 24px -14px rgb(17 19 24 / .4) !important; color: #111318; }
-  :root:has(.page .ent) header .hdr-bg { background-color: transparent !important; backdrop-filter: none; }
+  :root[data-theme='light'] header .hdr-home, :root[data-theme='light'] header .mm-btn { background: rgb(255 255 255 / .9) !important; box-shadow: 0 0 0 1px rgb(17 19 24 / .08), 0 10px 24px -14px rgb(17 19 24 / .4) !important; color: #111318; }
+  :root[data-theme='light'] header .hdr-bg { background-color: transparent !important; backdrop-filter: none; }
 }
+
+/* Dark theme: the same pages on the site's navy-black, stone turns to slate,
+   white product screens stay white (they are screenshots of the product). */
+:root[data-theme='dark'] .ent {
+  --e-bg: #070a12; --e-stone: #111725; --e-stone-2: #0c111c; --e-card: #0f1522;
+  --e-ink: #f2f3f5; --e-ink-2: #b9bfcb; --e-ink-3: #8c93a1; --e-line: rgb(255 255 255 / .1);
+  --e-blue: #3b6ef5; --e-blue-2: #5a86f7; --e-blue-3: #23409c;
+  --e-ok: #3fd98f; --e-warn: #f6b955; --e-crit: #ff6b5d;
+}
+:root[data-theme='dark'] .ent .e-btn.solid { background: #fff; color: #111318 !important; }
+:root[data-theme='dark'] .ent .e-btn.solid:hover { background: #dfe3ea; }
+:root[data-theme='dark'] .ent .e-btn.line { color: #fff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .7); }
+:root[data-theme='dark'] .ent .e-btn.line:hover { background: #fff; color: #111318 !important; }
+:root[data-theme='dark'] .ent .e-panel.blue { background: radial-gradient(90% 70% at 85% 0%, rgb(255 255 255 / .14), transparent 60%), linear-gradient(165deg, #1f4fe0 0%, #2b5ce8 55%, #16307a 100%); }
+:root[data-theme='dark'] .ent .e-row li::before { background-color: #3b6ef5; }
+:root[data-theme='dark'] .ent .e-logos li { background: var(--e-bg); }
+:root[data-theme='dark'] .ent .e-float { background: rgb(255 255 255 / .95); }
+/* the floating product card is a white screen in both themes */
+.e-float { --e-ink: #111318; --e-ink-2: #4a4f5c; --e-ink-3: #767b87; --e-line: rgb(17 19 24 / .1); --e-ok: #1a7f4b; --e-warn: #b26a00; --e-crit: #c62f2f; color: #111318; }

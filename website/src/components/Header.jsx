@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { SITE, SOLUTIONS } from '../data/site.js';
 import { PRODUCT_MENU, CHALLENGES, MENU_DETAIL } from '../data/nav.js';
 import { REGIONS, getRegion, regionLabel, setRegion } from '../lib/translate.js';
+import { getTheme, setTheme } from '../lib/theme.js';
 import { Button, Icon, cx } from './ui.jsx';
 import ProductMark from './ProductMark.jsx';
 
@@ -139,6 +140,18 @@ function LanguageMenu({ away, className, up }) {
   );
 }
 
+/* Dark or light, for the whole site. The icon shows the theme you would switch to. */
+export function ThemeToggle({ className, label }) {
+  const [t, setT] = useState('dark');
+  useEffect(() => { const on = () => setT(getTheme()); on(); window.addEventListener('da:theme', on); return () => window.removeEventListener('da:theme', on); }, []);
+  const next = t === 'dark' ? 'light' : 'dark';
+  return (
+    <button type="button" onClick={() => setTheme(next)} aria-label={`Switch to the ${next} theme`} title={`Switch to the ${next} theme`} className={cx('theme-btn', className)}>
+      <Icon name={next === 'light' ? 'Sun' : 'Moon'} size={17} />{label && <span>{next === 'light' ? 'Light theme' : 'Dark theme'}</span>}
+    </button>
+  );
+}
+
 const NAV = [
   { label: 'Products', menu: ProductsMenu },
   { label: 'Solutions', menu: SolutionsMenu },
@@ -179,6 +192,7 @@ function MobileMenu({ onNav }) {
       </div>
       <div className="mm-foot">
         <a href={SITE.phoneHref}><Icon name="Phone" size={20} />Call</a>
+        <ThemeToggle label className="mm-theme" />
         <LanguageMenu up />
       </div>
     </nav>
@@ -271,6 +285,7 @@ export default function Header() {
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-2 text-ink-2 transition-colors hover:border-fg/30 hover:text-ink max-md:hidden">
             <Icon name="MagnifyingGlass" size={17} />
           </button>
+          <ThemeToggle className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-2 text-ink-2 transition-colors hover:border-fg/30 hover:text-ink max-md:hidden" />
           <LanguageMenu className="hidden lg:inline-flex" />
           <Button to="/request-demo" size="sm" className="max-md:hidden lg:h-11 lg:px-6 lg:text-[15.5px]">Book a demo</Button>
           <button type="button" className="mm-btn inline-flex h-11 w-11 items-center justify-center rounded-full text-ink lg:hidden" aria-label={mobile ? 'Close menu' : 'Open menu'} aria-expanded={mobile} aria-controls="mobile-menu" onClick={() => setMobile(!mobile)}>

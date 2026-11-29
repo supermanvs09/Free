@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { Seo } from '../lib/head.jsx';
+import { getTheme, setTheme } from '../lib/theme.js';
 import { LEVELS, PB } from '../data/promptbreak.js';
 import { SIcon, Scribble } from '../components/promptbreak/Sketch.jsx';
 import { GuardianScene, Megaphone } from '../components/promptbreak/Art.jsx';
@@ -17,19 +18,13 @@ function useCountdown(to) {
   return { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60, over: ms === 0 };
 }
 
-/* Black by default; the switch brings back the cream and green sketchbook.
-   The choice is kept (localStorage) and applied before paint by index.html. */
+/* The site's theme switch, kept here too: black and green (dark) or the
+   cream and green sketchbook (light). Same setting as the header's. */
 function ThemeSwitch() {
   const [dark, setDark] = useState(true);
-  useEffect(() => { setDark(document.documentElement.classList.contains('pbt-dark')); }, []);
-  const flip = () => {
-    const next = !dark;
-    document.documentElement.classList.toggle('pbt-dark', next);
-    try { localStorage.setItem('pb-theme', next ? 'dark' : 'light'); } catch { /* private mode */ }
-    setDark(next);
-  };
+  useEffect(() => { const on = () => setDark(getTheme() === 'dark'); on(); window.addEventListener('da:theme', on); return () => window.removeEventListener('da:theme', on); }, []);
   return (
-    <button type="button" className="pb-theme" onClick={flip} aria-pressed={!dark} aria-label={dark ? 'Switch to the light theme' : 'Switch to the dark theme'}>
+    <button type="button" className="pb-theme" onClick={() => setTheme(dark ? 'light' : 'dark')} aria-pressed={!dark} aria-label={dark ? 'Switch to the light theme' : 'Switch to the dark theme'}>
       <span aria-hidden="true">{dark ? '☀' : '☾'}</span><span className="pb-theme-l">{dark ? 'Light' : 'Dark'}</span>
     </button>
   );

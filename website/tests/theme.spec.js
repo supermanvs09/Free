@@ -20,9 +20,22 @@ test('one dark theme: navy-black pages (never pure black), light words, on every
   expect(errors).toEqual([]);
 });
 
-test('there is no theme switch', async ({ page }) => {
+test('the theme switch turns the whole site light, is remembered, and turns it back', async ({ page }) => {
   await page.goto('/agentic-ai/agentic-identity');
-  await expect(page.locator('.theme-btn')).toHaveCount(0);
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.locator('header').getByRole('button', { name: 'Switch to the light theme' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  for (const path of ['/', '/blogs', '/promptbreak']) {
+    await page.goto(path);
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    const [r, g, b] = (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).match(/\d+/g).map(Number);
+    expect(r + g + b, path).toBeGreaterThan(690);
+  }
+  await expect(html).not.toHaveClass(/pbt-dark/); // Promptbreak follows the site theme
+  await page.locator('header').getByRole('button', { name: 'Switch to the dark theme' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(html).toHaveClass(/pbt-dark/);
 });
 
 test('the header keeps its tone over the hero and when scrolled', async ({ page }) => {
@@ -39,8 +52,9 @@ test('the white cards that remain are product pictures, not page sections', asyn
   expect(await bg(page.locator('section[aria-labelledby="wb-h"]'))).not.toBe('rgb(255, 255, 255)');
 });
 
-test('the enterprise product pages are light: warm off-white page, near-black words', async ({ page }) => {
-  for (const path of ['/adapid-ai']) {
+test('in the light theme, product pages are a warm off-white page with near-black words', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('da-theme', 'light'));
+  for (const path of ['/adapid-ai', '/adapid-ai/nhi-security']) {
     await page.goto(path);
     const [r, g, b] = (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).match(/\d+/g).map(Number);
     expect(r + g + b, path).toBeGreaterThan(690);
