@@ -1,0 +1,628 @@
+{
+ "title": "Cross App Access | Controlling AI Agent and App Connections | Okta",
+ "meta": "Learn about Cross App Access, a new protocol that allows Independent Software Vendors (ISVs) to enable secure agent-to-app and app-to-app access.\n\n",
+ "out": [
+  "CTA: Skip to content",
+  "h1: Win enterprise deals by adopting the XAA protocol",
+  "p: See why enterprise leaders are asking for Cross App Access (XAA), the new protocol that lets ISVs enable secure agent-to-app and app-to-app access. This gives enterprise IT admins the power to manage what connects—and to see exactly what’s accessed.",
+  "CTA: Open dev playground opens in a new tab",
+  "CTA: Start building opens in a new tab",
+  "h2: Enable secure AI connections. Build customer trust.",
+  "p: Customers are hesitant to adopt AI due to security gaps from unmanaged agents. By solving these core integration challenges, you remove friction and scale growth.",
+  "h3: AI agents can cause real chaos",
+  "p: Over-permissioned agents can trigger unintended actions and data exposure.",
+  "h3: Risks are ever-multiplying",
+  "p: Shared credentials and embedded tokens lead to security and continuity risks.",
+  "h3: Compliance is on the line",
+  "p: A lack of access control puts enterprises at risk of compliance violations.",
+  "h3: Current protocols need to evolve",
+  "p: Existing authentication and authorization protocols must shift to address autonomous agents.",
+  "h2: Identity is the foundation for access control",
+  "p: Moving access decisions from the application layer to the identity provider is the secure and auditable path forward.",
+  "h3: Switch to protocol-based trust",
+  "p: Move beyond insecure practices like hardcoded integrations, unmanaged tokens, static API keys, and long-lived secrets.",
+  "h3: Enforce enterprise-grade policies",
+  "p: Provide a built-in level of control that ensures only the right AI agent or app gets access at the right time.",
+  "h3: Provide better oversight",
+  "p: Grant more visibility, auditability, and command over inter-app communication, so security teams know what’s happening.",
+  "h2: Bring trusted connections to the AI era",
+  "p: Cross App Access is an OAuth extension that makes it easier to support secure, controlled integrations at scale. It’s also the recommended way to connect to MCP servers in the enterprise.",
+  "h3: See how XAA works",
+  "p: Dive into the new standard for connecting apps and AI agents. We cover everything from core concepts and enterprise benefits to technical deep dives, real-world use cases, and getting started.",
+  "CTA: Watch and explore chapters",
+  "p: Stay at the forefront of what’s next. Meet increasing customer demand for enterprise-grade identity security for agentic AI.",
+  "p: Enable your AI to connect securely with other applications. Manage fewer credentials across your agentic apps and bring users along in the process.",
+  "p: Avoid repetitive consent prompts and create smooth, agent-led experiences that drive retention.",
+  "p: Reduce security risk, simplify compliance, and exceed enterprise buyer expectations for oversight and auditability.",
+  "h2: The biggest names in AI are all in",
+  "p: Okta scales Cross App Access for AI agents",
+  "p: With 25+ early adopters including Anthropic, Zoom, and Slack, Okta’s open XAA protocol is standardizing secure, identity-governed agent connections.",
+  "CTA: Read the article",
+  "p: EARLY ADOPTERS AND MORE",
+  "p: Fill out the form to access this content.",
+  "h2: Ready to get started?",
+  "p: Start a free trial or talk with us — the next step is all yours.",
+  "CTA: Try for free opens in a new tab",
+  "CTA: Let's talk opens in a new tab",
+  "p: Any products, features, functionalities, certifications, authorizations, or attestations referenced in this presentation that are not currently generally available, or have not yet been obtained, or are not currently maintained may not be delivered or obtained on time or at all. Product roadmaps do not represent a commitment, obligation, or promise to deliver any product, feature, functionality, certification, or attestation, and you should not rely on them to make your purchase decisions."
+ ],
+ "imgs": [
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--787d888c-8503-453e-9531-f5a844ff6047/00-xaa-updates-video-thumbnail-png.webp?width=2048&preferwebp=true",
+   "alt": "Learn how Cross App Access protocol secures app-to-app and agent-to-app connections.",
+   "w": 1200,
+   "h": 1320
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--787d888c-8503-453e-9531-f5a844ff6047/00-xaa-updates-video-thumbnail-png.webp?width=2048&preferwebp=true",
+   "alt": "Learn how Cross App Access protocol secures app-to-app and agent-to-app connections.",
+   "w": 1200,
+   "h": 1320
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--8d159449-a34b-4fd8-a293-9f7eb597f60b/icon-priviledged-access-management-svg.webp?width=200&preferwebp=true",
+   "alt": "",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--466b92c3-f17f-4d8c-9a35-42d031aaa61d/caa-02-column-icon-02-svg.webp?width=200&preferwebp=true",
+   "alt": "",
+   "w": 64,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--18c0c683-6047-4889-ac2b-601cd2cb8305/Otp-Location.webp?width=200&preferwebp=true",
+   "alt": "",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--cc1154ae-a82d-401f-95c8-96f544317073/04-xaa-video-thumbnail-png.webp?width=2048&preferwebp=true",
+   "alt": "Play video explaining how Cross App Access works, enterprise benefits, and real-world use cases",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--cc1154ae-a82d-401f-95c8-96f544317073/04-xaa-video-thumbnail-png.webp?width=2048&preferwebp=true",
+   "alt": "Play video explaining how Cross App Access works, enterprise benefits, and real-world use cases",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--5997ffb7-2079-43f6-93ab-756fa8bb5d2b/caa-03-verticaltabber-graphic-01-png.webp?width=1280&preferwebp=true",
+   "alt": "Accelerate enterprise AI adoption",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--ecabc6da-a0d8-4c60-9a53-2e004b57fca8/caa-03-verticaltabber-graphic-02-png.webp?width=1280&preferwebp=true",
+   "alt": "Simplify integration with seamless interoperability",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--81e0715d-9ed2-48ed-ba81-daa02b44b0d4/caa-03-verticaltabber-graphic-03-png.webp?width=1280&preferwebp=true",
+   "alt": "Deliver frictionless user experiences",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--3c12706f-00d0-4517-9f51-e53ed9c02ecb/caa-03-verticaltabber-graphic-04-png.webp?width=1280&preferwebp=true",
+   "alt": "Build scalable integrations that are trusted",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--5997ffb7-2079-43f6-93ab-756fa8bb5d2b/caa-03-verticaltabber-graphic-01-png.webp?width=1280&preferwebp=true",
+   "alt": "Accelerate enterprise AI adoption",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--ecabc6da-a0d8-4c60-9a53-2e004b57fca8/caa-03-verticaltabber-graphic-02-png.webp?width=1280&preferwebp=true",
+   "alt": "Simplify integration with seamless interoperability",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--81e0715d-9ed2-48ed-ba81-daa02b44b0d4/caa-03-verticaltabber-graphic-03-png.webp?width=1280&preferwebp=true",
+   "alt": "Deliver frictionless user experiences",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--3c12706f-00d0-4517-9f51-e53ed9c02ecb/caa-03-verticaltabber-graphic-04-png.webp?width=1280&preferwebp=true",
+   "alt": "Build scalable integrations that are trusted",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--246bd26a-e86b-4908-91c0-f61edbbf754f/xaa-mid-conversion-billboard-png.webp?width=1280&preferwebp=true",
+   "alt": " Control center interface demonstrating cross-app access management, OAuth, and secure token exchange.",
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--246bd26a-e86b-4908-91c0-f61edbbf754f/xaa-mid-conversion-billboard-png.webp?width=1280&preferwebp=true",
+   "alt": " Control center interface demonstrating cross-app access management, OAuth, and secure token exchange.",
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--b692e70c-b044-436c-bebb-ea0dffb5d954/cross-app-access-logo-slide.png?quality=82&preferwebp=true",
+   "alt": "Gradient banner featuring a grid of tech and software logos against a blue-to-purple background.",
+   "w": 6272,
+   "h": 1408
+  }
+ ],
+ "links": [
+  "https://www.okta.com/solutions/cross-app-access/",
+  "https://pages.okta.com/2026-12-WBN-Okta-Streamcast-ThreatIntel-LP.html",
+  "tel:+1%20(800)%20588-1656",
+  "https://www.okta.com/search",
+  "https://www.okta.com/en-au/solutions/cross-app-access/",
+  "https://www.okta.com/pt-br/solutions/cross-app-access/",
+  "https://www.okta.com/en-ca/solutions/cross-app-access/",
+  "https://www.okta.com/fr-fr/solutions/cross-app-access/",
+  "https://www.okta.com/de-de/solutions/cross-app-access/",
+  "https://www.okta.com/en-in/solutions/cross-app-access/",
+  "https://www.okta.com/ja-jp/solutions/cross-app-access/",
+  "https://www.okta.com/ko-kr/solutions/cross-app-access/",
+  "https://www.okta.com/es-mx/solutions/cross-app-access/",
+  "https://www.okta.com/en-nl/solutions/cross-app-access/",
+  "https://www.okta.com/en-sg/solutions/cross-app-access/",
+  "https://www.okta.com/es-es/solutions/cross-app-access/",
+  "https://www.okta.com/en-se/solutions/cross-app-access/",
+  "https://www.okta.com/en-gb/solutions/cross-app-access/",
+  "https://login.okta.com/",
+  "https://www.okta.com/",
+  "https://www.okta.com/free-trial/",
+  "https://okta.com/contact-sales/",
+  "https://www.okta.com/pricing/",
+  "https://www.okta.com/blog/product-innovations/",
+  "https://www.okta.com/services/training/",
+  "https://www.okta.com/products/govern-ai-agent-identity/",
+  "https://auth0.com/ai-identity/b2b",
+  "https://auth0.com/ai-identity/commerce",
+  "https://www.okta.com/products/single-sign-on-workforce-identity/",
+  "https://www.okta.com/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/products/device-access/",
+  "https://www.okta.com/products/api-access-management/",
+  "https://www.okta.com/products/secure-partner-access/",
+  "https://www.okta.com/products/access-gateway/",
+  "https://www.okta.com/products/universal-directory/",
+  "https://www.okta.com/products/privileged-access/",
+  "https://www.okta.com/products/identity-security-posture-management/",
+  "https://www.okta.com/products/identity-threat-protection/",
+  "https://www.auth0.com/",
+  "https://www.okta.com/products/okta-customer-identity/",
+  "https://www.okta.com/products/lifecycle-management/",
+  "https://www.okta.com/products/identity-governance/",
+  "https://www.okta.com/solutions/okta-integration-network/",
+  "https://www.okta.com/integrations/secure-identity/",
+  "https://www.okta.com/products/workforce-identity/",
+  "https://www.okta.com/products/customer-identity/",
+  "https://www.okta.com/solutions/",
+  "https://auth0.com/",
+  "https://www.okta.com/solutions/secure-ai/",
+  "https://www.okta.com/solutions/protect-non-human-identities/",
+  "https://www.okta.com/industries/public-sector/",
+  "https://www.okta.com/industries/financial-services",
+  "https://www.okta.com/industries/healthcare/",
+  "https://www.okta.com/industries/manufacturing/",
+  "https://www.okta.com/industries/retail/",
+  "https://www.okta.com/industries/travel-hospitality/",
+  "https://www.okta.com/industries/technology/",
+  "https://www.okta.com/industries/nonprofits/",
+  "https://www.okta.com/industries/energy/",
+  "https://www.okta.com/solutions/small-business/",
+  "https://www.okta.com/customers/box/",
+  "https://www.okta.com/webinars/hub/",
+  "https://www.okta.com/blog/",
+  "https://www.okta.com/newsroom/",
+  "https://www.okta.com/customers/",
+  "https://www.okta.com/identity-101/",
+  "https://www.okta.com/events/",
+  "https://www.okta.com/resources/discovery/",
+  "https://www.okta.com/services/support-center-overview/",
+  "https://support.okta.com/help/s/knowledge?language=en_US",
+  "https://support.okta.com/help/s/product-hub",
+  "https://support.okta.com/help/s/?language=en_US",
+  "https://www.okta.com/services/success-and-support/",
+  "https://www.okta.com/services/professional-services/",
+  "https://www.okta.com/services/certification/",
+  "https://www.okta.com/partners/",
+  "https://www.okta.com/services/customer-first/",
+  "https://support.okta.com/help/s/questions?language=en_US",
+  "https://support.okta.com/help/s/group/CollaborationGroup/Recent?language=en_US",
+  "https://support.okta.com/help/s/blogs?language=en_US",
+  "https://support.okta.com/help/s/okta-ideas-overview?language=en_US",
+  "https://support.okta.com/help/s/community?language=en_US",
+  "https://developer.okta.com/",
+  "https://www.okta.com/products/release-overview/",
+  "https://help.okta.com/en-us/content/index.htm",
+  "https://devforum.okta.com/",
+  "https://status.okta.com/",
+  "https://auth0.com/marketplace",
+  "https://developer.auth0.com/resources",
+  "https://community.auth0.com/",
+  "https://support.auth0.com/",
+  "https://status.auth0.com/",
+  "https://partnercommunity.okta.com/partner/registration",
+  "http://partner.okta.com/",
+  "https://www.okta.com/partners/meet-our-partners/",
+  "https://www.okta.com/blueprint-alliance/",
+  "https://www.okta.com/contact-sales/",
+  "https://www.okta.com/company/",
+  "https://www.okta.com/company/leadership/",
+  "https://investor.okta.com/",
+  "https://www.okta.com/company/okta-ventures/",
+  "https://www.okta.com/company/careers/",
+  "https://www.okta.com/company/talent-connection-community/",
+  "https://www.okta.com/company/responsibility/",
+  "https://www.okta.com/company/okta-for-good/",
+  "https://trust.okta.com/",
+  "https://www.okta.com/accessibility/",
+  "https://www.okta.com/secure-identity-commitment/",
+  "https://xaa.dev/",
+  "https://developer.okta.com/blog/2026/07/06/submit-oin-xaa",
+  "https://developer.okta.com/blog/2025/09/03/cross-app-access",
+  "https://share.vidyard.com/watch/FfaPaP7U6xUoa6eD6o2SJW",
+  "https://www.okta.com/newsroom/press-releases/okta-announces-cross-app-access-partners/",
+  "https://www.okta.com/start-a-free-trial/",
+  "tel:+18004251267",
+  "https://www.youtube.com/OktaInc",
+  "https://x.com/okta",
+  "https://www.linkedin.com/company/okta-inc-/",
+  "https://support.okta.com/help/",
+  "https://www.okta.com/contact/",
+  "https://www.okta.com/agreements/",
+  "https://www.okta.com/privacy-policy/",
+  "https://www.okta.com/terms-of-service/",
+  "https://www.okta.com/html-sitemap/",
+  "https://www.okta.com/your-privacy-choices/",
+  "javascript:void(0)",
+  "https://www.okta.com/legal/privacy-policy/",
+  "https://www.onetrust.com/solutions/consent-and-preferences/"
+ ],
+ "height": 6424,
+ "url": "https://www.okta.com/solutions/cross-app-access/",
+ "status": 200
+}

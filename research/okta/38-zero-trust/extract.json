@@ -1,0 +1,574 @@
+{
+ "title": "Zero Trust Security | Okta",
+ "meta": "The Zero Trust Security approach ensures the right people have the right level of access, to the right resources, in the right context, and that access is assessed continuously — all without adding friction for the user.",
+ "out": [
+  "CTA: Skip to content",
+  "h1: Zero Trust — Drive Zero Trust Strategy through identity",
+  "h4: Mitigate risk, improve operational efficiency, and reduce friction for your users.",
+  "CTA: Get started",
+  "CTA: Let's talk",
+  "h3: Balance security with usability",
+  "p: It's clear: the more identities you manage, the greater your risk. You need an Identity-powered strategy that gives the right people access to the right resources at the right time—on any device.",
+  "p: See how it works",
+  "h2: A Zero Trust strategy pays off",
+  "div: 61% of all organizations globally now have a defined Zero Trust security initiative in place 80% of respondents report an increase in their budgets for Zero Trust security initiatives from the previous year 91% of respondents said that Identity is important to their Zero Trust strategy",
+  "div: 61% of all organizations globally now have a defined Zero Trust security initiative in place",
+  "span: 61%",
+  "div: of all organizations globally now have a defined Zero Trust security initiative in place",
+  "div: 80% of respondents report an increase in their budgets for Zero Trust security initiatives from the previous year",
+  "span: 80%",
+  "div: of respondents report an increase in their budgets for Zero Trust security initiatives from the previous year",
+  "div: 91% of respondents said that Identity is important to their Zero Trust strategy",
+  "span: 91%",
+  "div: of respondents said that Identity is important to their Zero Trust strategy",
+  "h2: How Identity-powered is your security?",
+  "p: There’s no silver bullet when it comes to achieving a Zero Trust security architecture. There's no one-size-fits-all solution, but one constant is that identity is fundamental to success.",
+  "p: We've developed the Identity Maturity Model to help you understand where your organization is on the identity journey and what benefits you can see – including a more successful Zero Trust strategy.",
+  "h2: Anatomy of Identity-Based Attacks",
+  "p: Learn from our security experts how teams like yours can mitigate threats and fortify your defenses.",
+  "CTA: Download the report",
+  "h3: Zero Trust isn't a feature, it's a strategy",
+  "p: Okta seamlessly integrates your identity solution across your entire technology ecosystem, and partners with other security leaders, to unify your approach to Zero Trust.",
+  "CTA: Explore integrations",
+  "h2: Trusted by analysts and customers worldwide to deliver secure, seamless access",
+  "h3: Gartner® has recognized Okta as a Leader in the 2025 Magic Quadrant™ for Access Management.",
+  "CTA: Get the report",
+  "h3: KuppingerCole® named Okta an overall product, market, and innovation leader.",
+  "h2: Learn how Okta helps leading brands become identity-powered",
+  "h3: Merz: A Zero Trust strategy that is rooted in Identity and access management",
+  "CTA: Learn more",
+  "h3: The State of Illinois: Identity at the center of a Zero Trust approach",
+  "h2: Learn more about how Okta supports Zero Trust",
+  "p: INDENTITY 101",
+  "h3: Understanding Zero Trust application access (ZTAA)",
+  "p: ANALYST REPORT",
+  "h3: Economic Benefits of a Zero Trust Approach with Okta and Palo Alto Networks",
+  "h3: Zero Trust Implementation: Remodeling Modern Security",
+  "CTA: WHITEPAPER The Anatomy of Identity-based Attacks Read now",
+  "p: WHITEPAPER",
+  "h3: The Anatomy of Identity-based Attacks",
+  "h2: FAQs",
+  "h3: Can Okta enforce Zero Trust for legacy apps?",
+  "p: Yes, Okta Access Gateway extends Zero Trust principles to legacy on-premises applications. It allows organizations to add modern MFA and context-aware access policies to older systems, ensuring that your entire application portfolio—not just modern SaaS—is protected by a Zero Trust architecture.",
+  "h3: Does Okta provide a Zero Trust assessment?",
+  "p: Yes, Okta offers a Zero Trust Maturity Assessment to help organizations evaluate their current security state. This framework guides IT leaders through five key pillars—Identity, Device, Network, Payload, and Analytics—providing a roadmap for achieving a comprehensive and resilient security environment.",
+  "h3: How do I start a Zero Trust project with Okta?",
+  "p: Starting a Zero Trust project with Okta typically begins with implementing Single Sign-On (SSO) and Multi-Factor Authentication (MFA) across all applications. From there, organizations progress to automated lifecycle management, device-based access policies, and continuous monitoring to fully mature their security posture.",
+  "h3: How does FastPass support Zero Trust?",
+  "p: Okta FastPass is a phishing-resistant, passwordless authenticator that fulfills the core Zero Trust requirement of high-assurance verification. By using device-bound cryptographic keys and biometric signals, FastPass ensures that the user is who they say they are and that their device is authorized and secure.",
+  "h3: What is Okta's approach to Zero Trust?",
+  "p: Okta's Zero Trust model is centered on the identity of the user and the health of the device. It assumes that the network is always hostile and requires every access request to be explicitly verified using strong authentication and real-time context before granting access to any corporate resource.",
+  "h2: Ready to get started?",
+  "p: Start a free trial or talk with us — the next step is all yours.",
+  "CTA: Try for free opens in a new tab",
+  "CTA: Let's talk opens in a new tab"
+ ],
+ "imgs": [
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--86786262-691f-48ca-ab7d-c1c70ee9e156/Image1-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 1062
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--f177beb5-1f00-4a18-a62f-7849f9251e34/Image2-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 775
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--f177beb5-1f00-4a18-a62f-7849f9251e34/Image2-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 775
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--6c7e81fe-5aee-45c2-ac91-92e79a038936/Group-1074-svg.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 499,
+   "h": 367
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--6c7e81fe-5aee-45c2-ac91-92e79a038936/Group-1074-svg.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 499,
+   "h": 367
+  }
+ ],
+ "links": [
+  "https://www.okta.com/solutions/zero-trust/",
+  "https://pages.okta.com/2026-12-WBN-Okta-Streamcast-ThreatIntel-LP.html",
+  "tel:+1%20(800)%20588-1656",
+  "https://www.okta.com/search",
+  "https://www.okta.com/en-au/solutions/zero-trust/",
+  "https://www.okta.com/pt-br/solutions/zero-trust/",
+  "https://www.okta.com/en-ca/solutions/zero-trust/",
+  "https://www.okta.com/fr-fr/solutions/zero-trust/",
+  "https://www.okta.com/de-de/solutions/zero-trust/",
+  "https://www.okta.com/en-in/solutions/zero-trust/",
+  "https://www.okta.com/ja-jp/solutions/zero-trust/",
+  "https://www.okta.com/ko-kr/solutions/zero-trust/",
+  "https://www.okta.com/es-mx/solutions/zero-trust/",
+  "https://www.okta.com/en-nl/solutions/zero-trust/",
+  "https://www.okta.com/en-sg/solutions/zero-trust/",
+  "https://www.okta.com/es-es/solutions/zero-trust/",
+  "https://www.okta.com/en-se/solutions/zero-trust/",
+  "https://www.okta.com/en-gb/solutions/zero-trust/",
+  "https://login.okta.com/",
+  "https://www.okta.com/",
+  "https://www.okta.com/free-trial/",
+  "https://okta.com/contact-sales/",
+  "https://www.okta.com/pricing/",
+  "https://www.okta.com/blog/product-innovations/",
+  "https://www.okta.com/services/training/",
+  "https://www.okta.com/products/govern-ai-agent-identity/",
+  "https://auth0.com/ai-identity/b2b",
+  "https://auth0.com/ai-identity/commerce",
+  "https://www.okta.com/solutions/cross-app-access/",
+  "https://www.okta.com/products/single-sign-on-workforce-identity/",
+  "https://www.okta.com/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/products/device-access/",
+  "https://www.okta.com/products/api-access-management/",
+  "https://www.okta.com/products/secure-partner-access/",
+  "https://www.okta.com/products/access-gateway/",
+  "https://www.okta.com/products/universal-directory/",
+  "https://www.okta.com/products/privileged-access/",
+  "https://www.okta.com/products/identity-security-posture-management/",
+  "https://www.okta.com/products/identity-threat-protection/",
+  "https://www.auth0.com/",
+  "https://www.okta.com/products/okta-customer-identity/",
+  "https://www.okta.com/products/lifecycle-management/",
+  "https://www.okta.com/products/identity-governance/",
+  "https://www.okta.com/solutions/okta-integration-network/",
+  "https://www.okta.com/integrations/secure-identity/",
+  "https://www.okta.com/products/workforce-identity/",
+  "https://www.okta.com/products/customer-identity/",
+  "https://www.okta.com/solutions/",
+  "https://auth0.com/",
+  "https://www.okta.com/solutions/secure-ai/",
+  "https://www.okta.com/solutions/protect-non-human-identities/",
+  "https://www.okta.com/industries/public-sector/",
+  "https://www.okta.com/industries/financial-services",
+  "https://www.okta.com/industries/healthcare/",
+  "https://www.okta.com/industries/manufacturing/",
+  "https://www.okta.com/industries/retail/",
+  "https://www.okta.com/industries/travel-hospitality/",
+  "https://www.okta.com/industries/technology/",
+  "https://www.okta.com/industries/nonprofits/",
+  "https://www.okta.com/industries/energy/",
+  "https://www.okta.com/solutions/small-business/",
+  "https://www.okta.com/customers/box/",
+  "https://www.okta.com/webinars/hub/",
+  "https://www.okta.com/blog/",
+  "https://www.okta.com/newsroom/",
+  "https://www.okta.com/customers/",
+  "https://www.okta.com/identity-101/",
+  "https://www.okta.com/events/",
+  "https://www.okta.com/resources/discovery/",
+  "https://www.okta.com/services/support-center-overview/",
+  "https://support.okta.com/help/s/knowledge?language=en_US",
+  "https://support.okta.com/help/s/product-hub",
+  "https://support.okta.com/help/s/?language=en_US",
+  "https://www.okta.com/services/success-and-support/",
+  "https://www.okta.com/services/professional-services/",
+  "https://www.okta.com/services/certification/",
+  "https://www.okta.com/partners/",
+  "https://www.okta.com/services/customer-first/",
+  "https://support.okta.com/help/s/questions?language=en_US",
+  "https://support.okta.com/help/s/group/CollaborationGroup/Recent?language=en_US",
+  "https://support.okta.com/help/s/blogs?language=en_US",
+  "https://support.okta.com/help/s/okta-ideas-overview?language=en_US",
+  "https://support.okta.com/help/s/community?language=en_US",
+  "https://developer.okta.com/",
+  "https://www.okta.com/products/release-overview/",
+  "https://help.okta.com/en-us/content/index.htm",
+  "https://devforum.okta.com/",
+  "https://status.okta.com/",
+  "https://auth0.com/marketplace",
+  "https://developer.auth0.com/resources",
+  "https://community.auth0.com/",
+  "https://support.auth0.com/",
+  "https://status.auth0.com/",
+  "https://partnercommunity.okta.com/partner/registration",
+  "http://partner.okta.com/",
+  "https://www.okta.com/partners/meet-our-partners/",
+  "https://www.okta.com/blueprint-alliance/",
+  "https://www.okta.com/contact-sales/",
+  "https://www.okta.com/company/",
+  "https://www.okta.com/company/leadership/",
+  "https://investor.okta.com/",
+  "https://www.okta.com/company/okta-ventures/",
+  "https://www.okta.com/company/careers/",
+  "https://www.okta.com/company/talent-connection-community/",
+  "https://www.okta.com/company/responsibility/",
+  "https://www.okta.com/company/okta-for-good/",
+  "https://trust.okta.com/",
+  "https://www.okta.com/accessibility/",
+  "https://www.okta.com/secure-identity-commitment/",
+  "https://www.okta.com/start-a-free-trial/",
+  "https://www.okta.com/resources/demos/okta-fastpass-zero-trust-authentication-for-phishing-resistant-passwordless-access/",
+  "https://www.okta.com/resources/whitepapers/zero-trust-understanding-the-identity-maturity-model/",
+  "https://www.okta.com/resources/whitepapers/anatomy-of-identity-based-attacks/",
+  "https://www.okta.com/integrations/",
+  "https://www.okta.com/resources/research/gartner-magic-quadrant-access-management/",
+  "https://www.okta.com/resources/research/analyst-research-kuppingercole-ranks-okta-as-an-overall-leader-in-ciam-platforms/",
+  "https://www.okta.com/customers/merz/",
+  "https://www.okta.com/customers/the-state-of-illinois/",
+  "https://www.okta.com/identity-101/zero-trust-application-access/",
+  "https://www.okta.com/resources/research/analyst-research-economic-benefits-of-a-zero-trust-approach/",
+  "https://www.okta.com/identity-101/zero-trust-implementation-remodeling-modern-security/",
+  "tel:+18004251267",
+  "https://www.youtube.com/OktaInc",
+  "https://x.com/okta",
+  "https://www.linkedin.com/company/okta-inc-/",
+  "https://support.okta.com/help/",
+  "https://www.okta.com/contact/",
+  "https://www.okta.com/agreements/",
+  "https://www.okta.com/privacy-policy/",
+  "https://www.okta.com/terms-of-service/",
+  "https://www.okta.com/html-sitemap/",
+  "https://www.okta.com/your-privacy-choices/",
+  "javascript:void(0)",
+  "https://www.okta.com/legal/privacy-policy/",
+  "https://www.onetrust.com/solutions/consent-and-preferences/"
+ ],
+ "height": 6205,
+ "url": "https://www.okta.com/solutions/zero-trust/",
+ "status": 200
+}

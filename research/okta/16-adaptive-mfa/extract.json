@@ -1,0 +1,703 @@
+{
+ "title": "Multi-Factor Authentication (MFA) Solutions | Okta",
+ "meta": "",
+ "out": [
+  "CTA: Skip to content",
+  "h1: Step up your game with Adaptive MFA",
+  "p: Protect your organization with intelligent, phishing-resistant authentication that your workforce will love.",
+  "CTA: Try for free opens in a new tab",
+  "CTA: Contact sales opens in a new tab",
+  "h3: Better protection against phishing attacks",
+  "p: Defend against phishing attacks — when new employees first log in and every time after — with a range of phishing-resistant policies and factors, such as:",
+  "li: Okta FastPass",
+  "li: FIDO2 WebAuthn authenticators",
+  "li: Smart cards such as Personal Identity Verification (PIV) and Common Access Cards (CAC)",
+  "h3: Restrict access from unsecured and non-compliant devices",
+  "p: Go beyond patch management and enforce device compliance with extensible, real-time posture checks.",
+  "p: Aggregate device security posture data from various sources and evaluate managed and unmanaged devices against configured requirements during authentication.",
+  "p: Deny access to Okta-protected resources based on failing device conditions and provide guidance to users on how to self-remediate.",
+  "h3: Apply the right balance of secure access and user experience",
+  "p: Create contextual access policies that assess devices, networks, locations, user behavior, IP addresses, and more.",
+  "p: Reduce user friction by leveraging biometrics and requiring step-up authentication only for sensitive apps and scenarios.",
+  "h3: Provide proactive, ongoing protection",
+  "p: Enable Okta ThreatInsight to block suspicious IP addresses automatically.",
+  "p: Mitigate the risk of session hijacking by automatically re-evaluating your device's security state after establishing your SSO session.",
+  "div: Find the right balance of security, user experience, and value with Adaptive MFA. Discover your ROI ~50% reduction in time spent responding to 2nd factors due to intelligent MFA prompting*",
+  "div: Find the right balance of security, user experience, and value with Adaptive MFA.",
+  "div: Discover your ROI",
+  "div: ~50% reduction in time spent responding to 2nd factors due to intelligent MFA prompting*",
+  "span: ~50%",
+  "div: reduction in time spent responding to 2nd factors due to intelligent MFA prompting*",
+  "h2: Get more out of Adaptive MFA",
+  "h3: MFA deployment guide",
+  "p: Select your MFA solution and plan your MFA rollout with Okta’s deployment guide.",
+  "CTA: Read the guide",
+  "h3: Okta Developer",
+  "p: Deploy Identity security that helps protect your users, apps, APIs, and infrastructure.",
+  "CTA: Use the portal opens in a new tab",
+  "h3: Featured integrations",
+  "p: Discover thousands of pre-built integrations that make it easier and faster to address your top business challenges.",
+  "CTA: Get started opens in a new tab",
+  "h2: Complementary products",
+  "h3: Single Sign-On",
+  "p: A single set of credentials gives your people access to enterprise apps in the cloud, on premises, and on mobile devices.",
+  "CTA: Learn more",
+  "h3: Access Gateway",
+  "p: Secure your on-premises apps without changing source code.",
+  "h3: Device Access",
+  "p: Boost productivity by giving your teams an easier way to securely access every device, app, and resource at first login.",
+  "p: “We have one place where we can validate our security posture. Dev teams now have just one token to worry about. They do authentication and authorization in a consistent way no matter where they’re deployed.”",
+  "p: Trey Ray",
+  "p: Manager, Cybersecurity",
+  "CTA: Read their story",
+  "CTA: ➔",
+  "p: “In the last year, Okta has become one of the single most important pieces of our security stack. From a security perspective, it’s only increasing in importance.”",
+  "p: Eric Richard",
+  "p: SVP of Engineering and CISO",
+  "p: Businesses at Work Report 2026",
+  "p: Agentic AI readiness is identity readiness. Explore the latest identity trends in the era of agentic AI.",
+  "CTA: Get the full report",
+  "h2: Explore more resources",
+  "p: DATASHEET",
+  "h3: Adaptive Multi-Factor Authentication Datasheet",
+  "p: Read the datasheet to learn more about how Adaptive MFA provides a contextual access approach to enforcing security.",
+  "p: IDENTITY 101",
+  "h3: Frictionless phishing-resistance with Okta FastPass",
+  "p: Discover how Okta FastPass is one of the most effective and simple solutions for enhancing protection against phishing attacks.",
+  "h3: Factor types and assurance levels",
+  "p: Get an overview of the security assurance levels associated with different factors and their respective advantages and disadvantages.",
+  "h3: A UNIFIED CONTROL PLANE",
+  "h3: Okta secures AI",
+  "p: Securing AI starts by answering three questions every CTO and CISO is asking: Where are my agents? What can they connect to? And what can they do?",
+  "CTA: Explore solutions",
+  "CTA: Get the blueprint",
+  "h2: FAQs",
+  "h3: Can I customize risk policies in Adaptive MFA?",
+  "p: Yes, Okta Adaptive MFA allows admins to define granular policies based on their organization's risk tolerance. You can set specific rules for different user groups, applications, or network zones, ensuring that sensitive data is protected by stricter authentication requirements than low-risk resources.",
+  "h3: Does Adaptive MFA support biometric factors?",
+  "p: Yes, Okta Adaptive MFA supports a wide range of modern factors, including biometrics via Okta FastPass, Face ID, Touch ID, and other third-party authenticators. These phishing-resistant methods provide a superior level of security compared to traditional SMS or email codes, making it much harder for attackers to bypass MFA.",
+  "h3: How does Adaptive MFA detect \"impossible travel\"?",
+  "p: Okta Adaptive MFA detects \"impossible travel\" by comparing the locations of consecutive login attempts. If a user logs in from New York and then attempts a login from London an hour later, Okta identifies the physical impossibility, flags the attempt as high-risk, and can automatically block access or trigger a high-assurance MFA challenge.",
+  "h3: How does Adaptive MFA reduce helpdesk costs?",
+  "p: Okta Adaptive MFA can be configured to prompt for step-up authentication based on specific risk conditions, thereby reducing login fatigue and accidental lockouts. This leads to a significant decrease in helpdesk tickets related to authentication issues, allowing IT teams to focus on strategic projects rather than routine password and MFA support.",
+  "h3: What is Okta Adaptive MFA?",
+  "p: Okta Adaptive MFA is a solution that uses risk-based analysis to determine when to challenge a user for additional verification. By evaluating variables like device health, geographic location, and network reputation, it identifies high-risk logins in real-time while allowing trusted users to bypass extra steps, balancing security with a seamless experience.",
+  "h2: Let’s get you going",
+  "p: Start a free trial or talk with us — the next step is all yours.",
+  "p: *Savings are estimates based on customer reporting. Savings may vary and are not guaranteed."
+ ],
+ "imgs": [
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--9b4f221c-c99a-47a2-9e8d-27518118aca7/Group-Adaptive-MFA-Hero-Image-2-png.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--558aca3a-1606-4448-9017-dd0879240692/Reprocess-Assets--Download--Checkout--Properties-p---Edit-e---To-Collection--Move-m---Quick-Publish--Adaptive-MFA--ACB-1-jpg.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--558aca3a-1606-4448-9017-dd0879240692/Reprocess-Assets--Download--Checkout--Properties-p---Edit-e---To-Collection--Move-m---Quick-Publish--Adaptive-MFA--ACB-1-jpg.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--26e526f3-258e-48e4-bb85-14eddc25442c/Adaptive-MFA--ACB-2-jpg.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--26e526f3-258e-48e4-bb85-14eddc25442c/Adaptive-MFA--ACB-2-jpg.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--3ce5c77f-d752-4e88-80a4-c5024b6a4af0/Adaptive-MFA--ACB-3-jpg.webp?preferwebp=true&width=1280",
+   "alt": "Image displaying a user holding a phone and using facial recognition to log into their account faster.",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--3ce5c77f-d752-4e88-80a4-c5024b6a4af0/Adaptive-MFA--ACB-3-jpg.webp?preferwebp=true&width=1280",
+   "alt": "Image displaying a user holding a phone and using facial recognition to log into their account faster.",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--c0966274-b637-426d-9774-1163ec67aa07/Adaptive-MFA--ACB-4-jpg.webp?preferwebp=true&width=1280",
+   "alt": "Image of a device content-verified notification from Slack, Zoom, and Okta overlayed on each other. ",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--c0966274-b637-426d-9774-1163ec67aa07/Adaptive-MFA--ACB-4-jpg.webp?preferwebp=true&width=1280",
+   "alt": "Image of a device content-verified notification from Slack, Zoom, and Okta overlayed on each other. ",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--6d6f5319-3803-44bc-9be2-7a7a874ef23d/Book.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--048470d8-9d96-43b4-9679-18c9daa64a7f/Developer-Discussion-svg.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--07cc4c64-33a8-43db-8483-858d790a7ddd/Integrations-svg.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--689978a2-67f6-4cdb-8fe6-9d319b4e015a/Adaptive-MFA-jpg.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 832,
+   "h": 408
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--d65025d9-5efe-4f00-acdc-bc7cc1b1cce1/Single-Sign-on-jpg.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 832,
+   "h": 408
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--754a4ffc-be2f-4551-af7a-58174df62563/Device-Access-jpg.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 832,
+   "h": 408
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--51040bb0-e990-424b-8648-bb3f6ad115ed/wic-fedex-testimonial-jpg.webp?preferwebp=true&width=1280",
+   "alt": "Background Image",
+   "w": 1280,
+   "h": 613
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--266cc645-26ca-4f80-84ab-98c96529e4be/customer-fedex-logo-svg.webp?preferwebp=true&width=200",
+   "alt": "logo",
+   "w": 210,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--9a6851b1-f40f-4e14-b647-936f31e569aa/ModernOfficeCollaborativeWorkspace-png.webp?preferwebp=true&width=1280",
+   "alt": "Background Image",
+   "w": 1280,
+   "h": 613
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--53b57a20-f973-4e3e-9ebb-79d7cc0e963b/HubSpot-Logo-Orange-png.webp?preferwebp=true&width=200",
+   "alt": "logo",
+   "w": 200,
+   "h": 57
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--138e2e8b-1186-4281-8b3e-12fccbf7830e/businesses-at-work-experience-fragment-png.webp?preferwebp=true&width=1280",
+   "alt": "Image of Okta Business at Work report",
+   "w": 1280,
+   "h": 792
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--138e2e8b-1186-4281-8b3e-12fccbf7830e/businesses-at-work-experience-fragment-png.webp?preferwebp=true&width=1280",
+   "alt": "Image of Okta Business at Work report",
+   "w": 1280,
+   "h": 792
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--7233a721-3df1-45a5-9353-2fbdf192982a/osai-generic-png.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--7233a721-3df1-45a5-9353-2fbdf192982a/osai-generic-png.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1200,
+   "h": 1120
+  }
+ ],
+ "links": [
+  "https://www.okta.com/products/adaptive-multi-factor-authentication/",
+  "https://pages.okta.com/2026-12-WBN-Okta-Streamcast-ThreatIntel-LP.html",
+  "tel:+1%20(800)%20588-1656",
+  "https://www.okta.com/search",
+  "https://www.okta.com/en-au/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/pt-br/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/en-ca/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/fr-fr/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/de-de/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/en-in/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/ja-jp/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/ko-kr/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/es-mx/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/en-nl/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/en-sg/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/es-es/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/en-se/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/en-gb/products/adaptive-multi-factor-authentication/",
+  "https://login.okta.com/",
+  "https://www.okta.com/",
+  "https://www.okta.com/free-trial/",
+  "https://okta.com/contact-sales/",
+  "https://www.okta.com/pricing/",
+  "https://www.okta.com/blog/product-innovations/",
+  "https://www.okta.com/services/training/",
+  "https://www.okta.com/products/govern-ai-agent-identity/",
+  "https://auth0.com/ai-identity/b2b",
+  "https://auth0.com/ai-identity/commerce",
+  "https://www.okta.com/solutions/cross-app-access/",
+  "https://www.okta.com/products/single-sign-on-workforce-identity/",
+  "https://www.okta.com/products/device-access/",
+  "https://www.okta.com/products/api-access-management/",
+  "https://www.okta.com/products/secure-partner-access/",
+  "https://www.okta.com/products/access-gateway/",
+  "https://www.okta.com/products/universal-directory/",
+  "https://www.okta.com/products/privileged-access/",
+  "https://www.okta.com/products/identity-security-posture-management/",
+  "https://www.okta.com/products/identity-threat-protection/",
+  "https://www.auth0.com/",
+  "https://www.okta.com/products/okta-customer-identity/",
+  "https://www.okta.com/products/lifecycle-management/",
+  "https://www.okta.com/products/identity-governance/",
+  "https://www.okta.com/solutions/okta-integration-network/",
+  "https://www.okta.com/integrations/secure-identity/",
+  "https://www.okta.com/products/workforce-identity/",
+  "https://www.okta.com/products/customer-identity/",
+  "https://www.okta.com/solutions/",
+  "https://auth0.com/",
+  "https://www.okta.com/solutions/secure-ai/",
+  "https://www.okta.com/solutions/protect-non-human-identities/",
+  "https://www.okta.com/industries/public-sector/",
+  "https://www.okta.com/industries/financial-services",
+  "https://www.okta.com/industries/healthcare/",
+  "https://www.okta.com/industries/manufacturing/",
+  "https://www.okta.com/industries/retail/",
+  "https://www.okta.com/industries/travel-hospitality/",
+  "https://www.okta.com/industries/technology/",
+  "https://www.okta.com/industries/nonprofits/",
+  "https://www.okta.com/industries/energy/",
+  "https://www.okta.com/solutions/small-business/",
+  "https://www.okta.com/customers/box/",
+  "https://www.okta.com/webinars/hub/",
+  "https://www.okta.com/blog/",
+  "https://www.okta.com/newsroom/",
+  "https://www.okta.com/customers/",
+  "https://www.okta.com/identity-101/",
+  "https://www.okta.com/events/",
+  "https://www.okta.com/resources/discovery/",
+  "https://www.okta.com/services/support-center-overview/",
+  "https://support.okta.com/help/s/knowledge?language=en_US",
+  "https://support.okta.com/help/s/product-hub",
+  "https://support.okta.com/help/s/?language=en_US",
+  "https://www.okta.com/services/success-and-support/",
+  "https://www.okta.com/services/professional-services/",
+  "https://www.okta.com/services/certification/",
+  "https://www.okta.com/partners/",
+  "https://www.okta.com/services/customer-first/",
+  "https://support.okta.com/help/s/questions?language=en_US",
+  "https://support.okta.com/help/s/group/CollaborationGroup/Recent?language=en_US",
+  "https://support.okta.com/help/s/blogs?language=en_US",
+  "https://support.okta.com/help/s/okta-ideas-overview?language=en_US",
+  "https://support.okta.com/help/s/community?language=en_US",
+  "https://developer.okta.com/",
+  "https://www.okta.com/products/release-overview/",
+  "https://help.okta.com/en-us/content/index.htm",
+  "https://devforum.okta.com/",
+  "https://status.okta.com/",
+  "https://auth0.com/marketplace",
+  "https://developer.auth0.com/resources",
+  "https://community.auth0.com/",
+  "https://support.auth0.com/",
+  "https://status.auth0.com/",
+  "https://partnercommunity.okta.com/partner/registration",
+  "http://partner.okta.com/",
+  "https://www.okta.com/partners/meet-our-partners/",
+  "https://www.okta.com/blueprint-alliance/",
+  "https://www.okta.com/contact-sales/",
+  "https://www.okta.com/company/",
+  "https://www.okta.com/company/leadership/",
+  "https://investor.okta.com/",
+  "https://www.okta.com/company/okta-ventures/",
+  "https://www.okta.com/company/careers/",
+  "https://www.okta.com/company/talent-connection-community/",
+  "https://www.okta.com/company/responsibility/",
+  "https://www.okta.com/company/okta-for-good/",
+  "https://trust.okta.com/",
+  "https://www.okta.com/accessibility/",
+  "https://www.okta.com/secure-identity-commitment/",
+  "https://www.okta.com/start-a-free-trial/",
+  "https://www.okta.com/roi-calculator",
+  "https://www.okta.com/resources/whitepapers/multi-factor-authentication-deployment-guide/",
+  "https://www.okta.com/integrations/",
+  "https://www.okta.com/customers/fedex/",
+  "https://www.okta.com/customers/hubspot/",
+  "https://www.okta.com/resources/whitepapers/businesses-at-work/",
+  "https://www.okta.com/resources/datasheets/okta-adaptive-multi-factor-authentication-product-datasheet/",
+  "https://share.vidyard.com/watch/GGegT1y7RjSMNaFyosNxT2?vyetoken=$token_placeholder&autoplay=1",
+  "https://www.okta.com/resources/datasheets/factor-assurance/",
+  "https://www.okta.com/solutions/secure-ai/agentic-enterprise-blueprint/",
+  "tel:+18004251267",
+  "https://www.youtube.com/OktaInc",
+  "https://x.com/okta",
+  "https://www.linkedin.com/company/okta-inc-/",
+  "https://support.okta.com/help/",
+  "https://www.okta.com/contact/",
+  "https://www.okta.com/agreements/",
+  "https://www.okta.com/privacy-policy/",
+  "https://www.okta.com/terms-of-service/",
+  "https://www.okta.com/html-sitemap/",
+  "https://www.okta.com/your-privacy-choices/",
+  "javascript:void(0)",
+  "https://www.okta.com/legal/privacy-policy/",
+  "https://www.onetrust.com/solutions/consent-and-preferences/"
+ ],
+ "height": 10041,
+ "url": "https://www.okta.com/products/adaptive-multi-factor-authentication/",
+ "status": 200
+}
