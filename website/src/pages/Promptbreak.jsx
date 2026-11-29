@@ -30,7 +30,7 @@ function ThemeSwitch() {
   };
   return (
     <button type="button" className="pb-theme" onClick={flip} aria-pressed={!dark} aria-label={dark ? 'Switch to the light theme' : 'Switch to the dark theme'}>
-      <span aria-hidden="true">{dark ? '☀' : '☾'}</span>{dark ? 'Light' : 'Dark'}
+      <span aria-hidden="true">{dark ? '☀' : '☾'}</span><span className="pb-theme-l">{dark ? 'Light' : 'Dark'}</span>
     </button>
   );
 }

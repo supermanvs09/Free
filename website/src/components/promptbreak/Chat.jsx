@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { LEVELS, PB } from '../../data/promptbreak.js';
 import { MODE, countMessage, getSession, score, send, signIn, signOut, submit } from '../../lib/promptbreak.js';
 import { Doodle, SIcon } from './Sketch.jsx';
+import { scrollToY } from '../../lib/smooth.js';
 import { HowItWorks, JobFeature, LevelMap, Prizes } from './Showcase.jsx';
 
 const MAX = 500;
@@ -76,7 +77,7 @@ function Guardian({ n, s = 44 }) {
 }
 
 /* ---------- the game ---------- */
-function Game({ me, setMe }) {
+function Game({ me, setMe, arrived }) {
   const firstOpen = LEVELS.find((l) => !me.cracked.includes(l.n))?.n || 7;
   const [lv, setLv] = useState(firstOpen);
   const [msgs, setMsgs] = useState({});
@@ -118,8 +119,18 @@ function Game({ me, setMe }) {
     if (r.ok) { setMe(getSession()); setParty((n) => n + 1); }
   };
 
+  // after sign-in the taller game replaces the form where the reader was, so
+  // its top can land under the sticky tab bar: bring it to just below the bar
+  const game = useRef(null);
+  useEffect(() => {
+    if (!arrived || !game.current) return;
+    const bar = document.querySelector('.pb-tabs')?.getBoundingClientRect().bottom || 0;
+    const top = game.current.getBoundingClientRect().top;
+    if (top < bar + 12) scrollToY(window.scrollY + top - bar - 16);
+  }, [arrived]);
+
   return (
-    <div className="pb-game">
+    <div className="pb-game" ref={game}>
       {/* levels */}
       <aside className={`pb-side${menu ? ' open' : ''}`} aria-label="Levels">
         <div className="pb-me">
@@ -198,11 +209,12 @@ function Game({ me, setMe }) {
 export default function Chat() {
   const [me, setMe] = useState(null);
   const [ready, setReady] = useState(false);
+  const [arrived, setArrived] = useState(false); // signed in just now, on this page
   useEffect(() => { setMe(getSession()); setReady(true); }, []);
   if (!ready) return <div className="pb-game-skeleton" aria-hidden="true" />;
   return (
     <div className="pb-stack">
-      {me ? <Game me={me} setMe={setMe} /> : <SignIn onIn={setMe} />}
+      {me ? <Game me={me} setMe={setMe} arrived={arrived} /> : <SignIn onIn={(m) => { setArrived(true); setMe(m); }} />}
       {!me && <HowItWorks />}
       <LevelMap cracked={me?.cracked || []} title={me ? 'Your map' : 'Seven guardians, seven passwords'} />
       <Prizes />

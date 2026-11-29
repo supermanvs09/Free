@@ -354,3 +354,6 @@ header.pb-hdr :focus-visible { outline-color: var(--green-d); }
 .pbt-dark header.pb-hdr nav[aria-label='Primary'] :is(a, button) { font-size: 15px; }
 .pbt-dark .pb-mini-go { font-size: 13px; }
 @media (max-width: 640px) { .pbt-dark .pb-chat-who h3 { font-size: 15px; line-height: 1.2; letter-spacing: -0.03em; } .pbt-dark .pb-chat-who { min-width: 0; flex: 1; } }
+.pbt-dark .pb-lv.on .pb-lv-n { background: #e3f6ec; }
+/* phones: the tab bar keeps Play, Leaderboard and the theme switch on one line */
+@media (max-width: 480px) { .pb-tab { padding-inline: 14px; font-size: 20px; } .pb-theme { padding: 8px 10px; } .pb-theme-l { display: none; } }

@@ -72,3 +72,18 @@ test('promptbreak opens black and green; the switch brings back cream and green,
   await page.getByRole('button', { name: 'Switch to the dark theme' }).click();
   await expect(html).toHaveClass(/pbt-dark/);
 });
+
+test('after sign-in the level title sits below the sticky tab bar, never under it', async ({ page }) => {
+  await page.goto('/promptbreak');
+  await hydrated(page);
+  await page.getByLabel('Hacker name').fill('test_hacker');
+  await page.getByLabel('Email').fill('player@example.com');
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: /Enter the arena/ }).click();
+  const title = page.getByRole('heading', { name: 'Level 1 · The Intern' });
+  await expect(title).toBeVisible();
+  await expect.poll(async () => {
+    const [t, bar] = await Promise.all([title.boundingBox(), page.locator('.pb-tabs').boundingBox()]);
+    return t.y >= bar.y + bar.height;
+  }, { timeout: 4000 }).toBe(true);
+});
