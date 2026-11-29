@@ -6,19 +6,22 @@ import { createPortal } from 'react-dom';
    Escape or the close button returns focus to the button that opened it.
    Any button can open it, at any chapter: openFilm(seconds). */
 
-export const FILM = { src: '/video/deep-algorithms-film.mp4', captions: '/video/deep-algorithms-film.vtt', poster: '/video/film-poster.webp', length: '1:20' };
+export const FILM = { src: '/video/deep-algorithms-film.mp4', captions: '/video/deep-algorithms-film.vtt', poster: '/video/film-poster.webp', length: '2:06' };
 
-/* One story, not a tour of products: the new workforce, how attackers get
-   in, the questions we ask, one view across systems, where risk travels,
-   and what the platform does about it. Ends on the logo, in white. */
+/* One story, cut the way enterprise security films are: graded live action
+   with thin line graphics over it, then the platform as one glowing frame.
+   The machine-identity stat, how attackers get in, can versus should, one
+   identity graph, three products, a sign-in and a payment, an agent's calls,
+   detection, and the logo on black. Source: tools/film/. */
 export const CHAPTERS = [
   [0, '0:00', 'The new workforce'],
-  [7, '0:07', 'Attackers log in'],
-  [14, '0:14', 'Better questions'],
-  [26, '0:26', 'Every system, one view'],
-  [33, '0:33', 'Where risk travels'],
-  [49, '0:49', 'Detect, decide, prove'],
-  [64, '1:04', 'Secure every identity'],
+  [8, '0:08', 'Attackers log in'],
+  [31, '0:31', 'Can it, or should it?'],
+  [46, '0:46', 'One identity graph'],
+  [66, '1:06', 'Every identity, scored'],
+  [86, '1:26', 'AI agents, checked first'],
+  [95, '1:35', 'Threat detection'],
+  [108, '1:48', 'Better proof'],
 ];
 
 export function openFilm(at = 0) {
