@@ -1,0 +1,62 @@
+[
+ [
+  "hook",
+  "Your business now runs on identities you can't see."
+ ],
+ [
+  "ratio",
+  "For every person, there are dozens of machine identities: service accounts, cloud roles and API keys."
+ ],
+ [
+  "agents",
+  "And now, A I agents. They read your data, call your systems and act with real credentials."
+ ],
+ [
+  "attack",
+  "Attackers use A I too. A perfect phishing mail. A stolen session. A leaked key, tried at machine speed."
+ ],
+ [
+  "valid",
+  "Most breaches now begin with a login that looks completely valid."
+ ],
+ [
+  "pains",
+  "Admins nobody reviews. Keys nobody owns. Agents nobody approved. And MFA gaps an attacker finds in minutes."
+ ],
+ [
+  "solution",
+  "The answer?"
+ ],
+ [
+  "name",
+  "Continuous A I Security Posture Management, from Deep Algorithms."
+ ],
+ [
+  "command",
+  "One command view of every human, machine and A I agent identity, scored continuously, not once a quarter."
+ ],
+ [
+  "graph",
+  "The identity graph connects each identity to every account, key and agent it controls, so you see the path an attacker would take, before they take it."
+ ],
+ [
+  "zenstra",
+  "With Zenstra A I, every agent gets an owner and a scope, and every action is checked against its task before it runs."
+ ],
+ [
+  "act",
+  "When risk rises, adap I D acts in seconds: step up, hold the session, or revoke access everywhere, and the case opens itself."
+ ],
+ [
+  "comply",
+  "I C M S keeps the evidence your auditors ask for, for the D P D P Act, R B I and SOC 2, ready on demand."
+ ],
+ [
+  "results",
+  "Fewer standing privileges. No orphaned keys. No agent without an owner."
+ ],
+ [
+  "tagline",
+  "Secure every identity. Verify every intent. Deep Algorithms."
+ ]
+]
