@@ -17,3 +17,7 @@ are Pexels videos, free to use under the Pexels License
 
 Brand marks of third-party systems (Okta, Microsoft, AWS, GitHub and others)
 appear only to name systems the platform connects to.
+
+## ai-spm-overview.mp4 (1:48)
+
+An original illustrated explainer made for Deep Algorithms (source: tools/explainer/). Narration generated with Kokoro TTS (kokoro-onnx, Apache-2.0; voice af_heart). Score: "Curiosity", Mixkit (https://mixkit.co/free-stock-music/, track 480), Mixkit Stock Music Free License.

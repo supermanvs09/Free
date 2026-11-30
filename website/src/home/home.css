@@ -641,3 +641,7 @@ html.intro-on header { visibility: hidden; }
 :root[data-theme='light'] .hh-k { color: #1f4fe0; }
 :root[data-theme='light'] .hh .dx-btn.solid { background: #111318; border-color: #111318; color: #fff; }
 :root[data-theme='light'] .hh .dx-btn.ghost { color: #111318; border-color: rgb(17 19 24 / .3); background: transparent; }
+/* the AI-SPM band offers its 1:48 overview, the way enterprise pages put a video next to what it explains */
+.ai-watch { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; height: 48px; padding: 0 22px; border-radius: 999px; border: 1.5px solid rgb(255 255 255 / .55); background: transparent; color: #fff; font: 500 16px/1 inherit; cursor: pointer; transition: background .2s, color .2s; }
+.ai-watch:hover { background: #fff; color: #0f2f8f; }
+.ai-watch:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }

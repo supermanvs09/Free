@@ -6,7 +6,7 @@ import { CERTS, CUSTOMERS } from '../data/site.js';
 import { POSTS, formatDate } from '../data/posts.js';
 import CertSeal from '../components/CertSeal.jsx';
 import { PRODUCT_MENU } from '../data/nav.js';
-import FilmModal, { FILM, openFilm } from '../components/home/FilmModal.jsx';
+import FilmModal, { FILM, OVERVIEW, openFilm } from '../components/home/FilmModal.jsx';
 import { IconStack } from '../lib/nullmotion.jsx';
 import AgenticSecurity from '../components/AgenticSecurity.jsx';
 import { Feature, IdentityGraph, NhiInventory, PostureGlance, SignalsPipeline, Wide } from '../components/showcase.jsx';
@@ -91,6 +91,7 @@ export default function Home() {
           <div className="ai-title">
             <h2 id="aispm-h" className="ai-big">Continuous AI Security Posture Management</h2>
             <p className="ai-sub">Secure every identity, verify every intent.</p>
+            <button type="button" className="ai-watch" onClick={() => openFilm(0, OVERVIEW)}><Play />Watch the overview ({OVERVIEW.length})</button>
           </div>
         </div>
       </section>

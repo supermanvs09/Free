@@ -21,8 +21,11 @@ export const CHAPTERS = [
   [64, '1:04', 'Secure every identity'],
 ];
 
-export function openFilm(at = 0) {
-  window.dispatchEvent(new CustomEvent('da:open-film', { detail: { at } }));
+/* The AI-SPM overview: the product explained in 1:48, illustrated (tools/explainer). */
+export const OVERVIEW = { src: '/video/ai-spm-overview.mp4', captions: '/video/ai-spm-overview.vtt', poster: '/video/ai-spm-overview-poster.webp', length: '1:48', label: 'AI-SPM overview' };
+
+export function openFilm(at = 0, film = FILM) {
+  window.dispatchEvent(new CustomEvent('da:open-film', { detail: { at, film } }));
 }
 
 export default function FilmModal() {
@@ -31,11 +34,13 @@ export default function FilmModal() {
   const close = useRef(null);
   const opener = useRef(null);
   const start = useRef(0);
+  const [film, setFilm] = useState(FILM);
 
   useEffect(() => {
     const on = (e) => {
       opener.current = document.activeElement;
       start.current = e.detail?.at || 0;
+      setFilm(e.detail?.film || FILM);
       setOpen(true);
     };
     window.addEventListener('da:open-film', on);
@@ -75,13 +80,13 @@ export default function FilmModal() {
   if (!open) return null;
   // portalled to <body> so no page stacking context (header, sheets) can sit above it
   return createPortal(
-    <div className="fm" role="dialog" aria-modal="true" aria-label="Deep Algorithms brand film" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
+    <div className="fm" role="dialog" aria-modal="true" aria-label={film === FILM ? 'Deep Algorithms brand film' : `Deep Algorithms ${film.label}`} onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
       <div className="fm-box">
         <button ref={close} type="button" className="fm-x" onClick={() => setOpen(false)} aria-label="Close the film">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         </button>
-        <video ref={video} className="fm-v" src={FILM.src} poster={FILM.poster} controls playsInline preload="metadata">
-          <track kind="captions" src={FILM.captions} srcLang="en" label="English" />
+        <video key={film.src} ref={video} className="fm-v" src={film.src} poster={film.poster} controls playsInline preload="metadata">
+          <track kind="captions" src={film.captions} srcLang="en" label="English" default={film !== FILM} />
         </video>
       </div>
     </div>,

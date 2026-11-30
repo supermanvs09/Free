@@ -153,3 +153,15 @@ test('home ends with the latest research, and the platform is one scroll away', 
   await expect(page.locator('#res-h')).toHaveCount(1);
   await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Blogs' })).toHaveAttribute('href', '/blogs');
 });
+
+test('home: the AI-SPM band plays its overview in the film dialog, with captions', async ({ page }) => {
+  await page.goto('/');
+  await hydrated(page);
+  await page.getByRole('button', { name: /Watch the overview \(1:48\)/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Deep Algorithms AI-SPM overview' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('video')).toHaveAttribute('src', '/video/ai-spm-overview.mp4');
+  await expect(dialog.locator('track')).toHaveAttribute('src', '/video/ai-spm-overview.vtt');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+});
