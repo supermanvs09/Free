@@ -114,16 +114,15 @@ test('there is no line above the menu; the theme switch and language sit in the 
   await expect(bar.getByRole('button', { name: /Region and language: India \(EN\)/ })).toBeVisible();
 });
 
-test('product pages carry no hero picture except NHI security, and no cost-of-the-problem card', async ({ page, isMobile }) => {
+test('every product page opens on a photograph with its product card over it, and no cost-of-the-problem card', async ({ page, isMobile }) => {
   test.skip(isMobile, 'one viewport is enough');
-  for (const path of ['/adapid-ai', '/agentic-ai/agentic-identity', '/dpdpa-compliance', '/ad-security', '/adapid-ai/fraud-prevention']) {
+  for (const path of ['/adapid-ai', '/agentic-ai/agentic-identity', '/dpdpa-compliance', '/ad-security', '/adapid-ai/fraud-prevention', '/adapid-ai/nhi-security']) {
     await page.goto(path);
-    await expect(page.locator('section.hero-under .vzw, section.hero-under [role="img"]')).toHaveCount(0);
+    await expect(page.locator('.e-hero .e-hero-ph img'), path).toHaveCount(1);
+    await expect(page.locator('.e-hero .e-float'), path).toHaveCount(1);
     await expect(page.getByText('The cost of a login nobody questioned')).toHaveCount(0);
     await expect(page.getByText('Why it matters now')).toHaveCount(0);
   }
-  await page.goto('/adapid-ai/nhi-security');
-  await expect(page.locator('section.hero-under').first()).toBeVisible();
 });
 
 test('a picture that leaves and comes straight back still plays its steps', async ({ page, isMobile }) => {

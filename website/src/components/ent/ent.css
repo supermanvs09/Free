@@ -14,9 +14,9 @@
 }
 .ent .e-wrap { width: min(1280px, 100% - 48px); margin-inline: auto; }
 @media (max-width: 640px) { .ent .e-wrap { width: calc(100% - 32px); } }
-.ent :is(h1, h2, h3) { color: var(--e-ink); margin: 0; }
-.ent p { margin: 0; }
-.ent a { color: inherit; }
+:where(.ent) :where(h1, h2, h3) { color: var(--e-ink); margin: 0; }
+:where(.ent) :where(p) { margin: 0; }
+:where(.ent) :where(a) { color: inherit; }
 
 /* type: large, light, tight; body in one comfortable size */
 .e-h1 { font-size: clamp(40px, 4.6vw, 66px); line-height: 1.04; font-weight: 300; letter-spacing: -0.035em; text-wrap: balance; }

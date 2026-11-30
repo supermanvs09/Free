@@ -1,4 +1,5 @@
-import { AdminSprawl, Benefits } from '../../components/showcase.jsx';
+import { Page, Hero as EHero, Stats as EStats, Benefits as EBenefits, Faq as EFaq, Related } from '../../components/ent/Ent.jsx';
+import { AdminSprawl } from '../../components/showcase.jsx';
 import { FixClick } from '../../lib/nullmotion.jsx';
 import { ItdrFlow } from '../../components/viz/refs.jsx';
 import { Seo } from '../../lib/head.jsx';
@@ -7,7 +8,7 @@ import { Icon, Reveal, SectionHead, Check3 } from '../../components/ui.jsx';
 import { CtaBand, ResearchRow } from '../../components/blocks.jsx';
 import { AdDetections } from '../../components/dashboards.jsx';
 import { Zoom } from '../../components/Dash.jsx';
-import { Hero, PhotoFeature, Faq, LINKS, ACC } from '../../components/ProductKit.jsx';
+import { PhotoFeature, LINKS, ACC } from '../../components/ProductKit.jsx';
 import { AdWorkbench } from '../../components/viz/workbench.jsx';
 import { Gl } from '../../components/viz/kit.jsx';
 
@@ -35,12 +36,18 @@ const FAQ = [
 
 export default function AdSecurity() {
   return (
-    <>
+    <Page>
       <Seo title={p.seoTitle} description={p.description} path={p.path} crumbs={[{ name: 'adapID AI', path: '/adapid-ai' }, { name: 'Active Directory Security', path: p.path }]} />
-      <Hero glance={[['Protects', 'Active Directory: users, groups, service accounts and trusts'], ['Stops', 'Paths to Domain Admins, Kerberoasting and DCSync'], ['Deploys', 'Read-only to map; scoped rights only for the responses you enable'], ['Shows', 'The one change that closes the most paths']]} layout="stack" acc="adap" crumbs={[{ name: 'adapID AI', path: '/adapid-ai' }, { name: 'Active Directory Security' }]} eyebrow="adapID AI · Active Directory Security"
-        title={<>Cut every route to Domain Admins. Stop anyone already on one.</>}
-        lead="adapID maps every path to Tier 0, names the one change that closes the most, and contains live attacks while they run.">
-      </Hero>
+      <EHero
+        crumbs={[{ name: 'Products', to: '/' }, { name: 'adapID AI', to: '/adapid-ai' }, { name: 'Active Directory Security' }]}
+        title="Cut every route to Domain Admins. Stop anyone already on one."
+        lead="adapID maps every path to Tier 0, names the one change that closes the most, and contains live attacks while they run."
+        primary={{ label: 'Book an assessment', to: '/request-demo' }}
+        secondary={{ label: 'How it works', to: '#how-h' }}
+        photo="/img/roles/soc.webp" pos="50% 30%" alt="A security analyst at his monitors in the operations room"
+        float={<FloatCard />}
+      />
+      <EStats title="One compromised account is usually a few hops from the whole domain." items={[p.stats[0], p.stats[1]]} />
 
       {/* how it sits: between your identities and Tier 0 */}
       <section className="sec" aria-labelledby="how-h">
@@ -103,14 +110,29 @@ export default function AdSecurity() {
           <Reveal up className="mx-auto mt-12 max-w-[920px]"><AdWorkbench /></Reveal>
         </div>
       </section>
-      <Benefits title="Fewer paths, faster fixes" lead="Built for the teams who own Active Directory day to day." items={[
-          ['watch', 'Identity-focused analysis', 'Every user, group, computer and service account linked to the paths they open, not just a list of settings.'],
-          ['route', 'Fixes ranked by impact', 'The one change that closes the most paths first, checked for business impact before you touch anything.'],
-          ['hub', 'Faster security outcomes', 'Posture and live detection on one map, so each alert shows the path it was on and each fix is measured.'],
+      <EBenefits id="ben-h" title="Fewer paths, faster fixes" lead="Built for the teams who own Active Directory day to day." items={[
+          ['eye', 'Identity-focused analysis', 'Every user, group, computer and service account linked to the paths they open, not just a list of settings.'],
+          ['act', 'Fixes ranked by impact', 'The one change that closes the most paths first, checked for business impact before you touch anything.'],
+          ['join', 'Faster security outcomes', 'Posture and live detection on one map, so each alert shows the path it was on and each fix is measured.'],
         ]} />
-      <Faq items={FAQ} />
+      <EFaq items={FAQ} />
       <ResearchRow slugs={p.research} />
-      <CtaBand related={[LINKS.cirm, LINKS.nhi, LINKS.icms]} accent="adap" title={p.cta.title} body={p.cta.body} primary={{ label: 'Book an assessment', to: '/request-demo' }} />
+      <Related title="Other Deep Algorithms products" items={[LINKS.cirm, LINKS.nhi, LINKS.icms]} />
+      <CtaBand title={p.cta.title} body={p.cta.body} primary={{ label: 'Book an assessment', to: '/request-demo' }} />
+    </Page>
+  );
+}
+
+/* The card over the hero photograph. Sample data. */
+function FloatCard() {
+  return (
+    <>
+      <div className="e-float-h"><b>adapID · attack path</b><span className="e-pill crit">6 hops to Tier 0</span></div>
+      {[['helpdesk-t2', 'Member of IT-Support'], ['IT-Support', 'Can reset passwords'], ['svc-backup-adm', 'Kerberoastable'], ['Domain Admins', 'Reached']].map(([a, b], i) => (
+        <div key={a} className="e-float-row"><span style={{ fontWeight: i === 3 ? 600 : 400 }}>{a}</span><span className="e-small">{b}</span></div>
+      ))}
+      <p className="e-small" style={{ marginTop: 10 }}>One fix closes 14 paths: remove IT-Support's reset right on Tier 0</p>
     </>
   );
 }
+

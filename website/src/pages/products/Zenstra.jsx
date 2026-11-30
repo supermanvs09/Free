@@ -1,4 +1,5 @@
-import { Benefits } from '../../components/showcase.jsx';
+import { Page, Hero as EHero, Stats as EStats, Benefits as EBenefits, Faq as EFaq, Related } from '../../components/ent/Ent.jsx';
+
 import AgenticSecurity from '../../components/AgenticSecurity.jsx';
 import { HubSpokes } from '../../lib/nullmotion.jsx';
 import { AgentConsole, AgentAccess } from '../../components/viz/refs.jsx';
@@ -6,7 +7,7 @@ import { Seo } from '../../lib/head.jsx';
 import { PRODUCTS } from '../../data/products.js';
 import { Button, Icon, Reveal, SectionHead } from '../../components/ui.jsx';
 import { CtaBand, ResearchRow } from '../../components/blocks.jsx';
-import { Hero, Integrations, Faq, Compare, Explorer, Explore, LINKS } from '../../components/ProductKit.jsx';
+import { Integrations, Compare, Explorer, Explore, LINKS } from '../../components/ProductKit.jsx';
 import { ZenGateway, ZenInventory, ZenGrant, ZenMcp, ZenDetect, ZenRecord } from '../../components/viz/zenstra.jsx';
 import { Logo, logoTitle } from '../../components/viz/kit.jsx';
 
@@ -81,14 +82,17 @@ const SNAPSHOT = [['Identity', 'S-stream context-based identity, recomputed for 
 
 export default function Zenstra() {
   return (
-    <>
+    <Page>
       <Seo title={p.seoTitle} description={p.description} path={p.path} crumbs={[{ name: 'Zenstra AI', path: p.path }]} />
-      <Hero layout="stack" glance={[['Protects', 'AI agents you build and the ones you buy'], ['Stops', 'Any action outside an agent’s task, before it runs'], ['Deploys', 'A gateway inside your VPC'], ['Shows', 'A tamper-evident record of every decision']]} acc="zen" crumbs={[{ name: 'Zenstra AI' }]} eyebrow="Zenstra AI · Security for AI agents"
-        title={<>Let AI agents act. Check every action first.</>}
-        lead="Find every AI agent, give it an owner and a scope, and check every tool call before it runs."
-        ctas={<><Explore label="See it check an agent" /><Button href="https://www.zenstra.ai" target="_blank" rel="noopener" variant="ghost" size="lg">Visit zenstra.ai<Icon name="ArrowUpRight" size={16} /></Button></>}
-        note="One platform for copilots, cloud agents, workflow automations, coding agents and MCP servers.">
-      </Hero>
+      <EHero
+        crumbs={[{ name: 'Products', to: '/' }, { name: 'Zenstra AI' }]}
+        title="Let AI agents act. Check every action first."
+        lead="Find every AI agent, give it an owner and a scope, and check every tool call against its task before it runs."
+        secondary={{ label: 'See it check an agent', to: '#where-h' }}
+        photo="/img/photos/developer-night.webp" pos="50% 45%" alt="A developer building an AI agent late at night"
+        float={<FloatCard />}
+      />
+      <EStats title="AI agents now act with real credentials, and most have no owner and no limit." items={[p.stats[0], p.stats[1]]} />
 
       {/* controlled access: every agent tied to a person, every grant scoped */}
       <section className="sec" aria-labelledby="where-h">
@@ -190,14 +194,30 @@ export default function Zenstra() {
           </Reveal>
         </div>
       </section>
-      <Benefits title="Let AI agents act, safely" lead="What changes when every agent has an owner, a scope and a record." items={[
-          ['watch', 'Every agent, accounted for', 'Built, bought and shadow agents in one inventory, each tied to the person it acts for.'],
-          ['route', 'Checked before it runs', 'Every tool call compared with the agent’s task and your policy, and held or blocked before it executes.'],
-          ['hub', 'Evidence on demand', 'A tamper-evident record of every decision, ready for SOC 2, ISO/IEC 42001 and DPDPA reviews.'],
+      <EBenefits id="ben-h" title="Let AI agents act, safely" lead="What changes when every agent has an owner, a scope and a record." items={[
+          ['eye', 'Every agent, accounted for', 'Built, bought and shadow agents in one inventory, each tied to the person it acts for.'],
+          ['act', 'Checked before it runs', 'Every tool call compared with the agent’s task and your policy, and held or blocked before it executes.'],
+          ['join', 'Evidence on demand', 'A tamper-evident record of every decision, ready for SOC 2, ISO/IEC 42001 and DPDPA reviews.'],
         ]} />
-      <Faq items={FAQ} />
+      <EFaq items={FAQ} />
       <ResearchRow slugs={p.research} title="Blogs on AI agent security" />
-      <CtaBand related={[LINKS.cirm, LINKS.nhi, LINKS.icms]} accent="zen" title={p.cta.title} body={p.cta.body} />
+      <Related title="Other Deep Algorithms products" items={[LINKS.cirm, LINKS.nhi, LINKS.icms]} />
+      <CtaBand title={p.cta.title} body={p.cta.body} />
+    </Page>
+  );
+}
+
+/* The card over the hero photograph. Sample data. */
+function FloatCard() {
+  return (
+    <>
+      <div className="e-float-h"><b>Zenstra · tool call</b><span className="e-pill warn">Held for a person</span></div>
+      <p style={{ margin: '10px 0 2px', fontFamily: 'var(--font-mono, monospace)', fontSize: 14 }}>payments.transfer(₹18,40,000)</p>
+      <p className="e-small" style={{ marginBottom: 8 }}>by payments-agent · owner: S. Gupta</p>
+      {[['Declared task', 'Reconcile invoices'], ['Within scope', 'No: above its limit'], ['Decision', '12 ms, recorded']].map(([t, v]) => (
+        <div key={t} className="e-float-row"><span>{t}</span><span style={{ fontWeight: 500 }}>{v}</span></div>
+      ))}
     </>
   );
 }
+

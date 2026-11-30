@@ -36,11 +36,11 @@ test('zenstra: one comparison (Why it is different), and the stack names are rea
   expect(fg).toBe('rgb(15, 23, 42)');
 });
 
-test('a hero takes the reader into the page instead of repeating Book a demo', async ({ page }) => {
+test('a product hero offers the demo and a second action that takes the reader into the page', async ({ page }) => {
   await page.goto('/adapid-ai/nhi-security');
   await hydrated(page);
-  await expect(page.locator('main section').first().getByRole('link', { name: 'Book a demo' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'See how it works' }).click();
+  await expect(page.locator('.e-hero').getByRole('link', { name: 'Book a demo' })).toHaveCount(1);
+  await page.locator('.e-hero').getByRole('link', { name: 'See granted versus used' }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
 });
 
@@ -107,15 +107,10 @@ test('home: the AI-SPM section leads with its name, then the promise', async ({ 
   for (const id of ['sp-ov', 'sp-graph', 'sp-nhi', 'sp-sig']) await expect(page.locator(`#${id}`)).toHaveCount(1);
 });
 
-test('every hero rolls the customer logos, with a pause control', async ({ page }) => {
-  for (const path of ['/adapid-ai/nhi-security']) {
-    await page.goto(path);
-    const roll = page.locator('.marquee').first();
-    await expect(roll).toBeAttached();
-    expect(await roll.locator('img[alt]:not([alt=""])').count()).toBeGreaterThanOrEqual(17);
-    await page.getByRole('button', { name: 'Pause customer logos' }).first().click();
-    await expect(page.getByRole('button', { name: 'Play customer logos' }).first()).toBeVisible();
-  }
+test('the home page shows the customers who rely on us, right under the hero', async ({ page }) => {
+  await page.goto('/');
+  const logos = page.locator('.dx-proof .dx-logos img[alt]:not([alt=""])');
+  expect(await logos.count()).toBeGreaterThanOrEqual(10);
 });
 
 test('product pictures keep their smallest text readable, phone or desktop', async ({ page }) => {

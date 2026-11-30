@@ -1,4 +1,5 @@
-import { Benefits, Feature, NhiScale } from '../../components/showcase.jsx';
+import { Page, Hero as EHero, Stats as EStats, Benefits as EBenefits, Faq as EFaq, Related } from '../../components/ent/Ent.jsx';
+import { Feature, NhiScale } from '../../components/showcase.jsx';
 import { useGridPop } from '../../lib/nullmotion.jsx';
 import { KeyLineage } from '../../components/viz/refs.jsx';
 import { useRef } from 'react';
@@ -9,7 +10,7 @@ import { Icon, Reveal, SectionHead, cx } from '../../components/ui.jsx';
 import { CtaBand, ResearchRow } from '../../components/blocks.jsx';
 import { NhiFixTable } from '../../components/dashboards.jsx';
 import { Zoom } from '../../components/Dash.jsx';
-import { Hero, PhotoFeature, Integrations, Faq, LINKS, ACC } from '../../components/ProductKit.jsx';
+import { PhotoFeature, Integrations, LINKS, ACC } from '../../components/ProductKit.jsx';
 import { NhiMap } from '../../components/viz/nhimap.jsx';
 import { NhiWorkbench } from '../../components/viz/workbench.jsx';
 import { Logo } from '../../components/viz/kit.jsx';
@@ -145,14 +146,17 @@ export default function Nhi() {
   const genRef = useRef(null);
   useGridPop(genRef, 'tbody tr');
   return (
-    <>
+    <Page>
       <Seo title={p.seoTitle} description={p.description} path={p.path} crumbs={[{ name: 'adapID AI', path: '/adapid-ai' }, { name: 'NHI Security for AWS', path: p.path }]} />
-      <Hero layout="split" glance={[['Protects', 'IAM roles, keys and workload identities in AWS'], ['Stops', 'Unused permissions, open trust policies, leaked secrets'], ['Deploys', 'One read-only role per AWS account'], ['Shows', 'The least-privilege fix, checked against CloudTrail']]} acc="adap" crumbs={[{ name: 'adapID AI', path: '/adapid-ai' }, { name: 'NHI Security for AWS' }]} eyebrow="adapID AI · NHI Security for AWS"
-        title={<>Every machine identity in your AWS accounts. Found, scored, watched.</>}
-        lead="Find every role, key and workload identity in AWS, see what each one really uses, and apply the least-privilege fix with confidence."
-        note="Agentless. One read-only role per account.">
-        <NhiMap />
-      </Hero>
+      <EHero
+        crumbs={[{ name: 'Products', to: '/' }, { name: 'adapID AI', to: '/adapid-ai' }, { name: 'NHI Security for AWS' }]}
+        title="Every machine identity in your AWS accounts. Found, scored, watched."
+        lead="Find every role, key and workload identity in AWS, see what each one really uses, and remove what it does not, with a fix you can trust."
+        secondary={{ label: 'See granted versus used', to: '#gu-h' }}
+        photo="/img/photos/analyst-laptop.webp" pos="45% 35%" alt="A cloud engineer reviewing access at his laptop"
+        float={<FloatCard />}
+      />
+      <EStats title="Machine identities now outnumber people, and most hold far more than they use." items={[p.stats[0], p.stats[1]]} />
 
 
 
@@ -213,14 +217,31 @@ export default function Nhi() {
           <Reveal delay={100}><LeakedKey /></Reveal>
         </div>
       </section>
-      <Benefits title="Secure machine identities without slowing delivery" lead="Read-only to connect, with fixes applied only when you approve them." items={[
-          ['watch', 'Every machine identity found', 'Roles, users, keys and workload identities across all your AWS accounts, including the ones nobody remembers creating.'],
-          ['route', 'Least privilege, measured', 'Unused permissions removed against 90 days of real CloudTrail usage, so the fix never breaks a deploy.'],
-          ['hub', 'No standing secrets', 'Old and unused keys rotated or removed, each identity given an owner, and every change watched after.'],
+      <EBenefits id="ben-h" title="Secure machine identities without slowing delivery" lead="Read-only to connect, with fixes applied only when you approve them." items={[
+          ['eye', 'Every machine identity found', 'Roles, users, keys and workload identities across all your AWS accounts, including the ones nobody remembers creating.'],
+          ['act', 'Least privilege, measured', 'Unused permissions removed against 90 days of real CloudTrail usage, so the fix never breaks a deploy.'],
+          ['join', 'No standing secrets', 'Old and unused keys rotated or removed, each identity given an owner, and every change watched after.'],
         ]} />
-      <Faq items={FAQ} />
+      <EFaq items={FAQ} />
       <ResearchRow slugs={p.research} />
-      <CtaBand related={[LINKS.cirm, LINKS.zenstra, LINKS.ad]} accent="adap" title={p.cta.title} body={p.cta.body} />
+      <Related title="Other Deep Algorithms products" items={[LINKS.cirm, LINKS.zenstra, LINKS.ad]} />
+      <CtaBand title={p.cta.title} body={p.cta.body} />
+    </Page>
+  );
+}
+
+/* The card over the hero photograph. Sample data. */
+function FloatCard() {
+  return (
+    <>
+      <div className="e-float-h"><b>adapID · machine identity</b><span className="e-pill crit">Over-privileged</span></div>
+      <p style={{ margin: '10px 0 2px', fontFamily: 'var(--font-mono, monospace)', fontSize: 14 }}>role/ci-deploy-prod</p>
+      <p className="e-small" style={{ marginBottom: 8 }}>prod-payments · owner: platform team</p>
+      {[['Permissions granted', '214'], ['Used in 90 days', '9'], ['Access key age', '412 days']].map(([t, v]) => (
+        <div key={t} className="e-float-row"><span>{t}</span><span style={{ fontWeight: 500 }}>{v}</span></div>
+      ))}
+      <p className="e-small" style={{ marginTop: 10 }}>Fix ready: remove 205 unused permissions</p>
     </>
   );
 }
+
