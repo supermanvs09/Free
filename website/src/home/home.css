@@ -646,3 +646,34 @@ html.intro-on header { visibility: hidden; }
 :root .ai-band .ai-big { font-size: clamp(28px, 3.5vw, 52px); }
 :root .ai-band .ai-sub { font-size: clamp(16px, 1.4vw, 20px); }
 .ft { width: min(860px, 100%); margin-top: clamp(32px, 4vw, 48px); }
+/* the AI-SPM card, much shorter: on the page measure, a compact heading, a compact film box */
+:root section.ai-band.ai-band { max-width: var(--measure, 1200px); padding: clamp(36px, 4vw, 56px) 0; }
+@media (max-width: 1320px) { :root section.ai-band.ai-band { margin-inline: var(--gutter, 20px); } }
+:root .ai-band .ai-title { gap: 10px; }
+:root .ai-band .ai-big { font-size: clamp(26px, 3vw, 44px); }
+.ft { width: min(680px, 100%); margin-top: clamp(24px, 3vw, 36px); }
+
+/* the home hero: one soft cobalt glow behind the heading, for depth (light and dark) */
+.rd-hero { position: relative; isolation: isolate; }
+.rd-hero::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 46%; width: min(1100px, 92vw); height: min(520px, 70vw); transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; filter: blur(30px);
+  background: radial-gradient(closest-side, rgb(47 91 234 / .32), rgb(47 91 234 / .1) 55%, transparent); }
+:root[data-theme='light'] .rd-hero::before { background: radial-gradient(closest-side, rgb(47 91 234 / .2), rgb(47 91 234 / .07) 55%, transparent); }
+
+/* who we protect: four tall photo cards, the people at work, one line and one number each */
+.who { list-style: none; margin: clamp(36px, 4vw, 56px) 0 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1080px) { .who { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .who { grid-template-columns: 1fr; } }
+.who-card { position: relative; display: block; aspect-ratio: 3 / 4.1; overflow: hidden; border-radius: 22px; color: #fff; text-decoration: none; background: #0d1220; isolation: isolate; }
+.who-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+.who-card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(7 10 18 / 0) 35%, rgb(7 10 18 / .55) 62%, rgb(7 10 18 / .9) 100%); }
+.who-t { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 6px; padding: 22px; }
+.who-t b { font-size: 21px; font-weight: 500; letter-spacing: -0.015em; }
+.who-t > span { font-size: 15px; line-height: 1.45; color: rgb(255 255 255 / .82); }
+.who-t em { margin-top: 8px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .2); font-style: normal; font-size: 13.5px; line-height: 1.4; color: rgb(255 255 255 / .75); }
+.who-t em strong { display: block; font-size: 26px; font-weight: 500; letter-spacing: -0.02em; color: #fff; }
+.who-t i { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-style: normal; font-size: 14px; font-weight: 600; }
+.who-t i svg { transition: transform .25s; }
+.who-card:hover img { transform: scale(1.04); } .who-card:hover .who-t i svg { transform: translateX(3px); }
+.who-card:focus-visible { outline: 3px solid #6b9aff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .who-card img, .who-t i svg { transition: none; } }
+:root .dx-k { font-family: inherit; font-size: 15px; font-weight: 500; letter-spacing: 0; }

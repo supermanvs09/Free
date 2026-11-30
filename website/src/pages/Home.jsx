@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Seo } from '../lib/head.jsx';
 import ProductMark from '../components/ProductMark.jsx';
 import { CERTS, CUSTOMERS } from '../data/site.js';
+import { SOLUTION_PAGES } from '../data/solutions.js';
 import { POSTS, formatDate } from '../data/posts.js';
 import CertSeal from '../components/CertSeal.jsx';
 import { PRODUCT_MENU } from '../data/nav.js';
@@ -61,6 +62,13 @@ function FilmTeaser() {
     </div>
   );
 }
+
+const WHO = [
+  ['bfsi', 'ind-bfsi', 'Banks and fintechs', 'Mule payments stopped at the payee.', '50% 35%'],
+  ['healthcare', 'healthcare', 'Hospitals and health platforms', 'Every patient record, opened for a reason.', '50% 40%'],
+  ['government', 'ind-government', 'Government and public sector', 'Citizen data kept in your own environment.', '50% 40%'],
+  ['digital-platforms', 'digital-platforms', 'Digital platforms', 'The keys and agents behind every deploy.', '50% 40%'],
+];
 
 export default function Home() {
   const root = useRef(null);
@@ -160,6 +168,32 @@ export default function Home() {
 
       {/* 5 · OUR PRODUCTS, one lit card */}
       <Platforms />
+
+      {/* 5b · WHO WE PROTECT: the people in each industry, photographed at work */}
+      <section className="dx-band who-band" aria-labelledby="who-h">
+        <div className="dx-wrap">
+          <div className="dx-head-s">
+            <div>
+              <p className="dx-k">Who we protect</p>
+              <h2 id="who-h" className="dx-h2">Built for the teams who run critical services.</h2>
+            </div>
+            <p className="dx-lead">Banks, hospitals, government departments and digital platforms, each with its own attacks and its own regulator.</p>
+          </div>
+          <ul className="who">
+            {WHO.map(([slug, img, name, line, pos]) => {
+              const sp = SOLUTION_PAGES[slug];
+              return (
+                <li key={slug}>
+                  <Link to={`/solutions/${slug}`} className="who-card">
+                    <img src={`/img/photos/${img}.webp`} alt="" loading="lazy" decoding="async" style={{ objectPosition: pos }} />
+                    <span className="who-t"><b>{name}</b><span>{line}</span><em><strong className="num">{sp.stats[0].v}</strong> {sp.stats[0].l}</em><i>Explore<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></i></span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
 
       {/* 6 · CERTIFICATIONS */}
       <section className="dx-band paper light sheet-up" aria-labelledby="num-h">

@@ -8,7 +8,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#051530" />
-    <script>(function(){var r=document.documentElement;r.classList.add('js');var t='dark';try{t=localStorage.getItem('da-theme')||(localStorage.getItem('pb-theme')==='light'?'light':'dark');}catch(e){}if(t!=='light')t='dark';r.dataset.theme=t;r.classList.toggle('pbt-dark',t==='dark');r.style.colorScheme=t;})();</script>
+    <script>(function(){var r=document.documentElement;r.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('mo');var t='dark';try{t=localStorage.getItem('da-theme')||(localStorage.getItem('pb-theme')==='light'?'light':'dark');}catch(e){}if(t!=='light')t='dark';r.dataset.theme=t;r.classList.toggle('pbt-dark',t==='dark');r.style.colorScheme=t;})();</script>
     <!--app-head-->
       <script>
       /* home intro: cover the page before it paints, so the menu never flashes before the logo */

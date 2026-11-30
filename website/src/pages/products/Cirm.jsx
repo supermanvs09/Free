@@ -1,4 +1,4 @@
-import { CirmOverview, RiskEngine, ThreatResponses } from '../../components/showcase.jsx';
+import { CirmOverview, PostureGlance, RiskEngine, ThreatResponses } from '../../components/showcase.jsx';
 import { Page, Hero, Stats, Benefits, Rows, Row, Quote, Faq, Related } from '../../components/ent/Ent.jsx';
 import { Brand } from '../../components/Dash.jsx';
 import { FOUNDER_QUOTE } from '../../data/company.js';
@@ -73,8 +73,7 @@ export default function Cirm() {
         title="Know the moment a trusted identity stops acting like itself."
         lead="adapID scores every person and service account against its own normal, for the whole session, and steps up, holds or revokes access the moment behaviour shifts."
         secondary={{ label: 'See a session held', to: '#two-endings' }}
-        photo="/img/photos/p-glance.webp" pos="40% 40%" alt="A treasury manager at his desk, holding a cup of tea"
-        variant="collage" cards={[[<SessionCard />, 'bl'], [<TodayCard />, 'tr']]}
+        variant="wide" visual={<PostureGlance />}
       />
 
       <Stats title="Most breaches now begin with a login that looks valid." items={[p.stats[0], p.stats[1]]} />
@@ -146,33 +145,5 @@ export default function Cirm() {
       <Related title="Other Deep Algorithms products" items={[LINKS.zenstra, LINKS.nhi, LINKS.icms]} />
       <CtaBand title={p.cta.title} body={p.cta.body} />
     </Page>
-  );
-}
-
-/* The card that floats over the hero photograph: one session, held. Sample data. */
-function SessionCard() {
-  return (
-    <>
-      <div className="e-float-h"><b>adapID · live session</b><span className="e-pill crit">Held</span></div>
-      <div className="e-score"><b>94</b><span className="e-small">risk · was 12 at 09:12</span></div>
-      <div className="e-meter"><i style={{ width: '94%', background: 'linear-gradient(90deg,#1a7f4b,#b26a00 55%,#c62f2f)' }} /></div>
-      <div style={{ marginTop: 12 }}>
-        {[['Sign-in from a new city', '+38'], ['Payee added 2 min ago', '+22'], ['Typing unlike his own', '+18']].map(([t, v]) => (
-          <div key={t} className="e-float-row"><span>{t}</span><span className="e-pill warn">{v}</span></div>
-        ))}
-      </div>
-    </>
-  );
-}
-
-/* the small card at the top of the collage: today, across every identity. Sample data. */
-function TodayCard() {
-  return (
-    <>
-      <div className="e-float-h"><b>Today</b><span className="e-pill ok">Live</span></div>
-      {[['Sessions scored', '48,210'], ['Stepped up', '312'], ['Held', '23']].map(([t, v]) => (
-        <div key={t} className="e-float-row"><span>{t}</span><span style={{ fontWeight: 600 }}>{v}</span></div>
-      ))}
-    </>
   );
 }

@@ -1,0 +1,51 @@
+/* The motion language (pageMotion.js drives the scroll parts).
+   One easing curve, three durations: 0.25s for feedback, 0.7s for things
+   arriving, 1.1s for the hero. Transform, opacity, clip-path and filter only.
+   html.mo is set before first paint when the reader allows motion, so the
+   hero entrance plays from the first frame without waiting for JavaScript. */
+:root { --mo-ease: cubic-bezier(.16, 1, .3, 1); --mo-fast: .25s; --mo-in: .7s; --mo-hero: 1.1s; }
+
+/* ── the hero: the heading rises word by word out of its line, then the
+   words beside it and the picture arrive ── */
+.e-h1 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .06em; margin-bottom: -.06em; }
+.e-h1 .w > span { display: inline-block; }
+html.mo .e-hero .e-h1 .w > span { animation: mo-word var(--mo-hero) var(--mo-ease) both; animation-delay: calc(80ms + var(--i) * 55ms); }
+html.mo .e-hero :is(.e-crumbs, .e-lead, .e-btns) { animation: mo-rise var(--mo-in) var(--mo-ease) both; }
+html.mo .e-hero .e-crumbs { animation-delay: 0ms; }
+html.mo .e-hero .e-lead { animation-delay: 380ms; }
+html.mo .e-hero .e-btns { animation-delay: 480ms; }
+html.mo .e-hero :is(.e-hero-ph, .e-hero-col, .e-hero-vis, .e-hero-wide) { animation: mo-open var(--mo-hero) var(--mo-ease) 240ms both; }
+html.mo .e-hero .e-float { animation: mo-pop .8s var(--mo-ease) 820ms both; }
+html.mo .rd-hero h1 { animation: mo-focus var(--mo-hero) var(--mo-ease) both; }
+@keyframes mo-word { from { transform: translateY(105%); } }
+@keyframes mo-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes mo-open { from { opacity: 0; clip-path: inset(8% 6% 8% 6% round 28px); transform: scale(1.03); } to { clip-path: inset(0 0 0 0 round 0); } }
+@keyframes mo-pop { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+@keyframes mo-focus { from { opacity: 0; filter: blur(12px); transform: translateY(14px); } }
+
+/* ── scroll reveals: rise into place, or open from a mask ── */
+.mo-pre.mo-up { opacity: 0; transform: translateY(28px); filter: blur(4px); }
+.mo-pre.mo-mask { opacity: 0; clip-path: inset(10% 8% 10% 8% round 24px); transform: scale(1.025); }
+.mo-pre { transition: opacity var(--mo-in) var(--mo-ease), transform var(--mo-in) var(--mo-ease), filter var(--mo-in) var(--mo-ease), clip-path 1s var(--mo-ease); transition-delay: var(--mo-d, 0ms); }
+.mo-pre.mo-in { opacity: 1; transform: none; filter: none; clip-path: inset(0 0 0 0 round 0); }
+
+/* ── reading progress, under the header ── */
+.mo-progress { position: fixed; left: 0; right: 0; top: 0; z-index: 60; height: 2px; background: #2f5bea; transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
+
+/* ── links and buttons: an underline that draws, a press that gives ── */
+.ent .e-link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size var(--mo-fast) var(--mo-ease); text-decoration: none; }
+.ent .e-link:hover { background-size: 100% 1.5px; }
+.e-btn, .dx-btn, .ft-open { transition: transform var(--mo-fast) var(--mo-ease), background-color var(--mo-fast), color var(--mo-fast), box-shadow var(--mo-fast); }
+.e-btn:active, .dx-btn:active { transform: scale(.97); }
+.e-btn.solid, .dx-btn.solid { translate: 0 0; transition: translate .35s var(--mo-ease), transform var(--mo-fast) var(--mo-ease), background-color var(--mo-fast); }
+.e-card .e-small svg, .e-link svg { transition: transform var(--mo-fast) var(--mo-ease); }
+.e-card:hover .e-small svg, .e-link:hover svg { transform: translateX(4px); }
+.e-faq details > p { animation: none; }
+.e-faq details[open] > p { animation: mo-rise .45s var(--mo-ease) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.mo .e-hero *, html.mo .rd-hero h1 { animation: none !important; }
+  .mo-pre { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
+  .mo-progress { display: none; }
+}
+@media print { .mo-progress { display: none; } }

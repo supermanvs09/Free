@@ -4,6 +4,8 @@ import { BrowserRouter } from 'react-router';
 import App from './App.jsx';
 import { bootTranslate } from './lib/translate.js';
 import { bootMagnet, bootSmooth } from './lib/smooth.js';
+import { bootPageMotion } from './lib/pageMotion.js';
+import './lib/motion.css';
 import './styles.css';
 import './components/viz/viz.css';
 import '@fontsource-variable/geist-mono';
@@ -20,7 +22,7 @@ else createRoot(root).render(app);
 // a chosen language is applied once React owns the page, never before hydration
 setTimeout(bootTranslate, 600);
 // smooth scrolling starts after first paint, so it never delays the page
-setTimeout(() => { bootSmooth(); bootMagnet(); }, 300);
+setTimeout(() => { bootSmooth(); bootMagnet(); bootPageMotion(); }, 300);
 
 /* For whoever opens the developer tools: a hello and a small puzzle. */
 console.log('%cDeep Algorithms', 'font: 600 22px Inter, system-ui, sans-serif; color: #5b8ff5; letter-spacing: -0.02em; padding: 4px 0;');

@@ -1,4 +1,4 @@
-import { Brand } from '../Dash.jsx';
+import { Brand, Fit } from '../Dash.jsx';
 
 /* Hero product scenes: one product window, tilted in 3D, with small cards
    lifted off it, each saying one thing the product knows. Sample data. */
@@ -87,3 +87,47 @@ export function NhiScene() {
     </Scene>
   );
 }
+
+/* ── Agent stories: the four questions about AI agents, each shown as the
+   moment it happens. A person and an agent talk; Zenstra's check appears as a
+   dark card in the middle; the outcome and the apps it touches sit below.
+   Drawn at 640 x 560 and scaled to fit. Sample data. ── */
+const Tok = ({ c = 'k', children }) => <span className={`ags-${c}`}>{children}</span>;
+function AgentStory({ label, bubbles, card, status, apps }) {
+  return (
+    <Fit w={640}>
+      <div className="ags" role="img" aria-label={label}>
+        <div className="ags-chat">
+          {bubbles.map(([who, text], i) => (
+            <p key={i} className={`ags-b ${who}`}>{who === 'agent' && <span className="ags-av"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3" /><path d="M12 4.5V8M9.5 13h.01M14.5 13h.01" /></svg></span>}{text}</p>
+          ))}
+        </div>
+        <div className="ags-card">
+          <p className="ags-h"><img src="/brand/products/zenstra.webp" alt="" width="18" height="18" />{card.title}</p>
+          <div className="ags-code">{card.lines.map((l, i) => <div key={i}>{l}</div>)}</div>
+        </div>
+        <div className="ags-foot">
+          <div className="ags-apps">{apps.map((k) => <span key={k}><Brand k={k} s={22} /></span>)}</div>
+          <i className="ags-wire" />
+          <span className={`ags-pill ${status[1]}`}>{status[0]}</span>
+        </div>
+      </div>
+    </Fit>
+  );
+}
+export const AgFind = () => <AgentStory label="Sample Zenstra discovery: 38 AI agents found across platforms, 9 without an owner"
+  bubbles={[['agent', 'Scanning Copilot Studio, n8n, Claude and 4 more…']]}
+  card={{ title: 'Discovery', lines: [<><Tok>found</Tok>: <Tok c="n">38</Tok> agents</>, <><Tok>claims-copilot</Tok>  owner <Tok c="s">Claims ops</Tok></>, <><Tok>support-triage</Tok>  owner <Tok c="s">CX team</Tok></>, <><Tok>invoice-agent</Tok>   owner <Tok c="r">none</Tok></>, <><Tok>shadow</Tok>: <Tok c="n">9</Tok> agents nobody registered</>] }}
+  status={['9 to assign', 'warn']} apps={['microsoft', 'n8n', 'claude', 'langchain', 'cursor']} />;
+export const AgGovern = () => <AgentStory label="Sample Zenstra grant: a support agent asks to refund a customer and gets a scoped, expiring token"
+  bubbles={[['user', 'Can you refund ₹12,400 on order 88213?'], ['agent', 'On it. Asking for access to refunds…']]}
+  card={{ title: 'Token request', lines: [<><Tok c="f">zenstra</Tok>.<Tok c="f">grant</Tok>({'{'}</>, <>  agent: <Tok c="s">'support-agent'</Tok>,</>, <>  scope: <Tok c="s">'refunds ≤ ₹25,000'</Tok>,</>, <>  owner: <Tok c="s">'S. Gupta'</Tok>, expires: <Tok c="s">'10 min'</Tok></>, <>{'});'}</>] }}
+  status={['Granted, scoped', 'ok']} apps={['razorpay', 'jira', 'googledrive', 'snowflake']} />;
+export const AgRun = () => <AgentStory label="Sample Zenstra runtime check: an invoice agent tries to export every customer record and is blocked"
+  bubbles={[['agent', 'Exporting all customer records to a shared drive…']]}
+  card={{ title: 'Action check', lines: [<><Tok>agent</Tok>  <Tok c="s">invoice-agent</Tok></>, <><Tok>task</Tok>   <Tok c="s">reconcile invoices</Tok></>, <><Tok>call</Tok>   <Tok c="f">crm.export_customers</Tok>()</>, <><Tok>check</Tok>  <Tok c="r">outside its task</Tok></>, <><Tok>record</Tok> <Tok c="n">#4821</Tok> saved for the auditor</>] }}
+  status={['Blocked before it ran', 'crit']} apps={['googlecloud', 'googledrive', 'microsoft', 'snowflake']} />;
+export const AgStop = () => <AgentStory label="Sample Zenstra response: a SOC analyst stops a rogue agent and its access is revoked everywhere in 1.2 seconds"
+  bubbles={[['user', 'Stop invoice-agent everywhere.'], ['agent', 'Done in 1.2 s. Every grant revoked.']]}
+  card={{ title: 'Revocation', lines: [<><Tok c="ok">✓</Tok> Okta token revoked</>, <><Tok c="ok">✓</Tok> GitHub key disabled</>, <><Tok c="ok">✓</Tok> AWS role detached</>, <><Tok c="ok">✓</Tok> Slack app removed</>, <><Tok>case</Tok> <Tok c="n">#4822</Tok> opened with the timeline</>] }}
+  status={['Revoked, recorded', 'ok']} apps={['okta', 'github', 'aws', 'microsoft']} />;

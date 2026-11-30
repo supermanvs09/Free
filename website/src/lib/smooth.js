@@ -41,7 +41,7 @@ export function bootMagnet() {
   let cur = null;
   const settle = (el) => { if (el) el.style.translate = ''; };
   document.addEventListener('pointermove', (e) => {
-    const b = e.target.closest?.('.dx-btn, .btn-primary, .btn-white');
+    const b = e.target.closest?.('.dx-btn, .btn-primary, .btn-white, .e-btn.solid, .ft-cta');
     if (b !== cur) { settle(cur); cur = b; }
     if (!b) return;
     const r = b.getBoundingClientRect();

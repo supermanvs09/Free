@@ -17,7 +17,8 @@ export function Page({ children }) {
              its edges (cards: [[node, 'tl'|'tr'|'bl'|'br']])
    - navy    a deep navy card; the right side is a visual (a product screen,
              a portrait)
-   - open    no card: the headline on the page, a product screen tilted in 3D */
+   - open    no card: the headline on the page, a product screen tilted in 3D
+   - wide    the words across the top, one wide product picture under them */
 export function Hero({ variant = 'photo', crumbs = [], title, lead, primary = { label: 'Book a demo', to: '/request-demo' }, secondary, photo, alt = '', pos = '50% 50%', float, floatAt = 'bl', cards = [], visual }) {
   const media = {
     photo: (
@@ -34,6 +35,8 @@ export function Hero({ variant = 'photo', crumbs = [], title, lead, primary = { 
     ),
     navy: <div className="e-hero-vis">{visual || <div className="e-hero-inset tall"><img src={photo} alt={alt} style={{ objectPosition: pos }} width="1000" height="1100" fetchPriority="high" decoding="async" /></div>}</div>,
     open: <div className="e-hero-vis tilt">{visual}</div>,
+    wide: <div className="e-hero-wide">{visual}</div>,
+    vis: <div className="e-hero-vis">{visual}</div>,
   }[variant];
   return (
     <section className={`e-hero v-${variant}`} aria-labelledby="e-hero-h">
@@ -50,7 +53,7 @@ export function Hero({ variant = 'photo', crumbs = [], title, lead, primary = { 
                 ))}
               </nav>
             )}
-            <h1 id="e-hero-h" className="e-h1">{title}</h1>
+            <h1 id="e-hero-h" className="e-h1">{typeof title === 'string' ? title.split(' ').map((w, i, all) => <span key={i} className="w"><span style={{ '--i': i }}>{w}{i < all.length - 1 ? '\u00a0' : ''}</span></span>) : title}</h1>
             {lead && <p className="e-lead">{lead}</p>}
             <div className="e-btns">
               <Link to={primary.to} className="e-btn solid">{primary.label}</Link>

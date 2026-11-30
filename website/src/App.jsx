@@ -80,6 +80,7 @@ function Page({ children }) {
   const { pathname } = useLocation();
   const seen = useRef({ path: pathname, moved: false });
   if (seen.current.path !== pathname) seen.current = { path: pathname, moved: true };
+  useEffect(() => { window.dispatchEvent(new Event('da:route')); }, [pathname]);
   return <div key={pathname} className={seen.current.moved ? 'page page-in' : 'page'}>{children}</div>;
 }
 

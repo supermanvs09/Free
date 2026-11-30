@@ -1,8 +1,10 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from '../lib/motion.js';
+import { Link } from 'react-router';
+import { useInView, useReducedMotion } from '../lib/motion.js';
+import ProductMark from '../components/ProductMark.jsx';
+import { loadGsap } from '../lib/nullmotion.jsx';
 import { Seo } from '../lib/head.jsx';
-import { SITE, CERTS } from '../data/site.js';
-import CertSeal from '../components/CertSeal.jsx';
+import { SITE } from '../data/site.js';
 import { Page, Hero as EHero } from '../components/ent/Ent.jsx';
 import { LEADERS, ADVISORS, RECOGNITION, TEAM_PHOTOS, BELIEFS, NEWS, FOUNDER_QUOTE } from '../data/company.js';
 import { Button, Icon, Reveal, SectionHead, cx } from '../components/ui.jsx';
@@ -297,21 +299,81 @@ const TEAMS = [
   { name: 'Product engineering', icon: 'Code', work: 'Gateways, connectors and consoles that run inside customers’ own clouds, built for banks, hospitals and government.' },
 ];
 
-/* the hero's two cards: where we are, what we are audited against */
-function WhereCard() {
+function ProductPanel() {
+  const ref = useRef(null);
+  const copy = useRef(null);
+  const seen = useInView(ref, { threshold: 0.3 });
+  const reduce = useReducedMotion();
+  const [on, setOn] = useState(0);
+  const [held, setHeld] = useState(false);
+  const first = useRef(true);
+  const n = LINEUP.length;
+
+  useEffect(() => {
+    if (!seen || reduce || held) return undefined;
+    const t = setTimeout(() => setOn((k) => (k + 1) % n), HOLD);
+    return () => clearTimeout(t);
+  }, [seen, reduce, held, on, n]);
+
+  // the centre product pops once it has rolled in; its name resolves word by word
+  useEffect(() => {
+    if (first.current || reduce) { first.current = false; return undefined; }
+    let tl;
+    loadGsap().then((g) => {
+      const root = ref.current;
+      tl = g.timeline()
+        .fromTo(root.querySelector(`[data-k="${on}"] .ps-pop`), { scale: 0.86 }, { scale: 1, duration: 0.9, ease: 'back.out(2.4)' }, 0.18)
+        .fromTo(root.querySelector(`[data-k="${on}"] .ps-sheen`), { xPercent: -160, opacity: 0 }, { xPercent: 160, opacity: 1, duration: 0.9, ease: 'power2.inOut' }, 0.35)
+        .fromTo(copy.current.querySelectorAll('.ps-w'), { y: 14, opacity: 0, filter: 'blur(8px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.6, stagger: 0.03, ease: 'power3.out' }, 0.15);
+    });
+    return () => tl?.kill();
+  }, [on, reduce]);
+
+  const pick = (k) => { setHeld(true); setOn(k); };
+  const P = LINEUP[on];
   return (
-    <>
-      <div className="e-float-h"><b>Deep Algorithms</b><span className="e-pill blue">Since {SITE.founded}</span></div>
-      {[['Headquarters', 'Hyderabad'], ['Offices', 'Bengaluru · Texas'], ['Backed by', 'Unicorn India Ventures']].map(([k, v]) => <div key={k} className="e-float-row"><span>{k}</span><span style={{ fontWeight: 600 }}>{v}</span></div>)}
-    </>
-  );
-}
-function AuditCard() {
-  return (
-    <>
-      <div className="e-float-h"><b>Independently audited</b></div>
-      <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>{CERTS.map((c) => <CertSeal key={c.code} code={c.code} size={40} title={c.name} />)}</div>
-    </>
+    <div ref={ref} className="ps relative mx-auto grid w-full max-w-[560px] place-items-center py-6 text-center" style={{ '--pc': '#2a68e0' }}>
+      {/* the backdrop: one light-blue field and a floor, the same for every product */}
+      <div aria-hidden="true" className="ps-field absolute inset-x-[-6%] top-0 h-[300px] rounded-[40px] max-sm:h-[240px]" />
+
+      <div className="relative h-[240px] w-full max-sm:h-[190px]" role="group" aria-roledescription="carousel" aria-label="Deep Algorithms products">
+        <div aria-hidden="true" className="ps-floor absolute bottom-[14px] left-1/2 h-[26px] w-[190px] -translate-x-1/2 rounded-[50%] max-sm:w-[150px]" />
+        <div aria-hidden="true" className="absolute left-1/2 top-[108px] -translate-x-1/2 -translate-y-1/2 max-sm:top-[86px]">
+          <div className="ps-ring h-[230px] w-[230px] rounded-full max-sm:h-[178px] max-sm:w-[178px]" />
+        </div>
+        {LINEUP.map((L, k) => {
+          let d = (k - on + n) % n; if (d > n / 2) d -= n;           // -1, 0, 1, 2
+          const m = SLOT[Math.abs(d)], sx = Math.sign(d) || 1;
+          const centre = d === 0;
+          return (
+            <button key={L[0]} data-k={k} type="button" onClick={() => (centre ? null : pick(k))} tabIndex={centre ? -1 : 0} aria-label={centre ? undefined : `Show ${L[1]}`} aria-hidden={centre || undefined}
+              className={cx('ps-item absolute left-1/2 top-[108px] grid h-[170px] w-[170px] place-items-center max-sm:top-[86px] max-sm:h-[130px] max-sm:w-[130px]', centre ? 'cursor-default' : 'cursor-pointer')}
+              style={{ transform: `translate(-50%, -50%) translateX(${sx * m.x}%) scale(${m.s})`, filter: m.b ? `blur(${m.b}px) saturate(.8)` : 'none', opacity: m.o, zIndex: 10 - Math.abs(d) }}>
+              <span className="ps-pop relative grid place-items-center">
+                <span className={cx('grid place-items-center', centre && 'ps-bob')}>
+                  <ProductMark p={L[0]} size={136} className="max-sm:!h-[104px] max-sm:!w-[104px]" style={{ filter: centre ? 'drop-shadow(0 22px 34px rgb(30 136 216 / .45))' : 'none' }} />
+                </span>
+                {centre && <span aria-hidden="true" className="ps-sheen pointer-events-none absolute inset-0 opacity-0" />}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <Link ref={copy} to={P[6]} key={on} className="relative mt-4 grid place-items-center" aria-label={`${P[1]}: ${P[7]}`} aria-live="polite">
+        <span className="text-[clamp(28px,2.8vw,40px)] font-medium tracking-[-0.015em] text-ink">{words(P[1])}</span>
+        <span className="mt-3 block min-h-[5.1em] max-w-[32ch] text-[17px] leading-relaxed text-ink-2">{words(P[7])}</span>
+      </Link>
+      <div className="relative mt-4 flex gap-2" role="group" aria-label="Choose a product">
+        {LINEUP.map(([k, name], i) => (
+          <button key={k} type="button" onClick={() => pick(i)} aria-label={name} aria-current={i === on || undefined} className="group py-2">
+            <span className="block h-[3px] w-10 overflow-hidden rounded-full bg-ink/10 transition-colors group-hover:bg-ink/20">
+              <span className={cx('block h-full rounded-full', i === on && !held && !reduce && seen ? 'ps-fill' : '')} style={{ background: '#2a68e0', width: i === on && (held || reduce || !seen) ? '100%' : i === on ? undefined : '0%', animationDuration: `${HOLD}ms` }} />
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -321,13 +383,12 @@ export default function Why() {
       <Seo title="Why Deep Algorithms: The Company and the Case for It" path="/why-deep-algorithms" description="Why banks, government and enterprises choose Deep Algorithms: one intelligence that sees every identity, learns what normal looks like and acts before damage is done. Founded in Hyderabad in 2022. Meet the team." crumbs={[{ name: 'Why Deep Algorithms', path: '/why-deep-algorithms' }]} />
 
       <EHero
-        variant="collage"
+        variant="vis"
         crumbs={[{ name: 'Why Deep Algorithms' }]}
         title="The defence has to be as intelligent as the attack."
         lead="Attackers adopted AI, automation and stolen identities. We build products that learn your environment, decide in the moment and explain every decision, for organisations that cannot afford a breach."
         secondary={{ label: 'Meet the team', to: '#leadership' }}
-        photo={img('republic-day')} pos="50% 45%" alt="The Deep Algorithms team together in the Hyderabad office on Republic Day"
-        cards={[[<WhereCard />, 'tr'], [<AuditCard />, 'bl fit']]}
+        visual={<ProductPanel />}
       />
 
 

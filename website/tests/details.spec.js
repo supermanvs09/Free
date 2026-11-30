@@ -119,7 +119,7 @@ test('product pages open on heroes of different shapes, each with a picture, and
   const shapes = new Set();
   for (const path of ['/adapid-ai', '/agentic-ai/agentic-identity', '/dpdpa-compliance', '/ad-security', '/adapid-ai/fraud-prevention', '/adapid-ai/nhi-security']) {
     await page.goto(path);
-    await expect(page.locator('.e-hero :is(.e-hero-ph img, .e-hero-inset img, .e-scene, .e-hero-vis > *)').first(), path).toBeVisible();
+    await expect(page.locator('.e-hero :is(.e-hero-ph img, .e-hero-inset img, .e-scene, .e-hero-vis > *, .e-hero-wide > *)').first(), path).toBeVisible();
     shapes.add((await page.locator('.e-hero').getAttribute('class')).match(/v-(\w+)/)[1]);
     await expect(page.getByText('The cost of a login nobody questioned')).toHaveCount(0);
     await expect(page.getByText('Why it matters now')).toHaveCount(0);
