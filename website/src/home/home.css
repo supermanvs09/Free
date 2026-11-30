@@ -391,12 +391,12 @@
 
 /* hero → proof: one black field, clear breathing room, a hairline between */
 .rd-hero { padding-bottom: clamp(56px, 7vh, 80px); }
-:is(.rd-hero, .hh) + .dx-proof { background: #000; padding: 0 0 clamp(64px, 8vh, 88px); }
-:is(.rd-hero, .hh) + .dx-proof .dx-wrap { border-top: 1px solid rgb(255 255 255 / .09); padding-top: clamp(40px, 5vh, 56px); }
-:is(.rd-hero, .hh) + .dx-proof .dx-proof-h { font: 400 14px/1.5 'Inter Tight Variable', system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #8a93a1; }
-:is(.rd-hero, .hh) + .dx-proof .dx-logos { margin-top: 32px; gap: 36px 48px; }
-:is(.rd-hero, .hh) + .dx-proof .dx-logos img { height: 30px; max-width: 132px; opacity: .55; filter: grayscale(1); transition: opacity .25s; }
-:is(.rd-hero, .hh) + .dx-proof .dx-logos img:hover { opacity: .9; }
+.rd-hero + .dx-proof { background: #000; padding: 0 0 clamp(64px, 8vh, 88px); }
+.rd-hero + .dx-proof .dx-wrap { border-top: 1px solid rgb(255 255 255 / .09); padding-top: clamp(40px, 5vh, 56px); }
+.rd-hero + .dx-proof .dx-proof-h { font: 400 14px/1.5 'Inter Tight Variable', system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #8a93a1; }
+.rd-hero + .dx-proof .dx-logos { margin-top: 32px; gap: 36px 48px; }
+.rd-hero + .dx-proof .dx-logos img { height: 30px; max-width: 132px; opacity: .55; filter: grayscale(1); transition: opacity .25s; }
+.rd-hero + .dx-proof .dx-logos img:hover { opacity: .9; }
 
 /* dark everywhere: the paper bands become black like the rest */
 .dx { --paper: #000; --paper-1: #0b0d11; --ptx: #f4f6fa; --ptx-2: #a3abb7; --ptx-3: #7c8596; --pline: rgb(255 255 255 / .09); }
@@ -415,7 +415,9 @@
 .intro { position: fixed; inset: 0; z-index: 200; display: grid; place-content: center; justify-items: center; gap: 26px;
   background: #000; transition: opacity .45s cubic-bezier(.4, 0, .2, 1), filter .45s ease; }
 .intro.out { opacity: 0; filter: blur(6px); pointer-events: none; }
-.intro-lock { position: relative; width: min(520px, 80vw); aspect-ratio: 640 / 142; }
+/* smaller on a laptop than on a large desktop screen */
+.intro-lock { position: relative; width: clamp(280px, 28vw, 520px); aspect-ratio: 640 / 142; }
+@media (max-width: 700px) { .intro-lock { width: 80vw; } }
 .il-mark { position: absolute; left: 0; top: 0; width: 20.47%; height: 100%; transform: translateX(194%) scale(1.75);
   animation: il-move .7s cubic-bezier(.65, 0, .35, 1) 2s both; }
 .il-mark img, .il-sheen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -425,7 +427,11 @@
   background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .55) 50%, transparent 65%) no-repeat; background-size: 260% 100%; background-position: 130% 0; opacity: 0;
   animation: il-sheen .7s ease-in-out 1.35s both; }
 .il-word { position: absolute; left: 24.84%; top: 0; width: 75.16%; height: 100%; clip-path: inset(0 100% 0 0); animation: il-word .65s cubic-bezier(.65, 0, .35, 1) 2.4s both; }
-.il-word img { width: 100%; height: 100%; object-fit: contain; }
+.il-word img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.il-word .on-l { display: none; }
+:root[data-theme='light'] .il-word .on-l { display: block; } :root[data-theme='light'] .il-word .on-d { display: none; }
+:root[data-theme='light'] .il-cycle b { color: #111318; }
+:root[data-theme='light'] .intro-line { color: #5b606c; }
 .intro-line { margin: 0; text-align: center; font-size: 18px; color: #8a93a1; letter-spacing: -.005em; opacity: 0; animation: in-line .6s cubic-bezier(.16, 1, .3, 1) 2.75s both; }
 .il-cycle { display: inline-block; min-width: 8.5em; text-align: left; }
 .il-cycle b { display: inline-block; font-weight: 500; color: #f4f6fa; animation: il-swap .32s cubic-bezier(.16, 1, .3, 1) both; }
@@ -609,38 +615,6 @@ html.intro-on header { visibility: hidden; }
   .pk-cards li, .pk-long, .pk-cta, .pk-scene, .pk-plane, .pk-p, .pk-chip, .pk-orb, .pk-phone { transition: none !important; }
 }
 
-/* the home hero card, after the enterprise identity vendors: a rounded card,
-   the promise on the left, a person at work on the right with the product's
-   finding floating over the photograph */
-.hh { padding: 16px clamp(8px, 1.4vw, 20px) 0; background: var(--ink-base, #070a12); }
-.hh-card { display: grid; overflow: hidden; border-radius: clamp(20px, 2.4vw, 32px); min-height: min(78svh, 720px);
-  background: radial-gradient(70% 90% at 0% 100%, rgb(47 111 236 / .28), transparent 60%), linear-gradient(160deg, #0f1a33 0%, #0a1020 60%, #080c18 100%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07); color: #fff; }
-@media (min-width: 1024px) { .hh-card { grid-template-columns: 1.05fr 1fr; } }
-.hh-t { padding: clamp(36px, 5vw, 80px); display: flex; flex-direction: column; justify-content: center; }
-.hh-k { margin: 0; font-size: 14px; font-weight: 500; color: #9fbcff; }
-.hh h1 { margin: 20px 0 0; font-size: clamp(38px, 4.4vw, 64px); line-height: 1.04; font-weight: 400; letter-spacing: -0.035em; text-wrap: balance; color: #fff; }
-.hh .rd-sub2 { margin: 22px 0 0; max-width: 520px; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.55; color: rgb(232 239 255 / .78); }
-.hh .dx-hero-cta { justify-content: flex-start; margin-top: 34px; }
-.hh-ph { position: relative; min-height: 380px; }
-.hh-ph > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 40%; }
-.hh-float { position: absolute; left: 6%; bottom: 7%; width: min(340px, 86%); padding: 18px 20px; border-radius: 18px; background: rgb(255 255 255 / .95); color: #111318; backdrop-filter: blur(12px); box-shadow: 0 0 0 1px rgb(17 19 24 / .06), 0 30px 70px -30px rgb(0 0 0 / .6); font-size: 14px; }
-.hh-f-h { display: flex; justify-content: space-between; align-items: center; margin: 0 0 6px; color: #767b87; font-size: 13px; }
-.hh-f-h b { color: #111318; font-size: 14px; font-weight: 600; }
-.hh-f-h span { padding: 2px 8px; border-radius: 99px; background: #e3f3ea; color: #1a7f4b; font-size: 12px; font-weight: 600; }
-.hh-float ul { list-style: none; margin: 0; padding: 0; }
-.hh-float li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 9px 0; border-top: 1px solid rgb(17 19 24 / .08); }
-.hh-float li b { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
-.hh-float li em { grid-column: 1 / -1; font-style: normal; font-size: 12.5px; color: #b26a00; }
-.hh-f-a { margin: 8px 0 0; padding-top: 10px; border-top: 1px solid rgb(17 19 24 / .08); font-size: 13px; color: #4a4f5c; }
-.hh-f-a b { color: #c62f2f; font-weight: 600; }
-:root[data-theme='light'] .hh { background: #f6f4f0; }
-:root[data-theme='light'] .hh-card { background: radial-gradient(70% 90% at 0% 100%, rgb(31 79 224 / .12), transparent 60%), #ebe7e0; box-shadow: none; color: #111318; }
-:root[data-theme='light'] .hh h1 { color: #111318; }
-:root[data-theme='light'] .hh .rd-sub2 { color: #4a4f5c; }
-:root[data-theme='light'] .hh-k { color: #1f4fe0; }
-:root[data-theme='light'] .hh .dx-btn.solid { background: #111318; border-color: #111318; color: #fff; }
-:root[data-theme='light'] .hh .dx-btn.ghost { color: #111318; border-color: rgb(17 19 24 / .3); background: transparent; }
 /* the AI-SPM band offers its 1:48 overview, the way enterprise pages put a video next to what it explains */
 .ai-watch { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; height: 48px; padding: 0 22px; border-radius: 999px; border: 1.5px solid rgb(255 255 255 / .55); background: transparent; color: #fff; font: 500 16px/1 inherit; cursor: pointer; transition: background .2s, color .2s; }
 .ai-watch:hover { background: #fff; color: #0f2f8f; }

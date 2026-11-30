@@ -54,7 +54,7 @@ test('the white cards that remain are product pictures, not page sections', asyn
 
 test('in the light theme, product pages are a warm off-white page with near-black words', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('da-theme', 'light'));
-  for (const path of ['/adapid-ai', '/adapid-ai/nhi-security']) {
+  for (const path of ['/adapid-ai', '/ad-security']) {
     await page.goto(path);
     const [r, g, b] = (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).match(/\d+/g).map(Number);
     expect(r + g + b, path).toBeGreaterThan(690);

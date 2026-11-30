@@ -73,7 +73,7 @@ export default function Intro() {
           <img className="il-stroke" src="/brand/mark-stroke.webp" alt="" />
           <i className="il-sheen" />
         </span>
-        <span className="il-word"><img src="/brand/wordmark-inverse.webp" alt="" /></span>
+        <span className="il-word"><img className="on-d" src="/brand/wordmark-inverse.webp" alt="" /><img className="on-l" src="/brand/wordmark.webp" alt="" /></span>
       </div>
       <p className="intro-line">Securing identity for <span className="il-cycle"><b key={w}>{WORDS[Math.max(0, w)]}</b></span></p>
     </div>,

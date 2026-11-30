@@ -1,13 +1,14 @@
 import { Page, Hero as EHero, Stats as EStats, Benefits as EBenefits, Faq as EFaq, Related } from '../../components/ent/Ent.jsx';
+import { ZenScene } from '../../components/ent/scenes.jsx';
 
 import AgenticSecurity from '../../components/AgenticSecurity.jsx';
 import { HubSpokes } from '../../lib/nullmotion.jsx';
 import { AgentConsole, AgentAccess } from '../../components/viz/refs.jsx';
 import { Seo } from '../../lib/head.jsx';
 import { PRODUCTS } from '../../data/products.js';
-import { Button, Icon, Reveal, SectionHead } from '../../components/ui.jsx';
+import { Icon, Reveal, SectionHead } from '../../components/ui.jsx';
 import { CtaBand, ResearchRow } from '../../components/blocks.jsx';
-import { Integrations, Compare, Explorer, Explore, LINKS } from '../../components/ProductKit.jsx';
+import { Integrations, Compare, Explorer, LINKS } from '../../components/ProductKit.jsx';
 import { ZenGateway, ZenInventory, ZenGrant, ZenMcp, ZenDetect, ZenRecord } from '../../components/viz/zenstra.jsx';
 import { Logo, logoTitle } from '../../components/viz/kit.jsx';
 
@@ -90,7 +91,7 @@ export default function Zenstra() {
         lead="Find every AI agent, give it an owner and a scope, and check every tool call against its task before it runs."
         secondary={{ label: 'See it check an agent', to: '#where-h' }}
         photo="/img/photos/developer-night.webp" pos="50% 45%" alt="A developer building an AI agent late at night"
-        float={<FloatCard />}
+        variant="open" visual={<ZenScene />}
       />
       <EStats title="AI agents now act with real credentials, and most have no owner and no limit." items={[p.stats[0], p.stats[1]]} />
 
@@ -206,18 +207,3 @@ export default function Zenstra() {
     </Page>
   );
 }
-
-/* The card over the hero photograph. Sample data. */
-function FloatCard() {
-  return (
-    <>
-      <div className="e-float-h"><b>Zenstra · tool call</b><span className="e-pill warn">Held for a person</span></div>
-      <p style={{ margin: '10px 0 2px', fontFamily: 'var(--font-mono, monospace)', fontSize: 14 }}>payments.transfer(₹18,40,000)</p>
-      <p className="e-small" style={{ marginBottom: 8 }}>by payments-agent · owner: S. Gupta</p>
-      {[['Declared task', 'Reconcile invoices'], ['Within scope', 'No: above its limit'], ['Decision', '12 ms, recorded']].map(([t, v]) => (
-        <div key={t} className="e-float-row"><span>{t}</span><span style={{ fontWeight: 500 }}>{v}</span></div>
-      ))}
-    </>
-  );
-}
-

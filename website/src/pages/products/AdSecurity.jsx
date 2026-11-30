@@ -45,7 +45,6 @@ export default function AdSecurity() {
         primary={{ label: 'Book an assessment', to: '/request-demo' }}
         secondary={{ label: 'How it works', to: '#how-h' }}
         photo="/img/roles/soc.webp" pos="50% 30%" alt="A security analyst at his monitors in the operations room"
-        float={<FloatCard />}
       />
       <EStats title="One compromised account is usually a few hops from the whole domain." items={[p.stats[0], p.stats[1]]} />
 
@@ -122,17 +121,3 @@ export default function AdSecurity() {
     </Page>
   );
 }
-
-/* The card over the hero photograph. Sample data. */
-function FloatCard() {
-  return (
-    <>
-      <div className="e-float-h"><b>adapID · attack path</b><span className="e-pill crit">6 hops to Tier 0</span></div>
-      {[['helpdesk-t2', 'Member of IT-Support'], ['IT-Support', 'Can reset passwords'], ['svc-backup-adm', 'Kerberoastable'], ['Domain Admins', 'Reached']].map(([a, b], i) => (
-        <div key={a} className="e-float-row"><span style={{ fontWeight: i === 3 ? 600 : 400 }}>{a}</span><span className="e-small">{b}</span></div>
-      ))}
-      <p className="e-small" style={{ marginTop: 10 }}>One fix closes 14 paths: remove IT-Support's reset right on Tier 0</p>
-    </>
-  );
-}
-

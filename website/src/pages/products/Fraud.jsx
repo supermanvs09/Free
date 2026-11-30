@@ -136,7 +136,7 @@ export default function Fraud() {
         lead="One SDK reads the customer, the device and the payment together, and decides in under 80 ms, with a reason you can show the regulator."
         secondary={{ label: 'See the five layers', to: '#mob-h' }}
         photo="/img/photos/p-payment.webp" pos="50% 35%" alt="A customer paying with his phone and card at home"
-        float={<PaymentCard />}
+        variant="open" visual={<FraudPhone k="scam" />}
       />
       <EStats title="Fraud now arrives as a payment the customer makes themselves." items={[p.stats[0], p.stats[1]]} />
 
@@ -220,20 +220,5 @@ export default function Fraud() {
       <Related title="Other Deep Algorithms products" items={[LINKS.cirm, LINKS.zenstra, LINKS.icms]} />
       <CtaBand title={p.cta.title} body={p.cta.body} />
     </Page>
-  );
-}
-
-/* The card that floats over the hero photograph: one payment, held. Sample data. */
-function PaymentCard() {
-  return (
-    <>
-      <div className="e-float-h"><b>adapID · UPI payment</b><span className="e-pill warn">Held</span></div>
-      <div className="e-score"><b>₹2,40,000</b></div>
-      <p className="e-small" style={{ marginBottom: 8 }}>To a payee added 4 minutes ago</p>
-      {[['Phone call in progress', '+9'], ['Account number pasted', '+7'], ['Payee received from 40 strangers', '+12']].map(([t, v]) => (
-        <div key={t} className="e-float-row"><span>{t}</span><span className="e-pill warn">{v}</span></div>
-      ))}
-      <p className="e-small" style={{ marginTop: 10 }}>Decided in 63 ms · customer called back</p>
-    </>
   );
 }

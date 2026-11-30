@@ -164,52 +164,34 @@ export function AgentKill() {
   );
 }
 
-/* ── adapID: the risk engine ── */
+/* ── adapID: the risk engine: signals from the stack around one score ── */
 export function RiskEngine() {
-  /* one session's risk, minute by minute: each jump carries its reason */
-  const pts = [[0, 12], [70, 12], [120, 14], [170, 13], [210, 52], [260, 55], [300, 77], [350, 79], [400, 94], [560, 94]];
-  const X = (x) => 60 + x, Y = (v) => 470 - v * 3.4;
-  const d = pts.map(([x, v], i) => `${i ? 'L' : 'M'}${X(x)} ${Y(v)}`).join(' ');
-  const ev = [[210, 52, '+38', 'Sign-in from a new city'], [300, 77, '+22', 'Payee added'], [400, 94, '+17', 'Typing unlike her own']];
+  const at = [[350, 150, 'okta', 'Sign-ins'], [560, 360, 'paloaltonetworks', 'Endpoint'], [350, 570, 'aws', 'Cloud'], [140, 360, 'entra', 'Directory']];
   return (
-    <Panel label="One session, scored as it runs">
-      <div className="sc-card" style={{ left: 40, top: 80, width: 620, height: 560, padding: '22px 26px' }}>
-        <p className="sc-h" style={{ display: 'flex', justifyContent: 'space-between' }}><span>Kavya R. · treasury</span><span className="sc-tag bad">Held at 94</span></p>
-        <svg viewBox="0 0 620 400" style={{ position: 'absolute', left: 0, top: 70, width: 620, height: 400 }} aria-hidden="true">
-          {[40, 70, 90].map((v) => <path key={v} d={`M60 ${Y(v) - 70} H600`} stroke={v === 90 ? '#c62f2f' : v === 70 ? '#b26a00' : '#94a3b8'} strokeDasharray="4 6" strokeWidth="1.2" fill="none" />)}
-          {[['Step-up', 40], ['Hold', 70], ['Revoke', 90]].map(([t, v]) => <text key={t} x="600" y={Y(v) - 76} textAnchor="end" fontSize="12" fill="#64748b">{t} {v}</text>)}
-          <path d={d} transform="translate(0 -70)" fill="none" stroke="#1f4fe0" strokeWidth="3" strokeLinejoin="round" />
-          {ev.map(([x, v]) => <circle key={x} cx={X(x)} cy={Y(v) - 70} r="6" fill="#fff" stroke="#1f4fe0" strokeWidth="3" />)}
-          {['09:12', '09:40', '10:20', '11:05'].map((t, i) => <text key={t} x={60 + i * 175} y="392" fontSize="12" fill="#64748b">{t}</text>)}
-        </svg>
-        <ul style={{ position: 'absolute', left: 26, right: 26, bottom: 18, display: 'grid', gap: 6, listStyle: 'none', margin: 0, padding: 0 }}>
-          {ev.map(([, , pt, t]) => <li key={t} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, color: '#334155' }}><span>{t}</span><b style={{ color: '#b26a00' }}>{pt}</b></li>)}
-        </ul>
-      </div>
+    <Panel label="Continuous risk detection">
+      <svg className="sc-ring" viewBox="0 0 700 660"><circle cx="350" cy="360" r="210" /><circle cx="350" cy="360" r="150" strokeDasharray="3 7" /></svg>
+      {at.map(([x, y, k, t]) => (
+        <span key={k} className="sc-node" style={{ left: x - 44, top: y - 44 }}><Brand k={k} s={30} /><em className="sc-node-t">{t}</em></span>
+      ))}
+      <div className="sc-core"><img src="/brand/products/adapid.webp" alt="" width="46" height="46" /><p>Continuous<br />risk scoring</p></div>
     </Panel>
   );
 }
 
-/* ── adapID: the policy ladder, then the actions it took ── */
+/* ── adapID: adaptive responses: one score, three ways to act ── */
 export function ThreatResponses() {
-  const bands = [['0–40', 'Allow', '#1a7f4b'], ['40–70', 'Ask for proof', '#b26a00'], ['70–90', 'Hold the session', '#bf5612'], ['90–100', 'Revoke everywhere', '#c62f2f']];
-  const done = [['okta', 'Okta sessions ended'], ['entra', 'Entra ID tokens revoked'], ['google', 'Google Workspace signed out'], ['jira', 'Case opened for the SOC']];
+  const out = [['finger', 'Step-up MFA', 170], ['x', 'Hold the session', 360], ['flow', 'Open a SOC case', 550]];
   return (
-    <Panel label="Your policy, applied in seconds">
-      <div className="sc-card" style={{ left: 40, top: 96, width: 300, padding: '20px 20px' }}>
-        <p className="sc-h">Policy · finance staff</p>
-        {bands.map(([r, t, c], i) => (
-          <p key={r} style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '0 0 8px', padding: '10px 12px', borderRadius: 10, fontSize: 14, background: i === 3 ? '#fde8e8' : '#f4f5f7', boxShadow: i === 3 ? 'inset 0 0 0 1.5px #c62f2f' : 'none' }}>
-            <i style={{ width: 10, height: 10, borderRadius: 3, background: c, flex: 'none' }} /><span style={{ width: 56, color: '#64748b' }}>{r}</span><b style={{ fontWeight: 500 }}>{t}</b>
-          </p>
-        ))}
-        <p style={{ margin: '12px 0 0', fontSize: 13, color: '#64748b' }}>This session: <b style={{ color: '#c62f2f' }}>94</b></p>
-      </div>
-      <div className="sc-card" style={{ left: 368, top: 190, width: 292, padding: '20px 20px' }}>
-        <p className="sc-h">Done in 1.4 seconds</p>
-        {done.map(([k, t]) => <p key={t} style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '0 0 12px', fontSize: 14 }}><Brand k={k} s={18} /><span style={{ flex: 1 }}>{t}</span><span className="sc-tick" style={{ width: 18, height: 18 }}><I n="check" s={11} c="#fff" w={3} /></span></p>)}
-        <p style={{ margin: '14px 0 0', paddingTop: 12, borderTop: '1px solid #eef0f4', fontSize: 13, color: '#64748b' }}>Case #4821 carries the timeline and reasons</p>
-      </div>
+    <Panel label="Adaptive response">
+      <svg className="sc-lines" viewBox="0 0 700 660">
+        <path d="M342 360 H400" /><path d="M400 170 V550" />
+        {out.map(([, , y]) => <path key={y} d={`M400 ${y} H468`} />)}
+        {out.map(([, , y]) => <path key={`a${y}`} d={`M460 ${y - 5} l8 5 -8 5`} />)}
+      </svg>
+      <div className="sc-pill" style={{ left: 86, top: 318, display: 'flex', alignItems: 'center', gap: 12 }}><img src="/brand/products/adapid.webp" alt="" width="30" height="30" /><span>Risk 94<small style={{ display: 'block', fontSize: 12, color: '#64748b', fontWeight: 500 }}>over your line</small></span></div>
+      {out.map(([ic, t, y]) => (
+        <div key={t} className="sc-tile" style={{ left: 484, top: y - 54 }}><span /><span /><div><I n={ic} s={30} c="#1a58d0" w={1.6} /><p>{t}</p></div></div>
+      ))}
     </Panel>
   );
 }
@@ -496,28 +478,15 @@ export function NhiInventory() {
 
 /* ── Signals from the whole stack, feeding one risk engine ── */
 export function SignalsPipeline() {
-  /* one AI-driven attack as it arrives, source by source, each signal adding to one score */
-  const feed = [
-    ['microsoft', 'Email security', '09:02', 'AI-written invoice mail delivered to K. Rao', '+8'],
-    ['okta', 'Identity provider', '09:14', 'Sign-in passes MFA from a new browser', '+11'],
-    ['paloaltonetworks', 'Endpoint', '09:15', 'Session cookie read by an unknown process', '+24'],
-    ['aws', 'Cloud logs', '09:21', 'Same session replayed from a VPS in Frankfurt', '+41'],
-  ];
+  const src = [['Identity provider', 'okta', 110, 470], ['Email security', 'microsoft', 230, 560], ['Endpoint', 'paloaltonetworks', 360, 590], ['Directory', 'entra', 490, 560], ['Cloud logs', 'aws', 610, 470]];
   return (
-    <Panel w={720} h={660} label="One attack, read across your stack">
-      <div className="sc-card" style={{ left: 40, top: 96, width: 640, padding: '16px 22px' }}>
-        {feed.map(([k, src, t, what, pt], i) => (
-          <div key={t} style={{ display: 'grid', gridTemplateColumns: '28px 1fr auto', gap: 14, alignItems: 'center', padding: '14px 0', borderTop: i ? '1px solid #eef0f4' : 0 }}>
-            <Brand k={k} s={22} />
-            <span><span style={{ display: 'block', fontSize: 12, color: '#64748b' }}>{t} · {src}</span><span style={{ display: 'block', fontSize: 15, color: '#0f172a' }}>{what}</span></span>
-            <b style={{ fontSize: 15, fontWeight: 600, color: '#b26a00' }}>{pt}</b>
-          </div>
-        ))}
-      </div>
-      <div className="sc-card" style={{ left: 300, top: 470, width: 380, padding: '18px 22px', display: 'flex', alignItems: 'center', gap: 16 }}>
-        <span style={{ display: 'grid', placeItems: 'center', width: 64, height: 64, borderRadius: '50%', boxShadow: 'inset 0 0 0 6px #c62f2f', fontSize: 22, fontWeight: 600 }}>84</span>
-        <span><b style={{ display: 'block', fontSize: 16, fontWeight: 600 }}>Session held at 09:21</b><span style={{ fontSize: 13, color: '#64748b' }}>Four quiet signals, one decision</span></span>
-      </div>
+    <Panel w={720} h={660} label="AI threat signals">
+      <svg className="sc-lines" viewBox="0 0 720 660">{src.map(([, , x, y]) => <path key={x} d={`M${x} ${y - 40} C ${x} ${y - 140} 360 ${y - 140} 360 300`} />)}</svg>
+      <div className="sp-core"><span><img src="/brand/products/adapid.webp" alt="" /></span><p>adapID risk engine</p></div>
+      {src.map(([t, k, x, y]) => (
+        <div key={t} className="sp-src" style={{ left: x - 46, top: y - 46 }}><span><Brand k={k} s={28} /></span><p>{t}</p></div>
+      ))}
+      <div className="sp-out"><I n="check" s={14} w={3} c="#fff" />Token replay from a new device · held</div>
     </Panel>
   );
 }

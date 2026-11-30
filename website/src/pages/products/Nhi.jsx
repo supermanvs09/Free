@@ -1,4 +1,5 @@
 import { Page, Hero as EHero, Stats as EStats, Benefits as EBenefits, Faq as EFaq, Related } from '../../components/ent/Ent.jsx';
+import { NhiScene } from '../../components/ent/scenes.jsx';
 import { Feature, NhiScale } from '../../components/showcase.jsx';
 import { useGridPop } from '../../lib/nullmotion.jsx';
 import { KeyLineage } from '../../components/viz/refs.jsx';
@@ -11,7 +12,6 @@ import { CtaBand, ResearchRow } from '../../components/blocks.jsx';
 import { NhiFixTable } from '../../components/dashboards.jsx';
 import { Zoom } from '../../components/Dash.jsx';
 import { PhotoFeature, Integrations, LINKS, ACC } from '../../components/ProductKit.jsx';
-import { NhiMap } from '../../components/viz/nhimap.jsx';
 import { NhiWorkbench } from '../../components/viz/workbench.jsx';
 import { Logo } from '../../components/viz/kit.jsx';
 
@@ -154,7 +154,7 @@ export default function Nhi() {
         lead="Find every role, key and workload identity in AWS, see what each one really uses, and remove what it does not, with a fix you can trust."
         secondary={{ label: 'See granted versus used', to: '#gu-h' }}
         photo="/img/photos/analyst-laptop.webp" pos="45% 35%" alt="A cloud engineer reviewing access at his laptop"
-        float={<FloatCard />}
+        variant="navy" visual={<NhiScene />}
       />
       <EStats title="Machine identities now outnumber people, and most hold far more than they use." items={[p.stats[0], p.stats[1]]} />
 
@@ -229,19 +229,3 @@ export default function Nhi() {
     </Page>
   );
 }
-
-/* The card over the hero photograph. Sample data. */
-function FloatCard() {
-  return (
-    <>
-      <div className="e-float-h"><b>adapID · machine identity</b><span className="e-pill crit">Over-privileged</span></div>
-      <p style={{ margin: '10px 0 2px', fontFamily: 'var(--font-mono, monospace)', fontSize: 14 }}>role/ci-deploy-prod</p>
-      <p className="e-small" style={{ marginBottom: 8 }}>prod-payments · owner: platform team</p>
-      {[['Permissions granted', '214'], ['Used in 90 days', '9'], ['Access key age', '412 days']].map(([t, v]) => (
-        <div key={t} className="e-float-row"><span>{t}</span><span style={{ fontWeight: 500 }}>{v}</span></div>
-      ))}
-      <p className="e-small" style={{ marginTop: 10 }}>Fix ready: remove 205 unused permissions</p>
-    </>
-  );
-}
-

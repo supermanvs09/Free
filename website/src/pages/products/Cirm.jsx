@@ -74,7 +74,7 @@ export default function Cirm() {
         lead="adapID scores every person and service account against its own normal, for the whole session, and steps up, holds or revokes access the moment behaviour shifts."
         secondary={{ label: 'See a session held', to: '#two-endings' }}
         photo="/img/photos/p-glance.webp" pos="40% 40%" alt="A treasury manager at his desk, holding a cup of tea"
-        float={<SessionCard />}
+        variant="collage" cards={[[<SessionCard />, 'bl'], [<TodayCard />, 'tr']]}
       />
 
       <Stats title="Most breaches now begin with a login that looks valid." items={[p.stats[0], p.stats[1]]} />
@@ -86,13 +86,13 @@ export default function Cirm() {
       ]} />
 
       <Rows id="how-h" title="How adapID decides, from first signal to contained session">
-        <Row label="One session, scored as it runs" title="Every session, re-scored as it happens" lead="A good login is where account takeover starts, not where it ends. adapID keeps reading behaviour, device health and context, and re-scores the identity the moment any of them changes." bullets={['Baseline per person and per service account', 'Impossible travel, new devices and replayed sessions', 'Transfer learning, so scoring starts on day one']}>
+        <Row label="Continuous risk detection" title="Every session, re-scored as it happens" lead="A good login is where account takeover starts, not where it ends. adapID keeps reading behaviour, device health and context, and re-scores the identity the moment any of them changes." bullets={['Baseline per person and per service account', 'Impossible travel, new devices and replayed sessions', 'Transfer learning, so scoring starts on day one']}>
           <RiskEngine />
         </Row>
         <Row flip tone="stone" label="Identity posture" title="Every identity risk, ranked in one view" lead="People, admins, service accounts and machine identities from every source, scored and ranked, with the fixes that remove the most risk first.">
           <CirmOverview />
         </Row>
-        <Row label="Your policy, applied in seconds" title="Act in seconds, through the controls you already run" lead="When the score crosses your line, adapID acts on the session itself, and every step is logged for the SOC and the auditor." bullets={['Step-up MFA in Okta, Entra ID or your own IdP', 'Hold or end the session in every connected app', 'Open a case with the timeline and evidence attached']}>
+        <Row label="Adaptive response" title="Act in seconds, through the controls you already run" lead="When the score crosses your line, adapID acts on the session itself, and every step is logged for the SOC and the auditor." bullets={['Step-up MFA in Okta, Entra ID or your own IdP', 'Hold or end the session in every connected app', 'Open a case with the timeline and evidence attached']}>
           <ThreatResponses />
         </Row>
       </Rows>
@@ -130,7 +130,7 @@ export default function Cirm() {
         </div>
       </section>
 
-      <Quote photo={`/img/people/${FOUNDER_QUOTE.img}.webp`} pos="50% 20%" text={FOUNDER_QUOTE.text} name={FOUNDER_QUOTE.name} role={`${FOUNDER_QUOTE.role}, Deep Algorithms`} source={FOUNDER_QUOTE.source} href={FOUNDER_QUOTE.href} />
+      <Quote cut photo={`/img/people/${FOUNDER_QUOTE.img}-cut.webp`} text={FOUNDER_QUOTE.text} name={FOUNDER_QUOTE.name} role={`${FOUNDER_QUOTE.role}, Deep Algorithms`} source={FOUNDER_QUOTE.source} href={FOUNDER_QUOTE.href} />
 
       <section className="e-sec tight" aria-labelledby="con-h">
         <div className="e-wrap">
@@ -161,6 +161,18 @@ function SessionCard() {
           <div key={t} className="e-float-row"><span>{t}</span><span className="e-pill warn">{v}</span></div>
         ))}
       </div>
+    </>
+  );
+}
+
+/* the small card at the top of the collage: today, across every identity. Sample data. */
+function TodayCard() {
+  return (
+    <>
+      <div className="e-float-h"><b>Today</b><span className="e-pill ok">Live</span></div>
+      {[['Sessions scored', '48,210'], ['Stepped up', '312'], ['Held', '23']].map(([t, v]) => (
+        <div key={t} className="e-float-row"><span>{t}</span><span style={{ fontWeight: 600 }}>{v}</span></div>
+      ))}
     </>
   );
 }

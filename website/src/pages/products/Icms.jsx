@@ -8,7 +8,7 @@ import { Icon, Reveal, SectionHead, cx } from '../../components/ui.jsx';
 import { CtaBand, ResearchRow } from '../../components/blocks.jsx';
 import { IcmsRecord } from '../../components/dashboards.jsx';
 import { Zoom } from '../../components/Dash.jsx';
-import { PhotoFeature, Split, LINKS, ACC } from '../../components/ProductKit.jsx';
+import { PhotoFeature, LINKS, ACC } from '../../components/ProductKit.jsx';
 
 const p = PRODUCTS.icms;
 const A = ACC.icms;
@@ -63,8 +63,7 @@ export default function Icms() {
         lead="Find personal data wherever it lives, check every access against purpose and consent, and keep the evidence ready for the Data Protection Board."
         primary={{ label: 'Book a gap analysis', to: '/request-demo' }}
         secondary={{ label: 'The Act, duty by duty', to: '#duty-h' }}
-        photo="/img/photos/clinician-tablet.webp" pos="45% 40%" alt="A clinician reviewing patient records on a tablet"
-        float={<AccessCard />}
+        variant="navy" photo="/img/photos/doctor-tablet.webp" pos="50% 30%" alt="A doctor reading a patient's record on a tablet"
       />
       <EStats title="Under the DPDP Act, every access to personal data needs a reason you can prove." items={[p.stats[0], p.stats[1]]} />
 
@@ -137,20 +136,5 @@ export default function Icms() {
       <Related title="Other Deep Algorithms products" items={[LINKS.cirm, LINKS.zenstra, LINKS.nhi]} />
       <CtaBand title={p.cta.title} body={p.cta.body} primary={{ label: 'Book a gap analysis', to: '/request-demo' }} />
     </Page>
-  );
-}
-
-/* The card over the hero photograph: one access to a patient record, checked. Sample data. */
-function AccessCard() {
-  return (
-    <>
-      <div className="e-float-h"><b>ICMS · access check</b><span className="e-pill ok">Within purpose</span></div>
-      <p style={{ margin: '10px 0 2px', fontSize: 16, fontWeight: 500 }}>Patient record · 1 record</p>
-      <p className="e-small" style={{ marginBottom: 8 }}>Opened by Dr. A. Rao, cardiology</p>
-      {[['Purpose', 'Treatment'], ['Consent', 'On file · 12 Mar'], ['Fields shown', 'Masked: Aadhaar, phone']].map(([t, v]) => (
-        <div key={t} className="e-float-row"><span>{t}</span><span style={{ fontWeight: 500 }}>{v}</span></div>
-      ))}
-      <p className="e-small" style={{ marginTop: 10 }}>Written to the evidence ledger</p>
-    </>
   );
 }

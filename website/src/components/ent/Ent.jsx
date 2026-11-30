@@ -9,11 +9,34 @@ export function Page({ children }) {
   return <div className="ent">{children}</div>;
 }
 
-/* Hero: breadcrumb, headline, lead, two actions, and a photograph of a person
-   with one product card floating over it. */
-export function Hero({ crumbs = [], title, lead, primary = { label: 'Book a demo', to: '/request-demo' }, secondary, photo, alt = '', pos = '50% 50%', float, floatAt = 'bl' }) {
+/* Hero, in the shapes enterprise identity vendors use, so pages do not all
+   look alike:
+   - photo   (default) a stone card, a photograph filling the right half; an
+             optional product card over it (float)
+   - collage a stone card, an inset photograph with product cards overlapping
+             its edges (cards: [[node, 'tl'|'tr'|'bl'|'br']])
+   - navy    a deep navy card; the right side is a visual (a product screen,
+             a portrait)
+   - open    no card: the headline on the page, a product screen tilted in 3D */
+export function Hero({ variant = 'photo', crumbs = [], title, lead, primary = { label: 'Book a demo', to: '/request-demo' }, secondary, photo, alt = '', pos = '50% 50%', float, floatAt = 'bl', cards = [], visual }) {
+  const media = {
+    photo: (
+      <div className="e-hero-ph">
+        <img src={photo} alt={alt} style={{ objectPosition: pos }} width="1200" height="1200" fetchPriority="high" decoding="async" />
+        {float && <div className={`e-float ${floatAt}`}>{float}</div>}
+      </div>
+    ),
+    collage: (
+      <div className="e-hero-col">
+        <div className="e-hero-inset"><img src={photo} alt={alt} style={{ objectPosition: pos }} width="1000" height="1000" fetchPriority="high" decoding="async" /></div>
+        {cards.map(([node, at], i) => <div key={i} className={`e-float e-col-${at}`}>{node}</div>)}
+      </div>
+    ),
+    navy: <div className="e-hero-vis">{visual || <div className="e-hero-inset tall"><img src={photo} alt={alt} style={{ objectPosition: pos }} width="1000" height="1100" fetchPriority="high" decoding="async" /></div>}</div>,
+    open: <div className="e-hero-vis tilt">{visual}</div>,
+  }[variant];
   return (
-    <section className="e-hero" aria-labelledby="e-hero-h">
+    <section className={`e-hero v-${variant}`} aria-labelledby="e-hero-h">
       <div className="e-wrap">
         <div className="e-hero-card">
           <div className="e-hero-t">
@@ -36,10 +59,7 @@ export function Hero({ crumbs = [], title, lead, primary = { label: 'Book a demo
                 : <Link to={secondary.to} className="e-btn line">{secondary.label}</Link>)}
             </div>
           </div>
-          <div className="e-hero-ph">
-            <img src={photo} alt={alt} style={{ objectPosition: pos }} width="1200" height="1200" fetchPriority="high" decoding="async" />
-            {float && <div className={`e-float ${floatAt}`}>{float}</div>}
-          </div>
+          {media}
         </div>
       </div>
     </section>
@@ -129,12 +149,12 @@ export function Row({ title, lead, bullets, children, tone = 'blue', label, flip
 }
 
 /* A quote, with the person who said it. Only real, published quotes. */
-export function Quote({ photo, pos = '50% 30%', text, name, role, source, href }) {
+export function Quote({ photo, pos = '50% 30%', cut, text, name, role, source, href }) {
   return (
     <section className="e-sec tight">
       <div className="e-wrap">
-        <figure className="e-quote">
-          <div className="e-quote-ph"><img src={photo} alt="" style={{ objectPosition: pos }} loading="lazy" decoding="async" /></div>
+        <figure className={`e-quote${cut ? ' has-cut' : ''}`}>
+          <div className={`e-quote-ph${cut ? ' cut' : ''}`}><img src={photo} alt="" style={{ objectPosition: pos }} loading="lazy" decoding="async" /></div>
           <div className="e-quote-t">
             <blockquote>“{text}”</blockquote>
             <figcaption><b>{name}</b>{role}{source && <> · {href ? <a href={href} target="_blank" rel="noreferrer" className="underline underline-offset-2">{source}</a> : source}</>}</figcaption>
