@@ -22,7 +22,7 @@ test('reduced motion still shows the Claude scene at its finished frame', async 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await hydrated(page);
-  await expect(page.locator('.cl-toast')).toContainText('Blocked! This prompt contains credentials, API keys and tokens.');
+  await expect(page.locator('.cl-toast')).toContainText('Blocked This prompt contains credentials, API keys and tokens.');
   await expect(page.locator('.cl-note')).toContainText('Not sent · decision recorded by Zenstra AI');
 });
 
