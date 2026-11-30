@@ -20,4 +20,4 @@ appear only to name systems the platform connects to.
 
 ## ai-spm-overview.mp4 (1:57) and ai-spm-teaser.mp4
 
-An original illustrated explainer made for Deep Algorithms (source: tools/explainer/): the character, drawings and product screens are drawn in code for this film. The teaser is a silent cut of the same film. Narration generated with Kokoro TTS (kokoro-onnx, Apache-2.0; voice af_heart). Score: "Curiosity", Mixkit (https://mixkit.co/free-stock-music/, track 480), Mixkit Stock Music Free License.
+An original illustrated explainer made for Deep Algorithms (source: tools/explainer/). The characters (Asha, k.rao, the attacker) are built from Open Peeps by Pablo Stanley (https://www.openpeeps.com, CC0 1.0) via react-peeps (MIT); the product screens and drawings are made in code for this film. The teaser is a silent cut of the same film. Narration generated with Kokoro TTS (kokoro-onnx, Apache-2.0; voice af_heart). Score: "Curiosity", Mixkit (https://mixkit.co/free-stock-music/, track 480), Mixkit Stock Music Free License.

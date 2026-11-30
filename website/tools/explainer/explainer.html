@@ -142,6 +142,17 @@ const ic = (n, s = 44, c = '#1c1f26', w = 2) => `<svg width="${s}" height="${s}"
 const tile = (n, bg = '#fff', s = 92, c = '#1c1f26') => `<div style="width:${s}px;height:${s}px;border-radius:${s * .24}px;border:4px solid #1c1f26;background:${bg};display:grid;place-items:center;box-shadow:5px 6px 0 #1c1f26">${ic(n, s * .5, c)}</div>`;
 const CLOUD = 'M10 52 C2 52 0 40 8 34 C4 20 20 12 32 20 C38 4 66 2 74 20 C88 12 106 22 102 38 C114 40 114 54 102 54 Z';
 
+/* ---------- hand-drawn characters (Open Peeps, CC0; see peeps/CREDITS.md) ----------
+   A character is a stack of drawings, one per pose and face, all anchored at
+   the bottom left; seek() shows one at a time. PD holds each drawing's size. */
+const PD = {"asha-cross-calm": [1114.0, 2992.0], "asha-cross-eyesclosed": [1114.0, 2992.0], "asha-cross-smile": [1114.0, 2992.0], "asha-easing-calm": [1099.0, 3004.0], "asha-easing-eyesclosed": [1099.0, 3004.0], "asha-easing-serious": [1099.0, 3004.0], "asha-point-explaining": [1324.0, 2727.0], "asha-point-eyesclosed": [1324.0, 2727.0], "asha-point-smilebig": [1324.0, 2727.0], "asha-rest-concernedfear": [1298.0, 3000.0], "asha-rest-eyesclosed": [1298.0, 3000.0], "asha-rest-fear": [1298.0, 3000.0], "asha-walk-driven": [1059.0, 2968.0], "asha-walk-eyesclosed": [1059.0, 2968.0], "attacker-blink": [771.0, 1138.0], "attacker": [771.0, 1138.0], "rao": [1195.0, 1119.0]};
+const peep = (id, names, h, style = '') => {
+  const w = Math.max(...names.map((n) => h * PD[n][0] / PD[n][1]));
+  return `<div class="a peep" id="${id}" style="width:${w.toFixed(0)}px;height:${h}px;${style}">${names.map((n) => `<img data-v="${n}" src="peeps/${n}.svg" alt="" style="position:absolute;left:0;bottom:0;height:${h}px;width:${(h * PD[n][0] / PD[n][1]).toFixed(0)}px;opacity:0">`).join('')}</div>`;
+};
+const showP = (id, name) => { for (const i of document.querySelectorAll(`#${id} img`)) i.style.opacity = i.dataset.v === name ? 1 : 0; };
+const blinkAt = (t, seed = 0) => ((t + seed) % 3.3) < .13;
+
 /* the identity graph: k.rao, the groups she is in, what they open, and the crown jewels */
 const GN = [
   ['me', 'k.rao', 'Finance analyst', 'person', 130, 380, '#dbe4ff'],
@@ -170,7 +181,7 @@ function build() {
   for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.283 + .3, x = 960 + Math.cos(a) * 820, y = 520 + Math.sin(a) * 400; if (Math.abs(x - 960) < 420 && y < 300) continue; const r = 18 + (i * 7) % 20; f += `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%)"><div class="fl-s" data-i="${i}" data-dx="${Math.cos(a)}" data-dy="${Math.sin(a)}">${orb(['alert', 'key', 'mail', 'cookie', 'bot'][i % 5], r)}</div></div>`; }
   const BIG = [['mail', 'Phishing, written by AI', 470, 330], ['key', 'Passwords, at machine speed', 1450, 330], ['cookie', 'Sessions, stolen and replayed', 420, 720], ['bot', 'Agents, hijacked by a prompt', 1500, 720]];
   f += BIG.map(([n, t, x, y], i) => `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%);text-align:center"><div class="fl-b" data-i="${i}">${orb(n, 104)}</div><div class="fl-l" style="margin-top:22px"><span class="chip" style="font-size:28px;padding:12px 24px;background:#fff">${t}</span></div></div>`).join('');
-  cam('flood').innerHTML = f + `<div class="a" id="fl-a" style="left:${960 - 215 * 1.12}px;top:${1080 - 620 * 1.12 + 20}px">${asha('worry', 1.12)}</div>`;
+  cam('flood').innerHTML = f + peep('fl-a', ['asha-rest-concernedfear', 'asha-rest-fear', 'asha-rest-eyesclosed'], 860, `left:${960 - 860 * 1298 / 3000 * .48}px;top:250px;transform-origin:50% 100%`);
 
   // target: every threat converges on one thing, an identity
   let tg = `<svg class="a" width="1920" height="1080" style="left:0;top:0">${[[-60, 140], [-60, 940], [1980, 140], [1980, 940], [-60, 540], [1980, 540], [960, -60], [960, 1140]].map(([x, y]) => { const ex = 960 + (x - 960) * .3, ey = 540 + (y - 540) * .34; return `<path class="tg-ar" d="M${x} ${y} L${ex} ${ey}" stroke="#d24b44" stroke-width="7" stroke-dasharray="16 14" fill="none" stroke-linecap="round"/>`; }).join('')}</svg>`;
@@ -185,7 +196,7 @@ function build() {
   const gx = 434 + 220 + 80, gy = 372;
   let r = `<div class="a" style="left:0;width:1920px;top:178px;transform:translateY(-50%);text-align:center"><div id="ra-num" style="display:inline-block;font-size:190px;font-weight:600;letter-spacing:-0.06em;line-height:1" class="num"><span>1</span><span style="color:#2f5bea"> : </span><span id="ra-n">1</span></div></div>`;
   r += `<div class="a" style="left:0;width:1920px;top:302px;transform:translateY(-50%);text-align:center"><span id="ra-l" style="display:inline-block;font-size:36px;font-weight:500">machine identities for every person</span><span id="ra-l2" style="position:absolute;left:0;right:0;top:0;display:block;font-size:36px;font-weight:600;color:#2f5bea">and now, AI agents with identities of their own</span></div>`;
-  r += `<div class="a" id="ra-me" style="left:434px;top:${gy + 328 - 110}px">${person(1, 220, '#dbe4ff')}</div>`;
+  r += `<div class="a" id="ra-me" style="left:400px;top:${gy + 328 - 140}px;transform-origin:50% 100%">${peep('ra-p', ['rao'], 240, 'position:relative')}</div>`;
   for (let i = 0; i < 48; i++) r += `<div class="a ra-m" style="left:${gx + (i % 8) * 96}px;top:${gy + Math.floor(i / 8) * 96}px">${tile(kinds[i % 3], ['#fbecd2', '#dcf2e7', '#dbe4ff'][i % 3], 80)}</div>`;
   for (let i = 0; i < 8; i++) r += `<div class="a ra-b" style="left:${gx + i * 96}px;top:${gy + 6 * 96}px">${tile('bot', '#2f5bea', 80, '#fff')}</div>`;
   cam('ratio').innerHTML = r;
@@ -208,7 +219,7 @@ function build() {
       <div id="va-ok" style="display:flex;gap:18px"><span class="chip" style="background:#dcf2e7">${ic('check', 32, '#2e9b6c', 3)}Password</span><span class="chip" style="background:#dcf2e7">${ic('check', 32, '#2e9b6c', 3)}MFA</span></div>
     </div>
     <div class="a" id="va-st" style="left:830px;top:96px;padding:16px 34px;border:7px solid #2e9b6c;border-radius:18px;color:#2e9b6c;font-size:60px;font-weight:700;letter-spacing:.04em;background:#f4eee3">VALID</div>
-    <div class="a" id="va-sh" style="left:1170px;top:190px;width:420px;text-align:center">${person(3, 360, '#f9dedb')}<div style="margin-top:28px"><span class="chip" style="background:#d24b44;color:#fff;font-size:28px">${ic('alert', 30, '#fff', 2.4)}Not k.rao. Lagos, 02:14</span></div></div>
+    <div class="a" id="va-sh" style="left:1150px;top:150px;width:460px;text-align:center"><div style="position:relative;height:440px;display:flex;justify-content:center">${peep('va-p', ['attacker', 'attacker-blink'], 440, 'position:relative')}</div><div style="margin-top:22px"><span class="chip" style="background:#d24b44;color:#fff;font-size:28px">${ic('alert', 30, '#fff', 2.4)}Not k.rao. Lagos, 02:14</span></div></div>
     <div class="a" style="left:0;width:1920px;top:880px;text-align:center"><span class="big" id="va-t" style="display:inline-block">Valid is not the same as safe.</span></div>`;
 
   // pains: a cobalt frame; what attackers find, four gaps around it
@@ -217,16 +228,16 @@ function build() {
 
   // solution: Asha walks in and presses the switch; it gives, flips, and light bursts out
   let sb = '';
-  for (let r = 0; r < 16; r++) { const a = r / 16 * 6.283; sb += `<path class="so-ray" d="M${960 + Math.cos(a) * 250} ${580 + Math.sin(a) * 250} L${960 + Math.cos(a) * 520} ${580 + Math.sin(a) * 520}" stroke="${r % 2 ? '#f2c14e' : '#2f5bea'}" stroke-width="${r % 2 ? 10 : 16}" stroke-linecap="round"/>`; }
-  const SPK = [[620, 330, 1], [1330, 340, .8], [1380, 760, 1.1], [560, 760, .7], [960, 250, .9]];
+  for (let r = 0; r < 16; r++) { const a = r / 16 * 6.283; sb += `<path class="so-ray" d="M${1100 + Math.cos(a) * 250} ${400 + Math.sin(a) * 250} L${1100 + Math.cos(a) * 500} ${400 + Math.sin(a) * 500}" stroke="${r % 2 ? '#f2c14e' : '#2f5bea'}" stroke-width="${r % 2 ? 10 : 16}" stroke-linecap="round"/>`; }
+  const SPK = [[1480, 170, 1], [1500, 560, .8], [760, 150, .9], [1180, 660, 1.1], [1430, 360, .7]];
   cam('solution').innerHTML = `<svg class="a" id="so-b" width="1920" height="1080" style="left:0;top:0">${sb}</svg>
     ${SPK.map(([x, y, sc]) => `<svg class="a so-sp" data-s="${sc}" width="70" height="70" viewBox="-35 -35 70 70" style="left:${x - 35}px;top:${y - 35}px"><path d="M0 -30 Q4 -4 30 0 Q4 4 0 30 Q-4 4 -30 0 Q-4 -4 0 -30Z" fill="#f2c14e" stroke="#1c1f26" stroke-width="4" stroke-linejoin="round"/></svg>`).join('')}
-    <div class="a" style="left:0;width:1920px;top:250px;transform:translateY(-50%);text-align:center"><span class="big" id="so-t" style="display:inline-block">The answer?</span></div>
-    <div class="a" id="so-w" style="left:660px;top:380px;width:600px;height:400px;border-radius:60px;border:6px solid #1c1f26;background:#fff;box-shadow:14px 16px 0 #1c1f26;transform-origin:50% 100%">
+    <div class="a" style="left:800px;width:600px;top:720px;transform:translateY(-50%);text-align:center"><span class="big" id="so-t" style="display:inline-block">The answer?</span></div>
+    <div class="a" id="so-w" style="left:800px;top:200px;width:600px;height:400px;border-radius:60px;border:6px solid #1c1f26;background:#fff;box-shadow:14px 16px 0 #1c1f26;transform-origin:50% 100%">
       <div id="so-tr" style="position:absolute;left:60px;top:110px;width:480px;height:180px;border-radius:90px;border:6px solid #1c1f26;background:#e9e0cf"></div>
       <div id="so-k" style="position:absolute;left:78px;top:128px;width:144px;height:144px;border-radius:50%;border:6px solid #1c1f26;background:#fff;box-shadow:0 8px 0 #1c1f26"></div>
     </div>
-    <div class="a" id="so-a" style="left:40px;top:560px">${asha('press', .9)}</div>`;
+    ${peep('so-p', ['asha-walk-driven', 'asha-walk-eyesclosed', 'asha-point-explaining', 'asha-point-smilebig', 'asha-point-eyesclosed'], 900, 'left:521px;top:207px;transform-origin:30% 100%')}`;
 
   // name: the mark, a burst of light, the category
   let rays = ''; for (let i = 0; i < 24; i++) rays += `<path d="M960 400 L${960 + Math.cos(i / 24 * 6.283) * 1000} ${400 + Math.sin(i / 24 * 6.283) * 1000}" stroke="#dbe4ff" stroke-width="${i % 2 ? 18 : 34}" />`;
@@ -238,7 +249,7 @@ function build() {
   // command: the wide shot. The screen, Asha behind the console, centred
   cam('command').innerHTML = `<div class="a" id="cm-scr" style="left:420px;top:40px;width:1080px;height:610px;border:6px solid #1c1f26;border-radius:30px;background:#0d1733;box-shadow:14px 16px 0 #1c1f26"></div>
     <div class="a" id="cm-desk" style="left:300px;top:730px;width:1320px;height:130px;border:6px solid #1c1f26;border-radius:30px 30px 10px 10px;background:#2f5bea;box-shadow:0 14px 0 #1c1f26">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<i style="position:absolute;left:${84 + i * 150}px;top:34px;width:90px;height:44px;border-radius:12px;border:4px solid #1c1f26;background:${['#dbe4ff', '#fff', '#dcf2e7', '#fff', '#fbecd2', '#fff', '#dbe4ff', '#fff'][i]}"></i>`).join('')}</div>
-    <div class="a" id="cm-a" style="left:${960 - 215 * .58}px;top:740px">${asha('look', .58)}</div>`;
+    ${peep('cm-p', ['asha-easing-calm', 'asha-easing-eyesclosed'], 560, `left:${960 - 560 * 1099 / 3004 / 2}px;top:560px`)}`;
 
   // results: three lines, each landing on its words, the key words underlined in cobalt
   const TRI = [['See ', 'every identity.'], ['Stop attacks ', 'in seconds.'], ['Prove it to ', 'any auditor.']];
@@ -355,7 +366,8 @@ function seek(t) {
   const fs = s('flood');
   // Asha flinches each time a named threat lands: a jolt back, then she settles
   const fl0 = [3.1, 5.3, 7.5, 9.8].reduce((m, a0) => { const d = fs - a0 - .3; return d > 0 && d < .5 ? Math.max(m, Math.sin(Math.min(1, d / .5) * Math.PI) * (1 - d / .5)) : m; }, 0);
-  const fla = eo(k(fs, -.6, .3)); $('fl-a').style.opacity = fla; $('fl-a').style.transform = `translateY(${(1 - fla) * 60 + fl0 * 10}px) rotate(${(-fl0 * 3).toFixed(2)}deg)`;
+  const fla = eo(k(fs, -.6, .3)); $('fl-a').style.opacity = fla; $('fl-a').style.transform = `translateY(${(1 - fla) * 60 + fl0 * 12}px) rotate(${(-fl0 * 3).toFixed(2)}deg) scale(${(1 + .03 * fl0).toFixed(3)}, ${(1 - .04 * fl0).toFixed(3)})`;
+  showP('fl-a', fl0 > .15 || fs > 10.2 ? 'asha-rest-fear' : blinkAt(t, .4) ? 'asha-rest-eyesclosed' : 'asha-rest-concernedfear');
   blur($('fl-n'), eo(k(fs, .1, .7))); $('fl-v').textContent = Math.round(4812 * eo(k(fs, .3, 9))).toLocaleString('en-IN');
   Q('.fl-s').forEach((e) => { const i = +e.dataset.i; const t0 = .2 + (i % 9) * .25; const p = eo(k(fs, t0, t0 + 1)); const out = (1 - p) * 520; e.style.opacity = cl(k(fs, t0, t0 + .2)); e.style.transform = `translate(${+e.dataset.dx * out}px, ${+e.dataset.dy * out + Math.sin(t * 1.7 + i) * 8}px) scale(${.6 + .4 * p})`; });
   const fc0 = [3.1, 5.3, 7.5, 9.8];
@@ -373,7 +385,7 @@ function seek(t) {
 
   // ratio: one person, the count, the flood of machine identities, then the agents
   const rs = s('ratio');
-  sty($('ra-me'), cl(pop(rs, -.2)), `scale(${pop(rs, -.2)})`);
+  sty($('ra-me'), cl(pop(rs, -.2)), `scale(${pop(rs, -.2)})`); showP('ra-p', 'rao');
   blur($('ra-num'), eo(k(rs, .2, .8)), 0);
   Q('.ra-m').forEach((e, i) => { const a0 = 1.6 + i * .04; sty(e, k(rs, a0, a0 + .1), `scale(${pop(rs, a0, .35)})`); });
   $('ra-n').textContent = Math.max(1, Math.round(82 * eo(k(rs, 1.6, 3.6))));
@@ -393,7 +405,7 @@ function seek(t) {
   sty($('va-c'), eo(k(s('valid'), -.3, .3)));
   sty($('va-ok'), eo(k(s('valid'), .6, 1)));
   const st = k(s('valid'), 1.1, 1.35); sty($('va-st'), st > 0 ? 1 : 0, `rotate(-12deg) scale(${lerp(2.2, 1, eo(st))})`);
-  const sh = eo(k(s('valid'), 1.9, 2.6)); sty($('va-sh'), sh, `translateX(${(1 - sh) * 120}px)`);
+  const sh = eo(k(s('valid'), 1.9, 2.6)); sty($('va-sh'), sh, `translateX(${(1 - sh) * 120}px)`); showP('va-p', blinkAt(t, 1.1) ? 'attacker-blink' : 'attacker');
   blur($('va-t'), eo(k(s('valid'), 2.5, 3.1)), 20);
 
   // pains: one word, the gaps pop around it
@@ -405,12 +417,15 @@ function seek(t) {
   const ss = s('solution');
   const ws = pop(t - (L.solution.a - .5), 0); sty($('so-w'), cl(ws));
   blur($('so-t'), eo(k(ss, -.6, 0)), 16);
-  const walk = eo(k(ss, -.5, .05));
-  $('so-a').style.opacity = cl(k(ss, -.5, -.35));
-  $('so-a').style.transform = `translateX(${(1 - walk) * -520}px) translateY(${-Math.abs(Math.sin(ss * 10)) * 14 * (1 - walk)}px)`;
-  const reach = eio(k(ss, .02, .34)), push = Math.sin(Math.PI * k(ss, .32, .56));
-  const arm = document.querySelector('#so-a .ash-arm'); if (arm) arm.style.transform = `rotate(${lerp(78, -44, reach)}deg)`;
-  const hand = document.querySelector('#so-a .ash-hand'); if (hand) hand.setAttribute('transform', `translate(${940 + push * 26} 500)`);
+  // Asha walks in (stepping bounce, a little sway), pops into the point, presses with her finger, smiles
+  const walk = eo(k(ss, -.55, .04)), walking = ss < .05;
+  const step = walking ? Math.abs(Math.sin(ss * 11)) : 0;
+  const pp = k(ss, .05, .28), pk = Math.sin(Math.PI * pp);        // the pose change: squash, then stretch back
+  const push = Math.sin(Math.PI * k(ss, .32, .56));               // the press
+  $('so-p').style.opacity = cl(k(ss, -.55, -.4));
+  $('so-p').style.transform = `translate(${((1 - walk) * -700 + push * 14).toFixed(1)}px, ${(-step * 16 * (1 - walk) + push * 5).toFixed(1)}px) rotate(${walking ? (Math.sin(ss * 11) * 1.6).toFixed(2) : 0}deg) scale(${(1 + .05 * pk).toFixed(3)}, ${(1 - .06 * pk).toFixed(3)})`;
+  const smiling = ss > .72, bl = blinkAt(t, .9) && !smiling;
+  showP('so-p', walking ? (bl ? 'asha-walk-eyesclosed' : 'asha-walk-driven') : smiling ? 'asha-point-smilebig' : bl ? 'asha-point-eyesclosed' : 'asha-point-explaining');
   const sq = push * (1 - k(ss, .5, .56)); $('so-w').style.transform = `scale(${(1 + .03 * sq).toFixed(3)}, ${(1 - .06 * sq).toFixed(3)})`;
   const fl = eb(k(ss, .44, .66)); $('so-k').style.left = `${lerp(78, 378, fl)}px`; $('so-tr').style.background = fl > .5 ? '#2f5bea' : '#e9e0cf';
   const bu = k(ss, .55, 1.5); $('so-b').style.opacity = bu > 0 ? 1 - bu : 0; $('so-b').style.transform = `scale(${.6 + .6 * eo(bu)})`; $('so-b').style.transformOrigin = '960px 580px';
@@ -425,7 +440,7 @@ function seek(t) {
 
   // command wide shot: Asha at the console, then the camera flies into the screen
   const ws0 = eo(k(s('command'), -.4, .3));
-  sty($('cm-scr'), ws0); sty($('cm-desk'), ws0); rise($('cm-a'), ws0, 40);
+  sty($('cm-scr'), ws0); sty($('cm-desk'), ws0); rise($('cm-p'), ws0, 40); showP('cm-p', blinkAt(t, .2) ? 'asha-easing-eyesclosed' : 'asha-easing-calm');
   const fly = eio(k(s('command'), 1.1, 2.6));
 
   // the product window: from the screen in the wide shot to the full frame

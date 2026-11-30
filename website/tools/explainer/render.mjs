@@ -20,7 +20,9 @@ async function page() {
   const br = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   const pg = await br.newPage({ viewport: { width: W, height: H } });
   await pg.addInitScript((tl) => { window.TL = tl; }, TL);
-  await pg.goto(pathToFileURL(join(here, 'explainer.html')).href); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(400);
+  await pg.goto(pathToFileURL(join(here, 'explainer.html')).href); await pg.evaluate(() => document.fonts.ready);
+  // the characters are images: every one decoded before the first frame
+  await pg.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {})))); await pg.waitForTimeout(400);
   return { br, shot: async (t) => { await pg.evaluate((t) => window.seek(t), t); return pg.screenshot({ type: 'png', clip: { x: 0, y: 0, width: W, height: H } }); } };
 }
 const [cmd, arg] = process.argv.slice(2);
