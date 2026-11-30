@@ -87,14 +87,16 @@ const INK = '#1c1f26';
    look (neutral), point (arm up to the right), calm (arms folded, smiling). */
 function asha(pose = 'look', s = 1) {
   const skin = '#c68e63', hair = '#1d1a17', coat = '#1f3a8a', coat2 = '#183070';
-  const brows = pose === 'worry' ? 'M160 258 L196 247 M234 247 L270 258' : pose === 'calm' ? 'M160 250 Q180 241 198 247 M232 247 Q250 241 270 250' : 'M161 251 Q180 244 198 249 M232 249 Q250 244 269 251';
-  const mouth = pose === 'worry' ? `<ellipse cx="215" cy="348" rx="11" ry="14" fill="#7a2e2e"/>` : pose === 'calm' ? `<path d="M188 338 Q215 366 242 338" fill="#fff"/>` : `<path d="M197 346 Q215 354 233 346" fill="none"/>`;
+  const face = pose === 'press' ? 'look' : pose;
+  const brows = face === 'worry' ? 'M160 258 L196 247 M234 247 L270 258' : face === 'calm' ? 'M160 250 Q180 241 198 247 M232 247 Q250 241 270 250' : 'M161 251 Q180 244 198 249 M232 249 Q250 244 269 251';
+  const mouth = face === 'worry' ? `<ellipse cx="215" cy="348" rx="11" ry="14" fill="#7a2e2e"/>` : face === 'calm' ? `<path d="M188 338 Q215 366 242 338" fill="#fff"/>` : `<path d="M197 346 Q215 354 233 346" fill="none"/>`;
   const sleeve = (d) => `<path d="${d}" stroke="${INK}" stroke-width="78" fill="none"/><path d="${d}" stroke="${coat}" stroke-width="66" fill="none"/>`;
   let arm = '';
   if (pose === 'worry') arm = sleeve('M330 600 C400 470 380 330 318 268') + `<ellipse cx="300" cy="250" rx="40" ry="34" fill="${skin}" transform="rotate(-30 300 250)"/><path d="M276 232 l-10 -16 M292 224 l-6 -18 M310 222 l0 -18" />`;
   if (pose === 'point') arm = sleeve('M340 600 C420 520 470 430 500 330') + `<ellipse cx="506" cy="306" rx="30" ry="36" fill="${skin}" transform="rotate(20 506 306)"/><path d="M512 276 l14 -46" stroke-width="14" stroke="${INK}"/><path d="M512 276 l14 -46" stroke-width="6" stroke="${skin}"/>`;
   if (pose === 'calm') arm = `<path d="M90 560 Q215 600 340 560 L340 610 Q215 640 90 610 Z" fill="${coat}"/><ellipse cx="128" cy="574" rx="30" ry="24" fill="${skin}"/><ellipse cx="302" cy="574" rx="30" ry="24" fill="${skin}"/>`;
-  return `<svg width="${560 * s}" height="${620 * s}" viewBox="0 0 560 620" overflow="visible"><g stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  if (pose === 'press') arm = `<g class="ash-arm" style="transform-box:view-box;transform-origin:330px 500px"><path class="ash-sl" d="M330 500 L920 500" stroke="${INK}" stroke-width="78" fill="none"/><path class="ash-sl2" d="M330 500 L920 500" stroke="${coat}" stroke-width="66" fill="none"/><g class="ash-hand" transform="translate(940 500)"><ellipse cx="0" cy="0" rx="40" ry="34" fill="${skin}"/><path d="M22 -14 l46 -6" stroke-width="16" stroke="${INK}"/><path d="M22 -14 l46 -6" stroke-width="8" stroke="${skin}"/></g></g>`;
+  return `<svg class="ash" width="${560 * s}" height="${620 * s}" viewBox="0 0 560 620" overflow="visible"><g class="ash-body" style="transform-box:view-box;transform-origin:215px 620px"><g stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
     <path d="M118 250 C108 150 178 104 230 112 C302 120 332 190 318 272 C322 330 304 382 294 404 L138 404 C122 362 116 302 118 250Z" fill="${hair}"/>
     <path d="M58 620 C68 500 120 452 215 442 C310 452 362 500 372 620 Z" fill="${coat}"/>
     <path d="M178 446 L215 524 L252 446 Z" fill="#fff"/>
@@ -106,12 +108,12 @@ function asha(pose = 'look', s = 1) {
     <path d="M126 254 C132 182 190 156 240 166 C286 174 306 208 305 250 C282 218 252 204 216 208 C180 212 150 228 126 254Z" fill="${hair}"/>
     <circle cx="232" cy="112" r="40" fill="${hair}"/>
     <rect x="148" y="266" width="58" height="44" rx="15" fill="#ffffff" fill-opacity=".28"/><rect x="224" y="266" width="58" height="44" rx="15" fill="#ffffff" fill-opacity=".28"/><path d="M206 284 Q215 277 224 284" fill="none"/>
-    <circle cx="177" cy="289" r="6" fill="${INK}" stroke="none"/><circle cx="253" cy="289" r="6" fill="${INK}" stroke="none"/>
+    <g class="ash-eyes" style="transform-box:view-box;transform-origin:215px 289px"><circle cx="177" cy="289" r="6" fill="${INK}" stroke="none"/><circle cx="253" cy="289" r="6" fill="${INK}" stroke="none"/></g>
     <path d="${brows}" fill="none"/>
     <path d="M216 294 Q224 316 210 322" fill="none"/>
     ${mouth}
     ${arm}
-  </g></svg>`;
+  </g></g></svg>`;
 }
 const FACES = [['#f2c9a5', '#3b2a20'], ['#c68e63', '#1d1a17'], ['#8d5a3b', '#151210'], ['#e9b994', '#6b4a2b'], ['#a8714d', '#2a1d14']];
 function person(i = 0, s = 120, ring) {
@@ -139,6 +141,23 @@ const ICON = {
 const ic = (n, s = 44, c = '#1c1f26', w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 const tile = (n, bg = '#fff', s = 92, c = '#1c1f26') => `<div style="width:${s}px;height:${s}px;border-radius:${s * .24}px;border:4px solid #1c1f26;background:${bg};display:grid;place-items:center;box-shadow:5px 6px 0 #1c1f26">${ic(n, s * .5, c)}</div>`;
 const CLOUD = 'M10 52 C2 52 0 40 8 34 C4 20 20 12 32 20 C38 4 66 2 74 20 C88 12 106 22 102 38 C114 40 114 54 102 54 Z';
+
+/* the identity graph: k.rao, the groups she is in, what they open, and the crown jewels */
+const GN = [
+  ['me', 'k.rao', 'Finance analyst', 'person', 130, 380, '#dbe4ff'],
+  ['fin', 'Finance admins', 'Okta group', 'lock', 520, 160, '#fff'],
+  ['aws', 'AWS prod', 'Cloud account', 'cloud', 520, 380, '#fff'],
+  ['gh', 'GitHub org', 'Repositories', 'gear', 520, 600, '#fff'],
+  ['okta', 'Payroll app', 'via Okta', 'lock', 960, 100, '#fff'],
+  ['key', 'Admin key', 'unused 214 days', 'key', 960, 258, '#fbecd2'],
+  ['agent', 'invoice-agent', 'AI agent', 'bot', 960, 470, '#fff'],
+  ['tok', 'Deploy token', 'GitHub', 'gear', 960, 650, '#fff'],
+  ['db', 'Customer data', '4.2 lakh records', 'db', 1300, 470, '#f9dedb'],
+];
+const GP = Object.fromEntries(GN.map(([id, , , , x, y]) => [id, [x, y]]));
+const curve = (a, b) => { const [x1, y1] = GP[a], [x2, y2] = GP[b], mx = (x1 + x2) / 2; return `M${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`; };
+const GE = [['me', 'fin'], ['me', 'aws'], ['me', 'gh'], ['fin', 'okta'], ['aws', 'key'], ['aws', 'agent'], ['gh', 'tok'], ['key', 'agent'], ['agent', 'db']].map(([a, b]) => [a, b, a === 'key' ? `M960 258 C 1110 258, 1110 470, 960 470` : curve(a, b)]);
+const GPATH = `${curve('me', 'aws')} C 740 380, 740 258, 960 258 C 1110 258, 1110 470, 960 470 L 1300 470`;
 
 /* ---------- build ---------- */
 function build() {
@@ -196,12 +215,18 @@ function build() {
   const pains = [['Admins nobody reviews', '#fbecd2', 560, 250, -3], ['Keys nobody owns', '#dcf2e7', 1360, 250, 2], ['Agents nobody approved', '#ffffff', 560, 830, 2], ['MFA gaps', '#f9dedb', 1360, 830, -3]];
   cam('pains').innerHTML = `<div class="a" style="left:0;width:1920px;top:540px;transform:translateY(-50%);text-align:center"><span id="pa-w" style="display:inline-block;color:#fff;font-size:120px;font-weight:600;letter-spacing:-0.045em">What attackers find</span></div>` + pains.map(([t, bg, x, y, rot]) => `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%)"><div class="chip pa" data-r="${rot}" style="font-size:48px;padding:26px 46px;background:${bg};box-shadow:9px 10px 0 #1c1f26">${t}</div></div>`).join('');
 
-  // solution: a big switch, flipped on
-  cam('solution').innerHTML = `<div class="a" style="left:0;width:1920px;top:250px;transform:translateY(-50%);text-align:center"><span class="big" id="so-t" style="display:inline-block">The answer?</span></div>
-    <div class="a" id="so-w" style="left:660px;top:380px;width:600px;height:400px;border-radius:60px;border:6px solid #1c1f26;background:#fff;box-shadow:14px 16px 0 #1c1f26">
+  // solution: Asha walks in and presses the switch; it gives, flips, and light bursts out
+  let sb = '';
+  for (let r = 0; r < 16; r++) { const a = r / 16 * 6.283; sb += `<path class="so-ray" d="M${960 + Math.cos(a) * 250} ${580 + Math.sin(a) * 250} L${960 + Math.cos(a) * 520} ${580 + Math.sin(a) * 520}" stroke="${r % 2 ? '#f2c14e' : '#2f5bea'}" stroke-width="${r % 2 ? 10 : 16}" stroke-linecap="round"/>`; }
+  const SPK = [[620, 330, 1], [1330, 340, .8], [1380, 760, 1.1], [560, 760, .7], [960, 250, .9]];
+  cam('solution').innerHTML = `<svg class="a" id="so-b" width="1920" height="1080" style="left:0;top:0">${sb}</svg>
+    ${SPK.map(([x, y, sc]) => `<svg class="a so-sp" data-s="${sc}" width="70" height="70" viewBox="-35 -35 70 70" style="left:${x - 35}px;top:${y - 35}px"><path d="M0 -30 Q4 -4 30 0 Q4 4 0 30 Q-4 4 -30 0 Q-4 -4 0 -30Z" fill="#f2c14e" stroke="#1c1f26" stroke-width="4" stroke-linejoin="round"/></svg>`).join('')}
+    <div class="a" style="left:0;width:1920px;top:250px;transform:translateY(-50%);text-align:center"><span class="big" id="so-t" style="display:inline-block">The answer?</span></div>
+    <div class="a" id="so-w" style="left:660px;top:380px;width:600px;height:400px;border-radius:60px;border:6px solid #1c1f26;background:#fff;box-shadow:14px 16px 0 #1c1f26;transform-origin:50% 100%">
       <div id="so-tr" style="position:absolute;left:60px;top:110px;width:480px;height:180px;border-radius:90px;border:6px solid #1c1f26;background:#e9e0cf"></div>
       <div id="so-k" style="position:absolute;left:78px;top:128px;width:144px;height:144px;border-radius:50%;border:6px solid #1c1f26;background:#fff;box-shadow:0 8px 0 #1c1f26"></div>
-    </div>`;
+    </div>
+    <div class="a" id="so-a" style="left:40px;top:560px">${asha('press', .9)}</div>`;
 
   // name: the mark, a burst of light, the category
   let rays = ''; for (let i = 0; i < 24; i++) rays += `<path d="M960 400 L${960 + Math.cos(i / 24 * 6.283) * 1000} ${400 + Math.sin(i / 24 * 6.283) * 1000}" stroke="#dbe4ff" stroke-width="${i % 2 ? 18 : 34}" />`;
@@ -242,10 +267,17 @@ function build() {
       ${rows.map(([a1, b, r1, bg, c], i) => `<div class="tb cm-r" id="cmr${i}" style="grid-template-columns:320px 1fr 180px;border-radius:14px;padding-inline:16px"><span class="mono" style="font-size:26px">${a1}</span><span>${b}</span><span class="chip" style="font-size:22px;padding:6px 16px;justify-self:end;background:${bg};color:${c};box-shadow:none;border-width:3px">${r1}</span></div>`).join('')}
     </div>
     <div class="view" id="v1">
-      <svg class="a" width="1400" height="800" style="left:44px;top:20px">${G.map(([, , x, y], i) => `<path class="ln gr-l" d="M610 380 L${x} ${y}"/>`).join('')}<path id="gr-path" d="M610 380 L760 110 L1060 330 L820 560 L360 580" fill="none" stroke="#d24b44" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1500" stroke-dashoffset="1500"/></svg>
-      <div class="a" id="gr-me" style="left:${44 + 610 - 90}px;top:${20 + 380 - 90}px">${person(2, 180, '#dbe4ff')}<p class="lab" style="margin:8px 0 0;text-align:center;color:#1c1f26">k.rao</p></div>
-      ${G.map(([t, n, x, y], i) => `<div class="a gr-n" style="left:${44 + x - 55}px;top:${20 + y - 55}px">${tile(n, i === 4 ? '#f9dedb' : '#fff', 110)}<p class="lab" style="margin:10px 0 0;width:240px;margin-left:-65px;text-align:center;color:#1c1f26">${t}</p></div>`).join('')}
-      <div class="a chip" id="gr-c" style="left:60px;top:40px;background:#f9dedb;font-size:26px"><span class="dot" style="background:#d24b44"></span>The path an attacker would take</div>
+      <svg class="a" id="gr-svg" width="1440" height="780" style="left:20px;top:10px;overflow:visible">
+        ${GE.map(([a, b, d], i) => `<path class="gr-e" id="gre${i}" data-a="${a}" data-b="${b}" d="${d}" stroke="#c9cfdb" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}
+        <path id="gr-path" d="${GPATH}" fill="none" stroke="#d24b44" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        ${[0, 1, 2, 3, 4, 5].map((i) => `<circle class="gr-p" r="7" fill="#2f5bea" stroke="#fff" stroke-width="3"/>`).join('')}
+        <circle id="gr-comet" r="16" fill="#d24b44" stroke="#fff" stroke-width="5"/>
+        <path id="gr-cut" d="M1004 238 l40 40 M1044 238 l-40 40" stroke="#1c1f26" stroke-width="7" stroke-linecap="round" opacity="0"/>
+      </svg>
+      ${GN.map(([id, t, sub, n, x, y, bg]) => `<div class="a gr-n" id="gn-${id}" style="left:${20 + x}px;top:${10 + y}px;transform-origin:0 0"><div class="gr-nn" style="display:flex;align-items:center;gap:14px;padding:12px 18px 12px 12px;border:4px solid #1c1f26;border-radius:18px;background:${bg};box-shadow:6px 7px 0 #1c1f26;white-space:nowrap;transform:translate(-50%,-50%)">${n === 'person' ? person(2, 64, '#dbe4ff') : tile(n, '#fff', 56)}<span><b style="display:block;font-size:24px;font-weight:600">${t}</b><span style="font-size:18px;color:#555b68">${sub}</span></span></div></div>`).join('')}
+      <div class="a" id="gr-att" style="left:40px;top:40px;display:flex;align-items:center;gap:12px"><span style="display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#d24b44;border:4px solid #1c1f26;box-shadow:4px 5px 0 #1c1f26">${ic('alert', 30, '#fff', 2.4)}</span><span class="chip" style="font-size:22px;padding:8px 16px;background:#f9dedb">Phished session</span></div>
+      <div class="a" id="gr-c" style="left:40px;top:712px"><span class="chip" id="gr-cc" style="font-size:24px;background:#f9dedb"><span class="dot" id="gr-dot" style="background:#d24b44"></span><span id="gr-ct">4 hops to customer data</span></span></div>
+      <div class="a" id="gr-fix" style="left:1010px;top:700px;padding:16px 26px;border-radius:16px;border:4px solid #1c1f26;background:#2f5bea;color:#fff;font-size:26px;font-weight:600;box-shadow:6px 7px 0 #1c1f26;white-space:nowrap">Remove the unused admin key</div>
     </div>
     <div class="view" id="v2">
       <div class="a" id="zn-a" style="left:20px;top:90px;width:400px;padding:30px;border:4px solid #1c1f26;border-radius:22px;background:#fff;box-shadow:8px 10px 0 #1c1f26"><div style="display:flex;align-items:center;gap:18px">${tile('bot', '#2f5bea', 84, '#fff')}<span><b style="display:block;font-size:30px;font-weight:600">payments-agent</b><span class="lab" style="font-size:20px">Agent identity</span></span></div>${[['ID', 'agent-7f3a'], ['Owner', 'S. Gupta'], ['Scope', 'reconcile invoices'], ['Expires', 'when the task closes']].map(([k1, v1], i) => `<div class="zn-p" style="display:flex;justify-content:space-between;gap:12px;padding:16px 0;border-top:3px solid #f0eadf;font-size:23px;margin-top:${i ? 0 : 22}px"><span style="color:#555b68">${k1}</span><b style="font-weight:600">${v1}</b></div>`).join('')}</div>
@@ -276,7 +308,7 @@ const TITLES = ['Identity posture', 'Identity graph · k.rao', 'Zenstra · live 
 /* cursor waypoints per view, seconds into the line, in stage pixels */
 const PATH = {
   command: [[3.0, 1500, 900], [4.6, 700, 735], [5.4, 700, 735, 1]],
-  graph: [[0, 700, 735], [1.4, 1030, 560], [4.4, 1030, 560], [5.4, 980, 300], [6.2, 980, 300, 1]],
+  graph: [[0, 700, 735], [1.6, 760, 640], [5.2, 760, 640], [7.3, 1400, 905], [8.0, 1400, 905, 1], [8.8, 1300, 700]],
   zenstra: [[0, 980, 300], [1.4, 600, 520], [4.2, 600, 520], [6.0, 1180, 610], [8.4, 1260, 790]],
   act: [[0, 1150, 790], [1.2, 560, 760], [3.4, 560, 760, 1], [5, 1200, 600]],
   comply: [[0, 1200, 600], [3.8, 1260, 760], [5.0, 1260, 760, 1]],
@@ -312,9 +344,18 @@ function seek(t) {
   const cloudO = .75 * (1 - Math.min(k(t, L.command.a, L.command.a + 1), 1 - k(t, L.results.a - .5, L.results.a)));
   Q('.cloud').forEach((e) => { const i = +e.dataset.i; const span = 2300; const x = ((i * 293 + t * (14 + i * 3)) % span) - 260; e.style.left = `${x}px`; e.style.top = `${[28, 120, 70, 40, 140, 20][i]}px`; e.style.opacity = cloudO; });
 
+  // every Asha blinks now and then and breathes, so she is never a still
+  Q('.ash').forEach((e, i) => {
+    const b = (t + i * 1.7) % 3.6, blink = b < .14 ? Math.sin(b / .14 * Math.PI) : 0;
+    const eyes = e.querySelector('.ash-eyes'); if (eyes) eyes.style.transform = `scaleY(${(1 - .9 * blink).toFixed(3)})`;
+    const body = e.querySelector('.ash-body'); if (body) body.style.transform = `scaleY(${(1 + .01 * Math.sin(t * 2.1 + i)).toFixed(4)}) rotate(${(Math.sin(t * .9 + i) * .8).toFixed(2)}deg)`;
+  });
+
   // flood: the counter climbs, small threats close in, four named threats land on their words
   const fs = s('flood');
-  rise($('fl-a'), eo(k(fs, -.6, .3)), 60);
+  // Asha flinches each time a named threat lands: a jolt back, then she settles
+  const fl0 = [3.1, 5.3, 7.5, 9.8].reduce((m, a0) => { const d = fs - a0 - .3; return d > 0 && d < .5 ? Math.max(m, Math.sin(Math.min(1, d / .5) * Math.PI) * (1 - d / .5)) : m; }, 0);
+  const fla = eo(k(fs, -.6, .3)); $('fl-a').style.opacity = fla; $('fl-a').style.transform = `translateY(${(1 - fla) * 60 + fl0 * 10}px) rotate(${(-fl0 * 3).toFixed(2)}deg)`;
   blur($('fl-n'), eo(k(fs, .1, .7))); $('fl-v').textContent = Math.round(4812 * eo(k(fs, .3, 9))).toLocaleString('en-IN');
   Q('.fl-s').forEach((e) => { const i = +e.dataset.i; const t0 = .2 + (i % 9) * .25; const p = eo(k(fs, t0, t0 + 1)); const out = (1 - p) * 520; e.style.opacity = cl(k(fs, t0, t0 + .2)); e.style.transform = `translate(${+e.dataset.dx * out}px, ${+e.dataset.dy * out + Math.sin(t * 1.7 + i) * 8}px) scale(${.6 + .4 * p})`; });
   const fc0 = [3.1, 5.3, 7.5, 9.8];
@@ -360,11 +401,21 @@ function seek(t) {
   const pa0 = [0, 1.6, 3.2, 5.6];
   Q('.pa').forEach((e, i) => { const p = pop(s('pains'), pa0[i]); sty(e, k(s('pains'), pa0[i], pa0[i] + .1), `scale(${p}) rotate(${e.dataset.r}deg) translateY(${Math.sin(t * 1.4 + i) * 6}px)`); });
 
-  // solution: the switch flips
-  const ws = pop(t - (L.solution.a - .7), 0); sty($('so-w'), cl(ws), `scale(${ws})`);
-  blur($('so-t'), eo(k(s('solution'), -.6, 0)), 16);
-  const fl = eio(k(s('solution'), .35, .7));
-  $('so-k').style.left = `${lerp(78, 378, fl)}px`; $('so-tr').style.background = fl > .5 ? '#2f5bea' : '#e9e0cf';
+  // solution: Asha walks in, reaches, presses; the switch gives, flips; light bursts out
+  const ss = s('solution');
+  const ws = pop(t - (L.solution.a - .5), 0); sty($('so-w'), cl(ws));
+  blur($('so-t'), eo(k(ss, -.6, 0)), 16);
+  const walk = eo(k(ss, -.5, .05));
+  $('so-a').style.opacity = cl(k(ss, -.5, -.35));
+  $('so-a').style.transform = `translateX(${(1 - walk) * -520}px) translateY(${-Math.abs(Math.sin(ss * 10)) * 14 * (1 - walk)}px)`;
+  const reach = eio(k(ss, .02, .34)), push = Math.sin(Math.PI * k(ss, .32, .56));
+  const arm = document.querySelector('#so-a .ash-arm'); if (arm) arm.style.transform = `rotate(${lerp(78, -44, reach)}deg)`;
+  const hand = document.querySelector('#so-a .ash-hand'); if (hand) hand.setAttribute('transform', `translate(${940 + push * 26} 500)`);
+  const sq = push * (1 - k(ss, .5, .56)); $('so-w').style.transform = `scale(${(1 + .03 * sq).toFixed(3)}, ${(1 - .06 * sq).toFixed(3)})`;
+  const fl = eb(k(ss, .44, .66)); $('so-k').style.left = `${lerp(78, 378, fl)}px`; $('so-tr').style.background = fl > .5 ? '#2f5bea' : '#e9e0cf';
+  const bu = k(ss, .55, 1.5); $('so-b').style.opacity = bu > 0 ? 1 - bu : 0; $('so-b').style.transform = `scale(${.6 + .6 * eo(bu)})`; $('so-b').style.transformOrigin = '960px 580px';
+  Q('.so-sp').forEach((e, i) => { const p = k(ss, .6 + i * .07, 1.4 + i * .07); e.style.opacity = p > 0 && p < 1 ? 1 : 0; e.style.transform = `scale(${+e.dataset.s * Math.sin(Math.PI * p)}) rotate(${p * 90}deg)`; });
+  const punch = Math.sin(Math.PI * k(ss, .55, .9)); cam('solution').style.transform += ` scale(${1 + .03 * punch})`;
 
   // name: the burst, the mark, the category
   $('nm-b').style.opacity = eo(k(s('name'), -1, 0)); $('nm-b').style.transform = `rotate(${t * 4}deg)`; $('nm-b').style.transformOrigin = '960px 400px';
@@ -397,12 +448,32 @@ function seek(t) {
   Q('.cm-r').forEach((e, i) => { const p = eo(k(s('command'), 3.4 + i * .4, 3.9 + i * .4)); sty(e, p, `translateX(${(1 - p) * 30}px)`); });
   $('cmr0').style.background = s('command') > 4.6 ? '#eef2ff' : 'transparent';
 
-  // v1 graph
-  sty($('gr-me'), cl(pop(s('graph'), -.2)), `scale(${pop(s('graph'), -.2)})`);
-  Q('.gr-n').forEach((e, i) => sty(e, k(s('graph'), .5 + i * .4, .6 + i * .4), `scale(${pop(s('graph'), .5 + i * .4)})`));
-  Q('.gr-l').forEach((e, i) => { e.style.strokeDasharray = 700; e.style.strokeDashoffset = 700 * (1 - eo(k(s('graph'), .4 + i * .4, 1 + i * .4))); });
-  $('gr-path').style.strokeDashoffset = 1500 * (1 - eo(k(s('graph'), 4.4, 6.6)));
-  sty($('gr-c'), k(s('graph'), 5, 5.1), `scale(${pop(s('graph'), 5)})`);
+  // v1 graph: the tree grows on its words, data moves through it, the attack path runs, the fix cuts it
+  const gs = s('graph');
+  const GT = { me: -.2, fin: .9, aws: 1.1, gh: 1.3, okta: 2.8, key: 3.4, agent: 4.2, tok: 3.6, db: 4.6 };
+  Q('.gr-n').forEach((e) => { const id = e.id.slice(3), a0 = GT[id]; const p = k(gs, a0, a0 + .5); const sq = eb(p); e.style.opacity = p > 0 ? 1 : 0; e.style.transform = `scale(${sq.toFixed(3)}, ${(sq * (1 + .08 * Math.sin(Math.PI * p))).toFixed(3)})`; });
+  Q('.gr-e').forEach((e) => { const b = e.dataset.b, a0 = GT[b] - .35; e.style.strokeDasharray = 1; e.setAttribute('pathLength', 1); e.style.strokeDashoffset = 1 - eo(k(gs, a0, a0 + .5)); });
+  const edges = [...Q('.gr-e')];
+  Q('.gr-p').forEach((c, i) => { const ln = edges[[1, 4, 5, 8, 0, 2][i]]; const L0 = ln.getTotalLength(); const f = ((gs - 5) * .6 + i * .31) % 1; const on = gs > 5 && gs < 7.4; const pt = ln.getPointAtLength(L0 * Math.max(0, f)); c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); c.style.opacity = on ? 1 : 0; });
+  // the attack: a phished session at k.rao, then a comet along the path, each node flashing as it is reached
+  sty($('gr-att'), eo(k(gs, 5.4, 5.8)), `translateX(${(1 - eo(k(gs, 5.4, 5.8))) * -40}px)`);
+  const gp = $('gr-path'), cp = eio(k(gs, 5.9, 7.5)); gp.style.strokeDashoffset = 1 - cp;
+  const fixed = k(gs, 8.0, 8.4);
+  gp.style.stroke = fixed > 0 ? '#2e9b6c' : '#d24b44'; gp.style.opacity = 1 - .75 * fixed;
+  const comet = $('gr-comet'); const PL = gp.getTotalLength(); const cpt = gp.getPointAtLength(PL * cp); comet.setAttribute('cx', cpt.x); comet.setAttribute('cy', cpt.y); comet.style.opacity = cp > 0 && cp < 1 && !fixed ? 1 : 0;
+  const hit = { aws: .2, key: .5, agent: .78, db: 1 };
+  for (const [id, at] of Object.entries(hit)) {
+    const e = $(`gn-${id}`).firstElementChild; const d = cp - at; const flash = d >= 0 && d < .12 ? Math.sin(d / .12 * Math.PI) : 0;
+    e.style.boxShadow = cp >= at && !fixed ? `6px 7px 0 #1c1f26, 0 0 0 ${6 + 10 * flash}px rgb(210 75 68 / ${.35 + .4 * flash})` : fixed && cp >= at ? '6px 7px 0 #1c1f26, 0 0 0 6px rgb(46 155 108 / .35)' : '6px 7px 0 #1c1f26';
+    if (flash) e.style.transform = `translate(-50%,-50%) translateX(${Math.sin(t * 80) * 4 * flash}px)`; else e.style.transform = 'translate(-50%,-50%)';
+  }
+  sty($('gr-c'), k(gs, 6.6, 6.7), `scale(${pop(gs, 6.6)})`);
+  $('gr-ct').textContent = fixed > 0 ? 'Path closed before anyone used it' : '4 hops to customer data';
+  $('gr-cc').style.background = fixed > 0 ? '#dcf2e7' : '#f9dedb'; $('gr-dot').style.background = fixed > 0 ? '#2e9b6c' : '#d24b44';
+  sty($('gr-fix'), eo(k(gs, 7.0, 7.4)) * (1 - k(gs, 8.6, 9)), `translateY(${(1 - eo(k(gs, 7.0, 7.4))) * 20}px) scale(${1 - .05 * Math.sin(Math.PI * k(gs, 7.95, 8.15))})`);
+  const cut = k(gs, 8.0, 8.5); $('gr-cut').setAttribute('opacity', cut > 0 ? Math.sin(Math.PI * cut) : 0);
+  const keyEdge = edges.find((e) => e.dataset.a === 'aws' && e.dataset.b === 'key'); if (keyEdge) keyEdge.style.opacity = 1 - fixed;
+  $('gn-key').style.opacity = k(gs, GT.key, GT.key + .1) * (1 - .6 * fixed);
 
   // v2 zenstra
   sty($('zn-a'), eo(k(s('zenstra'), -.3, .3)), `translateY(${(1 - eo(k(s('zenstra'), -.3, .3))) * 30}px)`);

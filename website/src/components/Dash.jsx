@@ -36,7 +36,8 @@ export function Brand({ k, s = 16 }) {
 }
 
 /* scale a fixed-width drawing to its container, like an image */
-export function Fit({ w = 1200, children, className = '' }) {
+/* h, when known, reserves the drawing's space from the first paint (no jump when it is measured) */
+export function Fit({ w = 1200, h, children, className = '' }) {
   const box = useRef(null), inner = useRef(null);
   useEffect(() => {
     const fit = () => {
@@ -53,7 +54,7 @@ export function Fit({ w = 1200, children, className = '' }) {
     return () => ro.disconnect();
   }, [w]);
   return (
-    <div ref={box} className={`db-fit ${className}`} aria-hidden="true">
+    <div ref={box} className={`db-fit ${className}`} aria-hidden="true" style={h ? { aspectRatio: `${w} / ${h}` } : undefined}>
       <div ref={inner} className="db-fit-in" style={{ width: w }}>{children}</div>
     </div>
   );

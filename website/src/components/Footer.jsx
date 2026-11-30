@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PROMPTBREAK } from '../lib/flags.js';
 import { Link } from 'react-router';
 import { SITE, SOLUTIONS, CERTS } from '../data/site.js';
 import { PRODUCT_MENU } from '../data/nav.js';
@@ -52,7 +53,7 @@ export default function Footer() {
               <L to="/why-deep-algorithms">Why Deep Algorithms</L>
             </Col>
             <Col title="Resources">
-              <L to="/promptbreak">Promptbreak challenge</L>
+              {PROMPTBREAK && <L to="/promptbreak">Promptbreak challenge</L>}
               <L to="/blogs">All blogs</L>
               <L to="/blogs/india-mule-account-crisis">Mule account crisis</L>
               <L to="/blogs/ai-agent-governance">AI agent governance</L>

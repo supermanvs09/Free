@@ -37,7 +37,7 @@ export const I = ({ n, s = 16, w = 1.8, c }) => (
 /* the blue panel every picture sits on */
 export function Panel({ w = 700, h = 660, children, label, className = '' }) {
   return (
-    <Fit w={w} className={`sc-fit ${className}`}>
+    <Fit w={w} h={h} className={`sc-fit ${className}`}>
       <div className="sc-panel" style={{ height: h }}>
         {label && <p className="sc-label">{label}</p>}
         {children}
@@ -200,7 +200,7 @@ export function ThreatResponses() {
 export function CirmOverview() {
   const src = [['entra', 'Entra ID'], ['okta', 'Okta'], ['google', 'Google'], ['aws', 'AWS'], ['github', 'GitHub'], ['microsoft', 'Microsoft 365']];
   return (
-    <Fit w={1240} className="sc-fit">
+    <Fit w={1240} h={640} className="sc-fit">
       <div className="sc-ov">
         <img className="sc-ov-photo" src="/img/photos/p-analyst.webp" alt="" />
         <div className="sc-ov-dash">
@@ -282,7 +282,7 @@ export function AdminSprawl() {
     <section className="sc-row" aria-labelledby="sprawl-h">
       <div className="wrap sc-grid">
         <Reveal className="sc-pic">
-          <Fit w={720} className="sc-fit">
+          <Fit w={720} h={680} className="sc-fit">
             <div className="sc-soft"><div className="sc-card big"><p className="sc-cardh"><span className="sc-crown"><I n="crown" s={15} c="#e11d48" /></span>{AD_TABS[i][3]}</p><div key={i} className="sc-swap"><V /></div></div></div>
           </Fit>
         </Reveal>
@@ -400,7 +400,7 @@ export function AiThreats() {
 export function PostureGlance() {
   const sev = [['Critical', 6, '#dc2626'], ['High', 41, '#f97316'], ['Medium', 128, '#facc15'], ['Low', 302, '#94a3b8']];
   return (
-    <Fit w={1240} className="sc-fit">
+    <Fit w={1240} h={640} className="sc-fit">
       <div className="pg">
         <img className="pg-photo" src="/img/photos/p-glance.webp" alt="" />
         <div className="pg-card pg-sev">

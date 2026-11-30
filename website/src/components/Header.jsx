@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { PROMPTBREAK } from '../lib/flags.js';
 import { Link, useLocation } from 'react-router';
 import { SITE, SOLUTIONS } from '../data/site.js';
 import { PRODUCT_MENU, CHALLENGES, MENU_DETAIL } from '../data/nav.js';
@@ -182,7 +183,7 @@ function MobileMenu({ onNav }) {
             )}
           </li>
         ))}
-        {[['Blogs', '/blogs'], ['Why Deep Algorithms', '/why-deep-algorithms'], ['Promptbreak challenge', '/promptbreak']].map(([n, to]) => (
+        {[['Blogs', '/blogs'], ['Why Deep Algorithms', '/why-deep-algorithms'], ...(PROMPTBREAK ? [['Promptbreak challenge', '/promptbreak']] : [])].map(([n, to]) => (
           <li key={to}><Link to={to} onClick={onNav} className={row}>{n}<Icon name="CaretRight" size={16} className="mm-car" /></Link></li>
         ))}
       </ul>
@@ -246,6 +247,9 @@ export default function Header() {
   }, []);
   // re-measure once the next page has rendered
   useEffect(() => { const t = setTimeout(() => window.dispatchEvent(new Event('scroll')), 120); return () => clearTimeout(t); }, [pathname]);
+  // sticky bars below the header (section bars, Promptbreak's tabs) follow it up and down
+  const hidden = tucked && !mobile && !open;
+  useEffect(() => { document.documentElement.classList.toggle('hdr-tucked', hidden); }, [hidden]);
   useEffect(() => {
     document.body.style.overflow = mobile ? 'hidden' : '';
     window.dispatchEvent(new CustomEvent('da:menu-state', { detail: mobile }));
@@ -258,7 +262,7 @@ export default function Header() {
   const light = overLight || open || mobile;
 
   return (
-    <header className={cx('noprint fixed inset-x-0 top-0 z-50 transition-transform duration-300', light && 'tone-l', pathname.startsWith('/promptbreak') && 'pb-hdr', tucked && !mobile && !open && '-translate-y-full')} onMouseLeave={leave}>
+    <header className={cx('noprint fixed inset-x-0 top-0 z-50 transition-transform duration-300', light && 'tone-l', pathname.startsWith('/promptbreak') && 'pb-hdr', hidden && '-translate-y-full')} onMouseLeave={leave}>
       <a href="#main" className="sr-only-focusable absolute left-4 top-3 z-50 rounded-full bg-white px-4 py-2 text-[#12171f]">Skip to content</a>
       <div aria-hidden="true" className={cx('hdr-bg absolute inset-0 -z-10 border-b', solid ? 'solid border-line bg-black/80 backdrop-blur-xl' : 'border-transparent bg-transparent')} />
       <div className="wrap flex h-[64px] items-center gap-6 lg:h-[72px]">

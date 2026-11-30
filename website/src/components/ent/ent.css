@@ -371,3 +371,13 @@
 .ags-pill.ok { color: #6fe3a6; } .ags-pill.warn { color: #ffcf73; } .ags-pill.crit { color: #ff8f84; }
 /* inside the old picture rows, the story carries its own field */
 .sc-pic .ags { margin: 0; }
+
+/* --hdr-on: how much of the fixed header is showing (none while it is tucked
+   away on scroll). Every sticky bar sits at it, so no gap opens above one. */
+:root { --hdr-on: var(--hdr); }
+html.hdr-tucked { --hdr-on: 0px; }
+.pb-tabs { top: var(--hdr-on, 72px) !important; transition: top .3s cubic-bezier(.16, 1, .3, 1); }
+@media (min-width: 960px) { .pb-rail { top: calc(var(--hdr-on, 72px) + 78px) !important; } }
+@media (min-width: 1200px) { .pb-intel { top: calc(var(--hdr-on, 72px) + 78px) !important; } }
+.sy-stick { top: var(--hdr-on) !important; }
+@media (min-width: 768px) { .jumpbar { top: var(--hdr-on, 72px) !important; transition: transform .3s cubic-bezier(.16, 1, .3, 1), opacity .25s, top .3s cubic-bezier(.16, 1, .3, 1) !important; } }

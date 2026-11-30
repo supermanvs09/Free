@@ -44,30 +44,24 @@ test('a product hero offers the demo and a second action that takes the reader i
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
 });
 
-test('home: the hero leads with discovery and offers a demo and the film', async ({ page }) => {
+test('home: the hero leads with discovery and offers a demo and agentic AI security', async ({ page }) => {
   await page.goto('/');
   const hero = page.locator('section[aria-labelledby="hero-h"]');
   await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Discover every human, machine and AI agent identity.');
   await expect(hero.getByRole('link', { name: 'Book a demo' })).toHaveAttribute('href', '/request-demo');
-  await expect(hero.getByRole('button', { name: /Watch the film/ })).toBeVisible();
+  await expect(hero.getByRole('link', { name: 'Try agentic AI security' })).toHaveAttribute('href', '#agentic-ai');
   await expect(hero.getByRole('link', { name: /product tour/i })).toHaveCount(0);
   // no stills from the brand film anywhere on the page
   expect(await page.locator('img[src*="/img/film/"]').count()).toBe(0);
   await expect(page.locator('#aispm')).toContainText('Continuous AI Security Posture Management');
 });
 
-test('home: "Watch the film" plays the brand film in a dialog, and Escape closes it', async ({ page }) => {
+test('home: "Try agentic AI security" brings the agentic AI security section into view', async ({ page }) => {
   await page.goto('/');
   await hydrated(page);
-  const btn = page.locator('section[aria-labelledby="hero-h"]').getByRole('button', { name: /Watch the film/ });
-  await btn.click();
-  const dlg = page.getByRole('dialog', { name: 'Deep Algorithms brand film' });
-  await expect(dlg).toBeVisible();
-  await expect(dlg.locator('video')).toHaveAttribute('src', '/video/deep-algorithms-film.mp4');
-  await expect(dlg.getByRole('button', { name: 'Close the film' })).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(dlg).toHaveCount(0);
-  await expect(btn).toBeFocused();
+  await page.locator('section[aria-labelledby="hero-h"]').getByRole('link', { name: 'Try agentic AI security' }).click();
+  await expect(page.locator('#agentic-ai')).toBeInViewport({ timeout: 5000 });
+  await expect(page.locator('#agentic-ai')).toBeFocused();
 });
 
 test('home: products, certifications and research each lead somewhere real', async ({ page }) => {
@@ -168,4 +162,18 @@ test('home: the AI-SPM band plays its overview in the film dialog, with captions
   await expect(dialog.locator('track')).toHaveAttribute('src', '/video/ai-spm-overview.vtt');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
+});
+
+test('Back returns to the place on the page the reader left from', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'one viewport is enough');
+  await page.goto('/');
+  await hydrated(page);
+  await page.locator('#who-h').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  await page.locator('.who-card').first().click();
+  await page.waitForURL('**/solutions/bfsi');
+  await expect(page.locator('h1')).toContainText('Every login'); // the page arrives a moment after its URL
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(10); // a new page opens at the top
+  await page.goBack();
+  await expect(page.locator('#who-h')).toBeInViewport({ timeout: 5000 }); // and Back lands on the cards again
 });

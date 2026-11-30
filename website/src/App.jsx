@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router';
+import { Routes, Route, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router';
+import { bootPageTransitions } from './lib/pageTransition.js';
 import { scrollToY } from './lib/smooth.js';
 import Header from './components/Header.jsx';
 import JumpBar from './components/JumpBar.jsx';
@@ -21,6 +22,7 @@ const Legal = lazy(() => import('./pages/Legal.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 const Promptbreak = lazy(() => import('./pages/Promptbreak.jsx'));
 import PromoPop from './components/promptbreak/PromoPop.jsx';
+import { PROMPTBREAK } from './lib/flags.js';
 
 /* Every product has its own page. */
 const PRODUCT_PAGES = {
@@ -41,22 +43,64 @@ export const PATHS = [
   ...Object.values(PRODUCTS).map((p) => p.path),
   ...SOLUTIONS.map((s) => `/solutions/${s.slug}`),
   '/why-deep-algorithms', '/blogs', ...POSTS.map((p) => `/blogs/${p.slug}`),
-  '/request-demo', '/promptbreak', '/promptbreak/leaderboard', ...Object.keys(LEGAL).map((k) => `/${k}`),
+  '/request-demo', ...(PROMPTBREAK ? ['/promptbreak', '/promptbreak/leaderboard'] : []), ...Object.keys(LEGAL).map((k) => `/${k}`),
 ];
 
-/* Scroll to top on navigation, or to the #hash target. */
+/* Where each page opens. Back and Forward return to the exact place the
+   reader left (each history entry remembers its scroll, kept in
+   sessionStorage so it survives a reload); a new link opens at the top, or at
+   its #anchor. Lazy pages can be short for a moment, so the restore waits
+   for the page to grow tall enough before it scrolls. */
+const SCROLL_KEY = 'da-scroll';
+const readScroll = () => { try { return JSON.parse(sessionStorage.getItem(SCROLL_KEY)) || {}; } catch { return {}; } };
 function PageEffects() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key: entry } = useLocation();
+  const navType = useNavigationType();
+  // the entry key alone is 'default' for every fresh load: pair it with the path
+  const key = `${entry}|${pathname}`;
   // hydrated: scroll reveals may now hide what is below the fold (and tests wait on it)
-  useEffect(() => { document.documentElement.classList.add('io'); }, []);
+  useEffect(() => { document.documentElement.classList.add('io'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; }, []);
+  // page transitions: a crossfade, and a card's picture growing into the next page's hero
+  const navigate = useNavigate();
+  useEffect(() => bootPageTransitions(navigate), [navigate]);
+  // remember this entry's scroll as the reader moves, and once more on leaving it
   useEffect(() => {
+    let raf = 0;
+    const save = () => {
+      raf = 0;
+      // a page records only its own scroll: never the jump to the top of the next page
+      if (window.location.pathname !== pathname || document.documentElement.classList.contains('vt-nav')) return;
+      const all = readScroll(); all[key] = Math.round(window.scrollY); try { sessionStorage.setItem(SCROLL_KEY, JSON.stringify(all)); } catch { /* private mode */ } };
+    const on = () => { if (!raf) raf = requestAnimationFrame(save); };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
+  }, [key]);
+  useEffect(() => {
+    const saved = readScroll()[key];
+    if (navType === 'POP' && typeof saved === 'number') {
+      // hold the place for a moment while the page settles (sections above can
+      // still grow as they lay out); the reader's own scrolling ends it at once
+      let t, stop = false;
+      const quit = () => { stop = true; };
+      const opts = { passive: true, once: true };
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => window.addEventListener(ev, quit, opts));
+      const t0 = performance.now(); let steady = 0;
+      const hold = () => {
+        if (stop) return;
+        const target = Math.min(saved, document.documentElement.scrollHeight - window.innerHeight); // as far as the page reaches yet
+        if (Math.abs(window.scrollY - target) > 2) { scrollToY(target, { instant: true }); steady = 0; } else if (target >= saved - 2) steady += 60;
+        if (steady < 480 && performance.now() - t0 < 3500) t = setTimeout(hold, 60);
+      };
+      hold();
+      return () => { clearTimeout(t); quit(); ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => window.removeEventListener(ev, quit, opts)); };
+    }
     if (hash) {
       const t = setTimeout(() => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView(), 60);
       return () => clearTimeout(t);
     }
     scrollToY(0, { instant: true });
     return undefined;
-  }, [pathname, hash]);
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   // anything that scrolls sideways (the swipe rails on a phone, wide code) can
   // be reached and scrolled with the keyboard too
   useEffect(() => {
@@ -81,7 +125,9 @@ function Page({ children }) {
   const seen = useRef({ path: pathname, moved: false });
   if (seen.current.path !== pathname) seen.current = { path: pathname, moved: true };
   useEffect(() => { window.dispatchEvent(new Event('da:route')); }, [pathname]);
-  return <div key={pathname} className={seen.current.moved ? 'page page-in' : 'page'}>{children}</div>;
+  // with view transitions the browser animates the change; the fade-up is for browsers without them
+  const fade = seen.current.moved && !(typeof document !== 'undefined' && document.startViewTransition);
+  return <div key={pathname} data-path={pathname} className={fade ? 'page page-in' : 'page'}>{children}</div>;
 }
 
 export default function App() {
@@ -110,9 +156,14 @@ export default function App() {
             <Route path="/blogs" element={<Blog />} />
             <Route path="/blogs/:slug" element={<Article />} />
             <Route path="/request-demo" element={<Demo />} />
-            <Route path="/promptbreak" element={<Promptbreak />} />
-            <Route path="/promptbreak/leaderboard" element={<Promptbreak tab="board" />} />
-            <Route path="/challenge" element={<Navigate to="/promptbreak" replace />} />
+            {PROMPTBREAK ? <>
+              <Route path="/promptbreak" element={<Promptbreak />} />
+              <Route path="/promptbreak/leaderboard" element={<Promptbreak tab="board" />} />
+              <Route path="/challenge" element={<Navigate to="/promptbreak" replace />} />
+            </> : <>
+              <Route path="/promptbreak/*" element={<Navigate to="/" replace />} />
+              <Route path="/challenge" element={<Navigate to="/" replace />} />
+            </>}
             {Object.keys(LEGAL).map((k) => <Route key={k} path={`/${k}`} element={<Legal id={k} />} />)}
             <Route path="*" element={<NotFound />} />
           </Routes>
@@ -121,7 +172,7 @@ export default function App() {
       </main>
       <Footer />
       <JumpBar />
-      <PromoPop />
+      {PROMPTBREAK && <PromoPop />}
     </>
   );
 }

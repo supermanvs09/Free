@@ -49,3 +49,17 @@ html.mo .rd-hero h1 { animation: mo-focus var(--mo-hero) var(--mo-ease) both; }
   .mo-progress { display: none; }
 }
 @media print { .mo-progress { display: none; } }
+
+/* ── page transitions (lib/pageTransition.js): the old page dims and steps
+   back, the new one settles in; a clicked card's picture and title travel
+   into the new page's hero ── */
+::view-transition-old(root) { animation: vt-out .32s var(--mo-ease) both; }
+::view-transition-new(root) { animation: vt-in .5s var(--mo-ease) both; }
+::view-transition-group(vt-media), ::view-transition-group(vt-title) { animation-duration: .6s; animation-timing-function: var(--mo-ease); }
+::view-transition-old(vt-media), ::view-transition-new(vt-media) { height: 100%; object-fit: cover; overflow: clip; }
+::view-transition-image-pair(vt-media) { border-radius: 22px; overflow: clip; }
+@keyframes vt-out { to { opacity: 0; transform: scale(.985); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
+/* what a card grew into arrives already in place: its own entrance would fight the morph */
+.vt-dest, .vt-dest .w > span { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

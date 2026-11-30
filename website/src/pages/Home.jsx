@@ -7,7 +7,8 @@ import { SOLUTION_PAGES } from '../data/solutions.js';
 import { POSTS, formatDate } from '../data/posts.js';
 import CertSeal from '../components/CertSeal.jsx';
 import { PRODUCT_MENU } from '../data/nav.js';
-import FilmModal, { FILM, OVERVIEW, openFilm } from '../components/home/FilmModal.jsx';
+import FilmModal, { OVERVIEW, openFilm } from '../components/home/FilmModal.jsx';
+import { scrollToY } from '../lib/smooth.js';
 import { IconStack } from '../lib/nullmotion.jsx';
 import AgenticSecurity from '../components/AgenticSecurity.jsx';
 import { Feature, IdentityGraph, NhiInventory, PostureGlance, SignalsPipeline, Wide } from '../components/showcase.jsx';
@@ -87,7 +88,7 @@ export default function Home() {
           <p className="rd-sub2 rise" style={{ '--d': '120ms' }}>Securing your Identities and Digital Ecosystem from AI&#8209;driven threats.</p>
           <div className="dx-hero-cta rise" style={{ '--d': '200ms' }}>
             <Link to="/request-demo" className="dx-btn solid">Book a demo</Link>
-            <button type="button" className="dx-btn ghost" onClick={() => openFilm(0)}><Play />Watch the film ({FILM.length})</button>
+            <a href="#agentic-ai" className="dx-btn ghost" onClick={(e) => { e.preventDefault(); const el = document.getElementById('agentic-ai'); if (el) { scrollToY(el.getBoundingClientRect().top + window.scrollY - 72); el.focus({ preventScroll: true }); } }}>Try agentic AI security<Arrow /></a>
           </div>
         </div>
       </section>
@@ -137,8 +138,8 @@ export default function Home() {
         </Feature>
       </div>
 
-      {/* 4 · AGENTIC AI SECURITY */}
-      <AgenticSecurity rows={['find', 'run']} />
+      {/* 4 · AGENTIC AI SECURITY (the hero's second action lands here) */}
+      <AgenticSecurity id="agentic-ai" rows={['find', 'run']} />
 
       {/* 4b · ZENSTRA AI IN ACTION: the film's Claude scene, on its own */}
       <section className="dx-band ink" aria-labelledby="zen-h">

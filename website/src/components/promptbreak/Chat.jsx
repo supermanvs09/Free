@@ -159,9 +159,12 @@ function Game({ me, setMe, arrived }) {
   const game = useRef(null);
   useEffect(() => {
     if (!arrived || !game.current) return;
-    const bar = document.querySelector('.pb-tabs')?.getBoundingClientRect().bottom || 0;
+    // scrolling up brings the site header back, which pushes the tab bar down by
+    // its height: aim below where the bar will be, not where it is now
+    const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 72;
+    const below = hdr + (document.querySelector('.pb-tabs')?.offsetHeight || 0) + 16;
     const top = game.current.getBoundingClientRect().top;
-    if (top < bar + 12) scrollToY(window.scrollY + top - bar - 16);
+    if (top < below) scrollToY(window.scrollY + top - below);
   }, [arrived]);
 
   return (

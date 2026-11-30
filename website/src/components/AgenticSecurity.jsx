@@ -4,10 +4,10 @@ import { AgFind, AgGovern, AgRun, AgStop } from './ent/scenes.jsx';
 /* Agentic AI security: the four questions every security team now asks
    about AI agents, each answered with a picture of Zenstra doing it.
    Used on the home page and the Zenstra page. */
-export default function AgenticSecurity({ head = true, rows = ['find', 'govern', 'run', 'stop'] }) {
+export default function AgenticSecurity({ id, head = true, rows = ['find', 'govern', 'run', 'stop'] }) {
   const on = (k) => rows.includes(k);
   return (
-    <div className="sc-agentic">
+    <div className="sc-agentic scroll-mt-20" id={id} tabIndex={id ? -1 : undefined} style={id ? { outline: 'none' } : undefined}>
       {head && (
         <div className="wrap sc-intro">
           <p className="sc-eyebrow">Agentic AI security</p>
