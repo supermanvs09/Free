@@ -114,3 +114,15 @@
   &.c-warn { color: #ffc566; background: rgb(246 185 85 / .1); border-color: rgb(246 185 85 / .3); }
   &.c-crit { color: #ff7d70; background: rgb(255 107 93 / .1); border-color: rgb(255 107 93 / .3); }
 }
+
+/* The picture panels: our own surface (not the electric-blue tiles of the
+   big identity vendors). Deep navy with a fine grid and one blue glow, the
+   same in both themes; white product cards sit on it. */
+:root .sc-panel, :root .e-panel.blue {
+  background: radial-gradient(60% 55% at 85% 0%, rgb(59 110 245 / .35), transparent 70%), linear-gradient(rgb(255 255 255 / .045) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, rgb(255 255 255 / .045) 1px, transparent 1px) 0 0 / 28px 28px, #0b1224 !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08) !important;
+}
+:root .sc-panel .sc-label, :root .e-panel.blue .e-panel-label { color: rgb(255 255 255 / .72) !important; letter-spacing: .04em; text-transform: none; font-size: 14px; font-weight: 500; }
+:root .ent .e-panel .sc-panel { background: none !important; box-shadow: none !important; }
+:root .dx .sc-panel { background: none !important; box-shadow: none !important; }
+:root .dx .sc-panel .sc-label { display: none; }

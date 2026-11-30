@@ -85,9 +85,9 @@
 @media (min-width: 960px) { .e-row { grid-template-columns: 1fr 1.15fr; gap: 72px; } .e-row.flip > :first-child { order: 2; } }
 .e-row + .e-row { margin-top: clamp(80px, 9vw, 140px); }
 .e-row .e-lead { margin-top: 20px; }
-.e-row ul { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
-.e-row li { display: flex; gap: 12px; font-size: 16px; line-height: 1.5; color: var(--e-ink-2); }
-.e-row li::before { content: ''; flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; background: var(--e-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 12px no-repeat; }
+.e-row > div:first-child ul { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.e-row > div:first-child li { display: flex; gap: 12px; font-size: 16px; line-height: 1.5; color: var(--e-ink-2); }
+.e-row > div:first-child li::before { content: ''; flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; background: var(--e-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 12px no-repeat; }
 .e-panel { position: relative; overflow: hidden; border-radius: var(--e-r); }
 .e-panel.blue { background: radial-gradient(90% 70% at 85% 0%, rgb(255 255 255 / .22), transparent 60%), linear-gradient(165deg, var(--e-blue) 0%, var(--e-blue-2) 55%, var(--e-blue-3) 100%); }
 .e-panel.stone { background: linear-gradient(170deg, var(--e-stone) 0%, var(--e-stone-2) 100%); }
@@ -160,7 +160,7 @@
 :root[data-theme='dark'] .ent .e-btn.line { color: #fff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .7); }
 :root[data-theme='dark'] .ent .e-btn.line:hover { background: #fff; color: #111318 !important; }
 :root[data-theme='dark'] .ent .e-panel.blue { background: radial-gradient(90% 70% at 85% 0%, rgb(255 255 255 / .14), transparent 60%), linear-gradient(165deg, #1f4fe0 0%, #2b5ce8 55%, #16307a 100%); }
-:root[data-theme='dark'] .ent .e-row li::before { background-color: #3b6ef5; }
+:root[data-theme='dark'] .ent .e-row > div:first-child li::before { background-color: #3b6ef5; }
 :root[data-theme='dark'] .ent .e-logos li { background: var(--e-bg); }
 :root[data-theme='dark'] .ent .e-float { background: rgb(255 255 255 / .95); }
 /* the floating product card is a white screen in both themes */
