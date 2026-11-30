@@ -39,7 +39,7 @@ function Table({ cols, rows, caption }) {
     <div className="overflow-x-auto rounded-[20px] border border-line bg-bg-1" role="region" tabIndex={0} aria-label={caption}>
       <table className="w-full min-w-[640px] text-left text-[14px]">
         <caption className="sr-only">{caption}</caption>
-        <thead><tr className="border-b border-line">{cols.map((c) => <th key={c} scope="col" className="px-5 py-4 text-[12px] font-semibold uppercase tracking-[.08em] text-ink-3">{c}</th>)}</tr></thead>
+        <thead><tr className="border-b border-line">{cols.map((c) => <th key={c} scope="col" className="px-5 py-4 text-[12px] font-semibold text-ink-3">{c}</th>)}</tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r[0]} className="border-b border-line last:border-0">
             <td className="px-5 py-4 font-mono text-[13.5px] text-ink"><span className="flex items-center gap-3">{r[5] && <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-line bg-white text-[#12171f]"><Logo k={r[5]} size={18} /></span>}{r[0]}</span></td><td className="px-5 py-4 text-ink-2">{r[1]}</td><td className="px-5 py-4 text-ink-3">{r[2]}</td>
@@ -83,10 +83,10 @@ function LeakedKey() {
           ))}
         </pre>
         {/* the verdict, inline under the lines it is about */}
-        <div className={cx('mx-4 mb-4 overflow-hidden rounded-[12px] border-l-[3px] border-[#e5484d] bg-white text-[#0e1116] transition-all duration-500', on ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0')} style={{ transitionDelay: '900ms' }}>
+        <div className={cx('mx-4 mb-4 overflow-hidden rounded-[12px] border-l-[3px] border-[#e5484d] bg-white text-[#0e1116] transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-500', on ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0')} style={{ transitionDelay: '900ms' }}>
           <div className="flex flex-wrap items-start gap-x-6 gap-y-2 p-4">
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.08em] text-[#c4302b]"><span className="h-2 w-2 rounded-full bg-[#e5484d]" />adapID · Real secret, still active</span>
+              <span className="flex items-center gap-2 text-[12px] font-semibold text-[#c4302b]"><span className="h-2 w-2 rounded-full bg-[#e5484d]" />adapID · Real secret, still active</span>
               <span className="mt-1.5 block text-[16px] font-semibold leading-snug">This key works, and reaches the bucket payments-prod-settlements.</span>
             </span>
             <span className="text-[14px] leading-relaxed text-[#5c6777]">Owner: payments team<br />Rotate it, then remove it from history</span>
@@ -160,7 +160,7 @@ export default function Nhi() {
 
 
 
-      <Feature id="scale-h" title="Secure machine identities at scale" lead="Every access key, role and service account across your AWS accounts, with its owner, its age and what it really uses, under one policy, without slowing a single deploy.">
+      <Feature id="scale-h" title="Every key, role and service account, in one inventory" lead="Every access key, role and service account across your AWS accounts, with its owner, its age and what it really uses, under one policy, without slowing a single deploy.">
         <NhiScale />
       </Feature>
       <PhotoFeature id="pf-h" acc="adap" eyebrow="Where machine identities live" title="Every key, mapped to what it really uses." lead="90 days of CloudTrail decide what can go." img="/img/photos/p-aws.webp" panel={<Zoom w={680}><NhiFixTable /></Zoom>} points={[

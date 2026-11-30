@@ -53,8 +53,8 @@ export function ZenGateway({ compact, k: fk, pop }) {
         </Win>
         {/* the verdict, once the blocked call has actually been decided (step 4), top right */}
         {pop && (
-          <div className="vz-pop absolute -right-[5%] -top-[16%] z-10 hidden w-[44%] transition-all duration-500 md:block" style={{ padding: '.9em 1em', '--glow': 'rgb(255 107 93 / .5)', opacity: (k < 4 && (played.current = true)) || !played.current ? 0 : 1, transform: played.current && k >= 4 ? 'none' : 'translateY(-.6em) scale(.96)' }}>
-            <p className="text-[.78em] font-semibold uppercase tracking-[.08em]" style={{ color: 'var(--vz-red)' }}>Blocked · 4 ms</p>
+          <div className="vz-pop absolute -right-[5%] -top-[16%] z-10 hidden w-[44%] transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-500 md:block" style={{ padding: '.9em 1em', '--glow': 'rgb(255 107 93 / .5)', opacity: (k < 4 && (played.current = true)) || !played.current ? 0 : 1, transform: played.current && k >= 4 ? 'none' : 'translateY(-.6em) scale(.96)' }}>
+            <p className="text-[.78em] font-semibold" style={{ color: 'var(--vz-red)' }}>Blocked · 4 ms</p>
             <p className="mt-[.2em] vz-t">invoice-agent → crm.export</p>
             <p className="vz-m">Not part of “summarise the Q3 contract”</p>
           </div>

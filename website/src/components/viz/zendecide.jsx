@@ -47,7 +47,7 @@ export function ZenDecideFirst() {
                 <span className="mt-1 whitespace-nowrap font-mono text-[10.5px] text-[#434852]">{r.agent}</span>
               </div>
               <div className="absolute h-px" style={{ left: '15%', right: '13%', top: `${y}%`, backgroundImage: 'linear-gradient(90deg, rgb(64 80 200 / .3) 50%, transparent 0)', backgroundSize: '6px 1px' }} />
-              <span className="absolute -translate-y-1/2 whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11px] transition-all duration-700"
+              <span className="absolute -translate-y-1/2 whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11px] transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-700"
                 style={{ left: `${left}%`, top: `${y}%`, opacity: where === 'wait' ? 0 : 1, background: '#fff', borderColor: d ? r.tone : 'rgb(14 17 22 / .25)', color: d ? r.tone : '#0e1116' }}>{r.act}</span>
               <span className="absolute grid h-3 w-3 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border transition-colors duration-300" style={{ left: `${LINE}%`, top: `${y}%`, background: d ? r.tone : '#fff', borderColor: d ? r.tone : '#4050c8' }} />
               <span className={cx('absolute -translate-y-1/2 whitespace-nowrap font-mono text-[10px] font-semibold tracking-[.06em] transition-opacity duration-300', d ? 'opacity-100' : 'opacity-0')} style={{ left: `${LINE + 2}%`, top: `${y - 9}%`, color: r.tone }}>{r.verdict}</span>

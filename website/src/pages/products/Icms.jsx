@@ -34,8 +34,8 @@ function Duties() {
           </button>
           {o === i && (
             <div className="fadein grid gap-4 px-5 pb-6 md:grid-cols-2 md:px-7 md:pl-[76px]">
-              <div><p className="text-[12px] font-semibold uppercase tracking-[.08em] text-ink-3">What ICMS does</p><p className="mt-2 text-[16px] leading-relaxed text-ink-2">{x.how}</p></div>
-              <div><p className="text-[12px] font-semibold uppercase tracking-[.08em]" style={{ color: A }}>Evidence you keep</p><p className="mt-2 flex gap-2 text-[16px] leading-relaxed text-ink"><Icon name="FileText" size={18} className="mt-[3px] shrink-0" style={{ color: A }} />{x.ev}</p></div>
+              <div><p className="text-[12px] font-semibold text-ink-3">What ICMS does</p><p className="mt-2 text-[16px] leading-relaxed text-ink-2">{x.how}</p></div>
+              <div><p className="text-[12px] font-semibold" style={{ color: A }}>Evidence you keep</p><p className="mt-2 flex gap-2 text-[16px] leading-relaxed text-ink"><Icon name="FileText" size={18} className="mt-[3px] shrink-0" style={{ color: A }} />{x.ev}</p></div>
             </div>
           )}
         </div>

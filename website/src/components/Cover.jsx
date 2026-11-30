@@ -133,7 +133,7 @@ const ART = {
       <span className="absolute inset-[22%] rounded-full" style={{ border: '1px solid rgb(147 162 255 / .2)', background: 'radial-gradient(closest-side, rgb(147 162 255 / .16), transparent)' }} />
       <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-[.3em]">
         <svg viewBox="0 0 24 24" className="h-[2.6em] w-[2.6em]" fill="none" stroke="#4352c9" strokeWidth="1.6" aria-hidden="true"><path d="M12 3 4 6v6c0 4.6 3.4 8.4 8 9 4.6-.6 8-4.4 8-9V6l-8-3z" /><path d="m9 12 2 2 4-4" /></svg>
-        <span className="text-[.72em] font-semibold uppercase tracking-[.1em] text-[#4352c9]">Identity</span>
+        <span className="text-[.72em] font-semibold text-[#4352c9]">Identity</span>
       </span>
       {[['claude', 50, 0], ['gemini', 100, 50], ['cursor', 50, 100], ['copilotstudio', 0, 50]].map(([k, x, y]) => (
         <span key={k} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${x}%`, top: `${y}%` }}><Tile k={k} s={2.6} /></span>

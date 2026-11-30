@@ -70,7 +70,7 @@ export default function PerimeterStory() {
                 {STEPS.map((s, i) => (
                   <button key={s.kicker} type="button" role="tab" aria-selected={i === active} onClick={() => go(i)} className="group flex-1 text-left">
                     <span className="block h-[3px] overflow-hidden rounded-full bg-[rgb(14_17_22/.08)]"><span className="block h-full rounded-full transition-all duration-500" style={{ width: i <= active ? '100%' : '0%', background: i === active ? s.acc : 'rgb(14 17 22 / .25)' }} /></span>
-                    <span className={cx('mt-2 block text-[12.5px] font-semibold uppercase tracking-[.08em] transition-colors', i === active ? 'text-ink' : 'text-ink-3 group-hover:text-ink-2')}>{s.kicker}</span>
+                    <span className={cx('mt-2 block text-[12.5px] font-semibold transition-colors', i === active ? 'text-ink' : 'text-ink-3 group-hover:text-ink-2')}>{s.kicker}</span>
                   </button>
                 ))}
               </div>

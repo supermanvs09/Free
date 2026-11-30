@@ -45,7 +45,7 @@ function ProductCallout({ post }) {
   const h = hueOf(post.category);
   return (
     <aside className="my-10 overflow-hidden rounded-[22px] border border-line p-7 md:p-8" style={{ background: `radial-gradient(90% 140% at 100% 0%, hsl(${h} 90% 50% / .14), transparent 60%), color-mix(in oklab, var(--color-fg) 3%, transparent)` }}>
-      <p className="text-[12.5px] font-semibold uppercase tracking-[.1em]" style={{ color: `hsl(${h} 100% var(--hl))` }}>Related product</p>
+      <p className="text-[12.5px] font-semibold" style={{ color: `hsl(${h} 100% var(--hl))` }}>Related product</p>
       <p className="mt-3 flex items-center gap-3 text-[24px] font-semibold tracking-[-0.02em]"><ProductMark p={post.product.name} size={40} />{post.product.name}</p>
       <p className="mt-1 text-[16px] text-ink-2">See how Deep Algorithms handles this in practice, on your own environment.</p>
       <div className="mt-6 flex flex-wrap gap-3">
@@ -127,7 +127,7 @@ function Toc({ toc }) {
   if (toc.length < 3) return null;
   return (
     <nav aria-label="On this page">
-      <p className="flex items-center justify-between text-[12.5px] font-semibold uppercase tracking-[.1em] text-ink-3">In this report<ReadPct /></p>
+      <p className="flex items-center justify-between text-[12.5px] font-semibold text-ink-3">In this report<ReadPct /></p>
       <ul className="mt-4 space-y-0.5 border-l border-line text-[14px]">
         {toc.map((t) => {
           const on = active === t.id;
@@ -218,11 +218,11 @@ export default function Article() {
             <aside className="noprint hidden lg:block">
               <div className="sticky top-28 space-y-6">
                 <div className="rounded-[18px] border border-line p-5">
-                  <p className="text-[12px] font-semibold uppercase tracking-[.1em]" style={{ color: `hsl(${h} 100% var(--hl))` }}>Related product</p>
+                  <p className="text-[12px] font-semibold" style={{ color: `hsl(${h} 100% var(--hl))` }}>Related product</p>
                   <p className="mt-3 flex items-center gap-2.5 text-[17px] font-semibold leading-snug"><ProductMark p={post.product.name} size={30} />{post.product.name}</p>
                   <Link to={post.product.path} className="link mt-3 text-[14px]">See how it works<Icon name="ArrowRight" size={13} weight="bold" /></Link>
                 </div>
-                <div><p className="mb-3 text-[12px] font-semibold uppercase tracking-[.1em] text-ink-3">Share</p><Share post={post} path={path} /></div>
+                <div><p className="mb-3 text-[12px] font-semibold text-ink-3">Share</p><Share post={post} path={path} /></div>
               </div>
             </aside>
           </div>

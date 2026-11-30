@@ -233,7 +233,7 @@ function Leader({ p }) {
     <div className="card card-hover group relative flex h-full flex-col p-5">
       <div className="flex items-center gap-4">
         <span className="block h-[84px] w-[84px] shrink-0 overflow-hidden rounded-[18px] bg-[#e3eef9] shadow-[0_10px_24px_-14px_rgb(10_94_163/.6)]">
-          <img src={`/img/people/${p.img}.webp`} alt="" width="84" height="84" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" decoding="async" />
+          <img src={`/img/people/${p.img}.webp`} alt="" width="84" height="84" className="h-full w-full object-cover" loading="lazy" decoding="async" />
         </span>
         <span className="min-w-0 pr-8">
           <span className="block text-[17px] font-semibold leading-tight tracking-[-0.015em]">{p.name}</span>
@@ -396,7 +396,7 @@ export default function Why() {
 
       <section id="news" className="sec scroll-mt-20" aria-labelledby="news-h">
         <div className="wrap">
-          <SectionHead align="left" id="news-h" eyebrow="In the news" title="Patented, published and in the room with banks." lead="What we have been doing lately, each with a link to where it was published. Backed by a ₹16 crore pre-Series A led by Unicorn India Ventures." />
+          <SectionHead align="left" id="news-h" eyebrow="In the news" title="Patented, published and in the room with banks." lead="News, patents and events, each linked to where it was published. Backed by a ₹16 crore pre-Series A led by Unicorn India Ventures." />
           <div className="mt-12"><NewsCards items={NEWS} /></div>
         </div>
       </section>
@@ -467,7 +467,7 @@ export default function Why() {
           <div className="mt-12 grid gap-4 md:grid-cols-3">
             {SITE.offices.map((o, i) => (
               <Reveal key={o.city} delay={i * 70} className="card flex flex-col p-7">
-                <p className="text-[12.5px] font-semibold uppercase tracking-[.1em] text-cyan-2">{o.label}</p>
+                <p className="text-[12.5px] font-semibold text-cyan-2">{o.label}</p>
                 <p className="mt-3 text-[24px] font-semibold tracking-[-0.015em]">{o.city}</p>
                 <p className="mt-3 flex-1 text-[16px] leading-relaxed text-ink-2">{o.address}</p>
                 {o.map && <a href={o.map} target="_blank" rel="noreferrer" className="link mt-5 text-[14px]">Open in Maps<Icon name="ArrowUpRight" size={14} weight="bold" /></a>}

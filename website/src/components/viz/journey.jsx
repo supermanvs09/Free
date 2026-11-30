@@ -122,7 +122,7 @@ function WebScreen({ s, f }) {
   const typed = (str) => str.slice(0, Math.round(f * str.length));
   return (
     <div className="jy-web">
-      <div className="jy-url"><i /><i /><i /><span>🔒 netbanking.yourbank.in</span></div>
+      <div className="jy-url"><i /><i /><i /><span><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" style={{ verticalAlign: -1, marginRight: 4 }}><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>netbanking.yourbank.in</span></div>
       <div className="jy-page">
         <div className="jy-top"><span className="jy-logo">YB</span>Your Bank · Net banking</div>
         {s === 0 && <div className="jy-splash small"><i className="jy-spin" /><span className="jy-sub">Loading secure login…</span></div>}

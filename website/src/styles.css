@@ -440,7 +440,7 @@ html.is-translated font { background: none !important; box-shadow: none !importa
 .rc-stat { background: #fff; border: 1px solid rgb(14 17 22 / .09); }
 .rc-stat .rc-num { color: #1a58d0; }
 .rc-proof { background: #f7f9fc; border: 1px solid rgb(14 17 22 / .09); }
-.rc-num { background: linear-gradient(90deg, #2f6fe4, #7a4fe0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rc-num { color: #2f6fe4; }
 .rc-pill { background: rgb(255 255 255 / .75); color: var(--rc-ink); transition: background .2s; }
 .rc-pill:hover { background: #fff; }
 .rc-link { display: inline-flex; align-items: center; gap: .4rem; font-size: 15px; font-weight: 600; color: #1f5fd6; }
@@ -1142,7 +1142,7 @@ html.is-translated font { background: none !important; box-shadow: none !importa
 
 
 .hm-sub { max-width: 760px; font-size: clamp(19px, 2vw, 24px); line-height: 1.35; font-weight: 500; letter-spacing: 0; text-wrap: balance;
-  background: linear-gradient(90deg, #1a4cb4, #2f6fec 55%, #00a3e0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  color: #1a4cb4; }
 
 
 /* ---------- the continuous loop ---------- */
@@ -1780,7 +1780,7 @@ html.is-translated font { background: none !important; box-shadow: none !importa
 .sy-digit { display: inline-block; height: 1em; overflow: hidden; }
 .sy-digit > span { display: flex; flex-direction: column; }
 .sy-digit b { display: block; height: 1em; font-weight: 500; }
-.sy-digit:last-child b { background: linear-gradient(180deg, #a8c3ff, #2f6fec); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sy-digit:last-child b { color: #2f6fec; }
 .sy-copy { margin-top: 28px; max-width: 520px; animation: sy-in .7s cubic-bezier(.16, 1, .3, 1) both; }
 .sy-copy h3 { font-size: clamp(26px, 2.4vw, 36px); font-weight: 600; letter-spacing: -0.02em; }
 .sy-copy > p { margin-top: 12px; font-size: 17px; line-height: 1.6; color: var(--color-ink-2); }

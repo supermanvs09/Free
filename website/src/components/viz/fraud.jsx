@@ -402,7 +402,7 @@ export function MuleCheck() {
       {/* where the money comes from and goes: labelled, small */}
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-5">
         <div className="flex flex-col items-end gap-1">
-          <span className="mb-1 text-[11px] font-semibold uppercase tracking-[.08em] text-[#8a909b]">In today</span>
+          <span className="mb-1 text-[11px] font-semibold text-[#8a909b]">In today</span>
           <div className="flex flex-wrap justify-end gap-1">{Array.from({ length: 13 }, (_, i) => <span key={i} className="mc-in h-3.5 w-3.5 rounded-full bg-[#f3c27a]" />)}</div>
           <span className="text-[12px] text-[#5b6472]">13 senders</span>
         </div>
@@ -411,7 +411,7 @@ export function MuleCheck() {
           <span className="mono mt-1.5 text-[11.5px] text-[#c4352a]">••4410</span>
         </div>
         <div className="flex flex-col items-start gap-1">
-          <span className="mb-1 text-[11px] font-semibold uppercase tracking-[.08em] text-[#8a909b]">Out in 6 min</span>
+          <span className="mb-1 text-[11px] font-semibold text-[#8a909b]">Out in 6 min</span>
           {['a/c ••2291', 'a/c ••0318', 'Wallet', 'ATM cash'].map((t) => <span key={t} className="mc-out rounded-full bg-[#fdecec] px-2 py-0.5 text-[11.5px] font-medium text-[#c4352a]">→ {t}</span>)}
         </div>
       </div>

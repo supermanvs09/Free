@@ -49,17 +49,17 @@ test('home: the hero leads with discovery and offers a demo and the film', async
   const hero = page.locator('section[aria-labelledby="hero-h"]');
   await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Discover every human, machine and AI agent identity.');
   await expect(hero.getByRole('link', { name: 'Book a demo' })).toHaveAttribute('href', '/request-demo');
-  await expect(hero.getByRole('button', { name: /Watch video/ })).toBeVisible();
+  await expect(hero.getByRole('button', { name: /Watch the film/ })).toBeVisible();
   await expect(hero.getByRole('link', { name: /product tour/i })).toHaveCount(0);
   // no stills from the brand film anywhere on the page
   expect(await page.locator('img[src*="/img/film/"]').count()).toBe(0);
   await expect(page.locator('#aispm')).toContainText('Continuous AI Security Posture Management');
 });
 
-test('home: "Watch video" plays the brand film in a dialog, and Escape closes it', async ({ page }) => {
+test('home: "Watch the film" plays the brand film in a dialog, and Escape closes it', async ({ page }) => {
   await page.goto('/');
   await hydrated(page);
-  const btn = page.locator('section[aria-labelledby="hero-h"]').getByRole('button', { name: /Watch video/ });
+  const btn = page.locator('section[aria-labelledby="hero-h"]').getByRole('button', { name: /Watch the film/ });
   await btn.click();
   const dlg = page.getByRole('dialog', { name: 'Deep Algorithms brand film' });
   await expect(dlg).toBeVisible();

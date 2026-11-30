@@ -21,7 +21,7 @@ export function ZenCompare() {
   const Col = ({ on }) => (
     <div className={on ? 'chg-with' : 'chg-without'} style={{ '--acc': acc }}>
       <div className="flex items-center justify-between gap-3 px-6 pb-4 pt-6 md:px-7">
-        <p className="text-[13px] font-semibold uppercase tracking-[.1em]" style={{ color: on ? acc : 'var(--color-crit)' }}>{on ? 'With Zenstra' : 'Without Zenstra'}</p>
+        <p className="text-[13px] font-semibold" style={{ color: on ? acc : 'var(--color-crit)' }}>{on ? 'With Zenstra' : 'Without Zenstra'}</p>
         <span className="rounded-full px-2.5 py-1 text-[12px] font-semibold" style={on ? { background: 'color-mix(in oklab, var(--color-ok) 14%, transparent)', color: 'var(--color-ok)' } : { background: 'color-mix(in oklab, var(--color-crit) 12%, transparent)', color: 'var(--color-crit)' }}>{on ? 'Decided before it runs' : 'Found after the incident'}</span>
       </div>
       <ol className="px-3 pb-3 md:px-4 md:pb-4">
@@ -31,7 +31,7 @@ export function ZenCompare() {
               <Icon name={on ? 'Check' : 'X'} size={15} weight="bold" />
             </span>
             <span className="min-w-0">
-              <span className="block text-[12px] font-semibold uppercase tracking-[.1em] text-ink-3"><span className="num mr-1.5">{String(i + 1).padStart(2, '0')}</span>{moment}</span>
+              <span className="block text-[12px] font-semibold text-ink-3"><span className="num mr-1.5">{String(i + 1).padStart(2, '0')}</span>{moment}</span>
               <span className={on ? 'mt-0.5 block text-[16px] font-medium leading-snug text-ink' : 'mt-0.5 block text-[15.5px] leading-snug text-ink-3'}>{on ? onText : off}</span>
             </span>
           </Reveal>
@@ -66,7 +66,7 @@ function Lane({ title, items, tone, end, delay = 0 }) {
   return (
     <div className={cx('p-6 md:p-8', tone === 'crit' ? 'chg-without' : 'chg-with')} style={{ '--acc': col }}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13px] font-semibold uppercase tracking-[.1em]" style={{ color: col }}>{title}</p>
+        <p className="text-[13px] font-semibold" style={{ color: col }}>{title}</p>
         <p className="flex items-center gap-2 text-[14px] text-ink-2"><span className="num font-semibold text-ink">{end[0]}</span><span className="rounded-full px-2.5 py-1 text-[12.5px] font-semibold" style={{ background: tone === 'crit' ? 'color-mix(in oklab, var(--color-crit) 12%, transparent)' : 'color-mix(in oklab, var(--color-ok) 14%, transparent)', color: tone === 'crit' ? 'var(--color-crit)' : 'var(--color-ok)' }}>{end[1]}</span></p>
       </div>
       <ol className="relative mt-7 grid gap-6 md:grid-cols-4 md:gap-5">
@@ -111,14 +111,14 @@ export function AuditorQuestions() {
         <Reveal as="li" key={q} delay={i * 60} className="card grid gap-4 p-5 md:grid-cols-[1.05fr_1fr_1fr] md:items-center md:gap-8 md:p-6">
           <p className="flex items-start gap-3">
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full" style={{ background: 'color-mix(in oklab, var(--color-icms) 16%, transparent)', color: 'var(--color-icms)' }}><Icon name="ChatCircleText" size={16} /></span>
-            <span><span className="block text-[12px] font-semibold uppercase tracking-[.1em] text-ink-3">The auditor asks</span><span className="mt-0.5 block text-[17px] font-semibold leading-snug tracking-[-0.015em]">“{q}”</span></span>
+            <span><span className="block text-[12px] font-semibold text-ink-3">The auditor asks</span><span className="mt-0.5 block text-[17px] font-semibold leading-snug tracking-[-0.015em]">“{q}”</span></span>
           </p>
           <p className="border-line md:border-l md:pl-6">
-            <span className="flex items-center justify-between gap-3"><span className="text-[12px] font-semibold uppercase tracking-[.1em] text-ink-3">Today</span><span className="rounded-full px-2 py-0.5 text-[12px] font-semibold" style={{ background: 'color-mix(in oklab, var(--color-crit) 12%, transparent)', color: 'var(--color-crit)' }}>{t1}</span></span>
+            <span className="flex items-center justify-between gap-3"><span className="text-[12px] font-semibold text-ink-3">Today</span><span className="rounded-full px-2 py-0.5 text-[12px] font-semibold" style={{ background: 'color-mix(in oklab, var(--color-crit) 12%, transparent)', color: 'var(--color-crit)' }}>{t1}</span></span>
             <span className="mt-1 block text-[15px] leading-snug text-ink-3">{today}</span>
           </p>
           <p className="rounded-[14px] border-l-[3px] bg-bg-2 p-3.5 md:-my-2" style={{ borderColor: 'var(--color-icms)' }}>
-            <span className="flex items-center justify-between gap-3"><span className="text-[12px] font-semibold uppercase tracking-[.1em]" style={{ color: 'var(--color-icms)' }}>With ICMS</span><span className="rounded-full px-2 py-0.5 text-[12px] font-semibold" style={{ background: 'color-mix(in oklab, var(--color-ok) 14%, transparent)', color: 'var(--color-ok)' }}>{t2}</span></span>
+            <span className="flex items-center justify-between gap-3"><span className="text-[12px] font-semibold" style={{ color: 'var(--color-icms)' }}>With ICMS</span><span className="rounded-full px-2 py-0.5 text-[12px] font-semibold" style={{ background: 'color-mix(in oklab, var(--color-ok) 14%, transparent)', color: 'var(--color-ok)' }}>{t2}</span></span>
             <span className="mt-1 block text-[15px] font-medium leading-snug">{icms}</span>
           </p>
         </Reveal>

@@ -12,9 +12,9 @@ function Col({ title, children }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="max-md:border-b max-md:border-line">
-      <p className="mb-4 text-[12.5px] font-semibold uppercase tracking-[.1em] text-ink-3 max-md:hidden">{title}</p>
+      <p className="mb-4 text-[12.5px] font-semibold text-ink-3 max-md:hidden">{title}</p>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center justify-between py-4 text-left md:hidden">
-        <span className="text-[12.5px] font-semibold uppercase tracking-[.1em] text-ink-3">{title}</span>
+        <span className="text-[12.5px] font-semibold text-ink-3">{title}</span>
         <Icon name="CaretDown" size={14} className={cx('text-ink-3 transition-transform', open && 'rotate-180')} />
       </button>
       <ul className={cx('space-y-2.5 text-[14px] max-md:pb-5', !open && 'max-md:hidden')}>{children}</ul>

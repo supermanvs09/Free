@@ -129,12 +129,12 @@ export default function Zenstra() {
 
       <section className="sec" aria-labelledby="glance-h">
         <div className="wrap">
-          <SectionHead align="left" id="glance-h" acc="var(--color-zen)" eyebrow="The platform at a glance" title="Real-time visibility. Continuous intent verification." />
+          <SectionHead align="left" id="glance-h" acc="var(--color-zen)" eyebrow="The platform at a glance" title="See every agent. Check every intent. Keep every record." />
           <div className="mt-12 grid gap-4 md:grid-cols-3">
             {PILLARS.map(([ic, k, h, p], i) => (
               <Reveal key={h} delay={i * 80} className="island island-blue tone-d relative overflow-hidden p-7">
                 <span className="relative grid h-12 w-12 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/25"><Icon name={ic} size={22} /></span>
-                <p className="relative mt-6 text-[11.5px] font-semibold uppercase tracking-[.14em] text-white/60">{k}</p>
+                <p className="relative mt-6 text-[11.5px] font-semibold text-white/60">{k}</p>
                 <h3 className="relative mt-1 text-[24px] font-semibold tracking-[-0.02em] text-white">{h}</h3>
                 <p className="relative mt-2 text-[16px] leading-relaxed text-white/80">{p}</p>
               </Reveal>
@@ -161,7 +161,7 @@ export default function Zenstra() {
             <div>
               <p className="kicker" style={{ '--acc': 'var(--color-zen)' }}>Technical snapshot</p>
               <dl className="mt-5 divide-y divide-line border-y border-line">
-                {SNAPSHOT.map(([k, v]) => <div key={k} className="grid grid-cols-[140px_1fr] gap-4 py-4"><dt className="text-[12.5px] font-semibold uppercase tracking-[.1em] text-ink">{k}</dt><dd className="text-[16px] text-ink-2">{v}</dd></div>)}
+                {SNAPSHOT.map(([k, v]) => <div key={k} className="grid grid-cols-[140px_1fr] gap-4 py-4"><dt className="text-[12.5px] font-semibold text-ink">{k}</dt><dd className="text-[16px] text-ink-2">{v}</dd></div>)}
               </dl>
             </div>
           </div>

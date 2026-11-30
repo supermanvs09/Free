@@ -34,7 +34,7 @@ export function Proof({ kind }) {
   );
   if (kind === 'customers') return (
     <div className="flex h-full flex-col">
-      <p className="text-[13px] font-semibold uppercase tracking-[.1em] text-[var(--rc-ink2)]">Trusted by banks in India</p>
+      <p className="text-[13px] font-semibold text-[var(--rc-ink2)]">Trusted by banks in India</p>
       <ul className="mt-5 space-y-4">
         {[['canara-bank', 'Canara Bank'], ['karnataka-bank', 'Karnataka Bank'], ['dcb-bank', 'DCB Bank']].map(([k, n]) => (
           <li key={k}>
@@ -48,7 +48,7 @@ export function Proof({ kind }) {
   );
   if (kind === 'gov') return (
     <div className="flex h-full flex-col">
-      <p className="text-[13px] font-semibold uppercase tracking-[.1em] text-[var(--rc-ink2)]">Trusted by government and public bodies</p>
+      <p className="text-[13px] font-semibold text-[var(--rc-ink2)]">Trusted by government and public bodies</p>
       <ul className="mt-5 space-y-4">
         {[['meity', 'MeitY, Government of India'], ['ncrtc', 'NCRTC'], ['ccoe', 'Cybersecurity Centre of Excellence']].map(([k, n]) => (
           <li key={k}>
@@ -70,7 +70,7 @@ export function Proof({ kind }) {
   );
   if (kind === 'regs') return (
     <div className="flex h-full flex-col">
-      <p className="text-[13px] font-semibold uppercase tracking-[.1em] text-[var(--rc-ink2)]">Evidence mapped to</p>
+      <p className="text-[13px] font-semibold text-[var(--rc-ink2)]">Evidence mapped to</p>
       <ul className="mt-4 flex flex-wrap gap-2">
         {['DPDP Act 2023', 'DPDP Rules 2025', 'RBI', 'SEBI', 'ISO 27701'].map((x) => <li key={x} className="rounded-full bg-white/80 px-3 py-1.5 text-[13.5px] font-medium text-[#151b24]">{x}</li>)}
       </ul>
@@ -79,7 +79,7 @@ export function Proof({ kind }) {
   );
   return (
     <div className="flex h-full flex-col">
-      <p className="text-[13px] font-semibold uppercase tracking-[.1em] text-[var(--rc-ink2)]">Certified</p>
+      <p className="text-[13px] font-semibold text-[var(--rc-ink2)]">Certified</p>
       <ul className="mt-4 space-y-3">
         {CERTS.map((c) => <li key={c.code} className="flex items-center gap-3 text-[14.5px] font-medium text-[var(--rc-ink)]"><CertSeal code={c.code} size={36} /><span>{c.name}<span className="block text-[12px] font-normal text-[var(--rc-ink2)]">{c.desc}</span></span></li>)}
       </ul>
@@ -103,7 +103,7 @@ function DecisionLog({ log: L }) {
   return (
     <div ref={ref} className="rc-rec w-full max-w-[470px] overflow-hidden rounded-[18px] bg-white" role="img" aria-label={`${L.title}, ${L.obj}: ${L.rows.map((r) => r[1]).join('; ')}. ${L.verdict}.`}>
       <div className="flex items-center justify-between gap-3 border-b border-[#0e1116]/[.07] bg-[#f8fafc] px-4 py-2.5">
-        <span className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.08em] text-[#5b6472]"><ProductMark p={L.product} size={18} />{L.title}</span>
+        <span className="flex items-center gap-2 text-[12px] font-semibold text-[#5b6472]"><ProductMark p={L.product} size={18} />{L.title}</span>
         <span className="flex items-center gap-1.5 text-[11.5px] text-[#0c7546]"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1f9d63]" />Live</span>
       </div>
       <div className="px-4 pt-3.5">
@@ -132,7 +132,7 @@ export function StoryCard({ story: R, log }) {
   return (
     <div className={cx('rc-main grid overflow-hidden rounded-[22px]', log ? 'md:grid-cols-[.8fr_1.2fr]' : 'md:grid-cols-[1.05fr_.95fr]')}>
       <div className="flex flex-col p-7 md:p-9">
-        {R.kicker && <p className="mb-4 text-[13px] font-semibold uppercase tracking-[.1em] text-[var(--rc-ink2)]">{R.kicker}</p>}
+        {R.kicker && <p className="mb-4 text-[13px] font-semibold text-[var(--rc-ink2)]">{R.kicker}</p>}
         <h3 className="text-[clamp(22px,2vw,27px)] font-semibold leading-tight tracking-[-0.02em] text-[var(--rc-ink)]">{R.h}</h3>
         <ul className="mt-6 space-y-3">
           {R.points.map((x) => (
@@ -171,7 +171,7 @@ export function StoryCard({ story: R, log }) {
           </ul>
           {R.apps?.length > 0 && (
             <div className="flex items-center justify-between gap-3 border-t border-[#0e1116]/[.07] bg-[#f8fafc] px-4 py-3">
-              <span className="text-[11.5px] font-semibold uppercase tracking-[.08em] text-[#8a909b]">Access</span>
+              <span className="text-[11.5px] font-semibold text-[#8a909b]">Access</span>
               <ul className="flex gap-2">
                 {R.apps.map(([k, ok], i) => (
                   <li key={k} title={logoTitle(k)} className="rc-chip relative grid h-8 w-8 place-items-center rounded-[8px] border border-[#0e1116]/[.08] bg-white text-[#12171f]" style={{ animationDelay: `${500 + i * 90}ms` }}>

@@ -48,7 +48,7 @@ export default function Blog() {
             <Link to={`/blogs/${feat.slug}`} className="card card-hover group mb-14 grid overflow-hidden md:grid-cols-[1.15fr_1fr]">
               <Cover post={feat} className="aspect-[16/10] md:aspect-auto md:min-h-[320px]" />
               <span className="flex flex-col justify-center p-7 md:p-10">
-                <span className="text-[12.5px] font-semibold uppercase tracking-[.1em]" style={{ color: hueOf(feat.category) }}>Featured · {feat.category}</span>
+                <span className="text-[12.5px] font-semibold" style={{ color: hueOf(feat.category) }}>Featured · {feat.category}</span>
                 <span className="mt-3 text-[clamp(24px,2.4vw,32px)] font-medium leading-tight tracking-[-0.015em]">{feat.title}</span>
                 <span className="mt-4 text-[16px] leading-relaxed text-ink-2">{feat.excerpt}</span>
                 <span className="mt-6 text-[14px] text-ink-3">{formatDate(feat)} · {feat.read} min read</span>
@@ -67,7 +67,7 @@ export default function Blog() {
               {[['Topic', 'topic', [['', 'All topics', POSTS.length], ...TOPICS.map((t) => [topicSlug(t), t, POSTS.filter((p) => p.category === t).length])], topic],
                 ['Product', 'product', [['', 'All products', POSTS.length], ...PRODUCTS.map((v) => [v, v, POSTS.filter((p) => p.product.name.startsWith(v)).length])], product]].map(([title, key, opts, cur]) => (
                 <fieldset key={key} className="mt-7">
-                  <legend className="mb-2 text-[12px] font-semibold uppercase tracking-[.1em] text-ink-3">{title}</legend>
+                  <legend className="mb-2 text-[12px] font-semibold text-ink-3">{title}</legend>
                   <div className="flex flex-wrap gap-2 lg:flex-col lg:gap-0.5" role="group" aria-label={`Filter by ${key}`}>
                     {opts.map(([v, label, n]) => (
                       <button key={label} type="button" aria-pressed={cur === v} onClick={() => set(key, v)}

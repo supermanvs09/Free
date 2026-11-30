@@ -416,7 +416,7 @@ export function AdTierGraph({ k: fk } = {}) {
 
               {TIERS.map((t, i) => (
                 <span key={t.l} className="s1 absolute" style={{ ...tp(30, t.y + 14) }}>
-                  <span className="block text-[max(var(--vz-min),.72em)] font-bold uppercase tracking-[.12em]" style={{ color: `rgb(${t.c})` }}>{t.l}</span>
+                  <span className="block text-[max(var(--vz-min),.72em)] font-bold" style={{ color: `rgb(${t.c})` }}>{t.l}</span>
                   <span className="block whitespace-nowrap vz-m" style={{ fontSize: 'max(var(--vz-min), .7em)' }}>{t.s}</span>
                 </span>
               ))}

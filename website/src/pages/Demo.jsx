@@ -44,7 +44,7 @@ export default function Demo() {
               <div className="flex items-center gap-3">
                 {MARK[pick[0]] ? <ProductMark key={pick[0]} p={MARK[pick[0]]} size={40} className="fadein" /> : <span className="flex -space-x-2">{['zenstra', 'adapid', 'icms'].map((k) => <ProductMark key={k} p={k} size={30} />)}</span>}
                 <span>
-                  <span className="block text-[12.5px] font-semibold uppercase tracking-[.1em] text-cyan-2">Your session will cover</span>
+                  <span className="block text-[12.5px] font-semibold text-cyan-2">Your session will cover</span>
                   <span className="mt-0.5 block text-[16px] text-ink-3">{pick[1]}</span>
                 </span>
               </div>

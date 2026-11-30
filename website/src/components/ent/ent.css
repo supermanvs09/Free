@@ -259,7 +259,7 @@
 .v-open .e-hero-card { overflow: visible; }
 
 /* A cut-out portrait on the brand field (the founder quote) */
-@media (min-width: 900px) { .e-quote.has-cut { grid-template-columns: minmax(320px, .75fr) 1.25fr; } }
+@media (min-width: 900px) { .e-quote.has-cut { grid-template-columns: minmax(320px, .75fr) minmax(0, 1.25fr); } }
 .e-quote-ph.cut { min-height: 400px; background: radial-gradient(55% 55% at 62% 28%, rgb(120 160 255 / .55), transparent 70%), radial-gradient(50% 40% at 10% 100%, rgb(20 184 166 / .25), transparent 70%), linear-gradient(165deg, #2b59ff 0%, #1638b8 45%, #0b1534 100%); }
 .e-quote-ph.cut img { inset: auto; left: 0; bottom: 0; width: auto; height: min(94%, 440px); max-width: 100%; object-fit: contain; object-position: left bottom; }
 
@@ -316,3 +316,14 @@
 /* Why: the second line of the story statement, in cobalt (lighter on dark) */
 .st-blue { color: #1a4cb4; } :root[data-theme='dark'] .st-blue { color: #8fb0ff; }
 .e-col-bl.fit, .e-float.fit { width: auto !important; }
+
+/* Labels in sentence case: the page's eyebrows, kickers and picture labels
+   read as words, not as shouted uppercase with wide tracking */
+:root :is(.eyebrow, .kicker, .sc-eyebrow, .sc-label, .e-panel-label, .dx-k, .dx-proof-h, .zs-k, .zs-rk, .zs-prod-k, .hm-why, .hm-four-k, .hm-hx-k, .ro-when, .fg-who, .sc-over, .ag-k, .rs-cat, .in-name, .ai-stop span, .jy-rl, .jy-fl, .nm-fixk, .nm-botk, .pl-g, .fp-k, .lp-h, .vz-h, .pa-card-k, .dc-k, .tl-p-out span, .tg-node small) {
+  text-transform: none; letter-spacing: 0;
+}
+:root :is(.eyebrow, .kicker, .sc-eyebrow, .dx-k, .zs-k) { font-size: 15px; font-weight: 500; }
+:root :is(.dx-proof-h) { font-family: inherit; font-size: 15px; }
+/* display heads balance their lines; figures sit on tabular numerals */
+.e-h1, .e-h2, .e-h3 { text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+.e-stat b, .ind-stat b, .e-step-n { font-variant-numeric: tabular-nums; }

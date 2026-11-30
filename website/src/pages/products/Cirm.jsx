@@ -32,7 +32,7 @@ function RiskPolicy() {
     <div className="card p-6 md:p-9">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[13px] font-semibold uppercase tracking-[.08em] text-ink-3">Risk score</p>
+          <p className="text-[13px] font-semibold text-ink-3">Risk score</p>
           <p className="mt-1 text-[56px] font-medium leading-none tracking-[-0.015em] num" style={{ color: z.tone }}>{v}</p>
         </div>
         <div className="max-w-[420px] text-right">

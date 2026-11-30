@@ -60,7 +60,7 @@ export function ClaudeBlock() {
               <p className="cl-hello" style={{ opacity: 0 }}><Spark />Good evening, Priya</p>
               <div className="cl-toast">
                 <img src="/brand/products/zenstra.webp" alt="" width="48" height="48" />
-                <div><b><em>Blocked!</em> This prompt contains credentials, API keys and tokens.</b><p>It was not sent.</p></div>
+                <div><b><em>Blocked</em> This prompt contains credentials, API keys and tokens.</b><p>It was not sent.</p></div>
                 <p className="cl-pol">Policy<strong>Sensitive credential protection</strong></p>
               </div>
               <div className="cl-box blocked">

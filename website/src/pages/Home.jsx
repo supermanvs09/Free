@@ -50,7 +50,7 @@ export default function Home() {
           <p className="rd-sub2 rise" style={{ '--d': '120ms' }}>Securing your Identities and Digital Ecosystem from AI&#8209;driven threats.</p>
           <div className="dx-hero-cta rise" style={{ '--d': '200ms' }}>
             <Link to="/request-demo" className="dx-btn solid">Book a demo</Link>
-            <button type="button" className="dx-btn ghost" onClick={() => openFilm(0)}><Play />Watch video ({FILM.length.padStart(5, '0')})</button>
+            <button type="button" className="dx-btn ghost" onClick={() => openFilm(0)}><Play />Watch the film ({FILM.length})</button>
           </div>
         </div>
       </section>
@@ -86,7 +86,7 @@ export default function Home() {
           <h2 className="sc-title">Every human and machine identity, hardened against AI-driven attacks.</h2>
           <p className="sc-lead">Attackers now use AI to write the perfect phishing mail, hijack sessions and try leaked keys at machine speed. We keep each identity's posture strong and act the moment one is used against you.</p>
         </div>
-        <Wide id="sp-ov" eyebrow="How exposed are we?" title="Know your identity posture at a glance" lead="Open issues ranked by severity, MFA coverage and every connected source, for people and machines alike.">
+        <Wide id="sp-ov" eyebrow="How exposed are we?" title="Your identity posture in one view, and what moves it" lead="Open issues ranked by severity, MFA coverage and every connected source, for people and machines alike.">
           <PostureGlance />
         </Wide>
         <Feature id="sp-graph" eyebrow="Who can reach what?" title="See every account a person really holds" lead="One person, five systems, three risks nobody had joined up. adapID links each identity to every account behind it, so an unused cloud admin or a missing MFA is found before an attacker finds it.">

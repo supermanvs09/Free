@@ -46,7 +46,7 @@
 .dx-link svg { width: 14px; height: 14px; }
 
 /* ---------- hero ---------- */
-.dx-hero { position: relative; isolation: isolate; overflow: hidden; background: #02040a; color: #fff; min-height: clamp(560px, 86vh, 820px); display: flex; align-items: center; }
+.dx-hero { position: relative; isolation: isolate; overflow: hidden; background: #02040a; color: #fff; min-height: clamp(560px, 86svh, 820px); display: flex; align-items: center; }
 .dx-hero-cv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
 .dx-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(48% 46% at 18% 46%, rgb(2 4 10 / .78), rgb(2 4 10 / 0) 100%), linear-gradient(0deg, rgb(4 6 11 / 1) 0%, rgb(4 6 11 / 0) 12%); }

@@ -125,7 +125,7 @@ export function Compare({ cols, rows, acc = 'brand', caption }) {
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b border-line">
-            <th scope="col" className="p-5 text-[13px] font-semibold uppercase tracking-[.08em] text-ink-3">&nbsp;</th>
+            <th scope="col" className="p-5 text-[13px] font-semibold text-ink-3">&nbsp;</th>
             {cols.map((c, i) => <th key={c} scope="col" className={cx('p-5 text-[16px] font-semibold', i === cols.length - 1 ? 'text-ink' : 'text-ink-2')} style={i === cols.length - 1 ? { background: `color-mix(in oklab, ${color} 12%, transparent)` } : undefined}>{c}</th>)}
           </tr>
         </thead>
@@ -156,7 +156,7 @@ export function Related({ items, title = 'Works alongside' }) {
           {items.map((p, i) => (
             <Reveal key={p.to} delay={i * 70}>
               <Link to={p.to} className="card card-hover group flex h-full flex-col p-6" style={{ '--acc': p.acc }}>
-                <span className="flex items-center gap-2.5 text-[13px] font-semibold uppercase tracking-[.08em]" style={{ color: p.acc }}><ProductMark p={p.line} size={26} />{p.line}</span>
+                <span className="flex items-center gap-2.5 text-[13px] font-semibold" style={{ color: p.acc }}><ProductMark p={p.line} size={26} />{p.line}</span>
                 <span className="mt-3 text-[19px] font-semibold tracking-[-0.015em]">{p.name}</span>
                 <span className="mt-2 flex-1 text-[16px] leading-relaxed text-ink-2">{p.body}</span>
                 <span className="link mt-5 text-[14px]">Learn more<Icon name="ArrowRight" size={14} weight="bold" /></span>

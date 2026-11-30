@@ -235,7 +235,7 @@ function Remedy({ label, from, to, t, start, items, children }) {
         {items.map((x, i) => {
           const on = t >= start + i + 1;
           return (
-            <span key={x} className="inline-flex items-center gap-[.4em] rounded-full border px-[.6em] py-[.2em] transition-all duration-500" style={{ fontSize: 'max(var(--vz-min), .72em)', opacity: on ? 1 : 0.35, borderColor: on ? 'rgb(17 134 82 / .4)' : 'rgb(120 140 170 / .3)', background: on ? 'rgb(17 134 82 / .07)' : 'transparent' }}>
+            <span key={x} className="inline-flex items-center gap-[.4em] rounded-full border px-[.6em] py-[.2em] transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-500" style={{ fontSize: 'max(var(--vz-min), .72em)', opacity: on ? 1 : 0.35, borderColor: on ? 'rgb(17 134 82 / .4)' : 'rgb(120 140 170 / .3)', background: on ? 'rgb(17 134 82 / .07)' : 'transparent' }}>
               <span className="grid h-[1.2em] w-[1.2em] place-items-center rounded-full text-white transition-colors duration-500" style={{ background: on ? '#1f9d63' : 'rgb(120 140 170 / .45)' }}><svg viewBox="0 0 12 12" width=".7em" height=".7em" aria-hidden="true"><path d="m2.5 6.3 2.3 2.2L9.5 3.8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
               <span className="vz-t" style={{ fontWeight: 550 }}>{x}</span>
             </span>
@@ -310,7 +310,7 @@ export function NhiWorkbench() {
           <div>
             <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-[.5em] rounded-[.45em] px-[.7em] py-[.5em]" style={{ background: '#1c2633', color: '#fff', fontSize: 'max(var(--vz-min), .66em)', fontWeight: 600 }}><span>Identity</span><span>Risk</span><span>Owner</span></div>
             {INV.map((r, i) => (
-              <div key={r[0]} className="mt-[.35em] grid grid-cols-[1.4fr_1fr_1fr] items-center gap-[.5em] rounded-[.45em] px-[.7em] py-[.5em] transition-all duration-500" style={{ background: i < 3 ? 'rgb(217 68 44 / .06)' : 'transparent', opacity: t >= i ? 1 : 0 }}>
+              <div key={r[0]} className="mt-[.35em] grid grid-cols-[1.4fr_1fr_1fr] items-center gap-[.5em] rounded-[.45em] px-[.7em] py-[.5em] transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-500" style={{ background: i < 3 ? 'rgb(217 68 44 / .06)' : 'transparent', opacity: t >= i ? 1 : 0 }}>
                 <span className="flex min-w-0 items-center gap-[.4em]"><Logo k={r[1]} size="1.1em" /><span className="truncate vz-t" style={{ fontWeight: 600 }}>{r[0]}</span></span>
                 <span><Risk v={r[4]} /></span>
                 <span className="truncate vz-m">{r[7]}</span>
@@ -324,7 +324,7 @@ export function NhiWorkbench() {
               <span>Identity</span><span>Source</span><span>Type</span><span>Risk</span><span>Permissions</span><span>Usage</span><span>Owner</span>
             </div>
             {INV.map((r, i) => (
-              <div key={r[0]} className={cx('mt-[.35em] grid grid-cols-[1.25fr_.8fr_.85fr_.85fr_.9fr_.55fr_1fr] items-center gap-[.5em] rounded-[.45em] px-[.7em] py-[.45em] transition-all duration-500', i === 0 && t >= 7 && 'wb-sel')} style={{ fontSize: 'max(var(--vz-min), .74em)', background: i < 3 ? 'rgb(217 68 44 / .06)' : 'transparent', opacity: t >= i ? 1 : 0, transform: t >= i ? 'none' : 'translateY(.4em)' }}>
+              <div key={r[0]} className={cx('mt-[.35em] grid grid-cols-[1.25fr_.8fr_.85fr_.85fr_.9fr_.55fr_1fr] items-center gap-[.5em] rounded-[.45em] px-[.7em] py-[.45em] transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-500', i === 0 && t >= 7 && 'wb-sel')} style={{ fontSize: 'max(var(--vz-min), .74em)', background: i < 3 ? 'rgb(217 68 44 / .06)' : 'transparent', opacity: t >= i ? 1 : 0, transform: t >= i ? 'none' : 'translateY(.4em)' }}>
                 <span className="truncate vz-t" style={{ fontSize: '1em', fontWeight: 600 }}>{r[0]}</span>
                 <span className="flex items-center gap-[.3em] vz-m" style={{ fontSize: '1em' }}><Logo k={r[1]} size="1.1em" />{r[2]}</span>
                 <span className="truncate vz-m" style={{ fontSize: '1em' }}>{r[3]}</span>
