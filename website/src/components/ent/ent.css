@@ -14,7 +14,9 @@
 }
 .ent .e-wrap { width: min(1280px, 100% - 48px); margin-inline: auto; }
 @media (max-width: 640px) { .ent .e-wrap { width: calc(100% - 32px); } }
-:where(.ent) :where(h1, h2, h3) { color: var(--e-ink); margin: 0; }
+/* not inside the dark islands, whose headings keep their own (light) colour */
+:where(.ent) :where(h1, h2, h3) { margin: 0; }
+:where(.ent) :where(h1, h2, h3):not(:where(.tone-d, .vz, .screen, .v-navy, [data-cta]) *) { color: var(--e-ink); }
 :where(.ent) :where(p) { margin: 0; }
 :where(.ent) :where(a) { color: inherit; }
 
@@ -265,3 +267,7 @@
 @media (min-width: 960px) { .e-row { grid-template-columns: 1fr 1fr; } .e-row > .e-panel { width: 100%; max-width: 580px; justify-self: end; } .e-row.flip > .e-panel { justify-self: start; } }
 .sc-node { flex-direction: column; } .sc-node-t { position: absolute; top: 100%; margin-top: 10px; font-style: normal; font-size: 14px; font-weight: 500; color: #3d4556; white-space: nowrap; }
 :root[data-theme='dark'] .e-panel.blue .sc-node-t { color: #d5dbe6; }
+
+/* picture cards: lifted off the panel with a thin cobalt edge, like the hero scenes */
+:is(.sc-panel, .e-panel) .sc-card { box-shadow: 0 0 0 1px rgb(17 19 24 / .05), 5px 6px 0 -1px #c9d5ff, 0 36px 60px -30px rgb(24 34 84 / .45); }
+.sc-svc-n { flex: 1; min-width: 0; font: 500 11px var(--font-mono, ui-monospace, monospace); color: #1e3fbf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

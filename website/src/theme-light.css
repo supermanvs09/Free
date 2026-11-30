@@ -24,6 +24,7 @@
   --color-line: rgb(255 255 255 / 0.09); --color-line-2: rgb(255 255 255 / 0.16);
   --color-cyan-2: #74a3ff; --color-sky: #74a3ff; --color-adap: #5a90f7; --color-zen: #93a2ff; --color-icms: #f4c76c;
   --color-ok: #3fd98f; --color-warn: #f6b955; --color-crit: #ff6b5d; --color-fg: #ffffff; --color-on-acc: #12171f;
+  --tone-1: #f2f3f5; --tone-2: #c3c8d1; --tone-3: #8f97a5;
   color-scheme: dark;
 }
 

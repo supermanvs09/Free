@@ -314,7 +314,7 @@ export function NhiScale() {
       <div className="sc-card" style={{ left: 380, top: 158, width: 300, padding: '22px 18px 14px' }}>
         <p className="sc-tab-h">Service accounts</p>
         <p className="sc-kh row"><span>Account</span><span>Status</span></p>
-        {[['Rotated', 'ok'], ['Rotation due', 'blue'], ['Key 611 days old', 'bad'], ['No owner', 'dark']].map(([t, c], i) => <p key={t} className="sc-svc"><Brand k={['aws', 'github', 'aws', 'kubernetes'][i]} s={15} /><i /><span className={`sc-tag ${c}`}>{t}</span></p>)}
+        {[['Rotated', 'ok', 'svc-ledger'], ['Rotation due', 'blue', 'gh-deploy-bot'], ['Key 611 days old', 'bad', 'svc-legacy-etl'], ['No owner', 'dark', 'eks-node-role']].map(([t, c, n], i) => <p key={t} className="sc-svc"><Brand k={['aws', 'github', 'aws', 'kubernetes'][i]} s={15} /><code className="sc-svc-n">{n}</code><span className={`sc-tag ${c}`}>{t}</span></p>)}
       </div>
       <div className="sc-card glass" style={{ left: 58, top: 352, width: 444, padding: '22px 24px' }}>
         <p className="sc-cred"><Brand k="aws" s={20} /><b>Key details</b><I n="x" s={14} /></p>
