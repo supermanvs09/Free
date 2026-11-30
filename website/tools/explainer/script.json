@@ -1,19 +1,19 @@
 [
  [
-  "hook",
-  "Your business now runs on identities you can't see."
+  "flood",
+  "Every second, A I-driven attacks hit your business. Phishing mails written by A I. Passwords tried at machine speed. Sessions stolen and replayed. And agents hijacked by a hidden prompt."
+ ],
+ [
+  "target",
+  "Every one of them is after the same thing: an identity."
  ],
  [
   "ratio",
-  "For every person, there are dozens of machine identities: service accounts, cloud roles and API keys."
+  "Not only your people. Machine identities outnumber them eighty-two to one. And A I agents now have identities too."
  ],
  [
   "agents",
-  "And now, A I agents. They read your data, call your systems and act with real credentials."
- ],
- [
-  "attack",
-  "Attackers use A I too. A perfect phishing mail. A stolen session. A leaked key, tried at machine speed."
+  "They read your data, call your systems and act with real credentials, often with no owner at all."
  ],
  [
   "valid",
@@ -41,7 +41,7 @@
  ],
  [
   "zenstra",
-  "With Zenstra A I, every agent gets an owner and a scope, and every action is checked against its task before it runs."
+  "Every A I agent gets its own identity, an owner and a scope. Zenstra A I checks each action against its task before it runs, and stops a hijacked agent cold."
  ],
  [
   "act",

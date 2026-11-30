@@ -1,95 +1,95 @@
 {
- "total": 107.81,
+ "total": 116.88,
  "lines": [
   {
-   "k": "hook",
-   "text": "Your business now runs on identities you can't see.",
-   "at": 1.2,
-   "end": 4.23
+   "k": "flood",
+   "text": "Every second, A I-driven attacks hit your business. Phishing mails written by A I. Passwords tried at machine speed. Sessions stolen and replayed. And agents hijacked by a hidden prompt.",
+   "at": 1.0,
+   "end": 12.86
+  },
+  {
+   "k": "target",
+   "text": "Every one of them is after the same thing: an identity.",
+   "at": 13.66,
+   "end": 16.77
   },
   {
    "k": "ratio",
-   "text": "For every person, there are dozens of machine identities: service accounts, cloud roles and API keys.",
-   "at": 4.93,
-   "end": 11.91
+   "text": "Not only your people. Machine identities outnumber them eighty-two to one. And A I agents now have identities too.",
+   "at": 17.77,
+   "end": 24.94
   },
   {
    "k": "agents",
-   "text": "And now, A I agents. They read your data, call your systems and act with real credentials.",
-   "at": 12.51,
-   "end": 18.12
-  },
-  {
-   "k": "attack",
-   "text": "Attackers use A I too. A perfect phishing mail. A stolen session. A leaked key, tried at machine speed.",
-   "at": 19.12,
-   "end": 25.77
+   "text": "They read your data, call your systems and act with real credentials, often with no owner at all.",
+   "at": 25.44,
+   "end": 31.22
   },
   {
    "k": "valid",
    "text": "Most breaches now begin with a login that looks completely valid.",
-   "at": 26.37,
-   "end": 30.28
+   "at": 32.22,
+   "end": 36.12
   },
   {
    "k": "pains",
    "text": "Admins nobody reviews. Keys nobody owns. Agents nobody approved. And MFA gaps an attacker finds in minutes.",
-   "at": 30.98,
-   "end": 38.85
+   "at": 36.82,
+   "end": 44.69
   },
   {
    "k": "solution",
    "text": "The answer?",
-   "at": 40.15,
-   "end": 41.04
+   "at": 45.99,
+   "end": 46.89
   },
   {
    "k": "name",
    "text": "Continuous A I Security Posture Management, from Deep Algorithms.",
-   "at": 42.44,
-   "end": 46.54
+   "at": 48.29,
+   "end": 52.39
   },
   {
    "k": "command",
    "text": "One command view of every human, machine and A I agent identity, scored continuously, not once a quarter.",
-   "at": 47.74,
-   "end": 54.55
+   "at": 53.59,
+   "end": 60.4
   },
   {
    "k": "graph",
    "text": "The identity graph connects each identity to every account, key and agent it controls, so you see the path an attacker would take, before they take it.",
-   "at": 55.55,
-   "end": 64.46
+   "at": 61.4,
+   "end": 70.32
   },
   {
    "k": "zenstra",
-   "text": "With Zenstra A I, every agent gets an owner and a scope, and every action is checked against its task before it runs.",
-   "at": 65.56,
-   "end": 72.94
+   "text": "Every A I agent gets its own identity, an owner and a scope. Zenstra A I checks each action against its task before it runs, and stops a hijacked agent cold.",
+   "at": 71.42,
+   "end": 82.0
   },
   {
    "k": "act",
    "text": "When risk rises, adap I D acts in seconds: step up, hold the session, or revoke access everywhere, and the case opens itself.",
-   "at": 74.04,
-   "end": 82.49
+   "at": 83.1,
+   "end": 91.55
   },
   {
    "k": "comply",
    "text": "I C M S keeps the evidence your auditors ask for, for the D P D P Act, R B I and SOC 2, ready on demand.",
-   "at": 83.49,
-   "end": 91.6
+   "at": 92.55,
+   "end": 100.66
   },
   {
    "k": "results",
    "text": "Fewer standing privileges. No orphaned keys. No agent without an owner.",
-   "at": 92.8,
-   "end": 97.45
+   "at": 101.86,
+   "end": 106.51
   },
   {
    "k": "tagline",
    "text": "Secure every identity. Verify every intent. Deep Algorithms.",
-   "at": 98.75,
-   "end": 103.31
+   "at": 107.81,
+   "end": 112.38
   }
  ]
 }

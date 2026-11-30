@@ -21,8 +21,8 @@ export const CHAPTERS = [
   [64, '1:04', 'Secure every identity'],
 ];
 
-/* The AI-SPM overview: the product explained in 1:48, illustrated (tools/explainer). */
-export const OVERVIEW = { src: '/video/ai-spm-overview.mp4', captions: '/video/ai-spm-overview.vtt', poster: '/video/ai-spm-overview-poster.webp', length: '1:48', label: 'AI-SPM overview' };
+/* The AI-SPM overview: the product explained in 1:57, illustrated (tools/explainer). */
+export const OVERVIEW = { src: '/video/ai-spm-overview.mp4', captions: '/video/ai-spm-overview.vtt', poster: '/video/ai-spm-overview-poster.webp', length: '1:57', label: 'AI-SPM overview' };
 
 export function openFilm(at = 0, film = FILM) {
   window.dispatchEvent(new CustomEvent('da:open-film', { detail: { at, film } }));

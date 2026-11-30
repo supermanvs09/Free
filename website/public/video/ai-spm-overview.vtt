@@ -1,46 +1,105 @@
 WEBVTT
 
-00:01.200 --> 00:04.530
-Your business now runs on identities you can't see.
+1
+00:00:01.000 --> 00:00:04.294
+Every second, AI-driven attacks hit your business.
 
-00:04.930 --> 00:12.210
-For every person, there are dozens of machine identities: service accounts, cloud roles and API keys.
+2
+00:00:04.294 --> 00:00:06.205
+Phishing mails written by AI.
 
-00:12.510 --> 00:18.420
-And now, AI agents. They read your data, call your systems and act with real credentials.
+3
+00:00:06.205 --> 00:00:08.380
+Passwords tried at machine speed.
 
-00:19.120 --> 00:26.070
-Attackers use AI too. A perfect phishing mail. A stolen session. A leaked key, tried at machine speed.
+4
+00:00:08.380 --> 00:00:10.290
+Sessions stolen and replayed.
 
-00:26.370 --> 00:30.580
+5
+00:00:10.290 --> 00:00:12.860
+And agents hijacked by a hidden prompt.
+
+6
+00:00:13.660 --> 00:00:16.079
+Every one of them is after the same thing:
+
+7
+00:00:16.079 --> 00:00:16.770
+an identity.
+
+8
+00:00:17.770 --> 00:00:22.269
+Not only your people. Machine identities outnumber them 82 to 1.
+
+9
+00:00:22.269 --> 00:00:24.940
+And AI agents now have identities too.
+
+10
+00:00:25.440 --> 00:00:31.220
+They read your data, call your systems and act with real credentials, often with no owner at all.
+
+11
+00:00:32.220 --> 00:00:36.120
 Most breaches now begin with a login that looks completely valid.
 
-00:30.980 --> 00:39.150
-Admins nobody reviews. Keys nobody owns. Agents nobody approved. And MFA gaps an attacker finds in minutes.
+12
+00:00:36.820 --> 00:00:39.790
+Admins nobody reviews. Keys nobody owns.
 
-00:40.150 --> 00:41.340
+13
+00:00:39.790 --> 00:00:44.690
+Agents nobody approved. And MFA gaps an attacker finds in minutes.
+
+14
+00:00:45.990 --> 00:00:46.890
 The answer?
 
-00:42.440 --> 00:46.840
+15
+00:00:48.290 --> 00:00:52.390
 Continuous AI Security Posture Management, from Deep Algorithms.
 
-00:47.740 --> 00:54.850
+16
+00:00:53.590 --> 00:01:00.400
 One command view of every human, machine and AI agent identity, scored continuously, not once a quarter.
 
-00:55.550 --> 01:04.760
+17
+00:01:01.400 --> 00:01:10.320
 The identity graph connects each identity to every account, key and agent it controls, so you see the path an attacker would take, before they take it.
 
-01:05.560 --> 01:13.240
-With Zenstra AI, every agent gets an owner and a scope, and every action is checked against its task before it runs.
+18
+00:01:11.420 --> 00:01:15.473
+Every AI agent gets its own identity, an owner and a scope.
 
-01:14.040 --> 01:22.790
-When risk rises, adapID acts in seconds: step up, hold the session, or revoke access everywhere, and the case opens itself.
+19
+00:01:15.473 --> 00:01:22.000
+Zenstra AI checks each action against its task before it runs, and stops a hijacked agent cold.
 
-01:23.490 --> 01:31.900
+20
+00:01:23.100 --> 00:01:25.870
+When risk rises, adapID acts in seconds:
+
+21
+00:01:25.870 --> 00:01:31.550
+step up, hold the session, or revoke access everywhere, and the case opens itself.
+
+22
+00:01:32.550 --> 00:01:40.660
 ICMS keeps the evidence your auditors ask for, for the DPDP Act, RBI and SOC 2, ready on demand.
 
-01:32.800 --> 01:37.750
-Fewer standing privileges. No orphaned keys. No agent without an owner.
+23
+00:01:41.860 --> 00:01:44.783
+Fewer standing privileges. No orphaned keys.
 
-01:38.750 --> 01:43.610
-Secure every identity. Verify every intent. Deep Algorithms.
+24
+00:01:44.783 --> 00:01:46.510
+No agent without an owner.
+
+25
+00:01:47.810 --> 00:01:51.141
+Secure every identity. Verify every intent.
+
+26
+00:01:51.141 --> 00:01:52.380
+Deep Algorithms.

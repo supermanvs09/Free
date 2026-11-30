@@ -1,8 +1,8 @@
-# AI-SPM overview (1:48)
+# AI-SPM overview (1:57)
 
-`public/video/ai-spm-overview.mp4`: an illustrated explainer of Continuous AI Security Posture Management, played from "Watch the overview" in the home page's AI-SPM band. Captions: `public/video/ai-spm-overview.vtt`.
+`public/video/ai-spm-overview.mp4`: an illustrated explainer of Continuous AI Security Posture Management, shown in the home page's AI-SPM band as a card: a silent cut (`public/video/ai-spm-teaser.mp4`, made by `render.mjs teaser`) loops in the box, and a click opens the full film. Captions: `public/video/ai-spm-overview.vtt`.
 
-The structure follows the enterprise product explainer (problem, "the answer?", the product walk, results, the line). The words, drawings and screens are our own.
+The structure follows the enterprise product explainer: the problem first (a flood of AI-driven attacks, every one after an identity, AI agents included), "the answer?", the product walk in one window with a cursor, results, the line. The character (Asha, a CISO), the words, drawings and screens are our own.
 
 | File | What |
 |---|---|
@@ -10,7 +10,7 @@ The structure follows the enterprise product explainer (problem, "the answer?", 
 | `tts.py` | Speaks each line with Kokoro TTS (`kokoro-onnx`, Apache-2.0; voice `af_heart`) and writes `l-<scene>.wav` and `durations.json`. |
 | `timeline.json` | When each line plays (from the durations plus the pauses between acts). The scenes are timed from it. |
 | `explainer.html` | Every frame as a pure function of time, `seek(t)`. Open it with `#t=50` after setting `window.TL`. |
-| `render.mjs` | Screenshots each frame, then mixes the narration, the score (ducked under the voice) and a click on "the answer". |
+| `render.mjs` | Screenshots each frame, then mixes the narration, the score (ducked under the voice) and a click on "the answer". `teaser` cuts the silent loop for the home card. |
 
 ## Rebuild
 
