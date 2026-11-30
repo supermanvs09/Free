@@ -1,5 +1,5 @@
 {
- "total": 116.88,
+ "total": 116.71,
  "lines": [
   {
    "k": "flood",
@@ -81,15 +81,15 @@
   },
   {
    "k": "results",
-   "text": "Fewer standing privileges. No orphaned keys. No agent without an owner.",
+   "text": "See every identity. Stop attacks in seconds. Prove it to any auditor.",
    "at": 101.86,
-   "end": 106.51
+   "end": 106.34
   },
   {
    "k": "tagline",
    "text": "Secure every identity. Verify every intent. Deep Algorithms.",
-   "at": 107.81,
-   "end": 112.38
+   "at": 107.64,
+   "end": 112.21
   }
  ]
 }

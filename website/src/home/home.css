@@ -639,3 +639,10 @@ html.intro-on header { visibility: hidden; }
 .ft-pause:focus-visible { outline: 3px solid #9fbcff; outline-offset: 3px; }
 @media (max-width: 600px) { .ft-cta { padding: 6px 16px 6px 6px; gap: 10px; } .ft-play { width: 40px; height: 40px; } .ft-cta b { font-size: 15px; } .ft-cta small { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ft-open, .ft-cta { transition: none; } }
+
+/* the AI-SPM card, a size smaller: a narrower band, a smaller heading, a smaller film box */
+:root section.ai-band.ai-band { max-width: 1280px; margin-inline: auto; padding: clamp(48px, 5vw, 76px) 0; }
+@media (max-width: 1320px) { :root section.ai-band.ai-band { margin-inline: clamp(8px, 1.4vw, 20px); } }
+:root .ai-band .ai-big { font-size: clamp(28px, 3.5vw, 52px); }
+:root .ai-band .ai-sub { font-size: clamp(16px, 1.4vw, 20px); }
+.ft { width: min(860px, 100%); margin-top: clamp(32px, 4vw, 48px); }

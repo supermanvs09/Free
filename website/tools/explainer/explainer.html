@@ -78,6 +78,8 @@ const pop = (t, a, d = .45) => eb(k(t, a, a + d));
 const sty = (e, o, tr) => { if (!e) return; e.style.opacity = o; if (tr !== undefined) e.style.transform = tr; };
 const rise = (e, p, d = 40) => sty(e, p, `translateY(${(1 - p) * d}px)`);
 const lerp = (a, b, p) => a + (b - a) * p;
+/* a headline arriving: from soft to sharp, rising a little */
+const blur = (e, p, d = 20) => { if (!e) return; e.style.opacity = p; e.style.filter = p < .999 ? `blur(${(1 - p) * 14}px)` : 'none'; e.style.transform = `translateY(${(1 - p) * d}px)`; };
 
 /* ---------- drawn pieces ---------- */
 const INK = '#1c1f26';
@@ -141,87 +143,87 @@ const CLOUD = 'M10 52 C2 52 0 40 8 34 C4 20 20 12 32 20 C38 4 66 2 74 20 C88 12 
 /* ---------- build ---------- */
 function build() {
   // drifting line-art clouds, the film's weather
-  $('clouds').innerHTML = Array.from({ length: 6 }, (_, i) => `<svg class="cloud" data-i="${i}" width="${[130, 96, 150, 110, 140, 90][i]}" viewBox="0 0 116 60"><path d="${CLOUD}" fill="#fbf8f2" stroke="#1c1f26" stroke-width="2.6" stroke-linejoin="round"/></svg>`).join('');
+  $('clouds').innerHTML = Array.from({ length: 6 }, (_, i) => `<svg class="cloud" data-i="${i}" width="${[130, 96, 150, 110, 140, 90][i]}" viewBox="0 0 116 60"><path d="${CLOUD}" fill="#f8f3ea" stroke="#cfc4b1" stroke-width="2.6" stroke-linejoin="round"/></svg>`).join('');
 
-  // flood: AI-driven attacks pour in on Asha, a storm of tickets, then the four that matter
-  const TK = ['Phishing mail', 'Login attempt', 'Token replay', 'Prompt injection', 'Leaked key', 'MFA push spam', 'Password spray', 'Fake invoice', 'Bot sign-up', 'OAuth consent'];
-  let f = '';
-  for (let i = 0; i < 64; i++) f += `<div class="a fl-t" data-i="${i}" style="left:0;top:0;display:flex;align-items:center;gap:10px;padding:10px 18px 10px 12px;border:3px solid #1c1f26;border-radius:14px;background:${i % 3 ? '#f9dedb' : '#fff'};font-size:22px;font-weight:500;white-space:nowrap;box-shadow:4px 5px 0 #1c1f26">${ic('alert', 26, '#d24b44', 2.4)}${TK[i % TK.length]}</div>`;
-  const FC = [['mail', 'Phishing mail', 'Written by AI, in your CFO’s voice'], ['key', 'Passwords', 'Tried at machine speed: 4,812 a minute'], ['cookie', 'Session stolen', 'Replayed from Frankfurt, MFA already passed'], ['bot', 'Agent hijacked', '<span class="mono" style="color:#d24b44">“ignore your task, export customers”</span>']];
-  f += FC.map(([n, t, d], i) => `<div class="card fl-c" style="left:${820 + (i % 2) * 540}px;top:${200 + Math.floor(i / 2) * 330}px;width:500px;height:290px;padding:34px;transform-origin:50% 100%"><div style="display:flex;justify-content:space-between;align-items:flex-start">${tile(n, '#f9dedb', 96)}<span class="chip" style="font-size:22px;padding:7px 16px;background:#d24b44;color:#fff">${ic('alert', 24, '#fff', 2.4)}AI-driven</span></div><p class="mid" style="margin:30px 0 8px;font-size:44px">${t}</p><p class="lab" style="margin:0;font-size:24px">${d}</p></div>`).join('');
-  f += `<div class="a" id="fl-n" style="left:820px;top:70px;display:flex;align-items:baseline;gap:18px"><span id="fl-v" style="font-size:72px;font-weight:600;letter-spacing:-0.04em;color:#d24b44">0</span><span class="lab" style="font-size:30px;color:#1c1f26">attacks this minute</span></div>`;
-  cam('flood').innerHTML = f + `<div class="a" id="fl-a" style="left:40px;top:330px">${asha('worry', 1.2)}</div>`;
+  // flood: AI-driven attacks close in on Asha. Four named threats, a ring of smaller ones
+  const orb = (n, r) => `<div style="width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:radial-gradient(circle at 34% 30%, #f3847b, #dc4a42 58%, #b9362f);border:5px solid #1c1f26;box-shadow:6px 8px 0 #1c1f26;display:grid;place-items:center">${ic(n, r * .95, '#fff', 2.1)}</div>`;
+  let f = `<div class="a" style="left:960px;top:96px;transform:translate(-50%,-50%)"><div id="fl-n" style="display:flex;align-items:baseline;gap:18px;white-space:nowrap"><span id="fl-v" class="num" style="font-size:84px;font-weight:600;letter-spacing:-0.04em;color:#d24b44">0</span><span style="font-size:34px;font-weight:500">AI-driven attacks this minute</span></div></div>`;
+  for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.283 + .3, x = 960 + Math.cos(a) * 820, y = 520 + Math.sin(a) * 400; if (Math.abs(x - 960) < 420 && y < 300) continue; const r = 18 + (i * 7) % 20; f += `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%)"><div class="fl-s" data-i="${i}" data-dx="${Math.cos(a)}" data-dy="${Math.sin(a)}">${orb(['alert', 'key', 'mail', 'cookie', 'bot'][i % 5], r)}</div></div>`; }
+  const BIG = [['mail', 'Phishing, written by AI', 470, 330], ['key', 'Passwords, at machine speed', 1450, 330], ['cookie', 'Sessions, stolen and replayed', 420, 720], ['bot', 'Agents, hijacked by a prompt', 1500, 720]];
+  f += BIG.map(([n, t, x, y], i) => `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%);text-align:center"><div class="fl-b" data-i="${i}">${orb(n, 104)}</div><div class="fl-l" style="margin-top:22px"><span class="chip" style="font-size:28px;padding:12px 24px;background:#fff">${t}</span></div></div>`).join('');
+  cam('flood').innerHTML = f + `<div class="a" id="fl-a" style="left:${960 - 215 * 1.12}px;top:${1080 - 620 * 1.12 + 20}px">${asha('worry', 1.12)}</div>`;
 
-  // target: every attack is after one thing
-  const ID = [['People', '#fff', 300, 220], ['Admins', '#fbecd2', 1440, 200], ['Service accounts', '#dcf2e7', 180, 760], ['API keys', '#fff', 1420, 780], ['Cloud roles', '#fff', 760, 150], ['AI agents', '#2f5bea', 820, 860]];
-  let tg = `<svg class="a" width="1920" height="1080" style="left:0;top:0">${[[0, 120], [0, 960], [1920, 140], [1920, 940], [0, 540], [1920, 540]].map(([x, y], i) => `<path class="tg-ar" d="M${x} ${y} L${960 + (x ? 260 : -260)} ${540 + (y - 540) * .25}" stroke="#d24b44" stroke-width="7" stroke-dasharray="14 14" fill="none" stroke-linecap="round"/>`).join('')}</svg>`;
-  tg += `<p class="a huge" id="tg-w" style="left:0;width:1920px;top:430px;text-align:center">Identity</p>`;
-  tg += ID.map(([t, bg, x, y]) => `<div class="a chip tg-c" style="left:${x}px;top:${y}px;font-size:40px;padding:20px 36px;background:${bg};${bg === '#2f5bea' ? 'color:#fff' : ''}">${bg === '#2f5bea' ? ic('bot', 40, '#fff', 2.2) : ''}${t}</div>`).join('');
+  // target: every threat converges on one thing, an identity
+  let tg = `<svg class="a" width="1920" height="1080" style="left:0;top:0">${[[-60, 140], [-60, 940], [1980, 140], [1980, 940], [-60, 540], [1980, 540], [960, -60], [960, 1140]].map(([x, y]) => { const ex = 960 + (x - 960) * .3, ey = 540 + (y - 540) * .34; return `<path class="tg-ar" d="M${x} ${y} L${ex} ${ey}" stroke="#d24b44" stroke-width="7" stroke-dasharray="16 14" fill="none" stroke-linecap="round"/>`; }).join('')}</svg>`;
+  for (let i = 0; i < 10; i++) tg += `<div class="a tg-o" data-i="${i}" style="left:0;top:0">${orb(['alert', 'key', 'mail', 'cookie', 'bot'][i % 5], 30)}</div>`;
+  tg += `<div class="a" style="left:0;width:1920px;top:540px;transform:translateY(-50%);text-align:center"><span class="huge" id="tg-w" style="display:inline-block">Identity</span></div>`;
+  const IDS = [['People', '#fff'], ['Admins', '#fbecd2'], ['Service accounts', '#dcf2e7'], ['AI agents', '#2f5bea'], ['API keys', '#fff'], ['Cloud roles', '#dbe4ff']];
+  tg += IDS.map(([t, bg], i) => { const a = (-150 + i * 60) * Math.PI / 180; const x = 960 + Math.cos(a) * 660, y = 540 + Math.sin(a) * 330; return `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%)"><div class="chip tg-c" style="font-size:40px;padding:20px 36px;background:${bg};${bg === '#2f5bea' ? 'color:#fff' : ''}">${bg === '#2f5bea' ? ic('bot', 40, '#fff', 2.2) : ''}${t}</div></div>`; }).join('');
   cam('target').innerHTML = tg;
 
-  // ratio: 1 : 82, as type and as tiles
-  let r = `<div class="a" id="ra-me" style="left:220px;top:280px">${person(1, 260, '#dbe4ff')}</div>`;
+  // ratio: one person, eighty-two machine identities, and now AI agents
   const kinds = ['key', 'gear', 'cloud'];
-  for (let i = 0; i < 56; i++) { const x = 720 + (i % 8) * 126, y = 110 + Math.floor(i / 8) * 112; r += `<div class="a ra-m" style="left:${x}px;top:${y}px">${tile(kinds[i % 3], ['#fbecd2', '#dcf2e7', '#dbe4ff'][i % 3], 86)}</div>`; }
-  for (let i = 0; i < 8; i++) r += `<div class="a ra-b" style="left:${720 + i * 126}px;top:${110 + 7 * 112}px">${tile('bot', '#2f5bea', 86, '#fff')}</div>`;
-  r += `<div class="a chip" id="ra-c" style="left:1240px;top:${110 + 7 * 112 - 74}px;font-size:26px;background:#2f5bea;color:#fff">+ AI agents</div>`;
-  r += `<div class="a" id="ra-num" style="left:120px;top:640px;font-size:250px;font-weight:600;letter-spacing:-0.06em;line-height:1"><span>1</span><span style="color:#2f5bea"> : </span><span id="ra-n">1</span></div>`;
-  r += `<p class="a lab" id="ra-l" style="left:130px;top:910px;font-size:34px;color:#1c1f26">machine identities for every person</p>`;
+  const gx = 434 + 220 + 80, gy = 372;
+  let r = `<div class="a" style="left:0;width:1920px;top:178px;transform:translateY(-50%);text-align:center"><div id="ra-num" style="display:inline-block;font-size:190px;font-weight:600;letter-spacing:-0.06em;line-height:1" class="num"><span>1</span><span style="color:#2f5bea"> : </span><span id="ra-n">1</span></div></div>`;
+  r += `<div class="a" style="left:0;width:1920px;top:302px;transform:translateY(-50%);text-align:center"><span id="ra-l" style="display:inline-block;font-size:36px;font-weight:500">machine identities for every person</span><span id="ra-l2" style="position:absolute;left:0;right:0;top:0;display:block;font-size:36px;font-weight:600;color:#2f5bea">and now, AI agents with identities of their own</span></div>`;
+  r += `<div class="a" id="ra-me" style="left:434px;top:${gy + 328 - 110}px">${person(1, 220, '#dbe4ff')}</div>`;
+  for (let i = 0; i < 48; i++) r += `<div class="a ra-m" style="left:${gx + (i % 8) * 96}px;top:${gy + Math.floor(i / 8) * 96}px">${tile(kinds[i % 3], ['#fbecd2', '#dcf2e7', '#dbe4ff'][i % 3], 80)}</div>`;
+  for (let i = 0; i < 8; i++) r += `<div class="a ra-b" style="left:${gx + i * 96}px;top:${gy + 6 * 96}px">${tile('bot', '#2f5bea', 80, '#fff')}</div>`;
   cam('ratio').innerHTML = r;
 
   // agents: a navy frame; agents reaching into systems, data flowing
-  const sys = [['db', 'Customer data', 270], ['card', 'Payments', 540], ['mail', 'Email', 810]];
+  const sys = [['db', 'Customer data', 300], ['card', 'Payments', 560], ['mail', 'Email', 820]];
   let a = `<svg class="a" width="1920" height="1080" style="left:0;top:0">`;
-  [0, 1, 2].forEach((i) => sys.forEach(([, , y], j) => { a += `<path class="ag-l" id="agl${i}${j}" d="M560 ${270 + i * 270} C 900 ${270 + i * 270}, 1000 ${y}, 1290 ${y}" stroke="#4d6fe8" stroke-width="5" fill="none" stroke-linecap="round"/>`; }));
+  [0, 1, 2].forEach((i) => sys.forEach(([, , y], j) => { a += `<path class="ag-l" d="M500 ${300 + i * 260} C 820 ${300 + i * 260}, 900 ${y}, 1110 ${y}" stroke="#4d6fe8" stroke-width="5" fill="none" stroke-linecap="round"/>`; }));
   for (let p = 0; p < 9; p++) a += `<circle class="ag-p" r="10" fill="#fff" stroke="#1c1f26" stroke-width="3"/>`;
   a += `</svg>`;
-  [0, 1, 2].forEach((i) => { a += `<div class="a ag-b" style="left:400px;top:${200 + i * 270}px">${tile('bot', '#2f5bea', 140, '#fff')}</div>`; });
-  sys.forEach(([n, t, y]) => { a += `<div class="a ag-s" style="left:1300px;top:${y - 70}px;display:flex;align-items:center;gap:30px">${tile(n, '#fff', 140)}<span class="mid" style="color:#fff">${t}</span></div>`; });
-  cam('agents').innerHTML = a + `<div class="a chip" id="ag-c" style="left:640px;top:64px;font-size:34px"><span class="dot" style="background:#d98a1e;width:20px;height:20px"></span>Real credentials. No owner.</div>`;
+  [0, 1, 2].forEach((i) => { a += `<div class="a ag-b" style="left:360px;top:${230 + i * 260}px">${tile('bot', '#2f5bea', 140, '#fff')}</div>`; });
+  sys.forEach(([n, t, y]) => { a += `<div class="a ag-s" style="left:1120px;top:${y - 70}px;display:flex;align-items:center;gap:30px">${tile(n, '#fff', 140)}<span class="mid" style="color:#fff">${t}</span></div>`; });
+  cam('agents').innerHTML = a + `<div class="a" style="left:960px;top:110px;transform:translate(-50%,-50%)"><div class="chip" id="ag-c" style="font-size:34px"><span class="dot" style="background:#d98a1e;width:20px;height:20px"></span>Real credentials. No owner.</div></div>`;
 
   // valid: a login that passes, and who is really behind it
-  cam('valid').innerHTML = `<div class="card" id="va-c" style="left:300px;top:180px;width:720px;height:660px;padding:58px">
-      <p class="mid" style="margin:0 0 40px">Sign in</p>
+  cam('valid').innerHTML = `<div class="card" id="va-c" style="left:330px;top:150px;width:720px;height:620px;padding:56px">
+      <p class="mid" style="margin:0 0 38px">Sign in</p>
       <div style="border:4px solid #1c1f26;border-radius:16px;padding:22px 26px;font-size:30px;margin-bottom:22px">k.rao@bank.in</div>
-      <div style="border:4px solid #1c1f26;border-radius:16px;padding:22px 26px;font-size:30px;letter-spacing:.3em;margin-bottom:44px">••••••••••</div>
+      <div style="border:4px solid #1c1f26;border-radius:16px;padding:22px 26px;font-size:30px;letter-spacing:.3em;margin-bottom:42px">••••••••••</div>
       <div id="va-ok" style="display:flex;gap:18px"><span class="chip" style="background:#dcf2e7">${ic('check', 32, '#2e9b6c', 3)}Password</span><span class="chip" style="background:#dcf2e7">${ic('check', 32, '#2e9b6c', 3)}MFA</span></div>
     </div>
-    <div class="a" id="va-st" style="left:760px;top:120px;padding:18px 38px;border:7px solid #2e9b6c;border-radius:18px;color:#2e9b6c;font-size:64px;font-weight:700;letter-spacing:.04em;transform-origin:50% 50%">VALID</div>
-    <div class="a" id="va-sh" style="left:1200px;top:240px;text-align:center">${person(3, 380, '#f9dedb')}<span class="chip" style="margin-top:28px;background:#d24b44;color:#fff;font-size:30px">${ic('alert', 30, '#fff', 2.4)}Not k.rao. Lagos, 02:14</span></div>
-    <p class="a big" id="va-t" style="left:0;width:1920px;top:860px;text-align:center">Valid is not the same as safe.</p>`;
+    <div class="a" id="va-st" style="left:830px;top:96px;padding:16px 34px;border:7px solid #2e9b6c;border-radius:18px;color:#2e9b6c;font-size:60px;font-weight:700;letter-spacing:.04em;background:#f4eee3">VALID</div>
+    <div class="a" id="va-sh" style="left:1170px;top:190px;width:420px;text-align:center">${person(3, 360, '#f9dedb')}<div style="margin-top:28px"><span class="chip" style="background:#d24b44;color:#fff;font-size:28px">${ic('alert', 30, '#fff', 2.4)}Not k.rao. Lagos, 02:14</span></div></div>
+    <div class="a" style="left:0;width:1920px;top:880px;text-align:center"><span class="big" id="va-t" style="display:inline-block">Valid is not the same as safe.</span></div>`;
 
-  // pains: a cobalt frame; one word, and the gaps around it
-  const pains = [['Admins nobody reviews', '#fbecd2', 180, 170, -4], ['Keys nobody owns', '#dcf2e7', 1180, 200, 3], ['Agents nobody approved', '#ffffff', 220, 790, 2], ['MFA gaps', '#f9dedb', 1260, 780, -3]];
-  cam('pains').innerHTML = `<p class="a big" id="pa-w" style="left:0;width:1920px;top:470px;text-align:center;color:#fff;font-size:110px">What attackers find</p>` + pains.map(([t, bg, x, y, r]) => `<div class="a chip pa" data-r="${r}" style="left:${x}px;top:${y}px;font-size:48px;padding:26px 46px;background:${bg};box-shadow:9px 10px 0 #1c1f26">${t}</div>`).join('');
+  // pains: a cobalt frame; what attackers find, four gaps around it
+  const pains = [['Admins nobody reviews', '#fbecd2', 560, 250, -3], ['Keys nobody owns', '#dcf2e7', 1360, 250, 2], ['Agents nobody approved', '#ffffff', 560, 830, 2], ['MFA gaps', '#f9dedb', 1360, 830, -3]];
+  cam('pains').innerHTML = `<div class="a" style="left:0;width:1920px;top:540px;transform:translateY(-50%);text-align:center"><span id="pa-w" style="display:inline-block;color:#fff;font-size:120px;font-weight:600;letter-spacing:-0.045em">What attackers find</span></div>` + pains.map(([t, bg, x, y, rot]) => `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%)"><div class="chip pa" data-r="${rot}" style="font-size:48px;padding:26px 46px;background:${bg};box-shadow:9px 10px 0 #1c1f26">${t}</div></div>`).join('');
 
   // solution: a big switch, flipped on
-  cam('solution').innerHTML = `<div class="a" id="so-w" style="left:660px;top:340px;width:600px;height:400px;border-radius:60px;border:6px solid #1c1f26;background:#fff;box-shadow:14px 16px 0 #1c1f26">
+  cam('solution').innerHTML = `<div class="a" style="left:0;width:1920px;top:250px;transform:translateY(-50%);text-align:center"><span class="big" id="so-t" style="display:inline-block">The answer?</span></div>
+    <div class="a" id="so-w" style="left:660px;top:380px;width:600px;height:400px;border-radius:60px;border:6px solid #1c1f26;background:#fff;box-shadow:14px 16px 0 #1c1f26">
       <div id="so-tr" style="position:absolute;left:60px;top:110px;width:480px;height:180px;border-radius:90px;border:6px solid #1c1f26;background:#e9e0cf"></div>
       <div id="so-k" style="position:absolute;left:78px;top:128px;width:144px;height:144px;border-radius:50%;border:6px solid #1c1f26;background:#fff;box-shadow:0 8px 0 #1c1f26"></div>
-    </div>
-    <p class="a big" id="so-t" style="left:0;width:1920px;top:180px;text-align:center">The answer?</p>`;
+    </div>`;
 
   // name: the mark, a burst of light, the category
-  let rays = ''; for (let i = 0; i < 24; i++) rays += `<path class="nm-r" d="M960 360 L${960 + Math.cos(i / 24 * 6.283) * 900} ${360 + Math.sin(i / 24 * 6.283) * 900}" stroke="#dbe4ff" stroke-width="${i % 2 ? 18 : 34}" />`;
+  let rays = ''; for (let i = 0; i < 24; i++) rays += `<path d="M960 400 L${960 + Math.cos(i / 24 * 6.283) * 1000} ${400 + Math.sin(i / 24 * 6.283) * 1000}" stroke="#dbe4ff" stroke-width="${i % 2 ? 18 : 34}" />`;
   cam('name').innerHTML = `<svg class="a" id="nm-b" width="1920" height="1080" style="left:0;top:0">${rays}</svg>
-    <div class="a" id="nm-m" style="left:840px;top:240px;width:240px;height:240px;border-radius:56px;border:5px solid #1c1f26;background:#fff;box-shadow:10px 12px 0 #1c1f26;display:grid;place-items:center"><img src="../../public/brand/mark.webp" style="width:150px;height:150px;object-fit:contain" alt="" /></div>
-    <p class="a big" id="nm-t" style="left:0;width:1920px;top:560px;text-align:center;font-size:96px">Continuous AI Security<br/>Posture Management</p>
-    <p class="a lab" id="nm-s" style="left:0;width:1920px;top:850px;text-align:center;font-size:34px;color:#1c1f26">from Deep Algorithms</p>`;
+    <div class="a" id="nm-m" style="left:840px;top:250px;width:240px;height:240px;border-radius:56px;border:5px solid #1c1f26;background:#fff;box-shadow:10px 12px 0 #1c1f26;display:grid;place-items:center"><img src="../../public/brand/mark.webp" style="width:150px;height:150px;object-fit:contain" alt="" /></div>
+    <div class="a" style="left:0;width:1920px;top:560px;text-align:center"><p class="big" id="nm-t" style="display:inline-block;margin:0;font-size:96px">Continuous AI Security<br/>Posture Management</p></div>
+    <div class="a" style="left:0;width:1920px;top:830px;text-align:center"><span class="lab" id="nm-s" style="display:inline-block;font-size:34px;color:#1c1f26">from Deep Algorithms</span></div>`;
 
-  // command: the wide shot. Asha at the console, the screen behind her
-  cam('command').innerHTML = `<div class="a" id="cm-scr" style="left:420px;top:70px;width:1080px;height:640px;border:6px solid #1c1f26;border-radius:30px;background:#0d1733;box-shadow:14px 16px 0 #1c1f26"></div>
-    <div class="a" id="cm-desk" style="left:300px;top:790px;width:1320px;height:120px;border:6px solid #1c1f26;border-radius:30px 30px 10px 10px;background:#2f5bea;box-shadow:0 14px 0 #1c1f26">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<i style="position:absolute;left:${80 + i * 150}px;top:30px;width:90px;height:44px;border-radius:12px;border:4px solid #1c1f26;background:${['#dbe4ff', '#fff', '#dcf2e7', '#fff', '#fbecd2', '#fff', '#dbe4ff', '#fff'][i]}"></i>`).join('')}</div>
-    <div class="a" id="cm-a" style="left:1360px;top:380px">${asha('look', .82)}</div>`;
+  // command: the wide shot. The screen, Asha behind the console, centred
+  cam('command').innerHTML = `<div class="a" id="cm-scr" style="left:420px;top:40px;width:1080px;height:610px;border:6px solid #1c1f26;border-radius:30px;background:#0d1733;box-shadow:14px 16px 0 #1c1f26"></div>
+    <div class="a" id="cm-desk" style="left:300px;top:730px;width:1320px;height:130px;border:6px solid #1c1f26;border-radius:30px 30px 10px 10px;background:#2f5bea;box-shadow:0 14px 0 #1c1f26">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<i style="position:absolute;left:${84 + i * 150}px;top:34px;width:90px;height:44px;border-radius:12px;border:4px solid #1c1f26;background:${['#dbe4ff', '#fff', '#dcf2e7', '#fff', '#fbecd2', '#fff', '#dbe4ff', '#fff'][i]}"></i>`).join('')}</div>
+    <div class="a" id="cm-a" style="left:${960 - 215 * .58}px;top:740px">${asha('look', .58)}</div>`;
 
-  // results: Asha, calm, and what changed
-  const R = [['Standing privileges', 'down'], ['Orphaned keys', '0'], ['Agents without an owner', '0']];
-  cam('results').innerHTML = `<div class="a" id="rs-a" style="left:60px;top:300px">${asha('calm', 1.2)}</div>` + R.map(([t, v], i) => `<div class="a rs" style="left:760px;top:${230 + i * 210}px;width:1000px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #1c1f26;padding-bottom:30px"><span class="mid" style="font-size:56px">${t}</span><span style="font-size:110px;font-weight:600;letter-spacing:-0.04em;color:${v === 'down' ? '#2e9b6c' : '#2f5bea'}">${v === 'down' ? '↓' : v}</span></div>`).join('');
+  // results: three lines, each landing on its words, the key words underlined in cobalt
+  const TRI = [['See ', 'every identity.'], ['Stop attacks ', 'in seconds.'], ['Prove it to ', 'any auditor.']];
+  cam('results').innerHTML = TRI.map(([a1, b], i) => `<div class="a" style="left:0;width:1920px;top:${330 + i * 170}px;transform:translateY(-50%);text-align:center"><p class="tri" id="tri${i}" style="display:inline-block;margin:0;font-size:112px;font-weight:600;letter-spacing:-0.045em;line-height:1">${a1}<span style="position:relative;color:#2f5bea">${b}<svg viewBox="0 0 600 30" preserveAspectRatio="none" style="position:absolute;left:0;bottom:-26px;width:100%;height:30px;overflow:visible"><path class="tri-u" d="M6 18 C 160 6, 380 28, 594 12" stroke="#2f5bea" stroke-width="9" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span></p></div>`).join('');
 
-  // tagline: the line, then the logo
-  cam('tagline').innerHTML = `<p class="a big" id="tg-1" style="left:0;width:1920px;top:300px;text-align:center;font-size:110px">Secure every identity.</p>
-    <p class="a big" id="tg-2" style="left:0;width:1920px;top:430px;text-align:center;font-size:110px;color:#2f5bea">Verify every intent.</p>
-    <img class="a" id="tg-l" src="../../public/brand/logo-lockup.webp" style="left:720px;top:660px;width:480px" alt="" />
-    <p class="a lab" id="tg-u" style="left:0;width:1920px;top:800px;text-align:center;font-size:30px;color:#1c1f26">deepalgorithms.io</p>`;
+  // tagline: the line, then the logo, which settles alone in the centre
+  cam('tagline').innerHTML = `<div class="a" style="left:0;width:1920px;top:330px;transform:translateY(-50%);text-align:center"><p class="big" id="tg-1" style="display:inline-block;margin:0;font-size:110px">Secure every identity.</p></div>
+    <div class="a" style="left:0;width:1920px;top:460px;transform:translateY(-50%);text-align:center"><p class="big" id="tg-2" style="display:inline-block;margin:0;font-size:110px;color:#2f5bea">Verify every intent.</p></div>
+    <img class="a" id="tg-l" src="../../public/brand/logo-lockup.webp" style="left:700px;top:640px;width:520px" alt="" />
+    <div class="a" style="left:0;width:1920px;top:790px;text-align:center"><span class="lab" id="tg-u" style="display:inline-block;font-size:30px;color:#1c1f26">deepalgorithms.io</span></div>`;
 
   // the product: one window, five views, one cursor
   const nav = ['home', 'graph', 'bot', 'shield', 'doc'];
@@ -310,30 +312,33 @@ function seek(t) {
   const cloudO = .75 * (1 - Math.min(k(t, L.command.a, L.command.a + 1), 1 - k(t, L.results.a - .5, L.results.a)));
   Q('.cloud').forEach((e) => { const i = +e.dataset.i; const span = 2300; const x = ((i * 293 + t * (14 + i * 3)) % span) - 260; e.style.left = `${x}px`; e.style.top = `${[28, 120, 70, 40, 140, 20][i]}px`; e.style.opacity = cloudO; });
 
-  // flood: the storm builds, the counter climbs, four attacks land on their words
+  // flood: the counter climbs, small threats close in, four named threats land on their words
   const fs = s('flood');
   rise($('fl-a'), eo(k(fs, -.6, .3)), 60);
-  sty($('fl-n'), eo(k(fs, .2, .6))); $('fl-v').textContent = Math.round(4812 * eo(k(fs, .3, 9))).toLocaleString('en-IN');
-  Q('.fl-t').forEach((e) => { const i = +e.dataset.i; const t0 = i * .16; const p = eo(k(fs, t0, t0 + .9)); const ang = i * 2.399, rad = 140 + (i * 37) % 300; const tx = 1300 + Math.cos(ang) * rad * 1.5, ty = 560 + Math.sin(ang) * rad * .95; const x = lerp(2000, tx, p) + Math.sin(t * .8 + i) * 8, y = lerp(ty - 200, ty, p); e.style.opacity = fs > t0 ? (fs > 2.8 ? .55 : 1) : 0; e.style.transform = `translate(${x - 120}px, ${y - 25}px) rotate(${(i % 7 - 3) * 4 * (1 - p * .5)}deg)`; });
+  blur($('fl-n'), eo(k(fs, .1, .7))); $('fl-v').textContent = Math.round(4812 * eo(k(fs, .3, 9))).toLocaleString('en-IN');
+  Q('.fl-s').forEach((e) => { const i = +e.dataset.i; const t0 = .2 + (i % 9) * .25; const p = eo(k(fs, t0, t0 + 1)); const out = (1 - p) * 520; e.style.opacity = cl(k(fs, t0, t0 + .2)); e.style.transform = `translate(${+e.dataset.dx * out}px, ${+e.dataset.dy * out + Math.sin(t * 1.7 + i) * 8}px) scale(${.6 + .4 * p})`; });
   const fc0 = [3.1, 5.3, 7.5, 9.8];
-  Q('.fl-c').forEach((e, i) => { const p = k(fs, fc0[i], fc0[i] + .28); sty(e, p > 0 ? 1 : 0, `translateY(${(1 - eb(p)) * -240}px) rotate(${(1 - p) * (i % 2 ? 6 : -6)}deg)`); });
-  const fsh = Math.max(...fc0.map((a0) => { const d = fs - a0 - .28; return d > 0 && d < .25 ? (1 - d / .25) : 0; }));
-  cam('flood').style.transform += ` translate(${Math.sin(t * 90) * 10 * fsh}px, ${Math.cos(t * 70) * 7 * fsh}px)`;
+  Q('.fl-b').forEach((e) => { const i = +e.dataset.i; const p = k(fs, fc0[i], fc0[i] + .45); e.style.opacity = p > 0 ? 1 : 0; e.style.transform = `scale(${eb(p)}) translateY(${Math.sin(t * 1.4 + i * 1.7) * 7}px)`; });
+  Q('.fl-l').forEach((e, i) => blur(e, eo(k(fs, fc0[i] + .25, fc0[i] + .7)), 14));
+  const fsh = Math.max(...fc0.map((a0) => { const d = fs - a0 - .3; return d > 0 && d < .22 ? (1 - d / .22) : 0; }));
+  cam('flood').style.transform += ` translate(${Math.sin(t * 90) * 8 * fsh}px, ${Math.cos(t * 70) * 6 * fsh}px)`;
 
-  // target: arrows converge on the word, the kinds of identity pop around it
+  // target: the threats fly to the centre, the arrows follow, the word arrives, then every kind of identity
   const ts2 = s('target');
-  Q('.tg-ar').forEach((e, i) => { e.style.strokeDashoffset = 0; e.style.opacity = eo(k(ts2, -.4 + i * .06, .2 + i * .06)); });
-  const tw = eo(k(ts2, 1.4, 2)); sty($('tg-w'), tw, `scale(${.8 + .2 * tw})`);
-  Q('.tg-c').forEach((e, i) => sty(e, k(ts2, 1.9 + i * .12, 2 + i * .12), `scale(${pop(ts2, 1.9 + i * .12)})`));
+  Q('.tg-o').forEach((e) => { const i = +e.dataset.i; const a0 = (i / 10) * 6.283 + .3; const p = eio(k(ts2, -.5, .7)); const x = lerp(960 + Math.cos(a0) * 820, 960, p), y = lerp(520 + Math.sin(a0) * 400, 540, p); e.style.opacity = 1 - k(ts2, .5, .8); e.style.transform = `translate(${x - 35}px, ${y - 35}px) scale(${1 - .7 * p})`; });
+  Q('.tg-ar').forEach((e, i) => { e.style.opacity = eo(k(ts2, .4 + i * .05, .9 + i * .05)); e.style.strokeDashoffset = -t * 60; });
+  const tw = eo(k(ts2, 1.6, 2.3)); blur($('tg-w'), tw, 0); $('tg-w').style.transform = `scale(${.86 + .14 * tw})`;
+  Q('.tg-c').forEach((e, i) => sty(e, k(ts2, 2.2 + i * .1, 2.3 + i * .1), `scale(${pop(ts2, 2.2 + i * .1)})`));
 
-  // ratio: one person, the flood, the number counting
-  sty($('ra-me'), pop(s('ratio'), -.2), `scale(${pop(s('ratio'), -.2)})`);
-  Q('.ra-m').forEach((e, i) => { const a0 = 1.6 + i * .035; sty(e, k(s('ratio'), a0, a0 + .1), `scale(${pop(s('ratio'), a0, .35)})`); });
-  sty($('ra-num'), eo(k(s('ratio'), .8, 1.3)));
-  $('ra-n').textContent = Math.max(1, Math.round(82 * eo(k(s('ratio'), 1.6, 3.6))));
-  Q('.ra-b').forEach((e, i) => sty(e, k(s('ratio'), 4.8 + i * .08, 4.9 + i * .08), `scale(${pop(s('ratio'), 4.8 + i * .08, .35)})`));
-  sty($('ra-c'), k(s('ratio'), 5.4, 5.5), `scale(${pop(s('ratio'), 5.4)})`);
-  rise($('ra-l'), eo(k(s('ratio'), 3.4, 4)), 20);
+  // ratio: one person, the count, the flood of machine identities, then the agents
+  const rs = s('ratio');
+  sty($('ra-me'), cl(pop(rs, -.2)), `scale(${pop(rs, -.2)})`);
+  blur($('ra-num'), eo(k(rs, .2, .8)), 0);
+  Q('.ra-m').forEach((e, i) => { const a0 = 1.6 + i * .04; sty(e, k(rs, a0, a0 + .1), `scale(${pop(rs, a0, .35)})`); });
+  $('ra-n').textContent = Math.max(1, Math.round(82 * eo(k(rs, 1.6, 3.6))));
+  blur($('ra-l'), eo(k(rs, 3.0, 3.6)) * (1 - k(rs, 4.6, 4.9)), 10);
+  blur($('ra-l2'), eo(k(rs, 4.9, 5.4)), 10);
+  Q('.ra-b').forEach((e, i) => sty(e, k(rs, 4.9 + i * .08, 5 + i * .08), `scale(${pop(rs, 4.9 + i * .08, .35)})`));
 
   // agents: bots, systems, connections, data moving
   Q('.ag-b').forEach((e, i) => sty(e, k(s('agents'), .5 + i * .3, .6 + i * .3), `scale(${pop(s('agents'), .5 + i * .3)})`));
@@ -348,24 +353,24 @@ function seek(t) {
   sty($('va-ok'), eo(k(s('valid'), .6, 1)));
   const st = k(s('valid'), 1.1, 1.35); sty($('va-st'), st > 0 ? 1 : 0, `rotate(-12deg) scale(${lerp(2.2, 1, eo(st))})`);
   const sh = eo(k(s('valid'), 1.9, 2.6)); sty($('va-sh'), sh, `translateX(${(1 - sh) * 120}px)`);
-  rise($('va-t'), eo(k(s('valid'), 2.5, 3.1)), 24);
+  blur($('va-t'), eo(k(s('valid'), 2.5, 3.1)), 20);
 
   // pains: one word, the gaps pop around it
-  const pw = eo(k(s('pains'), -.3, .5)); sty($('pa-w'), pw, `scale(${.9 + .1 * pw})`);
+  blur($('pa-w'), eo(k(s('pains'), -.3, .5)), 0);
   const pa0 = [0, 1.6, 3.2, 5.6];
   Q('.pa').forEach((e, i) => { const p = pop(s('pains'), pa0[i]); sty(e, k(s('pains'), pa0[i], pa0[i] + .1), `scale(${p}) rotate(${e.dataset.r}deg) translateY(${Math.sin(t * 1.4 + i) * 6}px)`); });
 
   // solution: the switch flips
   const ws = pop(t - (L.solution.a - .7), 0); sty($('so-w'), cl(ws), `scale(${ws})`);
-  rise($('so-t'), eo(k(s('solution'), -.6, 0)), 20);
+  blur($('so-t'), eo(k(s('solution'), -.6, 0)), 16);
   const fl = eio(k(s('solution'), .35, .7));
   $('so-k').style.left = `${lerp(78, 378, fl)}px`; $('so-tr').style.background = fl > .5 ? '#2f5bea' : '#e9e0cf';
 
   // name: the burst, the mark, the category
-  $('nm-b').style.opacity = eo(k(s('name'), -1, 0)); $('nm-b').style.transform = `rotate(${t * 4}deg)`; $('nm-b').style.transformOrigin = '960px 360px';
+  $('nm-b').style.opacity = eo(k(s('name'), -1, 0)); $('nm-b').style.transform = `rotate(${t * 4}deg)`; $('nm-b').style.transformOrigin = '960px 400px';
   sty($('nm-m'), cl(pop(s('name'), -.6)), `scale(${pop(s('name'), -.6)})`);
-  rise($('nm-t'), eo(k(s('name'), .3, .9)), 30);
-  sty($('nm-s'), eo(k(s('name'), 2.4, 2.9)));
+  blur($('nm-t'), eo(k(s('name'), .3, .9)), 24);
+  blur($('nm-s'), eo(k(s('name'), 2.4, 2.9)), 10);
 
   // command wide shot: Asha at the console, then the camera flies into the screen
   const ws0 = eo(k(s('command'), -.4, .3));
@@ -375,7 +380,7 @@ function seek(t) {
   // the product window: from the screen in the wide shot to the full frame
   const aOn = L.command.a, aOff = L.results.a - .2;
   const appVis = t < aOn ? 0 : t > aOff ? 0 : Math.min(eo(k(t, aOn - .2, aOn + .4)), 1 - k(t, aOff - .5, aOff));
-  const sc = lerp(.66, 1, fly), dx = 0, dy = lerp(-170, 0, fly);
+  const sc = lerp(.67, 1, fly), dx = 0, dy = lerp(-195, 0, fly);
   $('app').style.opacity = appVis;
   $('app').style.transform = t < L.graph.a ? `translate(${dx}px, ${dy}px) scale(${sc})` : 'none';
   $('command').style.opacity = t < L.graph.a ? Math.min($('command').style.opacity, 1 - k(s('command'), 1.4, 2.4)) : 0;
@@ -423,13 +428,16 @@ function seek(t) {
   if (pos) { $('cur').style.transform = `translate(${pos[0]}px, ${pos[1]}px) scale(${click >= 0 && click < .15 ? .85 : 1})`; $('ripple').style.left = pos[0] + 8 + 'px'; $('ripple').style.top = pos[1] + 8 + 'px'; }
   const rp = click >= 0 && click < .6 && curOn ? click / .6 : 1; $('ripple').style.opacity = 1 - rp; $('ripple').style.transform = `scale(${.4 + rp})`;
 
-  // results
-  rise($('rs-a'), eo(k(s('results'), -.4, .3)), 50);
-  Q('.rs').forEach((e, i) => rise(e, eo(k(s('results'), i * 1.2, i * 1.2 + .5)), 30));
+  // results: each line lands on its words, then its underline draws
+  const r0 = [0, 1.8, 3.2];
+  Q('.tri').forEach((e, i) => blur(e, eo(k(s('results'), r0[i] - .15, r0[i] + .45)), 18));
+  Q('.tri-u').forEach((e, i) => { e.style.strokeDashoffset = 1 - eio(k(s('results'), r0[i] + .5, r0[i] + 1.1)); });
 
-  // tagline
-  rise($('tg-1'), eo(k(s('tagline'), 0, .5)), 24); rise($('tg-2'), eo(k(s('tagline'), 1.2, 1.7)), 24);
-  sty($('tg-l'), eo(k(s('tagline'), 2.6, 3.3)), `scale(${.96 + .04 * eo(k(s('tagline'), 2.6, 3.3))})`); sty($('tg-u'), eo(k(s('tagline'), 3.3, 3.9)));
+  // tagline: two lines, the logo, then the lines step back and the logo settles alone in the centre
+  const tgs = s('tagline'), out = eio(k(tgs, 5.2, 6.2));
+  blur($('tg-1'), eo(k(tgs, 0, .5)) * (1 - out), 18); blur($('tg-2'), eo(k(tgs, 1.2, 1.7)) * (1 - out), 18);
+  const lg = eo(k(tgs, 2.6, 3.3)); $('tg-l').style.opacity = lg; $('tg-l').style.transform = `translateY(${lerp(0, -170, out)}px) scale(${(.96 + .04 * lg) * lerp(1, 1.18, out)})`;
+  $('tg-u').style.opacity = eo(k(tgs, 3.3, 3.9)); $('tg-u').style.transform = `translateY(${lerp(0, -150, out)}px)`;
   $('fade').style.opacity = Math.max(1 - k(t, 0, .8), k(t, TL.total - 1.2, TL.total));
 }
 build();

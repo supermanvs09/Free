@@ -1,0 +1,20 @@
+# Writes public/video/ai-spm-overview.vtt from timeline.json: one cue per
+# sentence, timed by its share of the line. Run from the website folder.
+import json, re
+tl = json.load(open('tools/explainer/timeline.json'))
+def ts(x): return f"{int(x // 3600):02d}:{int(x % 3600 // 60):02d}:{x % 60:06.3f}"
+def clean(t):  # the narration spells acronyms out for the voice; captions do not
+    for a, b in [(r'\bA I\b', 'AI'), ('adap I D', 'adapID'), ('I C M S', 'ICMS'), ('D P D P', 'DPDP'), ('R B I', 'RBI'), ('eighty-two to one', '82 to 1')]: t = re.sub(a, b, t)
+    return t
+out, n = ['WEBVTT', ''], 1
+for l in tl['lines']:
+    parts = [p for p in re.split(r'(?<=[.?!:])\s+', clean(l['text'])) if p]
+    merged = []
+    for p in parts:
+        if merged and len(merged[-1]) < 28: merged[-1] += ' ' + p
+        else: merged.append(p)
+    t, dur, tot = l['at'], l['end'] - l['at'], sum(map(len, merged))
+    for p in merged:
+        d = dur * len(p) / tot; out += [str(n), f"{ts(t)} --> {ts(t + d)}", p, '']; n += 1; t += d
+open('public/video/ai-spm-overview.vtt', 'w').write('\n'.join(out))
+print(n - 1, 'cues')

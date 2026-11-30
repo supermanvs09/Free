@@ -10,6 +10,7 @@ The structure follows the enterprise product explainer: the problem first (a flo
 | `tts.py` | Speaks each line with Kokoro TTS (`kokoro-onnx`, Apache-2.0; voice `af_heart`) and writes `l-<scene>.wav` and `durations.json`. |
 | `timeline.json` | When each line plays (from the durations plus the pauses between acts). The scenes are timed from it. |
 | `explainer.html` | Every frame as a pure function of time, `seek(t)`. Open it with `#t=50` after setting `window.TL`. |
+| `captions.py` | Writes the captions (`public/video/ai-spm-overview.vtt`) from the timeline, one cue per sentence. |
 | `render.mjs` | Screenshots each frame, then mixes the narration, the score (ducked under the voice) and a click on "the answer". `teaser` cuts the silent loop for the home card. |
 
 ## Rebuild
