@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Seo } from '../lib/head.jsx';
 import ProductMark from '../components/ProductMark.jsx';
@@ -32,6 +32,35 @@ const PROD = {
   adapid: { secures: 'Human and machine identities', line: 'A live risk score for every login, key and service account, with the response decided the moment behaviour changes.' },
   icms: { secures: 'Personal data under the DPDP Act', line: 'Personal data found across your estate, every access checked for purpose and consent, and audit evidence on demand.' },
 };
+
+/* The AI-SPM film, as a card: a silent cut plays on a loop in the box
+   (paused off screen, never for reduced motion, with its own pause control);
+   a click opens the full film with sound and captions. */
+function FilmTeaser() {
+  const box = useRef(null), vid = useRef(null);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const v = vid.current; if (!v) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setPaused(true); return undefined; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !v.dataset.user) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.25 });
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, []);
+  const toggle = (e) => {
+    e.stopPropagation(); const v = vid.current;
+    if (v.paused) { delete v.dataset.user; v.play().catch(() => {}); setPaused(false); } else { v.dataset.user = '1'; v.pause(); setPaused(true); }
+  };
+  return (
+    <div className="ft" ref={box}>
+      <button type="button" className="ft-open" onClick={() => openFilm(0, OVERVIEW)} aria-label={`Watch the AI-SPM overview film, ${OVERVIEW.length}, with sound and captions`}>
+        <video ref={vid} className="ft-v" src="/video/ai-spm-teaser.mp4" poster={OVERVIEW.poster} muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} />
+        <span className="ft-shade" aria-hidden="true" />
+        <span className="ft-cta" aria-hidden="true"><span className="ft-play"><Play /></span><span><b>Watch the overview</b><small>AI-SPM in {OVERVIEW.length}, with sound</small></span></span>
+      </button>
+      <button type="button" className="ft-pause" onClick={toggle} aria-label={paused ? 'Play the preview' : 'Pause the preview'}>{paused ? <Play /> : <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" /></svg>}</button>
+    </div>
+  );
+}
 
 export default function Home() {
   const root = useRef(null);
@@ -74,8 +103,8 @@ export default function Home() {
           <div className="ai-title">
             <h2 id="aispm-h" className="ai-big">Continuous AI Security Posture Management</h2>
             <p className="ai-sub">Secure every identity, verify every intent.</p>
-            <button type="button" className="ai-watch" onClick={() => openFilm(0, OVERVIEW)}><Play />Watch the overview ({OVERVIEW.length})</button>
           </div>
+          <FilmTeaser />
         </div>
       </section>
 

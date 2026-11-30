@@ -3,61 +3,114 @@
 <head>
 <meta charset="utf-8" />
 <title>AI-SPM explainer: frames</title>
-<!-- The AI-SPM explainer, drawn as a pure function of time: seek(t) shows the
-     frame for second t. render.mjs injects the timeline (window.TL, from the
-     narration) and screenshots each frame. Open with #t=50 to look at a moment. -->
+<!-- The AI-SPM explainer (v2), drawn as a pure function of time: seek(t) shows
+     the frame for second t. render.mjs injects the timeline (window.TL, from
+     the narration) and screenshots each frame. Open with #t=50 to look at a
+     moment. Everything here is drawn in this file: the character (Asha, a
+     CISO), the doodles, the product screens and the cursor. -->
 <style>
   @font-face { font-family: 'Inter Tight'; src: url('../../node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
-  :root { --paper: #f5efe4; --paper-2: #ece4d5; --ink: #1c1f26; --ink-2: #555b68; --blue: #2f5bea; --blue-2: #dbe4ff; --green: #2e9b6c; --green-2: #dcf2e7; --amber: #d98a1e; --amber-2: #fbecd2; --red: #d24b44; --red-2: #f9dedb; --line: #1c1f26; }
+  :root { --paper: #f4eee3; --paper-2: #e9e0cf; --ink: #1c1f26; --ink-2: #555b68; --blue: #2f5bea; --blue-d: #1638b8; --blue-2: #dbe4ff; --navy: #0d1733; --green: #2e9b6c; --green-2: #dcf2e7; --amber: #d98a1e; --amber-2: #fbecd2; --red: #d24b44; --red-2: #f9dedb; --line: #1c1f26; }
   html, body { margin: 0; background: var(--paper); }
   #s { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); font-family: 'Inter Tight', system-ui, sans-serif; color: var(--ink); }
   #s * { box-sizing: border-box; }
-  .sc { position: absolute; inset: 0; opacity: 0; }
+  .sc { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
+  .cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
   .a { position: absolute; }
-  .big { font-size: 76px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; }
-  .mid { font-size: 44px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+  .huge { font-size: 230px; font-weight: 600; letter-spacing: -0.05em; line-height: .9; }
+  .big { font-size: 84px; font-weight: 500; letter-spacing: -0.035em; line-height: 1.04; }
+  .mid { font-size: 46px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
   .lab { font-size: 24px; font-weight: 500; color: var(--ink-2); }
-  .card { position: absolute; background: #fff; border: 3px solid var(--line); border-radius: 22px; box-shadow: 8px 10px 0 var(--line); }
-  .chip { display: inline-flex; align-items: center; gap: 12px; padding: 14px 24px; border: 3px solid var(--line); border-radius: 999px; background: #fff; font-size: 28px; font-weight: 500; box-shadow: 5px 6px 0 var(--line); white-space: nowrap; }
+  .card { position: absolute; background: #fff; border: 4px solid var(--line); border-radius: 26px; box-shadow: 10px 12px 0 var(--line); }
+  .chip { display: inline-flex; align-items: center; gap: 12px; padding: 14px 26px; border: 4px solid var(--line); border-radius: 999px; background: #fff; font-size: 30px; font-weight: 500; box-shadow: 6px 7px 0 var(--line); white-space: nowrap; }
   .dot { width: 16px; height: 16px; border-radius: 50%; flex: none; }
   .mono { font-family: ui-monospace, Menlo, monospace; }
-  svg .ln { stroke: var(--line); stroke-width: 3.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  .blob { position: absolute; border-radius: 50%; filter: blur(2px); }
+  svg .ln { stroke: var(--line); stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .grain { position: absolute; inset: 0; pointer-events: none; opacity: .09; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"); z-index: 50; }
+  .cloud { position: absolute; }
+  /* the product window that carries the walkthrough */
+  #app { position: absolute; left: 160px; top: 90px; width: 1600px; height: 900px; border: 4px solid var(--line); border-radius: 28px; background: #fff; box-shadow: 14px 16px 0 var(--line); overflow: hidden; opacity: 0; transform-origin: 50% 50%; z-index: 20; }
+  #app .side { position: absolute; left: 0; top: 0; bottom: 0; width: 104px; background: var(--navy); display: flex; flex-direction: column; align-items: center; gap: 26px; padding-top: 28px; }
+  #app .side img { width: 48px; height: 48px; object-fit: contain; margin-bottom: 18px; }
+  #app .side span { width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; color: #8d9ac0; }
+  #app .side span.on { background: #2f5bea; color: #fff; }
+  #app .top { position: absolute; left: 104px; right: 0; top: 0; height: 84px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; border-bottom: 3px solid #ece4d5; }
+  #app .view { position: absolute; left: 104px; right: 0; top: 84px; bottom: 0; padding: 36px 44px; opacity: 0; }
+  #cur { position: absolute; z-index: 40; left: 0; top: 0; width: 46px; height: 46px; opacity: 0; pointer-events: none; }
+  #ripple { position: absolute; z-index: 39; width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%; border: 5px solid var(--blue); opacity: 0; }
+  .tb { display: grid; align-items: center; padding: 18px 0; border-top: 3px solid #f0eadf; font-size: 27px; }
 </style>
 </head>
 <body>
 <div id="s">
-  <!-- soft shapes drifting behind every scene -->
-  <i class="blob" id="b1" style="width:520px;height:520px;background:#e8dfcd"></i>
-  <i class="blob" id="b2" style="width:380px;height:380px;background:#dfe6f5"></i>
-
-  <div class="sc" id="hook"></div>
-  <div class="sc" id="ratio"></div>
-  <div class="sc" id="agents"></div>
-  <div class="sc" id="attack"></div>
-  <div class="sc" id="valid"></div>
-  <div class="sc" id="pains"></div>
-  <div class="sc" id="solution"></div>
-  <div class="sc" id="name"></div>
-  <div class="sc" id="command"></div>
-  <div class="sc" id="graph"></div>
-  <div class="sc" id="zenstra"></div>
-  <div class="sc" id="act"></div>
-  <div class="sc" id="comply"></div>
-  <div class="sc" id="results"></div>
-  <div class="sc" id="tagline"></div>
-  <div class="sc" id="fade" style="background:var(--paper)"></div>
+  <div id="clouds"></div>
+  <div class="sc" id="hook"><div class="cam"></div></div>
+  <div class="sc" id="ratio"><div class="cam"></div></div>
+  <div class="sc" id="agents" style="background:var(--navy)"><div class="cam"></div></div>
+  <div class="sc" id="attack"><div class="cam"></div></div>
+  <div class="sc" id="valid"><div class="cam"></div></div>
+  <div class="sc" id="pains" style="background:var(--blue)"><div class="cam"></div></div>
+  <div class="sc" id="solution"><div class="cam"></div></div>
+  <div class="sc" id="name"><div class="cam"></div></div>
+  <div class="sc" id="command"><div class="cam"></div></div>
+  <div class="sc" id="graph"><div class="cam"></div></div>
+  <div class="sc" id="zenstra"><div class="cam"></div></div>
+  <div class="sc" id="act"><div class="cam"></div></div>
+  <div class="sc" id="comply"><div class="cam"></div></div>
+  <div class="sc" id="results"><div class="cam"></div></div>
+  <div class="sc" id="tagline"><div class="cam"></div></div>
+  <div id="app"></div>
+  <i id="ripple"></i>
+  <svg id="cur" viewBox="0 0 24 24"><path d="M4 2.5 20 11l-7 1.8-3.6 6.7z" fill="#fff" stroke="#1c1f26" stroke-width="1.8" stroke-linejoin="round"/></svg>
+  <div class="grain"></div>
+  <div class="sc" id="fade" style="background:var(--paper);z-index:60"></div>
 </div>
 <script>
 const $ = (id) => document.getElementById(id);
+const Q = (s) => document.querySelectorAll(s);
+const cam = (id) => document.querySelector(`#${id} .cam`);
 const cl = (v) => Math.max(0, Math.min(1, v));
 const k = (t, a, b) => cl((t - a) / (b - a));
 const eo = (x) => 1 - Math.pow(1 - x, 3);
-const eb = (x) => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); }; // a little overshoot
+const eio = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eb = (x) => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 const pop = (t, a, d = .45) => eb(k(t, a, a + d));
-const sty = (e, o, tr) => { e.style.opacity = o; if (tr !== undefined) e.style.transform = tr; };
+const sty = (e, o, tr) => { if (!e) return; e.style.opacity = o; if (tr !== undefined) e.style.transform = tr; };
+const rise = (e, p, d = 40) => sty(e, p, `translateY(${(1 - p) * d}px)`);
+const lerp = (a, b, p) => a + (b - a) * p;
 
 /* ---------- drawn pieces ---------- */
+const INK = '#1c1f26';
+/* Asha, the CISO who carries the story. Poses: worry (hand to forehead),
+   look (neutral), point (arm up to the right), calm (arms folded, smiling). */
+function asha(pose = 'look', s = 1) {
+  const skin = '#c68e63', hair = '#1d1a17', coat = '#1f3a8a', coat2 = '#183070';
+  const brows = pose === 'worry' ? 'M160 258 L196 247 M234 247 L270 258' : pose === 'calm' ? 'M160 250 Q180 241 198 247 M232 247 Q250 241 270 250' : 'M161 251 Q180 244 198 249 M232 249 Q250 244 269 251';
+  const mouth = pose === 'worry' ? `<ellipse cx="215" cy="348" rx="11" ry="14" fill="#7a2e2e"/>` : pose === 'calm' ? `<path d="M188 338 Q215 366 242 338" fill="#fff"/>` : `<path d="M197 346 Q215 354 233 346" fill="none"/>`;
+  const sleeve = (d) => `<path d="${d}" stroke="${INK}" stroke-width="78" fill="none"/><path d="${d}" stroke="${coat}" stroke-width="66" fill="none"/>`;
+  let arm = '';
+  if (pose === 'worry') arm = sleeve('M330 600 C400 470 380 330 318 268') + `<ellipse cx="300" cy="250" rx="40" ry="34" fill="${skin}" transform="rotate(-30 300 250)"/><path d="M276 232 l-10 -16 M292 224 l-6 -18 M310 222 l0 -18" />`;
+  if (pose === 'point') arm = sleeve('M340 600 C420 520 470 430 500 330') + `<ellipse cx="506" cy="306" rx="30" ry="36" fill="${skin}" transform="rotate(20 506 306)"/><path d="M512 276 l14 -46" stroke-width="14" stroke="${INK}"/><path d="M512 276 l14 -46" stroke-width="6" stroke="${skin}"/>`;
+  if (pose === 'calm') arm = `<path d="M90 560 Q215 600 340 560 L340 610 Q215 640 90 610 Z" fill="${coat}"/><ellipse cx="128" cy="574" rx="30" ry="24" fill="${skin}"/><ellipse cx="302" cy="574" rx="30" ry="24" fill="${skin}"/>`;
+  return `<svg width="${560 * s}" height="${620 * s}" viewBox="0 0 560 620" overflow="visible"><g stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M118 250 C108 150 178 104 230 112 C302 120 332 190 318 272 C322 330 304 382 294 404 L138 404 C122 362 116 302 118 250Z" fill="${hair}"/>
+    <path d="M58 620 C68 500 120 452 215 442 C310 452 362 500 372 620 Z" fill="${coat}"/>
+    <path d="M178 446 L215 524 L252 446 Z" fill="#fff"/>
+    <path d="M178 446 L150 474 L203 566 Z M252 446 L280 474 L227 566 Z" fill="${coat2}"/>
+    <path d="M186 372 L186 448 Q215 466 244 448 L244 372 Z" fill="${skin}"/>
+    <ellipse cx="128" cy="290" rx="16" ry="24" fill="${skin}"/><ellipse cx="302" cy="290" rx="16" ry="24" fill="${skin}"/>
+    <circle cx="127" cy="318" r="7" fill="#f2c14e"/><circle cx="303" cy="318" r="7" fill="#f2c14e"/>
+    <ellipse cx="215" cy="280" rx="88" ry="106" fill="${skin}"/>
+    <path d="M126 254 C132 182 190 156 240 166 C286 174 306 208 305 250 C282 218 252 204 216 208 C180 212 150 228 126 254Z" fill="${hair}"/>
+    <circle cx="232" cy="112" r="40" fill="${hair}"/>
+    <rect x="148" y="266" width="58" height="44" rx="15" fill="#ffffff" fill-opacity=".28"/><rect x="224" y="266" width="58" height="44" rx="15" fill="#ffffff" fill-opacity=".28"/><path d="M206 284 Q215 277 224 284" fill="none"/>
+    <circle cx="177" cy="289" r="6" fill="${INK}" stroke="none"/><circle cx="253" cy="289" r="6" fill="${INK}" stroke="none"/>
+    <path d="${brows}" fill="none"/>
+    <path d="M216 294 Q224 316 210 322" fill="none"/>
+    ${mouth}
+    ${arm}
+  </g></svg>`;
+}
 const FACES = [['#f2c9a5', '#3b2a20'], ['#c68e63', '#1d1a17'], ['#8d5a3b', '#151210'], ['#e9b994', '#6b4a2b'], ['#a8714d', '#2a1d14']];
 function person(i = 0, s = 120, ring) {
   const [skin, hair] = FACES[i % FACES.length];
@@ -74,199 +127,291 @@ const ICON = {
   cookie: '<circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r=".8"/><circle cx="14" cy="9" r=".8"/><circle cx="13" cy="14" r=".8"/><circle cx="9" cy="15" r=".8"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
-  x: '<path d="M6 6l12 12M18 6 6 18"/>',
   shield: '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/>',
   doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
-  slack: '<path d="M8 14h8M8 10h8M10 8v8M14 8v8"/>',
+  home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
+  graph: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l2.8 8.3M16 8.8l-2.6 7.2M8.5 6.2l7 .6"/>',
+  alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4M12 17h.01"/>',
+  q: '<path d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.5-1.5 1.2-1.5 2.3M12 17.5h.01"/>',
 };
 const ic = (n, s = 44, c = '#1c1f26', w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
-const tile = (n, bg = '#fff', s = 92) => `<div style="width:${s}px;height:${s}px;border-radius:22px;border:3px solid #1c1f26;background:${bg};display:grid;place-items:center;box-shadow:4px 5px 0 #1c1f26">${ic(n, s * .5)}</div>`;
+const tile = (n, bg = '#fff', s = 92, c = '#1c1f26') => `<div style="width:${s}px;height:${s}px;border-radius:${s * .24}px;border:4px solid #1c1f26;background:${bg};display:grid;place-items:center;box-shadow:5px 6px 0 #1c1f26">${ic(n, s * .5, c)}</div>`;
+const CLOUD = 'M10 52 C2 52 0 40 8 34 C4 20 20 12 32 20 C38 4 66 2 74 20 C88 12 106 22 102 38 C114 40 114 54 102 54 Z';
 
-/* ---------- build each scene's elements once ---------- */
+/* ---------- build ---------- */
 function build() {
-  // hook: a field of identities, most of them only outlines
+  // drifting line-art clouds, the film's weather
+  $('clouds').innerHTML = Array.from({ length: 6 }, (_, i) => `<svg class="cloud" data-i="${i}" width="${[130, 96, 150, 110, 140, 90][i]}" viewBox="0 0 116 60"><path d="${CLOUD}" fill="#fbf8f2" stroke="#1c1f26" stroke-width="2.6" stroke-linejoin="round"/></svg>`).join('');
+
+  // hook: Asha, and a fog of identities nobody can see
   let h = '';
-  for (let i = 0; i < 60; i++) { const x = 140 + (i % 12) * 140, y = 180 + Math.floor(i / 12) * 150; h += `<div class="a hk" style="left:${x}px;top:${y}px;width:84px;height:84px;border-radius:50%;border:3px dashed #1c1f26"></div>`; }
-  $('hook').innerHTML = h + `<div class="a" id="hk-me" style="left:${140 + 5 * 140 - 18}px;top:${180 + 2 * 150 - 18}px">${person(0, 120, '#dbe4ff')}</div>`;
+  for (let i = 0; i < 40; i++) { const x = 820 + (i % 8) * 128 + (Math.floor(i / 8) % 2) * 64, y = 150 + Math.floor(i / 8) * 160; h += `<div class="a hk" style="left:${x}px;top:${y}px;width:92px;height:92px;border-radius:50%;border:4px dashed #1c1f26;display:grid;place-items:center">${i % 5 === 2 ? ic('q', 46, '#555b68') : ''}</div>`; }
+  cam('hook').innerHTML = h + `<div class="a" id="hk-a" style="left:90px;top:300px">${asha('worry', 1.25)}</div>`;
 
-  // ratio: one person, then a flood of machine identities
-  let r = `<div class="a" id="ra-me" style="left:300px;top:430px">${person(1, 200, '#dbe4ff')}</div><p class="a lab" id="ra-l1" style="left:300px;top:650px;width:200px;text-align:center;color:#1c1f26">1 person</p>`;
+  // ratio: 1 : 82, as type and as tiles
+  let r = `<div class="a" id="ra-me" style="left:220px;top:280px">${person(1, 260, '#dbe4ff')}</div>`;
   const kinds = ['key', 'gear', 'cloud'];
-  for (let i = 0; i < 48; i++) { const x = 720 + (i % 8) * 130, y = 170 + Math.floor(i / 8) * 125; r += `<div class="a ra-m" style="left:${x}px;top:${y}px">${tile(kinds[i % 3], ['#fbecd2', '#dcf2e7', '#dbe4ff'][i % 3], 84)}</div>`; }
-  $('ratio').innerHTML = r + `<p class="a big" id="ra-big" style="left:720px;top:930px">82 machine identities</p>`;
+  for (let i = 0; i < 56; i++) { const x = 720 + (i % 8) * 126, y = 110 + Math.floor(i / 8) * 112; r += `<div class="a ra-m" style="left:${x}px;top:${y}px">${tile(kinds[i % 3], ['#fbecd2', '#dcf2e7', '#dbe4ff'][i % 3], 86)}</div>`; }
+  r += `<div class="a" id="ra-num" style="left:120px;top:640px;font-size:250px;font-weight:600;letter-spacing:-0.06em;line-height:1"><span>1</span><span style="color:#2f5bea"> : </span><span id="ra-n">1</span></div>`;
+  r += `<p class="a lab" id="ra-l" style="left:130px;top:910px;font-size:34px;color:#1c1f26">machine identities for every person</p>`;
+  cam('ratio').innerHTML = r;
 
-  // agents: bots reaching into systems
-  const sys = [['db', 'Customer data', 300], ['card', 'Payments', 540], ['mail', 'Email', 780]];
-  let a = `<svg class="a" width="1920" height="1080" style="left:0;top:0">${[0, 1, 2].map((i) => sys.map(([, , y]) => `<path class="ln ag-l" d="M${560} ${300 + i * 240} C ${900} ${300 + i * 240}, ${1000} ${y}, ${1290} ${y}"/>`).join('')).join('')}</svg>`;
-  [0, 1, 2].forEach((i) => { a += `<div class="a ag-b" style="left:420px;top:${240 + i * 240}px">${tile('bot', '#dbe4ff', 120)}</div>`; });
-  sys.forEach(([n, t, y]) => { a += `<div class="a ag-s" style="left:1300px;top:${y - 60}px;display:flex;align-items:center;gap:26px">${tile(n, '#fff', 120)}<span class="mid">${t}</span></div>`; });
-  $('agents').innerHTML = a + `<div class="a chip" id="ag-c" style="left:240px;top:110px"><span class="dot" style="background:#d98a1e"></span>Real credentials · no owner</div>`;
+  // agents: a navy frame; agents reaching into systems, data flowing
+  const sys = [['db', 'Customer data', 270], ['card', 'Payments', 540], ['mail', 'Email', 810]];
+  let a = `<svg class="a" width="1920" height="1080" style="left:0;top:0">`;
+  [0, 1, 2].forEach((i) => sys.forEach(([, , y], j) => { a += `<path class="ag-l" id="agl${i}${j}" d="M560 ${270 + i * 270} C 900 ${270 + i * 270}, 1000 ${y}, 1290 ${y}" stroke="#4d6fe8" stroke-width="5" fill="none" stroke-linecap="round"/>`; }));
+  for (let p = 0; p < 9; p++) a += `<circle class="ag-p" r="10" fill="#fff" stroke="#1c1f26" stroke-width="3"/>`;
+  a += `</svg>`;
+  [0, 1, 2].forEach((i) => { a += `<div class="a ag-b" style="left:400px;top:${200 + i * 270}px">${tile('bot', '#2f5bea', 140, '#fff')}</div>`; });
+  sys.forEach(([n, t, y]) => { a += `<div class="a ag-s" style="left:1300px;top:${y - 70}px;display:flex;align-items:center;gap:30px">${tile(n, '#fff', 140)}<span class="mid" style="color:#fff">${t}</span></div>`; });
+  cam('agents').innerHTML = a + `<div class="a chip" id="ag-c" style="left:640px;top:64px;font-size:34px"><span class="dot" style="background:#d98a1e;width:20px;height:20px"></span>Real credentials. No owner.</div>`;
 
-  // attack: three ways in
+  // attack: three ways in, slammed onto the table
   const att = [['mail', 'A perfect phishing mail', 'Written by AI'], ['cookie', 'A stolen session', 'Replayed from abroad'], ['key', 'A leaked key', 'Tried at machine speed']];
-  $('attack').innerHTML = att.map(([n, t, s], i) => `<div class="card at" style="left:${170 + i * 560}px;top:330px;width:500px;height:380px;padding:44px"><div style="display:flex;justify-content:space-between">${tile(n, '#f9dedb', 110)}<span class="chip" style="font-size:22px;padding:8px 16px;background:#f9dedb">Attack</span></div><p class="mid" style="margin:44px 0 10px">${t}</p><p class="lab" style="margin:0">${s}</p></div>`).join('');
+  cam('attack').innerHTML = `<p class="a big" id="at-h" style="left:150px;top:120px">Attackers use AI too.</p>` + att.map(([n, t, s], i) => `<div class="card at" style="left:${150 + i * 560}px;top:340px;width:520px;height:470px;padding:46px;transform-origin:50% 100%"><div style="display:flex;justify-content:space-between;align-items:flex-start">${tile(n, '#f9dedb', 130)}<span class="chip" style="font-size:24px;padding:8px 18px;background:#d24b44;color:#fff">${ic('alert', 26, '#fff', 2.4)}Attack</span></div><p class="mid" style="margin:60px 0 12px;font-size:50px">${t}</p><p class="lab" style="margin:0;font-size:28px">${s}</p></div>`).join('');
 
-  // valid: a login that passes every check
-  $('valid').innerHTML = `<div class="card" id="va-c" style="left:610px;top:200px;width:700px;height:640px;padding:56px">
+  // valid: a login that passes, and who is really behind it
+  cam('valid').innerHTML = `<div class="card" id="va-c" style="left:300px;top:180px;width:720px;height:660px;padding:58px">
       <p class="mid" style="margin:0 0 40px">Sign in</p>
-      <div style="border:3px solid #1c1f26;border-radius:14px;padding:22px 26px;font-size:28px;margin-bottom:22px">k.rao@bank.in</div>
-      <div style="border:3px solid #1c1f26;border-radius:14px;padding:22px 26px;font-size:28px;letter-spacing:.3em;margin-bottom:40px">••••••••••</div>
-      <div id="va-ok" style="display:flex;gap:16px"><span class="chip" style="background:#dcf2e7">${ic('check', 30, '#2e9b6c', 3)}Password</span><span class="chip" style="background:#dcf2e7">${ic('check', 30, '#2e9b6c', 3)}MFA</span></div>
+      <div style="border:4px solid #1c1f26;border-radius:16px;padding:22px 26px;font-size:30px;margin-bottom:22px">k.rao@bank.in</div>
+      <div style="border:4px solid #1c1f26;border-radius:16px;padding:22px 26px;font-size:30px;letter-spacing:.3em;margin-bottom:44px">••••••••••</div>
+      <div id="va-ok" style="display:flex;gap:18px"><span class="chip" style="background:#dcf2e7">${ic('check', 32, '#2e9b6c', 3)}Password</span><span class="chip" style="background:#dcf2e7">${ic('check', 32, '#2e9b6c', 3)}MFA</span></div>
     </div>
-    <div class="a" id="va-sh" style="left:1360px;top:420px">${person(4, 220, '#1c1f26')}</div>
-    <p class="a big" id="va-t" style="left:0;width:1920px;top:900px;text-align:center">Valid is not the same as safe.</p>`;
+    <div class="a" id="va-st" style="left:760px;top:120px;padding:18px 38px;border:7px solid #2e9b6c;border-radius:18px;color:#2e9b6c;font-size:64px;font-weight:700;letter-spacing:.04em;transform-origin:50% 50%">VALID</div>
+    <div class="a" id="va-sh" style="left:1200px;top:240px;text-align:center">${person(3, 380, '#f9dedb')}<span class="chip" style="margin-top:28px;background:#d24b44;color:#fff;font-size:30px">${ic('alert', 30, '#fff', 2.4)}Not k.rao. Lagos, 02:14</span></div>
+    <p class="a big" id="va-t" style="left:0;width:1920px;top:860px;text-align:center">Valid is not the same as safe.</p>`;
 
-  // pains
-  const pains = [['Admins nobody reviews', '#fbecd2', 260, 260], ['Keys nobody owns', '#dcf2e7', 1040, 330], ['Agents nobody approved', '#dbe4ff', 360, 560], ['MFA gaps', '#f9dedb', 1120, 640]];
-  $('pains').innerHTML = pains.map(([t, bg, x, y]) => `<div class="a chip pa" style="left:${x}px;top:${y}px;font-size:46px;padding:26px 44px;background:${bg};box-shadow:8px 9px 0 #1c1f26">${t}</div>`).join('');
+  // pains: a cobalt frame; one word, and the gaps around it
+  const pains = [['Admins nobody reviews', '#fbecd2', 180, 170, -4], ['Keys nobody owns', '#dcf2e7', 1180, 200, 3], ['Agents nobody approved', '#ffffff', 220, 790, 2], ['MFA gaps', '#f9dedb', 1260, 780, -3]];
+  cam('pains').innerHTML = `<p class="a huge" id="pa-w" style="left:0;width:1920px;top:410px;text-align:center;color:#fff">Identity</p>` + pains.map(([t, bg, x, y, r]) => `<div class="a chip pa" data-r="${r}" style="left:${x}px;top:${y}px;font-size:48px;padding:26px 46px;background:${bg};box-shadow:9px 10px 0 #1c1f26">${t}</div>`).join('');
 
-  // solution: a big button pressed
-  $('solution').innerHTML = `<div class="a" id="so-b" style="left:760px;top:390px;width:400px;height:300px;border-radius:40px;border:4px solid #1c1f26;background:#2f5bea;box-shadow:0 22px 0 #1c1f26;display:grid;place-items:center"><span style="font-size:64px;font-weight:600;color:#fff">?</span></div>`;
-
-  // name: the mark and the category
-  $('name').innerHTML = `<img class="a" id="nm-m" src="../../public/brand/mark.webp" style="left:860px;top:250px;width:200px;height:200px;object-fit:contain" alt="" />
-    <p class="a big" id="nm-t" style="left:0;width:1920px;top:520px;text-align:center">Continuous AI Security<br/>Posture Management</p>
-    <p class="a lab" id="nm-s" style="left:0;width:1920px;top:740px;text-align:center;font-size:32px">from Deep Algorithms</p>`;
-
-  // command: one view
-  const rows = [['svc-payments', 'Admin key unused 214 days', 'High', '#f9dedb', '#d24b44'], ['invoice-agent', 'Agent without an owner', 'High', '#f9dedb', '#d24b44'], ['j.rao-adm', 'Admin on a password alone', 'Medium', '#fbecd2', '#d98a1e']];
-  $('command').innerHTML = `<div class="card" id="cm" style="left:230px;top:130px;width:1460px;height:820px;padding:48px 56px">
-      <div style="display:flex;justify-content:space-between;align-items:center"><p class="mid" style="margin:0">Identity posture</p><span class="chip" style="font-size:22px;padding:8px 18px;background:#dcf2e7"><span class="dot" style="background:#2e9b6c"></span>Live</span></div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr) 320px;gap:28px;margin-top:40px">
-        ${[['People', 3412, 0], ['Machine identities', 12708, 1], ['AI agents', 64, 2]].map(([t, n, i]) => `<div style="border:3px solid #1c1f26;border-radius:18px;padding:26px 28px"><p class="lab" style="margin:0">${t}</p><p class="cm-n" data-n="${n}" data-i="${i}" style="margin:10px 0 0;font-size:64px;font-weight:500;letter-spacing:-0.02em">0</p></div>`).join('')}
-        <div style="border:3px solid #1c1f26;border-radius:18px;display:grid;place-items:center"><svg width="190" height="190" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#ece4d5" stroke-width="12"/><circle id="cm-ring" cx="60" cy="60" r="48" fill="none" stroke="#2f5bea" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="301.6" stroke-dashoffset="301.6"/><text id="cm-sc" x="60" y="68" text-anchor="middle" font-size="28" font-weight="600" fill="#1c1f26">0</text></svg></div>
-      </div>
-      <p class="lab" style="margin:40px 0 16px">Fix first</p>
-      ${rows.map(([a, b, r, bg, c]) => `<div class="cm-r" style="display:grid;grid-template-columns:300px 1fr 160px;align-items:center;padding:18px 0;border-top:2px solid #ece4d5;font-size:28px"><span class="mono" style="font-size:26px">${a}</span><span>${b}</span><span class="chip" style="font-size:22px;padding:6px 16px;justify-self:end;background:${bg};color:${c}">${r}</span></div>`).join('')}
-    </div>`;
-
-  // graph: one person and everything their identity opens
-  const G = [['Okta account', 'lock', 640, 250], ['AWS admin key', 'key', 1240, 230], ['GitHub token', 'gear', 1420, 520], ['AI agent', 'bot', 1240, 800], ['Customer data', 'db', 640, 830]];
-  $('graph').innerHTML = `<svg class="a" width="1920" height="1080" style="left:0;top:0">${G.map(([, , x, y], i) => `<path class="ln gr-l" id="gl${i}" d="M960 540 L${x} ${y}"/>`).join('')}<path id="gr-path" d="M960 540 L1240 230 L1420 520 L1240 800 L640 830" fill="none" stroke="#d24b44" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1800" stroke-dashoffset="1800"/></svg>
-    <div class="a" id="gr-me" style="left:860px;top:440px">${person(2, 200, '#dbe4ff')}</div>
-    ${G.map(([t, n, x, y], i) => `<div class="a gr-n" style="left:${x - 60}px;top:${y - 60}px">${tile(n, i === 4 ? '#f9dedb' : '#fff', 120)}<p class="lab" style="margin:12px 0 0;width:240px;margin-left:-60px;text-align:center;color:#1c1f26">${t}</p></div>`).join('')}
-    <div class="a chip" id="gr-c" style="left:200px;top:540px;background:#f9dedb"><span class="dot" style="background:#d24b44"></span>The path an attacker would take</div>`;
-
-  // zenstra: an agent's calls, decided at the gateway
-  const Z = [['read_invoices()', 'Allowed', '#dcf2e7', '#2e9b6c'], ['transfer(₹18,40,000)', 'Held for a person', '#fbecd2', '#d98a1e'], ['export_customers()', 'Blocked', '#f9dedb', '#d24b44']];
-  $('zenstra').innerHTML = `<div class="a" id="zn-a" style="left:200px;top:420px">${tile('bot', '#dbe4ff', 200)}<p class="lab" style="margin:16px 0 0;color:#1c1f26">payments-agent</p><p class="lab" style="margin:4px 0 0;font-size:22px">Owner: S. Gupta · Task: reconcile</p></div>
-    <div class="a" id="zn-g" style="left:700px;top:240px;width:150px;height:600px;border:4px solid #1c1f26;border-radius:75px;background:#fff;display:grid;place-items:center;box-shadow:8px 10px 0 #1c1f26"><img src="../../public/brand/products/zenstra.webp" style="width:84px;height:84px;object-fit:contain" alt=""/></div>
-    <p class="a lab" id="zn-gl" style="left:640px;top:870px;width:270px;text-align:center;color:#1c1f26">Zenstra checks first</p>
-    ${Z.map(([c, d, bg, col], i) => `<div class="a zn-r" style="left:960px;top:${270 + i * 200}px;display:flex;align-items:center;gap:28px"><span class="mono" style="font-size:32px;padding:20px 28px;border:3px solid #1c1f26;border-radius:16px;background:#fff">${c}</span><span class="chip zn-d" style="background:${bg};color:${col};font-size:30px">${d}</span></div>`).join('')}`;
-
-  // act: the score rises, the actions run
-  const A = [['Okta sessions ended'], ['Tokens revoked in Entra ID'], ['Case opened with the timeline'], ['Owner told in Slack']];
-  $('act').innerHTML = `<div class="card" id="ac-c" style="left:200px;top:220px;width:640px;height:640px;padding:50px">
-      <p class="lab" style="margin:0">Risk · k.rao</p><p id="ac-n" style="margin:10px 0 30px;font-size:150px;font-weight:500;letter-spacing:-0.04em;line-height:1">12</p>
-      <div style="height:26px;border-radius:13px;border:3px solid #1c1f26;overflow:hidden;background:#fff"><i id="ac-f" style="display:block;height:100%;width:12%;background:#2e9b6c"></i></div>
-      <div style="display:flex;justify-content:space-between;margin-top:14px" class="lab"><span>Allow</span><span>Step up</span><span>Hold</span><span>Revoke</span></div>
-      <span class="chip" id="ac-h" style="margin-top:40px;background:#f9dedb;color:#d24b44;font-size:30px">Session held · 94</span>
+  // solution: a big switch, flipped on
+  cam('solution').innerHTML = `<div class="a" id="so-w" style="left:660px;top:340px;width:600px;height:400px;border-radius:60px;border:6px solid #1c1f26;background:#fff;box-shadow:14px 16px 0 #1c1f26">
+      <div id="so-tr" style="position:absolute;left:60px;top:110px;width:480px;height:180px;border-radius:90px;border:6px solid #1c1f26;background:#e9e0cf"></div>
+      <div id="so-k" style="position:absolute;left:78px;top:128px;width:144px;height:144px;border-radius:50%;border:6px solid #1c1f26;background:#fff;box-shadow:0 8px 0 #1c1f26"></div>
     </div>
-    ${A.map(([t], i) => `<div class="a ac-r" style="left:960px;top:${290 + i * 140}px;display:flex;align-items:center;gap:24px"><span style="width:64px;height:64px;border-radius:50%;border:3px solid #1c1f26;background:#dcf2e7;display:grid;place-items:center">${ic('check', 36, '#2e9b6c', 3)}</span><span class="mid">${t}</span></div>`).join('')}`;
+    <p class="a big" id="so-t" style="left:0;width:1920px;top:180px;text-align:center">The answer?</p>`;
 
-  // comply: the evidence, ready
-  const C = [['DPDP Act', '#dbe4ff'], ['RBI', '#dcf2e7'], ['SOC 2', '#fbecd2']];
-  $('comply').innerHTML = `${[0, 1, 2].map((i) => `<div class="card co-d" style="left:${520 + i * 34}px;top:${240 + i * 30}px;width:560px;height:660px;padding:50px"><div style="display:flex;align-items:center;gap:18px">${ic('doc', 56)}<span class="mid">Evidence pack</span></div><div style="margin-top:46px;display:grid;gap:22px">${[1, 2, 3, 4].map((w) => `<i style="display:block;height:16px;border-radius:8px;background:#ece4d5;width:${[90, 70, 84, 60][w - 1]}%"></i>`).join('')}</div></div>`).join('')}
-    ${C.map(([t, bg], i) => `<div class="a chip co-c" style="left:1240px;top:${330 + i * 150}px;font-size:40px;padding:20px 34px;background:${bg}">${ic('check', 40, '#1c1f26', 3)}${t}</div>`).join('')}
-    <p class="a mid co-r" style="left:1240px;top:800px">Ready on demand</p>`;
+  // name: the mark, a burst of light, the category
+  let rays = ''; for (let i = 0; i < 24; i++) rays += `<path class="nm-r" d="M960 360 L${960 + Math.cos(i / 24 * 6.283) * 900} ${360 + Math.sin(i / 24 * 6.283) * 900}" stroke="#dbe4ff" stroke-width="${i % 2 ? 18 : 34}" />`;
+  cam('name').innerHTML = `<svg class="a" id="nm-b" width="1920" height="1080" style="left:0;top:0">${rays}</svg>
+    <div class="a" id="nm-m" style="left:840px;top:240px;width:240px;height:240px;border-radius:56px;border:5px solid #1c1f26;background:#fff;box-shadow:10px 12px 0 #1c1f26;display:grid;place-items:center"><img src="../../public/brand/mark.webp" style="width:150px;height:150px;object-fit:contain" alt="" /></div>
+    <p class="a big" id="nm-t" style="left:0;width:1920px;top:560px;text-align:center;font-size:96px">Continuous AI Security<br/>Posture Management</p>
+    <p class="a lab" id="nm-s" style="left:0;width:1920px;top:850px;text-align:center;font-size:34px;color:#1c1f26">from Deep Algorithms</p>`;
 
-  // results
+  // command: the wide shot. Asha at the console, the screen behind her
+  cam('command').innerHTML = `<div class="a" id="cm-scr" style="left:420px;top:70px;width:1080px;height:640px;border:6px solid #1c1f26;border-radius:30px;background:#0d1733;box-shadow:14px 16px 0 #1c1f26"></div>
+    <div class="a" id="cm-desk" style="left:300px;top:790px;width:1320px;height:120px;border:6px solid #1c1f26;border-radius:30px 30px 10px 10px;background:#2f5bea;box-shadow:0 14px 0 #1c1f26">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<i style="position:absolute;left:${80 + i * 150}px;top:30px;width:90px;height:44px;border-radius:12px;border:4px solid #1c1f26;background:${['#dbe4ff', '#fff', '#dcf2e7', '#fff', '#fbecd2', '#fff', '#dbe4ff', '#fff'][i]}"></i>`).join('')}</div>
+    <div class="a" id="cm-a" style="left:1360px;top:380px">${asha('look', .82)}</div>`;
+
+  // results: Asha, calm, and what changed
   const R = [['Standing privileges', 'down'], ['Orphaned keys', '0'], ['Agents without an owner', '0']];
-  $('results').innerHTML = R.map(([t, v], i) => `<div class="a rs" style="left:300px;top:${250 + i * 200}px;width:1320px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1c1f26;padding-bottom:30px"><span class="mid" style="font-size:56px">${t}</span><span style="font-size:96px;font-weight:500;letter-spacing:-0.03em;color:${v === 'down' ? '#2e9b6c' : '#2f5bea'}">${v === 'down' ? '↓' : v}</span></div>`).join('');
+  cam('results').innerHTML = `<div class="a" id="rs-a" style="left:60px;top:300px">${asha('calm', 1.2)}</div>` + R.map(([t, v], i) => `<div class="a rs" style="left:760px;top:${230 + i * 210}px;width:1000px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #1c1f26;padding-bottom:30px"><span class="mid" style="font-size:56px">${t}</span><span style="font-size:110px;font-weight:600;letter-spacing:-0.04em;color:${v === 'down' ? '#2e9b6c' : '#2f5bea'}">${v === 'down' ? '↓' : v}</span></div>`).join('');
 
   // tagline: the line, then the logo
-  $('tagline').innerHTML = `<p class="a big" id="tg-1" style="left:0;width:1920px;top:330px;text-align:center">Secure every identity.</p>
-    <p class="a big" id="tg-2" style="left:0;width:1920px;top:430px;text-align:center;color:#2f5bea">Verify every intent.</p>
-    <img class="a" id="tg-l" src="../../public/brand/logo-lockup.webp" style="left:760px;top:640px;width:400px" alt="" />
-    <p class="a lab" id="tg-u" style="left:0;width:1920px;top:760px;text-align:center;letter-spacing:.2em;font-size:26px">DEEPALGORITHMS.IO</p>`;
+  cam('tagline').innerHTML = `<p class="a big" id="tg-1" style="left:0;width:1920px;top:300px;text-align:center;font-size:110px">Secure every identity.</p>
+    <p class="a big" id="tg-2" style="left:0;width:1920px;top:430px;text-align:center;font-size:110px;color:#2f5bea">Verify every intent.</p>
+    <img class="a" id="tg-l" src="../../public/brand/logo-lockup.webp" style="left:720px;top:660px;width:480px" alt="" />
+    <p class="a lab" id="tg-u" style="left:0;width:1920px;top:800px;text-align:center;font-size:30px;color:#1c1f26">deepalgorithms.io</p>`;
+
+  // the product: one window, five views, one cursor
+  const nav = ['home', 'graph', 'bot', 'shield', 'doc'];
+  const rows = [['svc-payments', 'Admin key unused 214 days', 'High', '#f9dedb', '#d24b44'], ['invoice-agent', 'Agent without an owner', 'High', '#f9dedb', '#d24b44'], ['j.rao-adm', 'Admin on a password alone', 'Medium', '#fbecd2', '#d98a1e']];
+  const G = [['Okta account', 'lock', 300, 160], ['AWS admin key', 'key', 760, 110], ['GitHub token', 'gear', 1060, 330], ['AI agent', 'bot', 820, 560], ['Customer data', 'db', 360, 580]];
+  const Z = [['read_invoices()', 'Allowed', '#dcf2e7', '#2e9b6c'], ['transfer(₹18,40,000)', 'Held for a person', '#fbecd2', '#d98a1e'], ['export_customers()', 'Blocked', '#f9dedb', '#d24b44']];
+  const A = ['Okta sessions ended', 'Tokens revoked in Entra ID', 'Case opened with the timeline', 'Owner told in Slack'];
+  $('app').innerHTML = `<div class="side"><img src="../../public/brand/mark.webp" alt=""/>${nav.map((n, i) => `<span class="nv" data-i="${i}">${ic(n, 30, 'currentColor', 2.2)}</span>`).join('')}</div>
+    <div class="top"><span style="font-size:30px;font-weight:600" id="ap-t">Identity posture</span><span style="display:flex;align-items:center;gap:20px"><span class="chip" style="font-size:22px;padding:8px 18px;background:#dcf2e7;box-shadow:none;border-width:3px"><span class="dot" style="background:#2e9b6c"></span>Live</span>${person(1, 56, '#dbe4ff')}</span></div>
+    <div class="view" id="v0">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr) 300px;gap:26px">
+        ${[['People', 3412, 0], ['Machine identities', 12708, 1], ['AI agents', 64, 2]].map(([t, n, i]) => `<div style="border:4px solid #1c1f26;border-radius:20px;padding:26px 28px"><p class="lab" style="margin:0">${t}</p><p class="cm-n" data-n="${n}" data-i="${i}" style="margin:10px 0 0;font-size:68px;font-weight:500;letter-spacing:-0.03em">0</p></div>`).join('')}
+        <div style="border:4px solid #1c1f26;border-radius:20px;display:grid;place-items:center"><svg width="180" height="180" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#ece4d5" stroke-width="12"/><circle id="cm-ring" cx="60" cy="60" r="48" fill="none" stroke="#2f5bea" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="301.6" stroke-dashoffset="301.6"/><text id="cm-sc" x="60" y="69" text-anchor="middle" font-size="30" font-weight="600" fill="#1c1f26">0</text></svg></div>
+      </div>
+      <p class="lab" style="margin:40px 0 8px">Fix first</p>
+      ${rows.map(([a1, b, r1, bg, c], i) => `<div class="tb cm-r" id="cmr${i}" style="grid-template-columns:320px 1fr 180px;border-radius:14px;padding-inline:16px"><span class="mono" style="font-size:26px">${a1}</span><span>${b}</span><span class="chip" style="font-size:22px;padding:6px 16px;justify-self:end;background:${bg};color:${c};box-shadow:none;border-width:3px">${r1}</span></div>`).join('')}
+    </div>
+    <div class="view" id="v1">
+      <svg class="a" width="1400" height="800" style="left:44px;top:20px">${G.map(([, , x, y], i) => `<path class="ln gr-l" d="M610 380 L${x} ${y}"/>`).join('')}<path id="gr-path" d="M610 380 L760 110 L1060 330 L820 560 L360 580" fill="none" stroke="#d24b44" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1500" stroke-dashoffset="1500"/></svg>
+      <div class="a" id="gr-me" style="left:${44 + 610 - 90}px;top:${20 + 380 - 90}px">${person(2, 180, '#dbe4ff')}<p class="lab" style="margin:8px 0 0;text-align:center;color:#1c1f26">k.rao</p></div>
+      ${G.map(([t, n, x, y], i) => `<div class="a gr-n" style="left:${44 + x - 55}px;top:${20 + y - 55}px">${tile(n, i === 4 ? '#f9dedb' : '#fff', 110)}<p class="lab" style="margin:10px 0 0;width:240px;margin-left:-65px;text-align:center;color:#1c1f26">${t}</p></div>`).join('')}
+      <div class="a chip" id="gr-c" style="left:60px;top:40px;background:#f9dedb;font-size:26px"><span class="dot" style="background:#d24b44"></span>The path an attacker would take</div>
+    </div>
+    <div class="view" id="v2">
+      <div class="a" id="zn-a" style="left:60px;top:250px">${tile('bot', '#dbe4ff', 180)}<p class="lab" style="margin:16px 0 0;color:#1c1f26">payments-agent</p><p class="lab" style="margin:4px 0 0;font-size:21px">Owner: S. Gupta · Task: reconcile</p></div>
+      <div class="a" id="zn-g" style="left:470px;top:110px;width:140px;height:560px;border:5px solid #1c1f26;border-radius:70px;background:#fff;display:grid;place-items:center;box-shadow:8px 10px 0 #1c1f26"><img src="../../public/brand/products/zenstra.webp" style="width:80px;height:80px;object-fit:contain" alt=""/></div>
+      <p class="a lab" id="zn-gl" style="left:410px;top:700px;width:260px;text-align:center;color:#1c1f26">Zenstra checks first</p>
+      ${Z.map(([c, d, bg, col], i) => `<div class="a zn-r" style="left:700px;top:${150 + i * 180}px;display:flex;align-items:center;gap:26px"><span class="mono" style="font-size:30px;padding:20px 26px;border:4px solid #1c1f26;border-radius:16px;background:#fff">${c}</span><span class="chip zn-d" style="background:${bg};color:${col};font-size:28px">${d}</span></div>`).join('')}
+    </div>
+    <div class="view" id="v3">
+      <div class="a" id="ac-c" style="left:44px;top:40px;width:600px;height:640px;padding:44px;border:4px solid #1c1f26;border-radius:22px">
+        <p class="lab" style="margin:0">Risk · k.rao</p><p id="ac-n" style="margin:10px 0 30px;font-size:160px;font-weight:600;letter-spacing:-0.05em;line-height:1">12</p>
+        <div style="height:28px;border-radius:14px;border:4px solid #1c1f26;overflow:hidden;background:#fff"><i id="ac-f" style="display:block;height:100%;width:12%;background:#2e9b6c"></i></div>
+        <div style="display:flex;justify-content:space-between;margin-top:14px" class="lab"><span>Allow</span><span>Step up</span><span>Hold</span><span>Revoke</span></div>
+        <span class="chip" id="ac-h" style="margin-top:44px;background:#f9dedb;color:#d24b44;font-size:30px">Session held · 94</span>
+      </div>
+      ${A.map((t, i) => `<div class="a ac-r" style="left:720px;top:${90 + i * 150}px;display:flex;align-items:center;gap:24px"><span style="width:68px;height:68px;border-radius:50%;border:4px solid #1c1f26;background:#dcf2e7;display:grid;place-items:center">${ic('check', 38, '#2e9b6c', 3)}</span><span class="mid">${t}</span></div>`).join('')}
+    </div>
+    <div class="view" id="v4">
+      ${[0, 1, 2].map((i) => `<div class="co-d" style="position:absolute;left:${80 + i * 30}px;top:${60 + i * 26}px;width:540px;height:620px;padding:46px;border:4px solid #1c1f26;border-radius:22px;background:#fff;box-shadow:8px 10px 0 #1c1f26"><div style="display:flex;align-items:center;gap:18px">${ic('doc', 56)}<span class="mid">Evidence pack</span></div><div style="margin-top:44px;display:grid;gap:22px">${[90, 70, 84, 60, 76].map((w) => `<i style="display:block;height:16px;border-radius:8px;background:#ece4d5;width:${w}%"></i>`).join('')}</div></div>`).join('')}
+      ${[['DPDP Act', '#dbe4ff'], ['RBI', '#dcf2e7'], ['SOC 2', '#fbecd2']].map(([t, bg], i) => `<div class="a chip co-c" style="left:820px;top:${110 + i * 140}px;font-size:40px;padding:20px 34px;background:${bg}">${ic('check', 40, '#1c1f26', 3)}${t}</div>`).join('')}
+      <div class="a" id="co-x" style="left:820px;top:560px;padding:22px 40px;border-radius:18px;border:4px solid #1c1f26;background:#2f5bea;color:#fff;font-size:34px;font-weight:600;box-shadow:6px 7px 0 #1c1f26">Export for the auditor</div>
+    </div>`;
 }
 
 /* ---------- the frame at second t ---------- */
 let L = {};
+const VIEWS = ['command', 'graph', 'zenstra', 'act', 'comply'];
+const TITLES = ['Identity posture', 'Identity graph · k.rao', 'Zenstra · live tool calls', 'adapID · session risk', 'ICMS · evidence'];
+/* cursor waypoints per view, seconds into the line, in stage pixels */
+const PATH = {
+  command: [[3.0, 1500, 900], [4.6, 700, 735], [5.4, 700, 735, 1]],
+  graph: [[0, 700, 735], [1.4, 1030, 560], [4.4, 1030, 560], [5.4, 980, 300], [6.2, 980, 300, 1]],
+  zenstra: [[0, 980, 300], [2.0, 1150, 610], [4.0, 1150, 610], [5.2, 1150, 790]],
+  act: [[0, 1150, 790], [1.2, 560, 760], [3.4, 560, 760, 1], [5, 1200, 600]],
+  comply: [[0, 1200, 600], [3.8, 1260, 760], [5.0, 1260, 760, 1]],
+};
+function cursorAt(t) {
+  let pos = null, click = -1;
+  for (const v of VIEWS) {
+    const w = L[v]; if (!w) continue; const s = t - w.a; const pts = PATH[v];
+    if (t < w.a - .3 || t > w.n - .2) continue;
+    if (s <= pts[0][0]) pos = [pts[0][1], pts[0][2]];
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[i + 1];
+      if (p[3] && s >= p[0]) click = s - p[0];
+      if (q && s >= p[0] && s <= q[0]) { const e = eio(k(s, p[0], q[0])); pos = [lerp(p[1], q[1], e), lerp(p[2], q[2], e)]; }
+      if (!q && s >= p[0]) pos = [p[1], p[2]];
+    }
+  }
+  return { pos, click };
+}
 function seek(t) {
   const TL = window.TL; if (!TL) return;
   if (!L.hook) TL.lines.forEach((x, i) => { L[x.k] = { a: x.at, e: x.end, n: TL.lines[i + 1] ? TL.lines[i + 1].at : TL.total }; });
-  // scene windows: from just before its line to just before the next line
-  for (const key of Object.keys(L)) { const w = L[key], o = Math.min(eo(k(t, w.a - .5, w.a)), 1 - k(t, w.n - .55, w.n - .1)); $(key).style.opacity = key === 'tagline' ? eo(k(t, w.a - .5, w.a)) : o; }
-  $('b1').style.cssText += `;left:${-120 + Math.sin(t * .09) * 80}px;top:${600 + Math.cos(t * .07) * 60}px`;
-  $('b2').style.cssText += `;left:${1500 + Math.cos(t * .08) * 90}px;top:${-80 + Math.sin(t * .06) * 70}px`;
-  const s = (key) => t - L[key].a; // seconds into a line
+  const s = (key) => t - L[key].a;
 
-  // hook: outlines appear; one person lights up
-  document.querySelectorAll('.hk').forEach((e, i) => sty(e, eo(k(s('hook'), (i % 12) * .03 + Math.floor(i / 12) * .05, .6 + (i % 12) * .03)) * .5));
-  sty($('hk-me'), pop(s('hook'), 1.2), `scale(${.7 + .3 * pop(s('hook'), 1.2)})`);
+  // scene windows, each with a slow push-in
+  for (const key of Object.keys(L)) {
+    const w = L[key];
+    const o = key === 'tagline' ? eo(k(t, w.a - .5, w.a)) : Math.min(eo(k(t, w.a - .5, w.a)), 1 - k(t, w.n - .55, w.n - .1));
+    $(key).style.opacity = VIEWS.includes(key) && key !== 'command' ? 0 : o;
+    const c = cam(key); if (c) c.style.transform = `scale(${1 + .045 * k(t, w.a - .5, w.n)})`;
+  }
+  // clouds drift along the top and bottom edges; they step aside for the product walkthrough
+  const cloudO = .75 * (1 - Math.min(k(t, L.command.a, L.command.a + 1), 1 - k(t, L.results.a - .5, L.results.a)));
+  Q('.cloud').forEach((e) => { const i = +e.dataset.i; const span = 2300; const x = ((i * 293 + t * (14 + i * 3)) % span) - 260; e.style.left = `${x}px`; e.style.top = `${[28, 120, 70, 40, 140, 20][i]}px`; e.style.opacity = cloudO; });
 
-  // ratio
-  sty($('ra-me'), pop(s('ratio'), 0), `scale(${pop(s('ratio'), 0)})`); sty($('ra-l1'), eo(k(s('ratio'), .4, .9)));
-  document.querySelectorAll('.ra-m').forEach((e, i) => { const p = pop(s('ratio'), 1.4 + i * .05, .4); sty(e, k(s('ratio'), 1.4 + i * .05, 1.5 + i * .05), `scale(${p})`); });
-  sty($('ra-big'), eo(k(s('ratio'), 4.2, 4.8)), `translateY(${(1 - eo(k(s('ratio'), 4.2, 4.8))) * 20}px)`);
+  // hook
+  Q('.hk').forEach((e, i) => sty(e, eo(k(s('hook'), (i % 8) * .05 + Math.floor(i / 8) * .07, .6 + (i % 8) * .05)) * .45));
+  rise($('hk-a'), eo(k(s('hook'), -.5, .3)), 60);
 
-  // agents
-  document.querySelectorAll('.ag-b').forEach((e, i) => { const p = pop(s('agents'), .6 + i * .3); sty(e, k(s('agents'), .6 + i * .3, .7 + i * .3), `scale(${p})`); });
-  document.querySelectorAll('.ag-s').forEach((e, i) => sty(e, eo(k(s('agents'), 1.6 + i * .25, 2.1 + i * .25)), `translateX(${(1 - eo(k(s('agents'), 1.6 + i * .25, 2.1 + i * .25))) * 40}px)`));
-  document.querySelectorAll('.ag-l').forEach((e, i) => { const L0 = 900; e.style.strokeDasharray = L0; e.style.strokeDashoffset = L0 * (1 - eo(k(s('agents'), 2.4 + (i % 3) * .2 + Math.floor(i / 3) * .15, 3.4 + (i % 3) * .2 + Math.floor(i / 3) * .15))); });
-  sty($('ag-c'), pop(s('agents'), 3.6), `scale(${pop(s('agents'), 3.6)})`);
+  // ratio: one person, the flood, the number counting
+  sty($('ra-me'), pop(s('ratio'), -.2), `scale(${pop(s('ratio'), -.2)})`);
+  Q('.ra-m').forEach((e, i) => { const a0 = 1.2 + i * .045; sty(e, k(s('ratio'), a0, a0 + .1), `scale(${pop(s('ratio'), a0, .35)})`); });
+  sty($('ra-num'), eo(k(s('ratio'), .8, 1.3)));
+  $('ra-n').textContent = Math.max(1, Math.round(82 * eo(k(s('ratio'), 1.2, 4.2))));
+  rise($('ra-l'), eo(k(s('ratio'), 4.2, 4.8)), 20);
 
-  // attack
+  // agents: bots, systems, connections, data moving
+  Q('.ag-b').forEach((e, i) => sty(e, k(s('agents'), .5 + i * .3, .6 + i * .3), `scale(${pop(s('agents'), .5 + i * .3)})`));
+  Q('.ag-s').forEach((e, i) => { const p = eo(k(s('agents'), 1.4 + i * .25, 1.9 + i * .25)); sty(e, p, `translateX(${(1 - p) * 50}px)`); });
+  const lines = [...Q('.ag-l')];
+  lines.forEach((e, i) => { const L0 = e.getTotalLength(); e.style.strokeDasharray = L0; e.style.strokeDashoffset = L0 * (1 - eo(k(s('agents'), 2.2 + i * .1, 3.2 + i * .1))); });
+  Q('.ag-p').forEach((c, i) => { const ln = lines[i]; const L0 = ln.getTotalLength(); const f = ((s('agents') - 3.2) * .55 + i * .37) % 1; const pt = ln.getPointAtLength(L0 * Math.max(0, f)); c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); c.style.opacity = s('agents') > 3.2 ? 1 : 0; });
+  sty($('ag-c'), k(s('agents'), 3.6, 3.7), `scale(${pop(s('agents'), 3.6)})`);
+
+  // attack: cards slam in, the table shakes
+  rise($('at-h'), eo(k(s('attack'), -.3, .3)), 30);
   const at0 = [.9, 2.6, 4.0];
-  document.querySelectorAll('.at').forEach((e, i) => { const p = eo(k(s('attack'), at0[i], at0[i] + .5)); sty(e, p, `translateY(${(1 - p) * 60}px) rotate(${(1 - p) * (i - 1) * 4}deg)`); });
+  Q('.at').forEach((e, i) => { const p = k(s('attack'), at0[i], at0[i] + .28); const e2 = eb(p); sty(e, p > 0 ? 1 : 0, `translateY(${(1 - e2) * -260}px) rotate(${(1 - p) * (i - 1) * 8}deg)`); });
+  const shake = Math.max(...at0.map((a0) => { const d = s('attack') - a0 - .28; return d > 0 && d < .25 ? (1 - d / .25) : 0; }));
+  cam('attack').style.transform += ` translate(${Math.sin(t * 90) * 9 * shake}px, ${Math.cos(t * 70) * 6 * shake}px)`;
 
-  // valid
-  sty($('va-c'), eo(k(s('valid'), 0, .4)));
-  sty($('va-ok'), eo(k(s('valid'), .8, 1.2)));
-  sty($('va-sh'), eo(k(s('valid'), 1.8, 2.4)), `translateX(${(1 - eo(k(s('valid'), 1.8, 2.4))) * -80}px)`);
-  sty($('va-t'), eo(k(s('valid'), 2.4, 3)));
+  // valid: the login passes, the stamp lands, the real person shows
+  sty($('va-c'), eo(k(s('valid'), -.3, .3)));
+  sty($('va-ok'), eo(k(s('valid'), .6, 1)));
+  const st = k(s('valid'), 1.1, 1.35); sty($('va-st'), st > 0 ? 1 : 0, `rotate(-12deg) scale(${lerp(2.2, 1, eo(st))})`);
+  const sh = eo(k(s('valid'), 1.9, 2.6)); sty($('va-sh'), sh, `translateX(${(1 - sh) * 120}px)`);
+  rise($('va-t'), eo(k(s('valid'), 2.5, 3.1)), 24);
 
-  // pains
+  // pains: one word, the gaps pop around it
+  const pw = eo(k(s('pains'), -.3, .5)); sty($('pa-w'), pw, `scale(${.85 + .15 * pw})`);
   const pa0 = [0, 1.6, 3.2, 5.6];
-  document.querySelectorAll('.pa').forEach((e, i) => { const p = pop(s('pains'), pa0[i]); sty(e, k(s('pains'), pa0[i], pa0[i] + .1), `scale(${p}) rotate(${[-3, 2, -1, 3][i]}deg)`); });
+  Q('.pa').forEach((e, i) => { const p = pop(s('pains'), pa0[i]); sty(e, k(s('pains'), pa0[i], pa0[i] + .1), `scale(${p}) rotate(${e.dataset.r}deg) translateY(${Math.sin(t * 1.4 + i) * 6}px)`); });
 
-  // solution: pressed
-  const press = k(s('solution'), .5, .65) * (1 - k(s('solution'), .75, 1));
-  sty($('so-b'), pop(t - (L.solution.a - .6), 0), `translateY(${press * 18}px) scale(${pop(t - (L.solution.a - .6), 0)})`);
-  $('so-b').style.boxShadow = `0 ${22 - press * 18}px 0 #1c1f26`;
+  // solution: the switch flips
+  const ws = pop(t - (L.solution.a - .7), 0); sty($('so-w'), cl(ws), `scale(${ws})`);
+  rise($('so-t'), eo(k(s('solution'), -.6, 0)), 20);
+  const fl = eio(k(s('solution'), .35, .7));
+  $('so-k').style.left = `${lerp(78, 378, fl)}px`; $('so-tr').style.background = fl > .5 ? '#2f5bea' : '#e9e0cf';
 
-  // name
-  sty($('nm-m'), pop(s('name'), -.3), `scale(${pop(s('name'), -.3)})`);
-  sty($('nm-t'), eo(k(s('name'), .4, 1)), `translateY(${(1 - eo(k(s('name'), .4, 1))) * 24}px)`);
+  // name: the burst, the mark, the category
+  $('nm-b').style.opacity = eo(k(s('name'), -1, 0)); $('nm-b').style.transform = `rotate(${t * 4}deg)`; $('nm-b').style.transformOrigin = '960px 360px';
+  sty($('nm-m'), cl(pop(s('name'), -.6)), `scale(${pop(s('name'), -.6)})`);
+  rise($('nm-t'), eo(k(s('name'), .3, .9)), 30);
   sty($('nm-s'), eo(k(s('name'), 2.4, 2.9)));
 
-  // command
-  sty($('cm'), eo(k(s('command'), -.2, .4)), `translateY(${(1 - eo(k(s('command'), -.2, .4))) * 40}px)`);
-  document.querySelectorAll('.cm-n').forEach((e) => { const i = +e.dataset.i; e.textContent = Math.round(+e.dataset.n * eo(k(s('command'), .6 + i * .5, 2 + i * .5))).toLocaleString('en-IN'); });
-  const sc = 58 + 28 * eo(k(s('command'), 2.5, 5));
-  $('cm-ring').style.strokeDashoffset = 301.6 * (1 - sc / 100); $('cm-sc').textContent = Math.round(sc);
-  document.querySelectorAll('.cm-r').forEach((e, i) => sty(e, eo(k(s('command'), 3.4 + i * .5, 3.9 + i * .5)), `translateX(${(1 - eo(k(s('command'), 3.4 + i * .5, 3.9 + i * .5))) * 30}px)`));
+  // command wide shot: Asha at the console, then the camera flies into the screen
+  const ws0 = eo(k(s('command'), -.4, .3));
+  sty($('cm-scr'), ws0); sty($('cm-desk'), ws0); rise($('cm-a'), ws0, 40);
+  const fly = eio(k(s('command'), 1.1, 2.6));
 
-  // graph
-  sty($('gr-me'), pop(s('graph'), -.3), `scale(${pop(s('graph'), -.3)})`);
-  document.querySelectorAll('.gr-n').forEach((e, i) => { const p = pop(s('graph'), .6 + i * .4); sty(e, k(s('graph'), .6 + i * .4, .7 + i * .4), `scale(${p})`); });
-  document.querySelectorAll('.gr-l').forEach((e, i) => { e.style.strokeDasharray = 700; e.style.strokeDashoffset = 700 * (1 - eo(k(s('graph'), .5 + i * .4, 1.1 + i * .4))); });
-  $('gr-path').style.strokeDashoffset = 1800 * (1 - eo(k(s('graph'), 4.6, 7)));
-  sty($('gr-c'), pop(s('graph'), 5.2), `scale(${pop(s('graph'), 5.2)})`);
+  // the product window: from the screen in the wide shot to the full frame
+  const aOn = L.command.a, aOff = L.results.a - .2;
+  const appVis = t < aOn ? 0 : t > aOff ? 0 : Math.min(eo(k(t, aOn - .2, aOn + .4)), 1 - k(t, aOff - .5, aOff));
+  const sc = lerp(.66, 1, fly), dx = 0, dy = lerp(-170, 0, fly);
+  $('app').style.opacity = appVis;
+  $('app').style.transform = t < L.graph.a ? `translate(${dx}px, ${dy}px) scale(${sc})` : 'none';
+  $('command').style.opacity = t < L.graph.a ? Math.min($('command').style.opacity, 1 - k(s('command'), 1.4, 2.4)) : 0;
 
-  // zenstra
-  sty($('zn-a'), pop(s('zenstra'), -.3), `scale(${pop(s('zenstra'), -.3)})`);
-  sty($('zn-g'), eo(k(s('zenstra'), .6, 1.1)), `scaleY(${.6 + .4 * eo(k(s('zenstra'), .6, 1.1))})`); sty($('zn-gl'), eo(k(s('zenstra'), 1, 1.4)));
-  document.querySelectorAll('.zn-r').forEach((e, i) => { const a0 = 2.4 + i * 1.3; sty(e, eo(k(s('zenstra'), a0, a0 + .4)), `translateX(${(1 - eo(k(s('zenstra'), a0, a0 + .4))) * -40}px)`); const d = e.querySelector('.zn-d'); sty(d, pop(s('zenstra'), a0 + .6), `scale(${pop(s('zenstra'), a0 + .6)})`); });
+  // which view is showing
+  let cur = 0; VIEWS.forEach((v, i) => { if (t >= L[v].a - .4) cur = i; });
+  VIEWS.forEach((v, i) => { const w = L[v]; const on = i === cur; $(`v${i}`).style.opacity = on ? eo(k(t, w.a - .4, w.a)) : 0; });
+  Q('.nv').forEach((e) => e.classList.toggle('on', +e.dataset.i === cur));
+  $('ap-t').textContent = TITLES[cur];
 
-  // act
-  sty($('ac-c'), eo(k(s('act'), -.2, .3)));
-  const v = 12 + 82 * eo(k(s('act'), .6, 3)); $('ac-n').textContent = Math.round(v); $('ac-f').style.width = v + '%';
+  // v0 posture
+  Q('.cm-n').forEach((e) => { const i = +e.dataset.i; e.textContent = Math.round(+e.dataset.n * eo(k(s('command'), 2.2 + i * .4, 3.6 + i * .4))).toLocaleString('en-IN'); });
+  const scv = 58 + 28 * eo(k(s('command'), 3.2, 5.5)); $('cm-ring').style.strokeDashoffset = 301.6 * (1 - scv / 100); $('cm-sc').textContent = Math.round(scv);
+  Q('.cm-r').forEach((e, i) => { const p = eo(k(s('command'), 3.4 + i * .4, 3.9 + i * .4)); sty(e, p, `translateX(${(1 - p) * 30}px)`); });
+  $('cmr0').style.background = s('command') > 4.6 ? '#eef2ff' : 'transparent';
+
+  // v1 graph
+  sty($('gr-me'), cl(pop(s('graph'), -.2)), `scale(${pop(s('graph'), -.2)})`);
+  Q('.gr-n').forEach((e, i) => sty(e, k(s('graph'), .5 + i * .4, .6 + i * .4), `scale(${pop(s('graph'), .5 + i * .4)})`));
+  Q('.gr-l').forEach((e, i) => { e.style.strokeDasharray = 700; e.style.strokeDashoffset = 700 * (1 - eo(k(s('graph'), .4 + i * .4, 1 + i * .4))); });
+  $('gr-path').style.strokeDashoffset = 1500 * (1 - eo(k(s('graph'), 4.4, 6.6)));
+  sty($('gr-c'), k(s('graph'), 5, 5.1), `scale(${pop(s('graph'), 5)})`);
+
+  // v2 zenstra
+  sty($('zn-a'), cl(pop(s('zenstra'), -.2)), `scale(${pop(s('zenstra'), -.2)})`);
+  const g = eo(k(s('zenstra'), .5, 1)); sty($('zn-g'), g, `scaleY(${.6 + .4 * g})`); sty($('zn-gl'), eo(k(s('zenstra'), .9, 1.3)));
+  Q('.zn-r').forEach((e, i) => { const a0 = 2.2 + i * 1.3; const p = eo(k(s('zenstra'), a0, a0 + .4)); sty(e, p, `translateX(${(1 - p) * -40}px)`); const d = e.querySelector('.zn-d'); sty(d, k(s('zenstra'), a0 + .6, a0 + .7), `scale(${pop(s('zenstra'), a0 + .6)})`); });
+
+  // v3 act
+  const v = 12 + 82 * eo(k(s('act'), .5, 3)); $('ac-n').textContent = Math.round(v); $('ac-f').style.width = v + '%';
   $('ac-f').style.background = v > 90 ? '#d24b44' : v > 70 ? '#e0662f' : v > 40 ? '#d98a1e' : '#2e9b6c'; $('ac-n').style.color = v > 70 ? '#d24b44' : '#1c1f26';
-  sty($('ac-h'), pop(s('act'), 3.1), `scale(${pop(s('act'), 3.1)})`);
-  document.querySelectorAll('.ac-r').forEach((e, i) => sty(e, eo(k(s('act'), 3.8 + i * .7, 4.2 + i * .7)), `translateX(${(1 - eo(k(s('act'), 3.8 + i * .7, 4.2 + i * .7))) * 40}px)`));
+  sty($('ac-h'), k(s('act'), 3.1, 3.2), `scale(${pop(s('act'), 3.1)})`);
+  Q('.ac-r').forEach((e, i) => { const p = eo(k(s('act'), 3.8 + i * .7, 4.2 + i * .7)); sty(e, p, `translateX(${(1 - p) * 40}px)`); });
 
-  // comply
-  document.querySelectorAll('.co-d').forEach((e, i) => sty(e, eo(k(s('comply'), i * .25, .5 + i * .25)), `translateY(${(1 - eo(k(s('comply'), i * .25, .5 + i * .25))) * 50}px)`));
-  document.querySelectorAll('.co-c').forEach((e, i) => { const p = pop(s('comply'), 2.6 + i * .7); sty(e, k(s('comply'), 2.6 + i * .7, 2.7 + i * .7), `scale(${p})`); });
-  sty(document.querySelector('.co-r'), eo(k(s('comply'), 5.6, 6.2)));
+  // v4 comply
+  Q('.co-d').forEach((e, i) => { const p = eo(k(s('comply'), i * .25, .5 + i * .25)); sty(e, p, `translateY(${(1 - p) * 50}px)`); });
+  Q('.co-c').forEach((e, i) => sty(e, k(s('comply'), 1.6 + i * .7, 1.7 + i * .7), `scale(${pop(s('comply'), 1.6 + i * .7)})`));
+  const xp = k(s('comply'), 5, 5.2); sty($('co-x'), eo(k(s('comply'), 3.4, 3.8)), `scale(${1 - .06 * Math.sin(xp * Math.PI)})`);
+
+  // cursor and its click ripple
+  const { pos, click } = cursorAt(t);
+  const curOn = pos && appVis > .5 && t > L.command.a + 2.8;
+  $('cur').style.opacity = curOn ? 1 : 0;
+  if (pos) { $('cur').style.transform = `translate(${pos[0]}px, ${pos[1]}px) scale(${click >= 0 && click < .15 ? .85 : 1})`; $('ripple').style.left = pos[0] + 8 + 'px'; $('ripple').style.top = pos[1] + 8 + 'px'; }
+  const rp = click >= 0 && click < .6 && curOn ? click / .6 : 1; $('ripple').style.opacity = 1 - rp; $('ripple').style.transform = `scale(${.4 + rp})`;
 
   // results
-  document.querySelectorAll('.rs').forEach((e, i) => sty(e, eo(k(s('results'), i * 1.2, i * 1.2 + .5)), `translateY(${(1 - eo(k(s('results'), i * 1.2, i * 1.2 + .5))) * 30}px)`));
+  rise($('rs-a'), eo(k(s('results'), -.4, .3)), 50);
+  Q('.rs').forEach((e, i) => rise(e, eo(k(s('results'), i * 1.2, i * 1.2 + .5)), 30));
 
   // tagline
-  sty($('tg-1'), eo(k(s('tagline'), 0, .5))); sty($('tg-2'), eo(k(s('tagline'), 1.2, 1.7)));
+  rise($('tg-1'), eo(k(s('tagline'), 0, .5)), 24); rise($('tg-2'), eo(k(s('tagline'), 1.2, 1.7)), 24);
   sty($('tg-l'), eo(k(s('tagline'), 2.6, 3.3)), `scale(${.96 + .04 * eo(k(s('tagline'), 2.6, 3.3))})`); sty($('tg-u'), eo(k(s('tagline'), 3.3, 3.9)));
   $('fade').style.opacity = Math.max(1 - k(t, 0, .8), k(t, TL.total - 1.2, TL.total));
 }

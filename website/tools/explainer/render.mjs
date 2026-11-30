@@ -2,6 +2,7 @@
 // narration (timeline.json, made by tts.py), then narration + score.
 //   node tools/explainer/render.mjs stills 5,30,60     -> out/still-<t>.png
 //   node tools/explainer/render.mjs film               -> out/explainer.mp4
+//   node tools/explainer/render.mjs teaser             -> out/teaser.mp4 (silent loop for the home card)
 // VO: the wav files tts.py writes (Kokoro TTS, voice af_heart, Apache-2.0),
 // mixed by mix() below. MUSIC: a Mixkit track (see README.md).
 import { spawn, execFileSync } from 'node:child_process';
@@ -40,4 +41,13 @@ if (cmd === 'stills') {
     '-filter_complex', `[1:a]aresample=48000,volume=1.6,asplit=2[vo][sc];[2:a]aresample=48000,atrim=0:${TL.total},afade=t=in:d=1.5,afade=t=out:st=${TL.total - 4}:d=4,volume=0.5[m];[m][sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[md];[3:a]aresample=48000,volume=0.35,adelay=${Math.round(click * 1000)}|${Math.round(click * 1000)}[ck];[vo][md][ck]amix=inputs=3:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=9[a]`,
     '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', join(OUT, 'explainer.mp4')], { stdio: 'inherit' });
   console.log('done', join(OUT, 'explainer.mp4'));
+} else if (cmd === 'teaser') {
+  // the silent loop for the home card: the strongest moments, each faded in
+  // and out through the film's paper colour, so the loop has no hard cut
+  const src = arg || join(OUT, 'explainer.mp4');
+  const cuts = [[34.2, 3.4], [40.2, 2.4], [43.6, 2.6], [48.6, 4.2], [59.6, 3.4], [68.2, 3.2], [74.6, 3.6], [99.6, 3.4]];
+  const f = cuts.map(([a, d], i) => `[0:v]trim=start=${a}:duration=${d},setpts=PTS-STARTPTS,scale=1280:720,fade=t=in:st=0:d=0.3:color=0xf4eee3,fade=t=out:st=${d - 0.3}:d=0.3:color=0xf4eee3[v${i}]`).join(';');
+  const cat = cuts.map((_, i) => `[v${i}]`).join('') + `concat=n=${cuts.length}:v=1:a=0[v]`;
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-filter_complex', `${f};${cat}`, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(OUT, 'teaser.mp4')], { stdio: 'inherit' });
+  console.log('done', join(OUT, 'teaser.mp4'));
 }
