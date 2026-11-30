@@ -1,6 +1,7 @@
 /* Industry pages (one template: pages/Solution.jsx). */
 export const SOLUTION_PAGES = {
   bfsi: {
+    statTitle: 'Mule networks now move stolen money faster than a bank can recall it.',
     name: 'Banking & Financial Services', short: 'BFSI',
     who: 'BFSI', cta: { title: 'Stop the mule before the money moves.', body: 'See how banks, NBFCs and fintechs stop account takeover and mule accounts at the payee, and keep RBI and DPDPA evidence ready.' },
     seoTitle: 'Identity Security and Fraud Prevention for Banks and Financial Services',
@@ -23,6 +24,7 @@ export const SOLUTION_PAGES = {
     research: ['india-mule-account-crisis', 'mythos-ai-banking-threat', 'trusted-identities-attack-surface'],
   },
   healthcare: {
+    statTitle: 'Patient records are reached by more people and machines than anyone can list.',
     name: 'Healthcare', short: 'Healthcare',
     who: 'healthcare', cta: { title: 'See every access to patient data, explained.', body: 'See how hospitals and health platforms catch privileged misuse and keep DPDPA evidence ready.' },
     seoTitle: 'Patient Data Protection and Identity Security for Healthcare',
@@ -45,6 +47,7 @@ export const SOLUTION_PAGES = {
     research: ['identity-security', 'ctem-dpdpa-india-2026', 'confessions-entry-01'],
   },
   government: {
+    statTitle: 'Citizen services run on accounts an attacker only has to take once.',
     name: 'Government & Public Sector', short: 'Government',
     who: 'government', cta: { title: 'Keep citizen services trusted.', body: 'See how public-sector teams secure the identities behind their services and keep citizen data in their own environment.' },
     seoTitle: 'Identity Security for Government and Public Sector',
@@ -67,6 +70,7 @@ export const SOLUTION_PAGES = {
     research: ['threat-intelligence', 'identity-security', 'ctem-dpdpa-india-2026'],
   },
   'digital-platforms': {
+    statTitle: 'Your product now runs on more keys and agents than people.',
     name: 'Digital Platforms', short: 'Digital platforms',
     who: 'digital platform', cta: { title: 'Grow fast. Keep the attack surface small.', body: 'See how SaaS, e-commerce and EdTech teams catch account takeover and govern the keys and agents behind their product.' },
     seoTitle: 'Account Security, Cloud Identity and AI Agent Security for Digital Platforms',

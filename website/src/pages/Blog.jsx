@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Seo } from '../lib/head.jsx';
-import { SITE } from '../data/site.js';
 import { POSTS, formatDate } from '../data/posts.js';
-import { Icon, Breadcrumb, cx } from '../components/ui.jsx';
+import { Icon, cx } from '../components/ui.jsx';
+import { Page } from '../components/ent/Ent.jsx';
 import { PostCard, CtaBand, NewsCards } from '../components/blocks.jsx';
 import { NEWS } from '../data/company.js';
 import Cover, { TOPIC } from '../components/Cover.jsx';
@@ -29,19 +29,15 @@ export default function Blog() {
   const filtering = topic || product || q;
 
   return (
-    <>
+    <Page>
       <Seo title="Blogs: Identity, AI Agent and Fraud Security" path="/blogs" description="Field notes and analysis from Deep Algorithms on identity attacks, AI agent security, financial crime and DPDPA compliance." crumbs={[{ name: 'Research', path: '/blogs' }]} />
 
-      <section className="stage band-brand hero-under relative overflow-hidden">
-        <div className="wrap relative pb-14 pt-12 md:pt-16">
-          <Breadcrumb items={[{ name: 'Blogs' }]} className="rise" />
-          <div className="mt-10 max-w-[760px]">
-            <div>
-              <p className="eyebrow rise">Deep Algorithms Blogs</p>
-              <h1 className="t-h1 rise mt-6" style={{ '--d': '80ms' }}>How identities get attacked, and how to stop it.</h1>
-              <p className="t-lead rise mt-6 max-w-[620px]" style={{ '--d': '160ms' }}>Field notes and analysis on identity attacks, AI agents, financial crime and the regulation that shapes them. {POSTS.length} posts across {TOPICS.length} topics.</p>
-            </div>
-          </div>
+      {/* a plain header, the way enterprise resource hubs open: the promise, then the newest post */}
+      <section className="e-sec tight" style={{ paddingBottom: 0 }} aria-labelledby="blog-h">
+        <div className="e-wrap">
+          <nav aria-label="Breadcrumb" className="e-crumbs"><Link to="/">Home</Link><span aria-hidden="true">›</span><span aria-current="page">Blogs</span></nav>
+          <h1 id="blog-h" className="e-h1" style={{ maxWidth: '16ch', marginTop: 24 }}>How identities get attacked, and how to stop it.</h1>
+          <p className="e-lead" style={{ marginTop: 24, maxWidth: 640 }}>Field notes and analysis on identity attacks, AI agents, financial crime and the regulation that shapes them. {POSTS.length} posts across {TOPICS.length} topics.</p>
         </div>
       </section>
 
@@ -64,7 +60,7 @@ export default function Blog() {
             {/* filters: a sidebar on desktop, chip rows on phones */}
             <aside className="lg:sticky lg:top-28 lg:self-start" aria-label="Filter blogs">
               <label htmlFor="rs" className="mb-2 block text-[14px] font-medium text-ink-3">Search the blogs</label>
-              <div className="flex h-11 items-center gap-2.5 rounded-[12px] border border-line-2 bg-white px-3.5 focus-within:border-[#2a68e0] focus-within:shadow-[0_0_0_3px_rgb(30_136_216/.15)]">
+              <div className="flex h-11 items-center gap-2.5 rounded-[12px] border border-line-2 bg-[var(--e-card)] px-3.5 focus-within:border-[#2a68e0] focus-within:shadow-[0_0_0_3px_rgb(30_136_216/.15)]">
                 <Icon name="MagnifyingGlass" size={17} className="text-ink-3" />
                 <input id="rs" type="search" value={q} onChange={(e) => set('q', e.target.value)} placeholder="Mule accounts, MCP, AI agents…" className="h-full w-full bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-3" />
               </div>
@@ -77,7 +73,7 @@ export default function Blog() {
                       <button key={label} type="button" aria-pressed={cur === v} onClick={() => set(key, v)}
                         className={cx('flex items-center justify-between gap-3 rounded-full border px-3.5 py-1.5 text-left text-[14px] transition-colors lg:rounded-[10px] lg:border-transparent lg:px-3 lg:py-2',
                           cur === v ? 'border-transparent bg-[#1a58d0] font-medium text-white lg:bg-[#e8f1fb] lg:text-[#1a4cb4]' : 'border-line-2 text-ink-2 hover:bg-[#f2f6fb] hover:text-ink')}>
-                        <span className="flex items-center gap-2.5"><span aria-hidden="true" className={cx('hidden h-4 w-4 shrink-0 place-items-center rounded-[5px] border lg:grid', cur === v ? 'border-[#1a58d0] bg-[#1a58d0] text-white' : 'border-line-2 bg-white')}>{cur === v && <Icon name="Check" size={11} weight="bold" />}</span>{label}</span>
+                        <span className="flex items-center gap-2.5"><span aria-hidden="true" className={cx('hidden h-4 w-4 shrink-0 place-items-center rounded-[5px] border lg:grid', cur === v ? 'border-[#1a58d0] bg-[#1a58d0] text-white' : 'border-line-2 bg-[var(--e-card)]')}>{cur === v && <Icon name="Check" size={11} weight="bold" />}</span>{label}</span>
                         <span className="text-[12px] opacity-60 num">{n}</span>
                       </button>
                     ))}
@@ -90,7 +86,7 @@ export default function Blog() {
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
                 <h2 id="all-h" className="text-[22px] font-semibold tracking-[-0.02em]">{filtering ? `${list.length} ${list.length === 1 ? 'result' : 'results'}` : 'All blogs'}</h2>
                 <label className="flex items-center gap-2 text-[14px] text-ink-3">Sort by
-                  <select value={sort} onChange={(e) => set('sort', e.target.value === 'new' ? '' : e.target.value)} className="h-10 rounded-[10px] border border-line-2 bg-white px-3 text-[14px] text-ink">
+                  <select value={sort} onChange={(e) => set('sort', e.target.value === 'new' ? '' : e.target.value)} className="h-10 rounded-[10px] border border-line-2 bg-[var(--e-card)] px-3 text-[14px] text-ink">
                     <option value="new">Most recent</option><option value="old">Oldest first</option><option value="short">Quickest read</option>
                   </select>
                 </label>
@@ -122,6 +118,6 @@ export default function Blog() {
       </section>
 
       <CtaBand title="Put what you read to work." body="See how what we write about looks in your own environment, with a Deep Algorithms engineer." />
-    </>
+    </Page>
   );
 }

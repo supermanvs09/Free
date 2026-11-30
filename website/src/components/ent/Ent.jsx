@@ -117,6 +117,21 @@ export function Benefits({ id, title, lead, items }) {
   );
 }
 
+/* Numbered steps: how we help, in the buyer's order of concern. */
+export function Steps({ id, title, lead, items }) {
+  return (
+    <section className="e-sec" aria-labelledby={id}>
+      <div className="e-wrap">
+        <h2 id={id} className="e-h2" style={{ maxWidth: '20ch' }}>{title}</h2>
+        {lead && <p className="e-lead" style={{ marginTop: 20, maxWidth: 680 }}>{lead}</p>}
+        <ol className="e-steps">
+          {items.map((h, i) => <li key={h.title}><span className="e-step-n">{String(i + 1).padStart(2, '0')}</span><h3 className="e-h3">{h.title}</h3><p className="e-body">{h.body}</p></li>)}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 /* A run of feature rows, each words beside a picture panel. */
 export function Rows({ id, title, lead, children }) {
   return (
@@ -180,11 +195,11 @@ export function Faq({ items, title = 'Questions security teams ask us' }) {
   );
 }
 
-export function Related({ title = 'Works alongside', items }) {
+export function Related({ title = 'Works alongside', items, id = 'e-rel-h' }) {
   return (
-    <section className="e-sec tight" aria-labelledby="e-rel-h">
+    <section className="e-sec tight" aria-labelledby={id}>
       <div className="e-wrap">
-        <h2 id="e-rel-h" className="e-h2" style={{ fontSize: 'clamp(28px, 2.6vw, 38px)' }}>{title}</h2>
+        <h2 id={id} className="e-h2" style={{ fontSize: 'clamp(28px, 2.6vw, 38px)' }}>{title}</h2>
         <div className="e-cards">
           {items.map((x) => (
             <Link key={x.to} to={x.to} className="e-card">
