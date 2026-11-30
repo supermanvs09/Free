@@ -2210,7 +2210,7 @@ h1, h2, .t-h1, .t-h2, .dx-h2, .dx-hero h1 { font-weight: 400; letter-spacing: -0
 /* the home page's own greys collapse onto the site's three */
 :root .dx { --tx: var(--tone-1); --tx-2: var(--tone-2); --tx-3: var(--tone-3); --ptx-2: var(--tone-2); --ptx-3: var(--tone-3); }
 :root :is(.rd-sub, .rd-status, .rd-status button) { color: var(--tone-2); }
-:root .rd-hero + .dx-proof .dx-proof-h { color: var(--tone-3); }
+:root :is(.rd-hero, .hh) + .dx-proof .dx-proof-h { color: var(--tone-3); }
 :root :is(.sc-lead, .dx-lead, .t-lead) { color: var(--tone-2); }
 :root .sc-eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .14em; color: var(--tone-3); }
 /* one button: 48px tall, medium weight, wherever it appears */
@@ -2244,7 +2244,7 @@ h1, h2, .t-h1, .t-h2, .dx-h2, .dx-hero h1 { font-weight: 400; letter-spacing: -0
 :root { --color-bg: #070a12; --color-bg-1: #0d1220; --color-bg-2: #141a2a; --ink-base: #070a12; }
 :root body { background-color: var(--ink-base); }
 :root :is(.dx) { --ink: var(--ink-base); --paper: var(--ink-base); --paper-1: #0d1220; }
-:root :is(.rd-hero, .rd-hero + .dx-proof, .pk-sec, .sc-agentic, .intro) { background-color: var(--ink-base); }
+:root :is(.rd-hero, :is(.rd-hero, .hh) + .dx-proof, .pk-sec, .sc-agentic, .intro) { background-color: var(--ink-base); }
 :root[data-theme='dark'] .band-brand { background: radial-gradient(50% 60% at 88% 0%, rgb(47 111 236 / .16), transparent 70%), var(--ink-base); }
 :root[data-theme='dark'] header .hdr-bg { background-color: rgb(7 10 18 / .84); }
 html.intro-pre body::after { background: var(--ink-base); }

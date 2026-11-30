@@ -59,7 +59,7 @@
 :root[data-theme='light'] .dx { --ink: #f6f4f0; --ink-1: #f6f4f0; --ink-2: #ebe7e0; --ink-3: #e2ddd4; --paper: #f6f4f0; --paper-1: #ffffff;
   --tx: #111318; --tx-2: #4a4f5c; --tx-3: #6a6f7b; --ptx: #111318; --ptx-2: #4a4f5c; --ptx-3: #6a6f7b;
   --line: rgb(17 19 24 / .1); --line-2: rgb(17 19 24 / .17); --pline: rgb(17 19 24 / .1); }
-:root[data-theme='light'] :is(.rd-hero, .rd-hero + .dx-proof, .pk-sec, .sc-agentic, .intro, .dx-hero) { background-color: #f6f4f0; color: var(--color-ink); }
+:root[data-theme='light'] :is(.rd-hero, :is(.rd-hero, .hh) + .dx-proof, .pk-sec, .sc-agentic, .intro, .dx-hero) { background-color: #f6f4f0; color: var(--color-ink); }
 :root[data-theme='light'] .rd-hero h1 { color: #111318; }
 :root[data-theme='light'] .rd-hero .dx-btn.solid { background: #111318; border-color: #111318; }
 :root[data-theme='light'] .rd-hero .dx-btn.ghost { color: #111318; border-color: rgb(17 19 24 / .3); background: transparent; }

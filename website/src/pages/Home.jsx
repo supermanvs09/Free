@@ -43,14 +43,31 @@ export default function Home() {
       <Intro />
       <Seo path="/" description="Deep Algorithms discovers every human, machine and AI agent identity in your enterprise and protects each one from AI-driven threats with Continuous AI Security Posture Management. ISO 27001, SOC 2 Type II, ISO 42001." />
 
-      {/* 1 · HERO: the promise and two actions, in the middle of the first screen (the radar is kept in HeroRadar.jsx) */}
-      <section className="dx-hero rd-hero" aria-labelledby="hero-h">
-        <div className="dx-wrap">
-          <h1 id="hero-h" className="rise" style={{ '--d': '40ms' }}>Discover every human, machine and AI&nbsp;agent identity.</h1>
-          <p className="rd-sub2 rise" style={{ '--d': '120ms' }}>Securing your Identities and Digital Ecosystem from AI&#8209;driven threats.</p>
-          <div className="dx-hero-cta rise" style={{ '--d': '200ms' }}>
-            <Link to="/request-demo" className="dx-btn solid">Book a demo</Link>
-            <button type="button" className="dx-btn ghost" onClick={() => openFilm(0)}><Play />Watch video ({FILM.length.padStart(5, '0')})</button>
+      {/* 1 · HERO: an enterprise hero card. The promise and two actions on the
+         left; a real person at work on the right, with what AI-SPM found
+         floating over the photograph (sample numbers). */}
+      <section className="hh" aria-labelledby="hero-h">
+        <div className="hh-card">
+          <div className="hh-t">
+            <p className="hh-k rise">Continuous AI Security Posture Management</p>
+            <h1 id="hero-h" className="rise" style={{ '--d': '40ms' }}>Discover every human, machine and AI&nbsp;agent identity.</h1>
+            <p className="rd-sub2 rise" style={{ '--d': '120ms' }}>Securing your Identities and Digital Ecosystem from AI&#8209;driven threats.</p>
+            <div className="dx-hero-cta rise" style={{ '--d': '200ms' }}>
+              <Link to="/request-demo" className="dx-btn solid">Book a demo</Link>
+              <button type="button" className="dx-btn ghost" onClick={() => openFilm(0)}><Play />Watch video ({FILM.length.padStart(5, '0')})</button>
+            </div>
+          </div>
+          <div className="hh-ph">
+            <img src="/img/photos/home-team.webp" alt="Two colleagues reviewing work together on a laptop in a bright office" width="1024" height="683" fetchPriority="high" decoding="async" />
+            <div className="hh-float rise" style={{ '--d': '380ms' }} aria-label="Sample identity posture">
+              <p className="hh-f-h"><b>Identity posture</b><span>Live</span></p>
+              <ul>
+                <li><span>People</span><b>3,412</b></li>
+                <li><span>Machine identities</span><b>12,708</b></li>
+                <li><span>AI agents</span><b>64</b><em>9 without an owner</em></li>
+              </ul>
+              <p className="hh-f-a">Riskiest now: <b>svc-payments</b>, admin key unused for 214 days</p>
+            </div>
           </div>
         </div>
       </section>

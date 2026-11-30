@@ -21,3 +21,12 @@ Free to use under the Unsplash License (https://unsplash.com/license) or the Pex
 | p-glance.webp | Pexels 7580992 (https://www.pexels.com/photo/7580992/) |
 
 bfsi.webp and fraud-hero.webp: supplied by Deep Algorithms (kept; no longer used on the industry and fraud heroes).
+
+Added November 2026, found through Openverse (openverse.org). CC0 photos need no credit; CC BY 2.0 photos (https://creativecommons.org/licenses/by/2.0/) are credited here and resized and cropped.
+
+| File | Source | Licence |
+|---|---|---|
+| home-team.webp, team-window.webp, colleagues-phone.webp | #WOCinTech Chat (girlgeekacademy on Flickr): https://www.flickr.com/photos/142703776@N08/28653703406, /28069438373, /28579879852 | CC BY 2.0 |
+| clinician-tablet.webp | NEC Corporation of America on Flickr: https://www.flickr.com/photos/42956186@N04/14445634744 | CC BY 2.0 |
+| phone-hands.webp | alumroot on Flickr: https://www.flickr.com/photos/90055788@N00/5773912604 | CC BY 2.0 |
+| doctor-tablet.webp, analyst-laptop.webp, team-table.webp | StockSnap (stocksnap.io/photo/male-doctor-KN1OCKC4Y2, /business-man-SZCQC1QEW1, /team-meeting-JBW2PXDOL6) | CC0 |

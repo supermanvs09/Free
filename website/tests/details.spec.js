@@ -19,10 +19,11 @@ test.describe('desktop details', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the header search button opens search and Escape closes it', async ({ page }) => {
+  test('search is not in the header; Ctrl K still opens it and Escape closes it', async ({ page }) => {
     await page.goto('/why-deep-algorithms');
     await hydrated(page);
-    await page.getByRole('banner').getByRole('button', { name: 'Search the site' }).click();
+    await expect(page.getByRole('banner').getByRole('button', { name: 'Search the site' })).toHaveCount(0);
+    await page.keyboard.press('Control+k');
     await expect(page.getByRole('dialog', { name: 'Search the site' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -104,12 +105,12 @@ test('the home hero names who we secure, and proof follows straight after', asyn
   await expect(page.locator('section[aria-labelledby="hero-h"] + section').getByRole('heading', { name: 'Trusted by banks, government and enterprises across India' })).toBeAttached();
 });
 
-test('there is no line above the menu; search and language sit in the main bar', async ({ page, isMobile }) => {
+test('there is no line above the menu; the theme switch and language sit in the main bar', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop only');
   await page.goto('/');
   await expect(page.locator('.ubar')).toHaveCount(0);
   const bar = page.getByRole('banner');
-  await expect(bar.getByRole('button', { name: 'Search the site' })).toBeVisible();
+  await expect(bar.getByRole('button', { name: /Switch to the (light|dark) theme/ })).toBeVisible();
   await expect(bar.getByRole('button', { name: /Region and language: India \(EN\)/ })).toBeVisible();
 });
 

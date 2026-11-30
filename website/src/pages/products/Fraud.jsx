@@ -1,4 +1,4 @@
-import { Benefits } from '../../components/showcase.jsx';
+import { Page, Hero as EHero, Stats as EStats, Benefits as EBenefits, Faq as EFaq, Related } from '../../components/ent/Ent.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Seo } from '../../lib/head.jsx';
@@ -8,7 +8,7 @@ import { CtaBand, ResearchRow } from '../../components/blocks.jsx';
 import FraudPhone from './FraudPhone.jsx';
 import { FraudQueue } from '../../components/dashboards.jsx';
 import { Zoom } from '../../components/Dash.jsx';
-import { Hero, PhotoFeature, Integrations, Faq, Points, LINKS, ACC } from '../../components/ProductKit.jsx';
+import { PhotoFeature, Points, LINKS, ACC } from '../../components/ProductKit.jsx';
 
 /* Identity Fraud Prevention: one platform for mobile and internet banking, from
    login to payment. The page follows the platform's own logic: three questions
@@ -17,19 +17,6 @@ import { Hero, PhotoFeature, Integrations, Faq, Points, LINKS, ACC } from '../..
 
 const p = PRODUCTS.fraud;
 const A = ACC.adap;
-
-/* the hero picture: the bank in the customer's hand, with the decisions it
-   makes floating in, one after another */
-function HeroPhoto() {
-  return (
-    <div className="fh" aria-hidden="true">
-      <div className="fh-img"><img src="/img/photos/fraud-person.webp" alt="" width="612" height="369" fetchPriority="high" decoding="async" /></div>
-      <div className="fh-chip c1"><i className="ok" /><span><b>Session verified</b><em>Behaviour matches · 63 ms</em></span></div>
-      <div className="fh-chip c2"><i className="warn" /><span><b>Payment held</b><em>Call in progress · new payee</em></span></div>
-      <div className="fh-chip c3"><i className="ok" /><span><b>₹ 3.8 Cr protected</b><em>Today, mobile and UPI</em></span></div>
-    </div>
-  );
-}
 
 /* how we differ from the fraud tools a bank already runs: four things a buyer
    checks, side by side */
@@ -141,14 +128,17 @@ const FAQ = [
 
 export default function Fraud() {
   return (
-    <>
+    <Page>
       <Seo title={p.seoTitle} description={p.description} path={p.path} crumbs={[{ name: 'adapID AI', path: '/adapid-ai' }, { name: 'Identity Fraud Prevention', path: p.path }]} />
-      <Hero layout="split" glance={[['Protects', 'Mobile banking, internet banking and UPI'], ['Stops', 'Account takeover, payment scams and mule accounts'], ['Deploys', 'An SDK in your app and on your web channel'], ['Shows', 'Every decision in under 80 ms, with its reason']]} acc="adap" crumbs={[{ name: 'adapID AI', path: '/adapid-ai' }, { name: 'Identity Fraud Prevention' }]} eyebrow="adapID AI · Identity Fraud Prevention"
-        title={<>Stop takeover, scams and mule payments before money moves.</>}
+      <EHero
+        crumbs={[{ name: 'Products', to: '/' }, { name: 'adapID AI', to: '/adapid-ai' }, { name: 'Identity Fraud Prevention' }]}
+        title="Stop takeover, scams and mule payments before money moves."
         lead="One SDK reads the customer, the device and the payment together, and decides in under 80 ms, with a reason you can show the regulator."
-        note="Mobile banking, internet banking and UPI. Built for RBI's 2025 authentication directions.">
-        <HeroPhoto />
-      </Hero>
+        secondary={{ label: 'See the five layers', to: '#mob-h' }}
+        photo="/img/photos/p-payment.webp" pos="50% 35%" alt="A customer paying with his phone and card at home"
+        float={<PaymentCard />}
+      />
+      <EStats title="Fraud now arrives as a payment the customer makes themselves." items={[p.stats[0], p.stats[1]]} />
 
 
       <section className="sec" aria-labelledby="gap-h">
@@ -158,7 +148,7 @@ export default function Fraud() {
         </div>
       </section>
 
-      <PhotoFeature id="pf-h" acc="adap" eyebrow="At the moment of payment" title="The customer pays. adapID checks who is really paying." lead="Behaviour, device and payee, judged together." img="/img/photos/p-payment.webp" pos="50% 30%" panel={<Zoom><FraudQueue /></Zoom>} points={[
+      <PhotoFeature id="pf-h" acc="adap" eyebrow="At the moment of payment" title="The customer pays. adapID checks who is really paying." lead="Behaviour, device and payee, judged together." img="/img/photos/phone-hands.webp" pos="50% 50%" panel={<Zoom><FraudQueue /></Zoom>} points={[
           ['Fingerprint', 'Behaviour, not passwords', 'Typing and touch, never content.'],
           ['Phone', 'Scam signals', 'A live call, a pasted account.'],
           ['Bank', 'Mule payees', 'Flagged before money lands.'],
@@ -220,14 +210,30 @@ export default function Fraud() {
       </section>
 
 
-      <Benefits title="Less friction for genuine customers" lead="Strong where risk is high, invisible where it is not." items={[
-          ['watch', 'Risk-based step-up', 'Genuine customers pass without an extra step; a risky session or payment is asked for more.'],
-          ['route', 'Phishing-resistant by design', 'A silent, device-bound factor replaces SMS OTPs that can be phished or forwarded.'],
-          ['hub', 'Device and behaviour together', 'Device integrity, behaviour and the payment are judged together, in under 80 ms.'],
+      <EBenefits id="ben-h" title="Less friction for genuine customers" lead="Strong where risk is high, invisible where it is not." items={[
+          ['shield', 'Risk-based step-up', 'Genuine customers pass without an extra step. A risky session or payment is asked for more, and the reason is logged.'],
+          ['key', 'Phishing-resistant by design', 'A silent, device-bound factor replaces SMS OTPs that can be phished, forwarded or stolen through a SIM swap.'],
+          ['phone', 'Device and behaviour together', 'Device integrity, behaviour and the payment are judged together, in under 80 ms, at every event.'],
         ]} />
-      <Faq items={FAQ} />
+      <EFaq items={FAQ} />
       <ResearchRow slugs={p.research} />
-      <CtaBand related={[LINKS.cirm, LINKS.zenstra, LINKS.icms]} accent="adap" title={p.cta.title} body={p.cta.body} />
+      <Related title="Other Deep Algorithms products" items={[LINKS.cirm, LINKS.zenstra, LINKS.icms]} />
+      <CtaBand title={p.cta.title} body={p.cta.body} />
+    </Page>
+  );
+}
+
+/* The card that floats over the hero photograph: one payment, held. Sample data. */
+function PaymentCard() {
+  return (
+    <>
+      <div className="e-float-h"><b>adapID · UPI payment</b><span className="e-pill warn">Held</span></div>
+      <div className="e-score"><b>₹2,40,000</b></div>
+      <p className="e-small" style={{ marginBottom: 8 }}>To a payee added 4 minutes ago</p>
+      {[['Phone call in progress', '+9'], ['Account number pasted', '+7'], ['Payee received from 40 strangers', '+12']].map(([t, v]) => (
+        <div key={t} className="e-float-row"><span>{t}</span><span className="e-pill warn">{v}</span></div>
+      ))}
+      <p className="e-small" style={{ marginTop: 10 }}>Decided in 63 ms · customer called back</p>
     </>
   );
 }

@@ -281,10 +281,6 @@ export default function Header() {
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('da:command', { detail: 'search' }))} aria-label="Search the site" title="Search (Ctrl K or ⌘ K)"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-2 text-ink-2 transition-colors hover:border-fg/30 hover:text-ink max-md:hidden">
-            <Icon name="MagnifyingGlass" size={17} />
-          </button>
           <ThemeToggle className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-2 text-ink-2 transition-colors hover:border-fg/30 hover:text-ink max-md:hidden" />
           <LanguageMenu className="hidden lg:inline-flex" />
           <Button to="/request-demo" size="sm" className="max-md:hidden lg:h-11 lg:px-6 lg:text-[15.5px]">Book a demo</Button>

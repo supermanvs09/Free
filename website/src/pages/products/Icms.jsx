@@ -1,4 +1,5 @@
-import { Benefits, BreachWindow, ConsentCheck, Feature, PiiDiscovery } from '../../components/showcase.jsx';
+import { Page, Hero as EHero, Stats as EStats, Benefits as EBenefits, Faq as EFaq, Related } from '../../components/ent/Ent.jsx';
+import { BreachWindow, ConsentCheck, Feature, PiiDiscovery } from '../../components/showcase.jsx';
 import { SearchType } from '../../lib/nullmotion.jsx';
 import { useState } from 'react';
 import { Seo } from '../../lib/head.jsx';
@@ -7,7 +8,7 @@ import { Icon, Reveal, SectionHead, cx } from '../../components/ui.jsx';
 import { CtaBand, ResearchRow } from '../../components/blocks.jsx';
 import { IcmsRecord } from '../../components/dashboards.jsx';
 import { Zoom } from '../../components/Dash.jsx';
-import { Hero, PhotoFeature, Faq, Split, LINKS, ACC } from '../../components/ProductKit.jsx';
+import { PhotoFeature, Split, LINKS, ACC } from '../../components/ProductKit.jsx';
 
 const p = PRODUCTS.icms;
 const A = ACC.icms;
@@ -54,13 +55,18 @@ const FAQ = [
 
 export default function Icms() {
   return (
-    <>
+    <Page>
       <Seo title={p.seoTitle} description={p.description} path={p.path} crumbs={[{ name: 'ICMS Compliance Suite', path: p.path }]} />
-      <Hero layout="stack" glance={[['Protects', 'PII and sensitive personal data, where it already lives'], ['Stops', 'Access without consent or a lawful purpose'], ['Deploys', 'Connected to your data stores and identity sources'], ['Shows', 'DPDPA evidence, ready for the 72-hour breach report']]} acc="icms" crumbs={[{ name: 'ICMS Compliance Suite' }]} eyebrow="ICMS Compliance Suite · DPDPA"
-        title={<>Protect every piece of PII. Prove DPDPA compliance.</>}
-        lead="Find PII wherever it lives, check every access against consent and purpose, and keep DPDPA evidence ready at all times."
-        note="For customer data, patient records and employee data.">
-      </Hero>
+      <EHero
+        crumbs={[{ name: 'Products', to: '/' }, { name: 'ICMS Compliance Suite' }]}
+        title="Protect every piece of PII. Prove DPDPA compliance."
+        lead="Find personal data wherever it lives, check every access against purpose and consent, and keep the evidence ready for the Data Protection Board."
+        primary={{ label: 'Book a gap analysis', to: '/request-demo' }}
+        secondary={{ label: 'The Act, duty by duty', to: '#duty-h' }}
+        photo="/img/photos/clinician-tablet.webp" pos="45% 40%" alt="A clinician reviewing patient records on a tablet"
+        float={<AccessCard />}
+      />
+      <EStats title="Under the DPDP Act, every access to personal data needs a reason you can prove." items={[p.stats[0], p.stats[1]]} />
 
       <section className="sec" aria-labelledby="duty-h">
         <div className="wrap grid gap-12 lg:grid-cols-[.75fr_1.25fr] lg:gap-16">
@@ -121,14 +127,30 @@ export default function Icms() {
           </div>
         </div>
       </section>
-      <Benefits title="Personal data under control" lead="What your DPO, CISO and auditors get from day one." items={[
-          ['watch', 'Know where personal data lives', 'Every store classified, with an owner, and data outside its approved place flagged.'],
-          ['route', 'Prove every access was lawful', 'Each access checked against purpose and consent, and kept in a ledger auditors can read.'],
-          ['hub', 'Answer the regulator fast', 'Breach scope and the report drafted from evidence already held, inside the 72 hours.'],
+      <EBenefits id="ben-h" title="Personal data under control, from day one" lead="What your DPO, CISO and auditors get." items={[
+          ['eye', 'Know where personal data lives', 'Every store classified and given an owner, and personal data outside its approved place flagged the day it lands.'],
+          ['doc', 'Prove every access was lawful', 'Each access checked against purpose and consent, and kept in a ledger your auditors can read without a request to IT.'],
+          ['clock', 'Answer the Board inside 72 hours', 'Affected records and data principals scoped, and the breach report drafted from evidence already held.'],
         ]} />
-      <Faq items={FAQ} />
+      <EFaq items={FAQ} />
       <ResearchRow slugs={p.research} />
-      <CtaBand related={[LINKS.cirm, LINKS.zenstra, LINKS.nhi]} accent="icms" title={p.cta.title} body={p.cta.body} primary={{ label: 'Book a gap analysis', to: '/request-demo' }} />
+      <Related title="Other Deep Algorithms products" items={[LINKS.cirm, LINKS.zenstra, LINKS.nhi]} />
+      <CtaBand title={p.cta.title} body={p.cta.body} primary={{ label: 'Book a gap analysis', to: '/request-demo' }} />
+    </Page>
+  );
+}
+
+/* The card over the hero photograph: one access to a patient record, checked. Sample data. */
+function AccessCard() {
+  return (
+    <>
+      <div className="e-float-h"><b>ICMS · access check</b><span className="e-pill ok">Within purpose</span></div>
+      <p style={{ margin: '10px 0 2px', fontSize: 16, fontWeight: 500 }}>Patient record · 1 record</p>
+      <p className="e-small" style={{ marginBottom: 8 }}>Opened by Dr. A. Rao, cardiology</p>
+      {[['Purpose', 'Treatment'], ['Consent', 'On file · 12 Mar'], ['Fields shown', 'Masked: Aadhaar, phone']].map(([t, v]) => (
+        <div key={t} className="e-float-row"><span>{t}</span><span style={{ fontWeight: 500 }}>{v}</span></div>
+      ))}
+      <p className="e-small" style={{ marginTop: 10 }}>Written to the evidence ledger</p>
     </>
   );
 }
