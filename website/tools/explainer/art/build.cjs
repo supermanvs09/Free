@@ -13,6 +13,10 @@ const SPEC = {
   'ciso-press': { src: 'press-play', keep: [10, 11, 12, 24, 25, 26, 27, 29, 30, 31, 32, 33, 34], map: { '#3f3d56': CISO.top, '#ffb8b8': CISO.skin, '#2f2e41': CISO.hair } },
   'ciso-stand': { src: 'online-stats', keep: range(11, 23), idx: { 13: CISO.top, 18: CISO.top, 22: CISO.top }, map: { '#9f616a': CISO.skin, '#090814': CISO.hair } },
   'ciso-close': { src: 'professional-woman-avatar', drop: [10, 11, 12], idx: { 1: '#dbe4ff', 4: CISO.top, 5: CISO.top, 8: CISO.top, 9: CISO.top, 15: CISO.top, 13: '#1c1f26' }, map: { '#ffb6b6': CISO.skin, '#090814': CISO.hair } },
+  // the CISO at her desk in her office, the film's first shot
+  'ciso-desk': { src: 'workspace', drop: [31], idx: { 2: CISO.top, 3: CISO.top, 11: CISO.top, 12: CISO.top, 28: CISO.top, 26: '#1c1f26', 6: '#c8a97e', 7: '#c8a97e', 8: '#c8a97e', 16: '#b8976a', 25: '#c8a97e', 5: '#555b68', 15: '#555b68', 17: '#555b68', 18: '#555b68', 19: '#555b68', 20: '#555b68', 21: '#555b68', 22: '#555b68', 23: '#555b68', 24: '#555b68', 33: '#1c1f26' }, map: { '#ffb6b6': CISO.skin, '#090814': CISO.hair } },
+  // a plant for her office
+  plant: { src: 'plants', keep: range(7, 17), idx: { 17: '#c8734f' }, cur: '#2e9b6c', map: { '#d6d6e3': '#3d7a5a' } },
   // the attacker behind the valid login
   attacker: { src: 'hacker-mind', drop: [331], idx: { 0: '#0d1733' }, cur: '#d24b44', map: {} },
 };

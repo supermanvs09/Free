@@ -17,3 +17,6 @@ person across scenes drawn from different originals.
 | ciso-stand.svg | online-stats |
 | ciso-close.svg | professional-woman-avatar |
 | attacker.svg | hacker-mind |
+| ciso-desk.svg | workspace |
+| plant.svg | plants |
+| team-a/b/c.svg | people (one colleague each, in the group's frame) |
