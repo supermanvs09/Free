@@ -1,5 +1,5 @@
 {
- "total": 181.01,
+ "total": 175.53,
  "lines": [
   {
    "k": "intro",
@@ -105,9 +105,9 @@
   },
   {
    "k": "tagline",
-   "text": "Secure every identity. Verify every intent. Deep Algorithms.",
-   "at": 171.92,
-   "end": 176.51
+   "text": "Secure every identity. Verify every intent, with Deep Algorithms.",
+   "at": 166.4,
+   "end": 171.03
   }
  ]
 }

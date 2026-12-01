@@ -771,10 +771,10 @@ function seek(t) {
   cam('safe').style.transformOrigin = '50% 60%'; cam('safe').style.transform = `scale(${(fs2 < 4.5 ? 1 + .03 * k(fs2, -.5, 4.5) : lerp(1.08, 1.0, eio(k(fs2, 4.2, 7.4)))).toFixed(4)})`;
 
   // tagline: two lines, the logo, then the lines step back and the logo settles alone in the centre
-  const tgs = s('tagline'), out = eio(k(tgs, 5.2, 6.2));
-  blur($('tg-1'), eo(k(tgs, 0, .5)) * (1 - out), 18); blur($('tg-2'), eo(k(tgs, 1.2, 1.7)) * (1 - out), 18);
-  const lg = eo(k(tgs, 2.6, 3.3)); $('tg-l').style.opacity = lg; $('tg-l').style.transform = `translateY(${lerp(0, -170, out)}px) scale(${(.96 + .04 * lg) * lerp(1, 1.18, out)})`;
-  $('tg-u').style.opacity = eo(k(tgs, 3.3, 3.9)); $('tg-u').style.transform = `translateY(${lerp(0, -150, out)}px)`;
+  const tgs = s('tagline'), out = eio(k(tgs, 5.6, 6.6));
+  blur($('tg-1'), eo(k(tgs, 0, .5)) * (1 - out), 18); blur($('tg-2'), eo(k(tgs, 1.7, 2.2)) * (1 - out), 18);
+  const lg = eo(k(tgs, 3.2, 3.9)); $('tg-l').style.opacity = lg; $('tg-l').style.transform = `translateY(${lerp(0, -170, out)}px) scale(${(.96 + .04 * lg) * lerp(1, 1.18, out)})`;
+  $('tg-u').style.opacity = eo(k(tgs, 4.0, 4.6)); $('tg-u').style.transform = `translateY(${lerp(0, -150, out)}px)`;
   $('fade').style.opacity = Math.max(1 - k(t, 0, .8), k(t, TL.total - 1.2, TL.total));
 }
 /* ---------- the sound effects, timed from the same timeline as the pictures ----------
@@ -810,7 +810,7 @@ function SFX() {
   add(at('posture', 5.3), 166, .3); add(at('posture', 7.3), 1490, .22); [8.9, 9.6, 10.3].forEach((x) => add(at('posture', x), 3005, .3));
   SB.forEach((_, i) => add(at('safe', .9 + i * .38), 3005, .3));   // attacks bounce off the shield
   add(at('safe', 4.2), 166, .25); add(at('safe', 4.9), 2867, .3);
-  add(at('tagline', 2.6), 2861, .4);                            // the logo
+  add(at('tagline', 3.3), 2861, .4);                            // the logo
   return c.sort((a1, b1) => a1[0] - b1[0]);
 }
 window.SFX = SFX;

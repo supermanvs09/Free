@@ -155,7 +155,7 @@ test('home: the AI-SPM band plays its overview in the film dialog, with captions
   const card = page.locator('.ft');
   expect(await card.locator('video').evaluate((v) => v.muted && v.loop)).toBe(true);
   await expect(card.getByRole('button', { name: /Pause the preview|Play the preview/ })).toBeVisible();
-  await page.getByRole('button', { name: /Watch the AI-SPM overview film, 3:01/ }).click();
+  await page.getByRole('button', { name: /Watch the AI-SPM overview film, 2:55/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Deep Algorithms AI-SPM overview' });
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('video')).toHaveAttribute('src', '/video/ai-spm-overview.mp4');

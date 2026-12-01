@@ -56,12 +56,16 @@ if (cmd === 'stills') {
   for (const t of arg.split(',').map(Number)) writeFileSync(join(OUT, `still-${t}.png`), await shot(t));
   await br.close();
 } else if (cmd === 'film') {
-  const { br, shot } = await page(); const silent = join(OUT, 'silent.mp4');
-  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(fps), silent], { stdio: ['pipe', 'inherit', 'inherit'] });
-  const n = Math.round(TL.total * fps);
-  for (let i = 0; i < n; i++) { const b = await shot(i / fps); if (!ff.stdin.write(b)) await new Promise((r) => ff.stdin.once('drain', r)); if (i % 250 === 0) console.log(`frame ${i}/${n}`); }
+  const { br, shot } = await page(); const silent = join(OUT, 'silent.mp4'); const tail = process.env.FROM ? join(OUT, 'silent-tail.mp4') : silent;
+  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(fps), tail], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const n = Math.round(TL.total * fps), from = Math.round((+process.env.FROM || 0) * fps);
+  for (let i = from; i < n; i++) { const b = await shot(i / fps); if (!ff.stdin.write(b)) await new Promise((r) => ff.stdin.once('drain', r)); if (i % 250 === 0) console.log(`frame ${i}/${n}`); }
   const cues = await br.contexts()[0].pages()[0].evaluate(() => window.SFX());
   ff.stdin.end(); await new Promise((r) => ff.on('close', r)); await br.close();
+  if (process.env.FROM) {   // join: the old frames up to FROM, then the new end
+    const old = join(OUT, 'silent-old.mp4'); execFileSync('cp', [silent, old]);
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', old, '-i', tail, '-filter_complex', `[0:v]trim=end_frame=${from},setpts=PTS-STARTPTS[a];[1:v]setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1[v]`, '-map', '[v]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(fps), silent], { stdio: 'inherit' });
+  }
   mix(silent, cues);
   console.log('done', join(OUT, 'explainer.mp4'));
 } else if (cmd === 'mix') {
@@ -72,7 +76,7 @@ if (cmd === 'stills') {
   // the silent loop for the home card: the strongest moments, each faded in
   // and out through the film's paper colour, so the loop has no hard cut
   const src = arg || join(OUT, 'explainer.mp4');
-  const cuts = [[4.6, 2.6], [12.1, 2.4], [19.4, 3.0], [30.0, 3.0], [62.5, 2.6], [70.0, 2.8], [74.9, 2.6], [84.2, 3.4], [91.5, 4.0], [103.2, 3.2], [118.0, 3.0], [131.6, 3.4], [142.8, 2.4], [145.7, 4.4], [159.5, 2.8], [163.0, 2.6], [175.5, 4.0]];
+  const cuts = [[4.6, 2.6], [12.1, 2.4], [19.4, 3.0], [30.0, 3.0], [62.5, 2.6], [70.0, 2.8], [74.9, 2.6], [84.2, 3.4], [91.5, 4.0], [103.2, 3.2], [118.0, 3.0], [131.6, 3.4], [142.8, 2.4], [145.7, 4.4], [159.5, 2.8], [163.0, 2.6], [169.0, 4.4]];
   const f = cuts.map(([a, d], i) => `[0:v]trim=start=${a}:duration=${d},setpts=PTS-STARTPTS,scale=1280:720,fade=t=in:st=0:d=0.3:color=0xf4eee3,fade=t=out:st=${d - 0.3}:d=0.3:color=0xf4eee3[v${i}]`).join(';');
   const cat = cuts.map((_, i) => `[v${i}]`).join('') + `concat=n=${cuts.length}:v=1:a=0[v]`;
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-filter_complex', `${f};${cat}`, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(OUT, 'teaser.mp4')], { stdio: 'inherit' });
