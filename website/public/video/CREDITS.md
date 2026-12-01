@@ -18,6 +18,6 @@ are Pexels videos, free to use under the Pexels License
 Brand marks of third-party systems (Okta, Microsoft, AWS, GitHub and others)
 appear only to name systems the platform connects to.
 
-## ai-spm-overview.mp4 (1:57) and ai-spm-teaser.mp4
+## ai-spm-overview.mp4 (2:05) and ai-spm-teaser.mp4
 
-An original illustrated explainer made for Deep Algorithms (source: tools/explainer/). The characters (Asha, k.rao, the attacker) are built from Open Peeps by Pablo Stanley (https://www.openpeeps.com, CC0 1.0) via react-peeps (MIT); the product screens and drawings are made in code for this film. The teaser is a silent cut of the same film. Narration generated with Kokoro TTS (kokoro-onnx, Apache-2.0; voice af_heart). Score: "Curiosity", Mixkit (https://mixkit.co/free-stock-music/, track 480), Mixkit Stock Music Free License.
+An original illustrated explainer made for Deep Algorithms (source: tools/explainer/). The people (three colleagues, the CISO, the attacker) are unDraw illustrations by Katerina Limpitsouni (https://undraw.co, unDraw license: free for commercial use, no attribution required), recoloured and cropped for this film (tools/explainer/art/); the product screens and drawings are made in code for this film. The teaser is a silent cut of the same film. Narration generated with Kokoro TTS (kokoro-onnx, Apache-2.0; voice af_heart). Score: "Curiosity", Mixkit (https://mixkit.co/free-stock-music/, track 480), Mixkit Stock Music Free License.

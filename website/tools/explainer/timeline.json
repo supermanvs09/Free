@@ -1,5 +1,5 @@
 {
- "total": 116.71,
+ "total": 125.01,
  "lines": [
   {
    "k": "flood",
@@ -80,16 +80,22 @@
    "end": 100.66
   },
   {
+   "text": "Gap by gap, the weak spots close, and your posture moves from weak to strong, for every person, machine and agent.",
+   "k": "posture",
+   "at": 101.86,
+   "end": 108.96
+  },
+  {
    "k": "results",
    "text": "See every identity. Stop attacks in seconds. Prove it to any auditor.",
-   "at": 101.86,
-   "end": 106.34
+   "at": 110.16,
+   "end": 114.64
   },
   {
    "k": "tagline",
    "text": "Secure every identity. Verify every intent. Deep Algorithms.",
-   "at": 107.64,
-   "end": 112.21
+   "at": 115.94,
+   "end": 120.51
   }
  ]
 }

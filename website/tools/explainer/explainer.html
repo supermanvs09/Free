@@ -6,8 +6,10 @@
 <!-- The AI-SPM explainer (v2), drawn as a pure function of time: seek(t) shows
      the frame for second t. render.mjs injects the timeline (window.TL, from
      the narration) and screenshots each frame. Open with #t=50 to look at a
-     moment. Everything here is drawn in this file: the character (Asha, a
-     CISO), the doodles, the product screens and the cursor. -->
+     moment. The people are unDraw illustrations (art/, recoloured and cropped
+     by art/build.cjs; see art/CREDITS.md): three colleagues open the film,
+     then one CISO in a cobalt jacket carries it. The doodles, product screens
+     and cursor are drawn in this file. -->
 <style>
   @font-face { font-family: 'Inter Tight'; src: url('../../node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
   :root { --paper: #f4eee3; --paper-2: #e9e0cf; --ink: #1c1f26; --ink-2: #555b68; --blue: #2f5bea; --blue-d: #1638b8; --blue-2: #dbe4ff; --navy: #0d1733; --green: #2e9b6c; --green-2: #dcf2e7; --amber: #d98a1e; --amber-2: #fbecd2; --red: #d24b44; --red-2: #f9dedb; --line: #1c1f26; }
@@ -49,7 +51,7 @@
   <div class="sc" id="agents" style="background:var(--navy)"><div class="cam"></div></div>
   <div class="sc" id="target"><div class="cam"></div></div>
   <div class="sc" id="valid"><div class="cam"></div></div>
-  <div class="sc" id="pains" style="background:var(--blue)"><div class="cam"></div></div>
+  <div class="sc" id="pains"><div class="cam"></div></div>
   <div class="sc" id="solution"><div class="cam"></div></div>
   <div class="sc" id="name"><div class="cam"></div></div>
   <div class="sc" id="command"><div class="cam"></div></div>
@@ -58,8 +60,10 @@
   <div class="sc" id="act"><div class="cam"></div></div>
   <div class="sc" id="comply"><div class="cam"></div></div>
   <div class="sc" id="results"><div class="cam"></div></div>
+  <div class="sc" id="posture"><div class="cam"></div></div>
   <div class="sc" id="tagline"><div class="cam"></div></div>
   <div id="app"></div>
+  <div id="hd" style="position:absolute;left:0;width:1920px;top:62px;text-align:center;z-index:21"><span id="hd-t" style="display:inline-block;font-size:70px;font-weight:600;letter-spacing:-0.035em;opacity:0"></span></div>
   <i id="ripple"></i>
   <svg id="cur" viewBox="0 0 24 24"><path d="M4 2.5 20 11l-7 1.8-3.6 6.7z" fill="#fff" stroke="#1c1f26" stroke-width="1.8" stroke-linejoin="round"/></svg>
   <div class="grain"></div>
@@ -83,38 +87,6 @@ const blur = (e, p, d = 20) => { if (!e) return; e.style.opacity = p; e.style.fi
 
 /* ---------- drawn pieces ---------- */
 const INK = '#1c1f26';
-/* Asha, the CISO who carries the story. Poses: worry (hand to forehead),
-   look (neutral), point (arm up to the right), calm (arms folded, smiling). */
-function asha(pose = 'look', s = 1) {
-  const skin = '#c68e63', hair = '#1d1a17', coat = '#1f3a8a', coat2 = '#183070';
-  const face = pose === 'press' ? 'look' : pose;
-  const brows = face === 'worry' ? 'M160 258 L196 247 M234 247 L270 258' : face === 'calm' ? 'M160 250 Q180 241 198 247 M232 247 Q250 241 270 250' : 'M161 251 Q180 244 198 249 M232 249 Q250 244 269 251';
-  const mouth = face === 'worry' ? `<ellipse cx="215" cy="348" rx="11" ry="14" fill="#7a2e2e"/>` : face === 'calm' ? `<path d="M188 338 Q215 366 242 338" fill="#fff"/>` : `<path d="M197 346 Q215 354 233 346" fill="none"/>`;
-  const sleeve = (d) => `<path d="${d}" stroke="${INK}" stroke-width="78" fill="none"/><path d="${d}" stroke="${coat}" stroke-width="66" fill="none"/>`;
-  let arm = '';
-  if (pose === 'worry') arm = sleeve('M330 600 C400 470 380 330 318 268') + `<ellipse cx="300" cy="250" rx="40" ry="34" fill="${skin}" transform="rotate(-30 300 250)"/><path d="M276 232 l-10 -16 M292 224 l-6 -18 M310 222 l0 -18" />`;
-  if (pose === 'point') arm = sleeve('M340 600 C420 520 470 430 500 330') + `<ellipse cx="506" cy="306" rx="30" ry="36" fill="${skin}" transform="rotate(20 506 306)"/><path d="M512 276 l14 -46" stroke-width="14" stroke="${INK}"/><path d="M512 276 l14 -46" stroke-width="6" stroke="${skin}"/>`;
-  if (pose === 'calm') arm = `<path d="M90 560 Q215 600 340 560 L340 610 Q215 640 90 610 Z" fill="${coat}"/><ellipse cx="128" cy="574" rx="30" ry="24" fill="${skin}"/><ellipse cx="302" cy="574" rx="30" ry="24" fill="${skin}"/>`;
-  if (pose === 'press') arm = `<g class="ash-arm" style="transform-box:view-box;transform-origin:330px 500px"><path class="ash-sl" d="M330 500 L920 500" stroke="${INK}" stroke-width="78" fill="none"/><path class="ash-sl2" d="M330 500 L920 500" stroke="${coat}" stroke-width="66" fill="none"/><g class="ash-hand" transform="translate(940 500)"><ellipse cx="0" cy="0" rx="40" ry="34" fill="${skin}"/><path d="M22 -14 l46 -6" stroke-width="16" stroke="${INK}"/><path d="M22 -14 l46 -6" stroke-width="8" stroke="${skin}"/></g></g>`;
-  return `<svg class="ash" width="${560 * s}" height="${620 * s}" viewBox="0 0 560 620" overflow="visible"><g class="ash-body" style="transform-box:view-box;transform-origin:215px 620px"><g stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M118 250 C108 150 178 104 230 112 C302 120 332 190 318 272 C322 330 304 382 294 404 L138 404 C122 362 116 302 118 250Z" fill="${hair}"/>
-    <path d="M58 620 C68 500 120 452 215 442 C310 452 362 500 372 620 Z" fill="${coat}"/>
-    <path d="M178 446 L215 524 L252 446 Z" fill="#fff"/>
-    <path d="M178 446 L150 474 L203 566 Z M252 446 L280 474 L227 566 Z" fill="${coat2}"/>
-    <path d="M186 372 L186 448 Q215 466 244 448 L244 372 Z" fill="${skin}"/>
-    <ellipse cx="128" cy="290" rx="16" ry="24" fill="${skin}"/><ellipse cx="302" cy="290" rx="16" ry="24" fill="${skin}"/>
-    <circle cx="127" cy="318" r="7" fill="#f2c14e"/><circle cx="303" cy="318" r="7" fill="#f2c14e"/>
-    <ellipse cx="215" cy="280" rx="88" ry="106" fill="${skin}"/>
-    <path d="M126 254 C132 182 190 156 240 166 C286 174 306 208 305 250 C282 218 252 204 216 208 C180 212 150 228 126 254Z" fill="${hair}"/>
-    <circle cx="232" cy="112" r="40" fill="${hair}"/>
-    <rect x="148" y="266" width="58" height="44" rx="15" fill="#ffffff" fill-opacity=".28"/><rect x="224" y="266" width="58" height="44" rx="15" fill="#ffffff" fill-opacity=".28"/><path d="M206 284 Q215 277 224 284" fill="none"/>
-    <g class="ash-eyes" style="transform-box:view-box;transform-origin:215px 289px"><circle cx="177" cy="289" r="6" fill="${INK}" stroke="none"/><circle cx="253" cy="289" r="6" fill="${INK}" stroke="none"/></g>
-    <path d="${brows}" fill="none"/>
-    <path d="M216 294 Q224 316 210 322" fill="none"/>
-    ${mouth}
-    ${arm}
-  </g></g></svg>`;
-}
 const FACES = [['#f2c9a5', '#3b2a20'], ['#c68e63', '#1d1a17'], ['#8d5a3b', '#151210'], ['#e9b994', '#6b4a2b'], ['#a8714d', '#2a1d14']];
 function person(i = 0, s = 120, ring) {
   const [skin, hair] = FACES[i % FACES.length];
@@ -142,16 +114,13 @@ const ic = (n, s = 44, c = '#1c1f26', w = 2) => `<svg width="${s}" height="${s}"
 const tile = (n, bg = '#fff', s = 92, c = '#1c1f26') => `<div style="width:${s}px;height:${s}px;border-radius:${s * .24}px;border:4px solid #1c1f26;background:${bg};display:grid;place-items:center;box-shadow:5px 6px 0 #1c1f26">${ic(n, s * .5, c)}</div>`;
 const CLOUD = 'M10 52 C2 52 0 40 8 34 C4 20 20 12 32 20 C38 4 66 2 74 20 C88 12 106 22 102 38 C114 40 114 54 102 54 Z';
 
-/* ---------- hand-drawn characters (Open Peeps, CC0; see peeps/CREDITS.md) ----------
-   A character is a stack of drawings, one per pose and face, all anchored at
-   the bottom left; seek() shows one at a time. PD holds each drawing's size. */
-const PD = {"asha-cross-calm": [1114.0, 2992.0], "asha-cross-eyesclosed": [1114.0, 2992.0], "asha-cross-smile": [1114.0, 2992.0], "asha-easing-calm": [1099.0, 3004.0], "asha-easing-eyesclosed": [1099.0, 3004.0], "asha-easing-serious": [1099.0, 3004.0], "asha-point-explaining": [1324.0, 2727.0], "asha-point-eyesclosed": [1324.0, 2727.0], "asha-point-smilebig": [1324.0, 2727.0], "asha-rest-concernedfear": [1298.0, 3000.0], "asha-rest-eyesclosed": [1298.0, 3000.0], "asha-rest-fear": [1298.0, 3000.0], "asha-walk-driven": [1059.0, 2968.0], "asha-walk-eyesclosed": [1059.0, 2968.0], "attacker-blink": [771.0, 1138.0], "attacker": [771.0, 1138.0], "rao": [1195.0, 1119.0]};
-const peep = (id, names, h, style = '') => {
-  const w = Math.max(...names.map((n) => h * PD[n][0] / PD[n][1]));
-  return `<div class="a peep" id="${id}" style="width:${w.toFixed(0)}px;height:${h}px;${style}">${names.map((n) => `<img data-v="${n}" src="peeps/${n}.svg" alt="" style="position:absolute;left:0;bottom:0;height:${h}px;width:${(h * PD[n][0] / PD[n][1]).toFixed(0)}px;opacity:0">`).join('')}</div>`;
-};
-const showP = (id, name) => { for (const i of document.querySelectorAll(`#${id} img`)) i.style.opacity = i.dataset.v === name ? 1 : 0; };
-const blinkAt = (t, seed = 0) => ((t + seed) % 3.3) < .13;
+/* ---------- the people (unDraw, recoloured and cropped by art/build; see art/CREDITS.md) ----------
+   Three colleagues open the film; from then on one CISO carries it, always in
+   the same cobalt jacket. AD holds each drawing's size. */
+const AD = { team: [842, 642], 'ciso-alert': [498, 648], 'ciso-press': [188, 503], 'ciso-stand': [146, 297], 'ciso-close': [769, 662], attacker: [879, 713] };
+const art = (n, h, id, style = '') => `<img class="a" id="${id}" src="art/${n}.svg" alt="" style="height:${h}px;width:${Math.round(h * AD[n][0] / AD[n][1])}px;${style}">`;
+/* a figure is never a still: it breathes and sways a little, from its feet */
+const idle = (t, seed = 0, a = 1) => `rotate(${(Math.sin(t * .9 + seed) * .5 * a).toFixed(2)}deg) scaleY(${(1 + .008 * a * Math.sin(t * 2.1 + seed)).toFixed(4)})`;
 
 /* the identity graph: k.rao, the groups she is in, what they open, and the crown jewels */
 const GN = [
@@ -175,13 +144,18 @@ function build() {
   // drifting line-art clouds, the film's weather
   $('clouds').innerHTML = Array.from({ length: 6 }, (_, i) => `<svg class="cloud" data-i="${i}" width="${[130, 96, 150, 110, 140, 90][i]}" viewBox="0 0 116 60"><path d="${CLOUD}" fill="#f8f3ea" stroke="#cfc4b1" stroke-width="2.6" stroke-linejoin="round"/></svg>`).join('');
 
-  // flood: AI-driven attacks close in on Asha. Four named threats, a ring of smaller ones
+  // flood: AI-driven attacks close in on three colleagues. Four named threats, a ring of smaller ones
   const orb = (n, r) => `<div style="width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:radial-gradient(circle at 34% 30%, #f3847b, #dc4a42 58%, #b9362f);border:5px solid #1c1f26;box-shadow:6px 8px 0 #1c1f26;display:grid;place-items:center">${ic(n, r * .95, '#fff', 2.1)}</div>`;
   let f = `<div class="a" style="left:960px;top:96px;transform:translate(-50%,-50%)"><div id="fl-n" style="display:flex;align-items:baseline;gap:18px;white-space:nowrap"><span id="fl-v" class="num" style="font-size:84px;font-weight:600;letter-spacing:-0.04em;color:#d24b44">0</span><span style="font-size:34px;font-weight:500">AI-driven attacks this minute</span></div></div>`;
   for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.283 + .3, x = 960 + Math.cos(a) * 820, y = 520 + Math.sin(a) * 400; if (Math.abs(x - 960) < 420 && y < 300) continue; const r = 18 + (i * 7) % 20; f += `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%)"><div class="fl-s" data-i="${i}" data-dx="${Math.cos(a)}" data-dy="${Math.sin(a)}">${orb(['alert', 'key', 'mail', 'cookie', 'bot'][i % 5], r)}</div></div>`; }
-  const BIG = [['mail', 'Phishing, written by AI', 470, 330], ['key', 'Passwords, at machine speed', 1450, 330], ['cookie', 'Sessions, stolen and replayed', 420, 720], ['bot', 'Agents, hijacked by a prompt', 1500, 720]];
-  f += BIG.map(([n, t, x, y], i) => `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%);text-align:center"><div class="fl-b" data-i="${i}">${orb(n, 104)}</div><div class="fl-l" style="margin-top:22px"><span class="chip" style="font-size:28px;padding:12px 24px;background:#fff">${t}</span></div></div>`).join('');
-  cam('flood').innerHTML = f + peep('fl-a', ['asha-rest-concernedfear', 'asha-rest-fear', 'asha-rest-eyesclosed'], 860, `left:${960 - 860 * 1298 / 3000 * .48}px;top:250px;transform-origin:50% 100%`);
+  // three colleagues at work; each named threat lands beside one of them, a dashed trail marking who it hits
+  const BIG = [['mail', 'Phishing, written by AI', 290, 330, 470, 600], ['key', 'Passwords, at machine speed', 1630, 330, 1000, 420], ['cookie', 'Sessions, stolen and replayed', 290, 770, 690, 720], ['bot', 'Agents, hijacked by a prompt', 1630, 770, 1250, 620]];
+  f += `<svg class="a" width="1920" height="1080" style="left:0;top:0">${BIG.map(([, , x, y, tx, ty]) => `<path class="fl-tr" d="M${x} ${y} Q ${(x + tx) / 2} ${Math.min(y, ty) - 90}, ${tx} ${ty}" stroke="#d24b44" stroke-width="6" stroke-dasharray="14 12" fill="none" stroke-linecap="round"/>`).join('')}</svg>`;
+  f += art('team', 760, 'fl-t', 'left:461px;top:340px;transform-origin:50% 100%');
+  // the phone in her hand, where the phishing mail arrives
+  f += `<div class="a" id="fl-ph" style="left:432px;top:540px;width:76px;height:128px;border:5px solid #1c1f26;border-radius:16px;background:#fff;box-shadow:5px 6px 0 #1c1f26;transform:rotate(-14deg);display:grid;place-items:center">${ic('mail', 40)}<i id="fl-bd" style="position:absolute;right:-16px;top:-16px;width:34px;height:34px;border-radius:50%;background:#d24b44;border:4px solid #1c1f26;color:#fff;font:700 18px/26px 'Inter Tight';text-align:center;font-style:normal">1</i></div>`;
+  f += BIG.map(([n, t, x, y], i) => `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%);text-align:center"><div class="fl-b" data-i="${i}">${orb(n, 92)}</div><div class="fl-l" style="margin-top:20px"><span class="chip" style="font-size:27px;padding:12px 22px;background:#fff">${t}</span></div></div>`).join('');
+  cam('flood').innerHTML = f;
 
   // target: every threat converges on one thing, an identity
   let tg = `<svg class="a" width="1920" height="1080" style="left:0;top:0">${[[-60, 140], [-60, 940], [1980, 140], [1980, 940], [-60, 540], [1980, 540], [960, -60], [960, 1140]].map(([x, y]) => { const ex = 960 + (x - 960) * .3, ey = 540 + (y - 540) * .34; return `<path class="tg-ar" d="M${x} ${y} L${ex} ${ey}" stroke="#d24b44" stroke-width="7" stroke-dasharray="16 14" fill="none" stroke-linecap="round"/>`; }).join('')}</svg>`;
@@ -196,7 +170,7 @@ function build() {
   const gx = 434 + 220 + 80, gy = 372;
   let r = `<div class="a" style="left:0;width:1920px;top:178px;transform:translateY(-50%);text-align:center"><div id="ra-num" style="display:inline-block;font-size:190px;font-weight:600;letter-spacing:-0.06em;line-height:1" class="num"><span>1</span><span style="color:#2f5bea"> : </span><span id="ra-n">1</span></div></div>`;
   r += `<div class="a" style="left:0;width:1920px;top:302px;transform:translateY(-50%);text-align:center"><span id="ra-l" style="display:inline-block;font-size:36px;font-weight:500">machine identities for every person</span><span id="ra-l2" style="position:absolute;left:0;right:0;top:0;display:block;font-size:36px;font-weight:600;color:#2f5bea">and now, AI agents with identities of their own</span></div>`;
-  r += `<div class="a" id="ra-me" style="left:400px;top:${gy + 328 - 140}px;transform-origin:50% 100%">${peep('ra-p', ['rao'], 240, 'position:relative')}</div>`;
+  r += `<div class="a" id="ra-me" style="left:400px;top:${gy + 328 - 140}px;transform-origin:50% 100%">${person(2, 240, '#dbe4ff')}</div>`;
   for (let i = 0; i < 48; i++) r += `<div class="a ra-m" style="left:${gx + (i % 8) * 96}px;top:${gy + Math.floor(i / 8) * 96}px">${tile(kinds[i % 3], ['#fbecd2', '#dcf2e7', '#dbe4ff'][i % 3], 80)}</div>`;
   for (let i = 0; i < 8; i++) r += `<div class="a ra-b" style="left:${gx + i * 96}px;top:${gy + 6 * 96}px">${tile('bot', '#2f5bea', 80, '#fff')}</div>`;
   cam('ratio').innerHTML = r;
@@ -219,25 +193,40 @@ function build() {
       <div id="va-ok" style="display:flex;gap:18px"><span class="chip" style="background:#dcf2e7">${ic('check', 32, '#2e9b6c', 3)}Password</span><span class="chip" style="background:#dcf2e7">${ic('check', 32, '#2e9b6c', 3)}MFA</span></div>
     </div>
     <div class="a" id="va-st" style="left:830px;top:96px;padding:16px 34px;border:7px solid #2e9b6c;border-radius:18px;color:#2e9b6c;font-size:60px;font-weight:700;letter-spacing:.04em;background:#f4eee3">VALID</div>
-    <div class="a" id="va-sh" style="left:1150px;top:150px;width:460px;text-align:center"><div style="position:relative;height:440px;display:flex;justify-content:center">${peep('va-p', ['attacker', 'attacker-blink'], 440, 'position:relative')}</div><div style="margin-top:22px"><span class="chip" style="background:#d24b44;color:#fff;font-size:28px">${ic('alert', 30, '#fff', 2.4)}Not k.rao. Lagos, 02:14</span></div></div>
+    <div class="a" id="va-sh" style="left:1110px;top:130px;width:580px;text-align:center"><div style="position:relative;height:476px;border-radius:26px;overflow:hidden;border:4px solid #1c1f26;box-shadow:10px 12px 0 #1c1f26;background:#ece4d5">${art('attacker', 470, 'va-p', 'left:0;top:2px')}</div><div style="margin-top:22px"><span class="chip" style="background:#d24b44;color:#fff;font-size:28px">${ic('alert', 30, '#fff', 2.4)}Not k.rao. Lagos, 02:14</span></div></div>
     <div class="a" style="left:0;width:1920px;top:880px;text-align:center"><span class="big" id="va-t" style="display:inline-block">Valid is not the same as safe.</span></div>`;
 
-  // pains: a cobalt frame; what attackers find, four gaps around it
-  const pains = [['Admins nobody reviews', '#fbecd2', 560, 250, -3], ['Keys nobody owns', '#dcf2e7', 1360, 250, 2], ['Agents nobody approved', '#ffffff', 560, 830, 2], ['MFA gaps', '#f9dedb', 1360, 830, -3]];
-  cam('pains').innerHTML = `<div class="a" style="left:0;width:1920px;top:540px;transform:translateY(-50%);text-align:center"><span id="pa-w" style="display:inline-block;color:#fff;font-size:120px;font-weight:600;letter-spacing:-0.045em">What attackers find</span></div>` + pains.map(([t, bg, x, y, rot]) => `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%)"><div class="chip pa" data-r="${rot}" style="font-size:48px;padding:26px 46px;background:${bg};box-shadow:9px 10px 0 #1c1f26">${t}</div></div>`).join('');
+  // pains: the CISO, and the gaps she knows attackers find, rising off her hand as a cloud.
+  // Four named gaps land on their words; dozens of smaller ones fill in around them.
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const PB = [[1080, 300, 128, 'Admins nobody reviews', '#2f5bea'], [1530, 270, 118, 'Keys nobody owns', '#2f5bea'], [1220, 650, 134, 'Agents nobody approved', '#1638b8'], [1660, 640, 104, 'MFA gaps', '#2f5bea']];
+  const SMALL = ['Stale tokens', 'Shared secrets', 'Orphaned accounts', 'Standing admin', 'Old keys', 'No owner', 'Wide scopes', 'Dormant users', 'Leaked secret', 'SMS-only MFA', 'Unused roles', 'Shadow agents'];
+  const bubs = [];
+  for (let n = 0; n < 2000 && bubs.length < 46; n++) {
+    const r = 20 + rnd() * 46, x = 1360 + (rnd() * 2 - 1) * 600, y = 470 + (rnd() * 2 - 1) * 420;
+    if (((x - 1360) / 620) ** 2 + ((y - 470) / 440) ** 2 > 1 || x - r < 930 || x + r > 1900 || y - r < 30 || y + r > 1050) continue;
+    if ([...PB, ...bubs].some(([bx, by, br]) => Math.hypot(bx - x, by - y) < br + r + 8)) continue;
+    bubs.push([x, y, r]);
+  }
+  const bub = (x, y, r, bg, txt, fs, cls, i) => `<div class="a" style="left:${x}px;top:${y}px"><div class="${cls}" data-i="${i}" style="position:absolute;left:${-r}px;top:${-r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:${bg};border:4px solid #1c1f26;box-shadow:5px 6px 0 #1c1f26;display:grid;place-items:center;text-align:center;color:${bg === '#dbe4ff' || bg === '#8aa2f2' ? '#1c1f26' : '#fff'};font-size:${fs}px;font-weight:600;line-height:1.1;padding:0 ${r * .18}px;letter-spacing:-0.01em">${txt}</div></div>`;
+  let pc = bubs.map(([x, y, r], i) => bub(x, y, r, ['#4d6fe8', '#8aa2f2', '#2f5bea', '#dbe4ff'][i % 4], r > 46 ? SMALL[i % SMALL.length] : '', 16, 'pa-s', i)).join('');
+  pc += PB.map(([x, y, r, t, bg], i) => bub(x, y, r, bg, t, 31, 'pa', i)).join('');
+  // the trail from her hand to the cloud
+  pc += [[760, 540, 13], [826, 488, 19], [900, 428, 26]].map(([x, y, r], i) => `<i class="a pa-t" style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:#dbe4ff;border:4px solid #1c1f26"></i>`).join('');
+  cam('pains').innerHTML = art('ciso-alert', 820, 'pa-c', 'left:110px;top:262px;transform-origin:40% 100%') + pc;
 
-  // solution: Asha walks in and presses the switch; it gives, flips, and light bursts out
+  // solution: the CISO walks up to one big button and presses it; it gives, lights, and light bursts out
   let sb = '';
-  for (let r = 0; r < 16; r++) { const a = r / 16 * 6.283; sb += `<path class="so-ray" d="M${1100 + Math.cos(a) * 250} ${400 + Math.sin(a) * 250} L${1100 + Math.cos(a) * 500} ${400 + Math.sin(a) * 500}" stroke="${r % 2 ? '#f2c14e' : '#2f5bea'}" stroke-width="${r % 2 ? 10 : 16}" stroke-linecap="round"/>`; }
-  const SPK = [[1480, 170, 1], [1500, 560, .8], [760, 150, .9], [1180, 660, 1.1], [1430, 360, .7]];
+  for (let r = 0; r < 16; r++) { const a = r / 16 * 6.283; sb += `<path class="so-ray" d="M${937 + Math.cos(a) * 300} ${460 + Math.sin(a) * 300} L${937 + Math.cos(a) * 560} ${460 + Math.sin(a) * 560}" stroke="${r % 2 ? '#f2c14e' : '#2f5bea'}" stroke-width="${r % 2 ? 10 : 16}" stroke-linecap="round"/>`; }
+  const SPK = [[1420, 190, 1], [1460, 600, .8], [470, 230, .9], [560, 700, 1.1], [1330, 380, .7]];
   cam('solution').innerHTML = `<svg class="a" id="so-b" width="1920" height="1080" style="left:0;top:0">${sb}</svg>
     ${SPK.map(([x, y, sc]) => `<svg class="a so-sp" data-s="${sc}" width="70" height="70" viewBox="-35 -35 70 70" style="left:${x - 35}px;top:${y - 35}px"><path d="M0 -30 Q4 -4 30 0 Q4 4 0 30 Q-4 4 -30 0 Q-4 -4 0 -30Z" fill="#f2c14e" stroke="#1c1f26" stroke-width="4" stroke-linejoin="round"/></svg>`).join('')}
-    <div class="a" style="left:800px;width:600px;top:720px;transform:translateY(-50%);text-align:center"><span class="big" id="so-t" style="display:inline-block">The answer?</span></div>
-    <div class="a" id="so-w" style="left:800px;top:200px;width:600px;height:400px;border-radius:60px;border:6px solid #1c1f26;background:#fff;box-shadow:14px 16px 0 #1c1f26;transform-origin:50% 100%">
-      <div id="so-tr" style="position:absolute;left:60px;top:110px;width:480px;height:180px;border-radius:90px;border:6px solid #1c1f26;background:#e9e0cf"></div>
-      <div id="so-k" style="position:absolute;left:78px;top:128px;width:144px;height:144px;border-radius:50%;border:6px solid #1c1f26;background:#fff;box-shadow:0 8px 0 #1c1f26"></div>
+    <div class="a" style="left:0;width:1920px;top:100px;transform:translateY(-50%);text-align:center"><span class="big" id="so-t" style="display:inline-block">The answer?</span></div>
+    <div class="a" id="so-w" style="left:677px;top:200px;width:520px;height:520px;border-radius:64px;border:6px solid #1c1f26;background:#fff;box-shadow:14px 16px 0 #1c1f26;transform-origin:50% 100%">
+      <div style="position:absolute;left:118px;top:118px;width:272px;height:272px;border-radius:50%;background:#e9e0cf;border:6px solid #1c1f26"></div>
+      <div id="so-k" style="position:absolute;left:124px;top:116px;width:260px;height:260px;border-radius:50%;border:6px solid #1c1f26;background:#fff;box-shadow:0 14px 0 #1c1f26;display:grid;place-items:center"><img id="so-m" src="../../public/brand/mark.webp" alt="" style="width:130px;height:130px;object-fit:contain"></div>
     </div>
-    ${peep('so-p', ['asha-walk-driven', 'asha-walk-eyesclosed', 'asha-point-explaining', 'asha-point-smilebig', 'asha-point-eyesclosed'], 900, 'left:521px;top:207px;transform-origin:30% 100%')}`;
+    ${art('ciso-press', 700, 'so-p', 'left:967px;top:370px;transform-origin:60% 100%')}`;
 
   // name: the mark, a burst of light, the category
   let rays = ''; for (let i = 0; i < 24; i++) rays += `<path d="M960 400 L${960 + Math.cos(i / 24 * 6.283) * 1000} ${400 + Math.sin(i / 24 * 6.283) * 1000}" stroke="#dbe4ff" stroke-width="${i % 2 ? 18 : 34}" />`;
@@ -246,10 +235,34 @@ function build() {
     <div class="a" style="left:0;width:1920px;top:560px;text-align:center"><p class="big" id="nm-t" style="display:inline-block;margin:0;font-size:96px">Continuous AI Security<br/>Posture Management</p></div>
     <div class="a" style="left:0;width:1920px;top:830px;text-align:center"><span class="lab" id="nm-s" style="display:inline-block;font-size:34px;color:#1c1f26">from Deep Algorithms</span></div>`;
 
-  // command: the wide shot. The screen, Asha behind the console, centred
+  // command: the wide shot. The screen, the console, the CISO at it
   cam('command').innerHTML = `<div class="a" id="cm-scr" style="left:420px;top:40px;width:1080px;height:610px;border:6px solid #1c1f26;border-radius:30px;background:#0d1733;box-shadow:14px 16px 0 #1c1f26"></div>
     <div class="a" id="cm-desk" style="left:300px;top:730px;width:1320px;height:130px;border:6px solid #1c1f26;border-radius:30px 30px 10px 10px;background:#2f5bea;box-shadow:0 14px 0 #1c1f26">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<i style="position:absolute;left:${84 + i * 150}px;top:34px;width:90px;height:44px;border-radius:12px;border:4px solid #1c1f26;background:${['#dbe4ff', '#fff', '#dcf2e7', '#fff', '#fbecd2', '#fff', '#dbe4ff', '#fff'][i]}"></i>`).join('')}</div>
-    ${peep('cm-p', ['asha-easing-calm', 'asha-easing-eyesclosed'], 560, `left:${960 - 560 * 1099 / 3004 / 2}px;top:560px`)}`;
+    ${art('ciso-stand', 520, 'cm-p', 'left:96px;top:552px;transform-origin:50% 100%')}`;
+
+  // posture: the console again, the four weak spots turning into checks one by one;
+  // then a cobalt frame, the posture gauge swinging from weak to strong, and the CISO close up
+  const PO = [['Admins', 'reviewed'], ['Keys', 'owned'], ['Agents', 'approved'], ['MFA', 'everywhere']];
+  const GA = (a0, a1, c) => { const R = 330, cx = 1210, cy = 640, P = (a) => [cx - R * Math.cos(a), cy - R * Math.sin(a)]; const [x0, y0] = P(a0), [x1, y1] = P(a1); return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A ${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${c}" stroke-width="64" fill="none"/>`; };
+  cam('posture').innerHTML = `<div class="a" id="po-a" style="inset:0">
+      <div class="a" style="left:410px;top:70px;width:1100px;height:560px;border:6px solid #1c1f26;border-radius:32px;background:#fff;box-shadow:14px 16px 0 #1c1f26;overflow:hidden">
+        <div style="height:86px;display:flex;align-items:center;gap:18px;padding:0 36px;border-bottom:4px solid #ece4d5"><img src="../../public/brand/mark.webp" alt="" style="width:44px;height:44px;object-fit:contain"><b style="font-size:30px;font-weight:600">Identity posture</b><span class="chip" style="margin-left:auto;font-size:22px;padding:8px 18px;background:#dcf2e7;box-shadow:none;border-width:3px"><span class="dot" style="background:#2e9b6c"></span>Live</span></div>
+        ${PO.map(([a1, b1], i) => `<div class="a" style="left:${110 + i * 240}px;top:150px;width:200px;text-align:center"><div class="po-d" data-i="${i}" style="position:relative;width:180px;height:180px;margin:0 auto"><div class="po-f" style="position:absolute;inset:0;border-radius:50%;border:5px solid #1c1f26;background:#f9dedb;display:grid;place-items:center">${ic('alert', 84, '#d24b44', 2.2)}</div><div class="po-k" style="position:absolute;inset:0;border-radius:50%;border:5px solid #1c1f26;background:#2f5bea;display:grid;place-items:center;opacity:0">${ic('check', 96, '#fff', 3)}</div></div><p style="margin:22px 0 0;font-size:28px;font-weight:600;line-height:1.15">${a1}<br><span class="po-l" style="font-weight:500;color:#555b68">${b1}</span></p></div>`).join('')}
+      </div>
+      <div class="a" style="left:300px;top:760px;width:1320px;height:120px;border:6px solid #1c1f26;border-radius:30px 30px 10px 10px;background:#2f5bea;box-shadow:0 14px 0 #1c1f26">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<i style="position:absolute;left:${84 + i * 150}px;top:32px;width:90px;height:42px;border-radius:12px;border:4px solid #1c1f26;background:${['#dbe4ff', '#fff', '#dcf2e7', '#fff', '#fbecd2', '#fff', '#dbe4ff', '#fff'][i]}"></i>`).join('')}</div>
+      ${art('ciso-stand', 500, 'po-p', 'left:104px;top:578px;transform-origin:50% 100%')}
+    </div>
+    <div class="a" id="po-b" style="inset:0;background:#2f5bea">
+      <svg class="a" width="1920" height="1080" style="left:0;top:0">${GA(0, Math.PI * .34, '#d24b44')}${GA(Math.PI * .34, Math.PI * .66, '#f2c14e')}${GA(Math.PI * .66, Math.PI, '#2e9b6c')}
+        <path d="M880 640 A 330 330 0 0 1 1540 640" stroke="#1c1f26" stroke-width="6" fill="none" transform="translate(0 0)" opacity="0"/>
+        <g id="po-n" style="transform-box:view-box;transform-origin:1210px 640px"><path d="M1210 624 L930 640 L1210 656 Z" fill="#fff" stroke="#1c1f26" stroke-width="5" stroke-linejoin="round"/></g>
+        <circle cx="1210" cy="640" r="34" fill="#fff" stroke="#1c1f26" stroke-width="6"/>
+        <text x="880" y="720" text-anchor="middle" font-size="36" font-weight="600" fill="#fff">weak</text><text x="1540" y="720" text-anchor="middle" font-size="36" font-weight="600" fill="#fff">strong</text>
+      </svg>
+      <div class="a" style="left:880px;width:660px;top:780px;text-align:center"><span id="po-t" style="display:inline-block;font-size:64px;font-weight:600;letter-spacing:-0.03em;color:#fff">Posture</span></div>
+      <div class="a" style="left:880px;width:660px;top:900px;display:flex;justify-content:center;gap:18px">${['People', 'Machines', 'AI agents'].map((x) => `<span class="chip po-c" style="font-size:28px;padding:12px 24px">${ic('check', 30, '#2e9b6c', 3)}${x}</span>`).join('')}</div>
+      <div class="a" id="po-cw" style="left:120px;top:250px;transform-origin:50% 100%">${art('ciso-close', 560, 'po-cc', 'position:relative;display:block')}</div>
+    </div>`;
 
   // results: three lines, each landing on its words, the key words underlined in cobalt
   const TRI = [['See ', 'every identity.'], ['Stop attacks ', 'in seconds.'], ['Prove it to ', 'any auditor.']];
@@ -352,22 +365,20 @@ function seek(t) {
     const c = cam(key); if (c) c.style.transform = `scale(${1 + .045 * k(t, w.a - .5, w.n)})`;
   }
   // clouds drift along the top and bottom edges; they step aside for the product walkthrough
-  const cloudO = .75 * (1 - Math.min(k(t, L.command.a, L.command.a + 1), 1 - k(t, L.results.a - .5, L.results.a)));
+  const cloudO = .75 * (1 - Math.min(k(t, L.command.a, L.command.a + 1), 1 - k(t, L.posture.a - .5, L.posture.a)));
   Q('.cloud').forEach((e) => { const i = +e.dataset.i; const span = 2300; const x = ((i * 293 + t * (14 + i * 3)) % span) - 260; e.style.left = `${x}px`; e.style.top = `${[28, 120, 70, 40, 140, 20][i]}px`; e.style.opacity = cloudO; });
-
-  // every Asha blinks now and then and breathes, so she is never a still
-  Q('.ash').forEach((e, i) => {
-    const b = (t + i * 1.7) % 3.6, blink = b < .14 ? Math.sin(b / .14 * Math.PI) : 0;
-    const eyes = e.querySelector('.ash-eyes'); if (eyes) eyes.style.transform = `scaleY(${(1 - .9 * blink).toFixed(3)})`;
-    const body = e.querySelector('.ash-body'); if (body) body.style.transform = `scaleY(${(1 + .01 * Math.sin(t * 2.1 + i)).toFixed(4)}) rotate(${(Math.sin(t * .9 + i) * .8).toFixed(2)}deg)`;
-  });
 
   // flood: the counter climbs, small threats close in, four named threats land on their words
   const fs = s('flood');
-  // Asha flinches each time a named threat lands: a jolt back, then she settles
+  // the establishing push-in: wide on the team, closing in as the attacks mount
+  cam('flood').style.transform = `scale(${lerp(.94, 1.06, eio(k(fs, -.6, 11.5))).toFixed(4)})`;
+  // the team flinches each time a named threat lands: a jolt back, then they settle
   const fl0 = [3.1, 5.3, 7.5, 9.8].reduce((m, a0) => { const d = fs - a0 - .3; return d > 0 && d < .5 ? Math.max(m, Math.sin(Math.min(1, d / .5) * Math.PI) * (1 - d / .5)) : m; }, 0);
-  const fla = eo(k(fs, -.6, .3)); $('fl-a').style.opacity = fla; $('fl-a').style.transform = `translateY(${(1 - fla) * 60 + fl0 * 12}px) rotate(${(-fl0 * 3).toFixed(2)}deg) scale(${(1 + .03 * fl0).toFixed(3)}, ${(1 - .04 * fl0).toFixed(3)})`;
-  showP('fl-a', fl0 > .15 || fs > 10.2 ? 'asha-rest-fear' : blinkAt(t, .4) ? 'asha-rest-eyesclosed' : 'asha-rest-concernedfear');
+  const fla = eo(k(fs, -.6, .4)); $('fl-t').style.opacity = fla; $('fl-t').style.transform = `translateY(${(1 - fla) * 70 + fl0 * 10}px) rotate(${(-fl0 * 1.4).toFixed(2)}deg) ${idle(t, 0, .6)}`;
+  // the phone: it rises into her hand, then the phishing mail lands on it
+  const ph = eo(k(fs, .8, 1.4)); $('fl-ph').style.opacity = ph; $('fl-ph').style.transform = `translateY(${(1 - ph) * 30 + fl0 * 10}px) rotate(-14deg)`;
+  sty($('fl-bd'), k(fs, 3.4, 3.5), `scale(${pop(fs, 3.4) * (1 + .1 * Math.sin(Math.max(0, fs - 3.9) * 8))})`);
+  Q('.fl-tr').forEach((e, i) => { const a0 = [3.1, 5.3, 7.5, 9.8][i] + .2; e.style.opacity = eo(k(fs, a0, a0 + .3)); e.style.strokeDashoffset = -t * 50; });
   blur($('fl-n'), eo(k(fs, .1, .7))); $('fl-v').textContent = Math.round(4812 * eo(k(fs, .3, 9))).toLocaleString('en-IN');
   Q('.fl-s').forEach((e) => { const i = +e.dataset.i; const t0 = .2 + (i % 9) * .25; const p = eo(k(fs, t0, t0 + 1)); const out = (1 - p) * 520; e.style.opacity = cl(k(fs, t0, t0 + .2)); e.style.transform = `translate(${+e.dataset.dx * out}px, ${+e.dataset.dy * out + Math.sin(t * 1.7 + i) * 8}px) scale(${.6 + .4 * p})`; });
   const fc0 = [3.1, 5.3, 7.5, 9.8];
@@ -385,7 +396,7 @@ function seek(t) {
 
   // ratio: one person, the count, the flood of machine identities, then the agents
   const rs = s('ratio');
-  sty($('ra-me'), cl(pop(rs, -.2)), `scale(${pop(rs, -.2)})`); showP('ra-p', 'rao');
+  sty($('ra-me'), cl(pop(rs, -.2)), `scale(${pop(rs, -.2)})`);
   blur($('ra-num'), eo(k(rs, .2, .8)), 0);
   Q('.ra-m').forEach((e, i) => { const a0 = 1.6 + i * .04; sty(e, k(rs, a0, a0 + .1), `scale(${pop(rs, a0, .35)})`); });
   $('ra-n').textContent = Math.max(1, Math.round(82 * eo(k(rs, 1.6, 3.6))));
@@ -405,30 +416,34 @@ function seek(t) {
   sty($('va-c'), eo(k(s('valid'), -.3, .3)));
   sty($('va-ok'), eo(k(s('valid'), .6, 1)));
   const st = k(s('valid'), 1.1, 1.35); sty($('va-st'), st > 0 ? 1 : 0, `rotate(-12deg) scale(${lerp(2.2, 1, eo(st))})`);
-  const sh = eo(k(s('valid'), 1.9, 2.6)); sty($('va-sh'), sh, `translateX(${(1 - sh) * 120}px)`); showP('va-p', blinkAt(t, 1.1) ? 'attacker-blink' : 'attacker');
+  const sh = eo(k(s('valid'), 1.9, 2.6)); sty($('va-sh'), sh, `translateX(${(1 - sh) * 120}px)`); $('va-p').style.transform = `translateX(${lerp(-40, 30, k(s('valid'), 1.9, 4.6)).toFixed(1)}px)`;
   blur($('va-t'), eo(k(s('valid'), 2.5, 3.1)), 20);
 
-  // pains: one word, the gaps pop around it
-  blur($('pa-w'), eo(k(s('pains'), -.3, .5)), 0);
+  // pains: she comes in, a thought rises off her hand, the named gaps land on their words, the cloud fills in
+  const ps = s('pains'), pin = eo(k(ps, -.6, .2));
   const pa0 = [0, 1.6, 3.2, 5.6];
-  Q('.pa').forEach((e, i) => { const p = pop(s('pains'), pa0[i]); sty(e, k(s('pains'), pa0[i], pa0[i] + .1), `scale(${p}) rotate(${e.dataset.r}deg) translateY(${Math.sin(t * 1.4 + i) * 6}px)`); });
+  const pj = pa0.reduce((m, a0) => { const d = ps - a0 - .1; return d > 0 && d < .45 ? Math.max(m, Math.sin(d / .45 * Math.PI)) : m; }, 0);
+  $('pa-c').style.opacity = pin; $('pa-c').style.transform = `translateX(${(1 - pin) * -80}px) rotate(${(pj * 1.2).toFixed(2)}deg) ${idle(t, 3)}`;
+  Q('.pa-t').forEach((e, i) => sty(e, k(ps, -.3 + i * .12, -.2 + i * .12), `scale(${pop(ps, -.3 + i * .12, .35)}) translateY(${Math.sin(t * 2 + i) * 4}px)`));
+  Q('.pa').forEach((e, i) => { const p = pop(ps, pa0[i]); sty(e, k(ps, pa0[i], pa0[i] + .1), `scale(${p}) translate(${Math.cos(t * .9 + i) * 5}px, ${Math.sin(t * 1.3 + i * 2) * 7}px)`); });
+  Q('.pa-s').forEach((e) => { const i = +e.dataset.i, a0 = .3 + (i * .61) % 6.8; sty(e, k(ps, a0, a0 + .08), `scale(${pop(ps, a0, .35)}) translate(${Math.cos(t * 1.1 + i) * 4}px, ${Math.sin(t * 1.5 + i) * 5}px)`); });
 
-  // solution: Asha walks in, reaches, presses; the switch gives, flips; light bursts out
+  // solution: she walks in from the right, reaches, presses; the button gives and lights; light bursts out
   const ss = s('solution');
   const ws = pop(t - (L.solution.a - .5), 0); sty($('so-w'), cl(ws));
   blur($('so-t'), eo(k(ss, -.6, 0)), 16);
-  // Asha walks in (stepping bounce, a little sway), pops into the point, presses with her finger, smiles
-  const walk = eo(k(ss, -.55, .04)), walking = ss < .05;
-  const step = walking ? Math.abs(Math.sin(ss * 11)) : 0;
-  const pp = k(ss, .05, .28), pk = Math.sin(Math.PI * pp);        // the pose change: squash, then stretch back
-  const push = Math.sin(Math.PI * k(ss, .32, .56));               // the press
+  const walk = eo(k(ss, -.55, .1)), walking = ss < .1;
+  const step = walking ? Math.abs(Math.sin(ss * 12)) : 0;
+  const push = Math.sin(Math.PI * k(ss, .32, .6));                  // the press: she leans in, then back
   $('so-p').style.opacity = cl(k(ss, -.55, -.4));
-  $('so-p').style.transform = `translate(${((1 - walk) * -700 + push * 14).toFixed(1)}px, ${(-step * 16 * (1 - walk) + push * 5).toFixed(1)}px) rotate(${walking ? (Math.sin(ss * 11) * 1.6).toFixed(2) : 0}deg) scale(${(1 + .05 * pk).toFixed(3)}, ${(1 - .06 * pk).toFixed(3)})`;
-  const smiling = ss > .72, bl = blinkAt(t, .9) && !smiling;
-  showP('so-p', walking ? (bl ? 'asha-walk-eyesclosed' : 'asha-walk-driven') : smiling ? 'asha-point-smilebig' : bl ? 'asha-point-eyesclosed' : 'asha-point-explaining');
-  const sq = push * (1 - k(ss, .5, .56)); $('so-w').style.transform = `scale(${(1 + .03 * sq).toFixed(3)}, ${(1 - .06 * sq).toFixed(3)})`;
-  const fl = eb(k(ss, .44, .66)); $('so-k').style.left = `${lerp(78, 378, fl)}px`; $('so-tr').style.background = fl > .5 ? '#2f5bea' : '#e9e0cf';
-  const bu = k(ss, .55, 1.5); $('so-b').style.opacity = bu > 0 ? 1 - bu : 0; $('so-b').style.transform = `scale(${.6 + .6 * eo(bu)})`; $('so-b').style.transformOrigin = '960px 580px';
+  $('so-p').style.transform = `translate(${((1 - walk) * 620 - push * 16).toFixed(1)}px, ${(-step * 14 * (1 - walk)).toFixed(1)}px) rotate(${walking ? (Math.sin(ss * 12) * 1.4).toFixed(2) : (-push * 1.6).toFixed(2)}deg) ${idle(t, 2)}`;
+  const down = Math.sin(Math.PI * k(ss, .4, .62)), lit = ss > .5;
+  $('so-k').style.transform = `translateY(${(down * 10).toFixed(1)}px) scale(${(1 - .03 * down).toFixed(3)})`;
+  $('so-k').style.boxShadow = `0 ${(14 - 10 * down).toFixed(1)}px 0 #1c1f26${lit ? `, 0 0 0 ${(14 * eo(k(ss, .5, .9))).toFixed(1)}px rgb(47 91 234 / .25)` : ''}`;
+  $('so-k').style.background = lit ? '#dbe4ff' : '#fff';
+  $('so-m').style.filter = lit ? 'none' : 'grayscale(1) opacity(.45)';
+  const sq = down; $('so-w').style.transform = `scale(${(1 + .02 * sq).toFixed(3)}, ${(1 - .03 * sq).toFixed(3)})`;
+  const bu = k(ss, .55, 1.6); $('so-b').style.opacity = bu > 0 ? 1 - bu : 0; $('so-b').style.transform = `scale(${.6 + .6 * eo(bu)})`; $('so-b').style.transformOrigin = '937px 460px';
   Q('.so-sp').forEach((e, i) => { const p = k(ss, .6 + i * .07, 1.4 + i * .07); e.style.opacity = p > 0 && p < 1 ? 1 : 0; e.style.transform = `scale(${+e.dataset.s * Math.sin(Math.PI * p)}) rotate(${p * 90}deg)`; });
   const punch = Math.sin(Math.PI * k(ss, .55, .9)); cam('solution').style.transform += ` scale(${1 + .03 * punch})`;
 
@@ -440,15 +455,20 @@ function seek(t) {
 
   // command wide shot: Asha at the console, then the camera flies into the screen
   const ws0 = eo(k(s('command'), -.4, .3));
-  sty($('cm-scr'), ws0); sty($('cm-desk'), ws0); rise($('cm-p'), ws0, 40); showP('cm-p', blinkAt(t, .2) ? 'asha-easing-eyesclosed' : 'asha-easing-calm');
+  sty($('cm-scr'), ws0); sty($('cm-desk'), ws0); $('cm-p').style.opacity = ws0; $('cm-p').style.transform = `translateY(${(1 - ws0) * 40}px) ${idle(t, 1)}`;
   const fly = eio(k(s('command'), 1.1, 2.6));
 
   // the product window: from the screen in the wide shot to the full frame
-  const aOn = L.command.a, aOff = L.results.a - .2;
+  const aOn = L.command.a, aOff = L.posture.a - .2;
   const appVis = t < aOn ? 0 : t > aOff ? 0 : Math.min(eo(k(t, aOn - .2, aOn + .4)), 1 - k(t, aOff - .5, aOff));
   const sc = lerp(.67, 1, fly), dx = 0, dy = lerp(-195, 0, fly);
   $('app').style.opacity = appVis;
-  $('app').style.transform = t < L.graph.a ? `translate(${dx}px, ${dy}px) scale(${sc})` : 'none';
+  // a headline over the shrunken window, twice in the walkthrough: the window steps back, the line lands above it, the window returns
+  const HEAD = [['zenstra', 'Every AI agent, <span style="color:#2f5bea">governed.</span>'], ['comply', 'Audit-ready, <span style="color:#2f5bea">every day.</span>']];
+  let shrink = 0;
+  for (const [key, line] of HEAD) { const hs = s(key), v = eio(k(hs, -.4, .5)) * (1 - eio(k(hs, 2.5, 3.3))); if (v > shrink) { shrink = v; $('hd-t').innerHTML = line; } }
+  blur($('hd-t'), shrink * appVis, 18);
+  $('app').style.transform = t < L.graph.a ? `translate(${dx}px, ${dy}px) scale(${sc})` : shrink > 0 ? `translateY(${(shrink * 96).toFixed(1)}px) scale(${(1 - .24 * shrink).toFixed(4)})` : 'none';
   $('command').style.opacity = t < L.graph.a ? Math.min($('command').style.opacity, 1 - k(s('command'), 1.4, 2.4)) : 0;
 
   // which view is showing
@@ -509,10 +529,26 @@ function seek(t) {
 
   // cursor and its click ripple
   const { pos, click } = cursorAt(t);
-  const curOn = pos && appVis > .5 && t > L.command.a + 2.8;
+  const curOn = pos && appVis > .5 && t > L.command.a + 2.8 && shrink < .02;
   $('cur').style.opacity = curOn ? 1 : 0;
   if (pos) { $('cur').style.transform = `translate(${pos[0]}px, ${pos[1]}px) scale(${click >= 0 && click < .15 ? .85 : 1})`; $('ripple').style.left = pos[0] + 8 + 'px'; $('ripple').style.top = pos[1] + 8 + 'px'; }
   const rp = click >= 0 && click < .6 && curOn ? click / .6 : 1; $('ripple').style.opacity = 1 - rp; $('ripple').style.transform = `scale(${.4 + rp})`;
+
+  // posture: the four weak spots flip into checks on "gap by gap"; a cobalt frame rises;
+  // the gauge swings from weak to strong; the CISO, close up; people, machines and agents all checked
+  const qs = s('posture');
+  $('po-p').style.transform = idle(t, 4);
+  Q('.po-d').forEach((e) => {
+    const i = +e.dataset.i, a0 = .2 + i * .55, f = k(qs, a0, a0 + .4), c = Math.cos(Math.PI * f);
+    e.style.transform = `scaleX(${Math.abs(c).toFixed(3)}) scale(${(1 + .12 * Math.sin(Math.PI * k(qs, a0 + .2, a0 + .6))).toFixed(3)})`;
+    e.querySelector('.po-k').style.opacity = f > .5 ? 1 : 0; e.querySelector('.po-f').style.opacity = f > .5 ? 0 : 1;
+  });
+  Q('.po-l').forEach((e, i) => { e.style.color = qs > .4 + i * .55 ? '#2f5bea' : '#555b68'; });
+  const wipe = eio(k(qs, 2.6, 3.2)); $('po-b').style.transform = `translateY(${((1 - wipe) * 100).toFixed(2)}%)`; $('po-b').style.opacity = wipe > 0 ? 1 : 0;
+  const nd = k(qs, 3.4, 4.9); $('po-n').style.transform = `rotate(${lerp(12, 158, eb(nd)).toFixed(2)}deg)`;
+  blur($('po-t'), eo(k(qs, 3.3, 3.8)), 14);
+  Q('.po-c').forEach((e, i) => sty(e, k(qs, 5.0 + i * .5, 5.1 + i * .5), `scale(${pop(qs, 5.0 + i * .5)})`));
+  const cc = eo(k(qs, 3.5, 4.1)); $('po-cw').style.opacity = cc; $('po-cw').style.transform = `translateY(${((1 - cc) * 60).toFixed(1)}px) ${idle(t, 5, .6)}`;
 
   // results: each line lands on its words, then its underline draws
   const r0 = [0, 1.8, 3.2];
