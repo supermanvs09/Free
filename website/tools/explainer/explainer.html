@@ -69,7 +69,6 @@
   <div class="sc" id="act"><div class="cam"></div></div>
   <div class="sc" id="comply"><div class="cam"></div></div>
   <div class="sc" id="safe"><div class="cam"></div></div>
-  <div class="sc" id="results"><div class="cam"></div></div>
   <div class="sc" id="posture"><div class="cam"></div></div>
   <div class="sc" id="tagline"><div class="cam"></div></div>
   <div id="app"></div>
@@ -192,11 +191,17 @@ function build() {
     + art('ciso-desk', 560, `${p}-p`, 'left:600px;top:420px;transform-origin:60% 100%')
     + `<div class="a" id="${p}-c" style="left:1030px;top:356px;transform:translateX(-50%)"><span class="chip" style="font-size:32px;font-weight:700;letter-spacing:.06em;background:#2f5bea;color:#fff">${ic('shield', 32, '#fff', 2.4)}CISO</span></div>`;
 
-  // the stakes, first, as Okta opens: IBM's average cost of one breach in India
-  cam('intro').innerHTML = office('in') + `<div class="a" id="in-$" style="left:0;width:1920px;top:150px;text-align:center"><div style="display:inline-block;padding:30px 54px 26px;border:5px solid #1c1f26;border-radius:28px;background:#fff;box-shadow:12px 14px 0 #1c1f26">
-      <div style="font-size:120px;font-weight:700;letter-spacing:-0.03em;line-height:1;color:#d24b44">₹<span id="in-v">0</span> crore</div>
-      <p style="margin:14px 0 0;font-size:36px;font-weight:600">the average cost of one data breach in India</p>
-      <p class="lab" style="margin:10px 0 0;font-size:20px">IBM, Cost of a Data Breach Report 2026</p></div></div>`;
+  // the stakes first, as Okta opens, in the corner so the office stays the picture: IBM's average cost of one breach in India.
+  // As the line ends her display turns red; the camera pushes in on her, and a cloud of warnings rises beside her
+  cam('intro').innerHTML = office('in') + `<div class="a" id="in-$" style="left:56px;top:842px"><div style="padding:18px 28px 16px;border:4px solid #1c1f26;border-radius:22px;background:#fff;box-shadow:8px 9px 0 #1c1f26">
+      <div style="font-size:66px;font-weight:700;letter-spacing:-0.025em;line-height:1;color:#d24b44">₹<span id="in-v">0</span> crore</div>
+      <p style="margin:8px 0 0;font-size:24px;font-weight:600">the average cost of one data breach in India</p>
+      <p class="lab" style="margin:6px 0 0;font-size:16px">IBM, Cost of a Data Breach Report 2026</p></div></div>
+    <div class="a" id="in-w" style="left:1150px;top:205px;width:300px;height:200px;transform-origin:10% 100%">
+      <svg width="300" height="200" viewBox="0 0 300 200"><path d="M40 150 C 6 150 4 104 38 96 C 30 52 84 34 110 62 C 128 18 200 18 214 62 C 252 44 292 78 270 112 C 300 130 284 168 248 160 Z" fill="#f3847b" stroke="#1c1f26" stroke-width="5" stroke-linejoin="round"/>
+      ${[[96, 104, 1], [156, 82, 1.25], [212, 112, .9]].map(([x, y, sc]) => `<g transform="translate(${x} ${y}) scale(${sc})"><path d="M0 -22 L24 20 L-24 20 Z" fill="#fff" stroke="#1c1f26" stroke-width="4" stroke-linejoin="round"/><path d="M0 -8 v12 M0 12 v1" stroke="#d24b44" stroke-width="5" stroke-linecap="round"/></g>`).join('')}</svg>
+      <i style="position:absolute;left:-14px;top:172px;width:22px;height:22px;border-radius:50%;background:#f3847b;border:4px solid #1c1f26"></i><i style="position:absolute;left:-40px;top:198px;width:13px;height:13px;border-radius:50%;background:#f3847b;border:3px solid #1c1f26"></i></div>`;
+
   // stat: Sophos's figure, set as one centred statement
   cam('stat').innerHTML = `<div class="a" style="left:0;width:1920px;top:200px;text-align:center">
       <div id="st-n" style="display:inline-block;font-size:330px;font-weight:700;letter-spacing:-0.035em;line-height:.9;color:#2f5bea"><span id="st-v">0</span>%</div>
@@ -298,8 +303,7 @@ function build() {
     ${art('ciso-press', 700, 'so-p', 'left:967px;top:370px;transform-origin:60% 100%')}`;
 
   // name: the mark, a burst of light, the category
-  let rays = ''; for (let i = 0; i < 24; i++) rays += `<path d="M960 400 L${960 + Math.cos(i / 24 * 6.283) * 1000} ${400 + Math.sin(i / 24 * 6.283) * 1000}" stroke="#dbe4ff" stroke-width="${i % 2 ? 18 : 34}" />`;
-  cam('name').innerHTML = `<svg class="a" id="nm-b" width="1920" height="1080" style="left:0;top:0">${rays}</svg>
+  cam('name').innerHTML = `<div class="a" id="nm-b" style="left:${960 - 520}px;top:${370 - 520}px;width:1040px;height:1040px;border-radius:50%;background:radial-gradient(circle, rgb(47 91 234 / .20) 0%, rgb(47 91 234 / .08) 38%, rgb(47 91 234 / 0) 68%)"></div><i class="a" id="nm-ring" style="left:${960 - 170}px;top:${370 - 170}px;width:340px;height:340px;border-radius:50%;border:5px solid #2f5bea"></i>
     <div class="a" id="nm-m" style="left:840px;top:250px;width:240px;height:240px;border-radius:56px;border:5px solid #1c1f26;background:#fff;box-shadow:10px 12px 0 #1c1f26;display:grid;place-items:center"><img src="../../public/brand/mark.webp" style="width:150px;height:150px;object-fit:contain" alt="" /></div>
     <div class="a" style="left:0;width:1920px;top:560px;text-align:center"><p class="big" id="nm-t" style="display:inline-block;margin:0;font-size:100px;font-weight:600;line-height:1.04;text-shadow:0 0 28px #f4eee3, 0 0 56px #f4eee3, 0 0 90px #f4eee3">Continuous <span style="color:#2f5bea">AI</span> Security<br/>Posture Management</p></div>
     <div class="a" id="nm-pr" style="left:0;width:1920px;top:560px;display:flex;justify-content:center;align-items:center;gap:30px">
@@ -319,8 +323,9 @@ function build() {
   const PO = [['Admins', 'reviewed'], ['Keys', 'with owners'], ['Agents', 'approved'], ['MFA', 'everywhere']];
   const GA = (a0, a1, c) => { const R = 330, cx = 1210, cy = 640, P = (a) => [cx - R * Math.cos(a), cy - R * Math.sin(a)]; const [x0, y0] = P(a0), [x1, y1] = P(a1); return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A ${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${c}" stroke-width="64" fill="none"/>`; };
   cam('posture').innerHTML = `<div class="a" id="po-a" style="inset:0">
-      <div class="a" style="left:410px;top:70px;width:1100px;height:560px;border:6px solid #1c1f26;border-radius:32px;background:#fff;box-shadow:14px 16px 0 #1c1f26;overflow:hidden">
-        <div style="height:86px;display:flex;align-items:center;gap:18px;padding:0 36px;border-bottom:4px solid #ece4d5"><img src="../../public/brand/mark.webp" alt="" style="width:44px;height:44px;object-fit:contain"><b style="font-size:30px;font-weight:600">Identity posture</b><span class="chip" style="margin-left:auto;font-size:22px;padding:8px 18px;background:#dcf2e7;box-shadow:none;border-width:3px"><span class="dot" style="background:#2e9b6c"></span>Live</span></div>
+      <p class="a" id="po-for" style="left:0;width:1920px;top:30px;margin:0;text-align:center;font-size:30px;font-weight:600">For people, machine identities and AI agents</p>
+      <div class="a" style="left:410px;top:96px;width:1100px;height:560px;border:6px solid #1c1f26;border-radius:32px;background:#fff;box-shadow:14px 16px 0 #1c1f26;overflow:hidden">
+        <div style="position:relative;height:86px;display:flex;align-items:center;padding:0 36px;border-bottom:4px solid #ece4d5"><span class="lab" style="font-size:22px">Identity posture</span><img src="../../public/brand/logo-lockup.webp" alt="Deep Algorithms" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:46px"><span class="chip" style="margin-left:auto;font-size:22px;padding:8px 18px;background:#dcf2e7;box-shadow:none;border-width:3px"><span class="dot" style="background:#2e9b6c"></span>Live</span></div>
         ${PO.map(([a1, b1], i) => `<div class="a" style="left:${110 + i * 240}px;top:150px;width:200px;text-align:center"><div class="po-d" data-i="${i}" style="position:relative;width:180px;height:180px;margin:0 auto"><div class="po-f" style="position:absolute;inset:0;border-radius:50%;border:5px solid #1c1f26;background:#f9dedb;display:grid;place-items:center">${ic('alert', 84, '#d24b44', 2.2)}</div><div class="po-k" style="position:absolute;inset:0;border-radius:50%;border:5px solid #1c1f26;background:#2f5bea;display:grid;place-items:center;opacity:0">${ic('check', 96, '#fff', 3)}</div></div><p style="margin:22px 0 0;font-size:28px;font-weight:600;line-height:1.15">${a1}<br><span class="po-l" style="font-weight:500;color:#555b68">${b1}</span></p></div>`).join('')}
       </div>
       <div class="a" style="left:300px;top:760px;width:1320px;height:120px;border:6px solid #1c1f26;border-radius:30px 30px 10px 10px;background:#2f5bea;box-shadow:0 14px 0 #1c1f26">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<i style="position:absolute;left:${84 + i * 150}px;top:32px;width:90px;height:42px;border-radius:12px;border:4px solid #1c1f26;background:${['#dbe4ff', '#fff', '#dcf2e7', '#fff', '#fbecd2', '#fff', '#dbe4ff', '#fff'][i]}"></i>`).join('')}</div>
@@ -349,10 +354,6 @@ function build() {
       ${SB.map((deg, i) => `<div class="a sf-o" data-i="${i}" style="left:0;top:0">${orb(['mail', 'key', 'cookie', 'bot', 'alert', 'mail'][i], 58)}</div><i class="a sf-sp" data-i="${i}" style="left:0;top:0;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:7px solid #2f5bea;opacity:0"></i>`).join('')}
     </div>
     <div class="a" id="sf-b" style="inset:0;opacity:0">${office('sb')}</div>`;
-
-  // results: three lines, each landing on its words, the key words underlined in cobalt
-  const TRI = [['See ', 'every identity.'], ['Stop attacks ', 'in seconds.'], ['Prove it to ', 'any auditor.']];
-  cam('results').innerHTML = TRI.map(([a1, b], i) => `<div class="a" style="left:0;width:1920px;top:${330 + i * 170}px;transform:translateY(-50%);text-align:center"><p class="tri" id="tri${i}" style="display:inline-block;margin:0;font-size:112px;font-weight:600;letter-spacing:-0.029em;line-height:1">${a1}<span style="position:relative;color:#2f5bea">${b}<svg viewBox="0 0 600 30" preserveAspectRatio="none" style="position:absolute;left:0;bottom:-26px;width:100%;height:30px;overflow:visible"><path class="tri-u" d="M6 18 C 160 6, 380 28, 594 12" stroke="#2f5bea" stroke-width="9" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span></p></div>`).join('');
 
   // tagline: the line, then the logo, which settles alone in the centre
   cam('tagline').innerHTML = `<div class="a" style="left:0;width:1920px;top:330px;transform:translateY(-50%);text-align:center"><p class="big" id="tg-1" style="display:inline-block;margin:0;font-size:110px">Secure every identity.</p></div>
@@ -454,9 +455,9 @@ const TITLES = ['Identity posture', 'Identity graph · k.rao', 'Zenstra · live 
 const PATH = {
   command: [[2.9, [1560, 1010]], [3.3, 'cm-k2'], [4.7, 'cm-k3'], [5.8, 'cm-t2'], [6.6, 'cmr0'], [7.0, 'cmr0', 1]],
   graph: [[0, 'cmr0'], [1.0, 'gn-me'], [2.9, 'gn-aws'], [4.3, 'gn-agent'], [7.3, 'gr-fix'], [8.0, 'gr-fix', 1], [8.9, [1320, 720]]],
-  zenstra: [[3.4, [1320, 720]], [3.9, 'zn-a'], [5.3, 'zn-g'], [7.0, 'zn-r1'], [9.3, 'zn-r2'], [9.6, 'zn-r2', 1]],
-  act: [[0, 'zn-r2'], [2.3, 'ac-c'], [7.1, 'acr2'], [9.9, 'ac-j'], [10.3, 'ac-j', 1]],
-  comply: [[3.4, [1100, 760]], [3.9, 'co-tb'], [6.6, 'co-x'], [7.2, 'co-x', 1]],
+  zenstra: [[3.4, [1320, 720]], [3.9, 'zn-a'], [6.9, 'zn-g'], [8.9, 'zn-r1'], [11.0, 'zn-r2'], [11.4, 'zn-r2', 1]],
+  act: [[0, 'zn-r2'], [2.6, 'ac-c'], [9.6, 'acr2'], [12.4, 'ac-j'], [12.8, 'ac-j', 1]],
+  comply: [[3.4, [1100, 760]], [3.9, 'co-tb'], [6.4, 'co-x'], [6.9, 'co-x', 1]],
 };
 const where = (tg) => { if (Array.isArray(tg)) return tg; const e = $(tg); if (!e) return [960, 540]; const r = e.getBoundingClientRect(); return [r.left + r.width * .55, r.top + r.height * .55]; };
 function cursorAt(t) {
@@ -501,22 +502,28 @@ function seek(t) {
   // intro: the push-in on her; the cost of a breach lands on its words and leaves; her tag on "Meet the CISO";
   // as the line ends the display goes red and she startles
   const is = s('intro');
-  cam('intro').style.transformOrigin = '50% 58%'; cam('intro').style.transform = `scale(${lerp(.84, 1.04, eio(k(is, -.5, 10.6))).toFixed(4)})`;
-  const cin = eo(k(is, 2.3, 2.8)), cout = eio(k(is, 5.4, 5.9));
-  $('in-$').style.opacity = cin * (1 - cout); $('in-$').style.transform = `translateY(${((1 - cin) * 40 - cout * 60).toFixed(1)}px) scale(${(.92 + .08 * cin).toFixed(3)})`;
-  $('in-v').textContent = (25.5 * eo(k(is, 2.5, 3.6))).toFixed(1);
-  const startle = (() => { const d = is - 9.65; return d > 0 && d < .6 ? Math.sin(Math.min(1, d / .6) * Math.PI) * (1 - d / .6) : 0; })();
-  $('in-p').style.transform = `translateY(${(-startle * 14).toFixed(1)}px) rotate(${(-startle * 2).toFixed(2)}deg) ${idle(t, .5, .7)}`;
+  cam('intro').style.transformOrigin = '50% 58%';
+  const pz = lerp(.84, 1.04, eio(k(is, -.5, 10.6))), zm = eio(k(is, 10.9, 12.2)), zs0 = lerp(pz, 1.85, zm);
+  // the push-in on her: her head (1017, 465) travels to the left of centre so the cloud has room
+  const ztx = zm * (820 - (960 + zs0 * (1017 - 960))), zty = zm * (520 - (626 + zs0 * (465 - 626)));
+  cam('intro').style.transform = `translate(${ztx.toFixed(1)}px, ${zty.toFixed(1)}px) scale(${zs0.toFixed(4)})`;
+  const cin = eo(k(is, 3.0, 3.5)), cout = eio(k(is, 10.2, 10.7));
+  $('in-$').style.opacity = cin * (1 - cout); $('in-$').style.transform = `translateY(${((1 - cin) * 30).toFixed(1)}px)`;
+  $('in-v').textContent = (25.5 * eo(k(is, 3.2, 4.6))).toFixed(1);
+  const startle = (() => { const d = is - 10.8; return d > 0 && d < .7 ? Math.sin(Math.min(1, d / .7) * Math.PI) * (1 - d / .7) : 0; })();
+  const worry = k(is, 11.4, 13.5);
+  $('in-p').style.transform = `translateY(${(-startle * 14).toFixed(1)}px) rotate(${(-startle * 2.5 + Math.sin(t * 9) * 1.1 * worry).toFixed(2)}deg) ${idle(t, .5, .7)}`;
   $('in-pl').style.transform = `rotate(${(Math.sin(t * .8) * .8).toFixed(2)}deg)`;
-  sty($('in-c'), k(is, 6.38, 6.48), `translateX(-50%) scale(${pop(is, 6.38)}) translateY(${Math.sin(t * 1.6) * 4}px)`);
-  $('in-r').style.opacity = k(is, 9.5, 9.62); $('in-r').style.background = Math.sin(t * 14) > 0 ? '#f9dedb' : '#f6cfca';
-  $('in-m').style.borderColor = is > 9.5 ? '#d24b44' : '#1c1f26'; $('in-m').style.transform = is > 9.5 && is < 10.0 ? `translateX(${(Math.sin(t * 80) * 6).toFixed(1)}px)` : 'none';
+  sty($('in-c'), k(is, 7.2, 7.3) * (1 - k(is, 10.9, 11.2)), `translateX(-50%) scale(${pop(is, 7.2)}) translateY(${Math.sin(t * 1.6) * 4}px)`);
+  $('in-r').style.opacity = k(is, 10.65, 10.77); $('in-r').style.background = Math.sin(t * 14) > 0 ? '#f9dedb' : '#f6cfca';
+  $('in-m').style.borderColor = is > 10.65 ? '#d24b44' : '#1c1f26'; $('in-m').style.transform = is > 10.65 && is < 11.15 ? `translateX(${(Math.sin(t * 80) * 6).toFixed(1)}px)` : 'none';
+  sty($('in-w'), k(is, 11.5, 11.6), `scale(${pop(is, 11.5, .5)}) translateY(${(Math.sin(t * 2.2) * 5).toFixed(1)}px)`);
 
   // stat: the number blurs in and counts, the words arrive, "identity-related breach" is underlined, the source last
   const sts = s('stat');
   blur($('st-n'), eo(k(sts, -.3, .5)), 0); $('st-n').style.transform = `scale(${(.9 + .1 * eo(k(sts, -.3, .6))).toFixed(3)})`;
   $('st-v').textContent = Math.round(71 * eo(k(sts, -.2, 1.0)));
-  blur($('st-c'), eo(k(sts, 1.0, 1.6)), 14); $('st-u').style.strokeDashoffset = 1 - eio(k(sts, 2.7, 3.4)); blur($('st-s'), eo(k(sts, 2.2, 2.7)), 8);
+  blur($('st-c'), eo(k(sts, 1.0, 1.6)), 14); $('st-u').style.strokeDashoffset = 1 - eio(k(sts, 3.1, 3.8)); blur($('st-s'), eo(k(sts, 2.2, 2.7)), 8);
 
   // flood: the counter climbs, small threats close in, four named threats land on their words
   const fs = s('flood');
@@ -524,7 +531,7 @@ function seek(t) {
   cam('flood').style.transform = `scale(${lerp(.94, 1.06, eio(k(fs, -.6, 11.5))).toFixed(4)})`;
   // the team flinches each time a named threat lands: a jolt back, then they settle
   // the four attacks land on their words; each target flinches on its own hit
-  const fc0 = [4.75, 7.0, 9.7, 11.62], TGT = ['fl-ta', 'fl-tb', 'fl-tc', 'fl-ag'];
+  const fc0 = [4.85, 6.85, 9.6, 11.7], TGT = ['fl-ta', 'fl-tb', 'fl-tc', 'fl-ag'];
   const jolt = (a0) => { const d = fs - a0 - .3; return d > 0 && d < .55 ? Math.sin(Math.min(1, d / .55) * Math.PI) * (1 - d / .55) : 0; };
   const fla = eo(k(fs, -.6, .4));
   ['a', 'b', 'c'].forEach((x, i) => { const j = jolt(fc0[i]); const e = $(`fl-t${x}`); e.style.opacity = fla; e.style.transform = `translateY(${(1 - fla) * 70 + j * 12}px) rotate(${(-j * 2.4).toFixed(2)}deg) ${idle(t, i * 1.3, .6)}`; });
@@ -549,18 +556,18 @@ function seek(t) {
   const ts2 = s('target');
   Q('.tg-o').forEach((e) => { const i = +e.dataset.i; const a0 = (i / 10) * 6.283 + .3; const p = eio(k(ts2, -.5, .7)); const x = lerp(960 + Math.cos(a0) * 820, 960, p), y = lerp(520 + Math.sin(a0) * 400, 540, p); e.style.opacity = 1 - k(ts2, .5, .8); e.style.transform = `translate(${x - 35}px, ${y - 35}px) scale(${1 - .7 * p})`; });
   Q('.tg-ar').forEach((e, i) => { e.style.opacity = eo(k(ts2, .4 + i * .05, .9 + i * .05)); e.style.strokeDashoffset = -t * 60; });
-  const tw = eo(k(ts2, 1.6, 2.3)); blur($('tg-w'), tw, 0); $('tg-w').style.transform = `scale(${.86 + .14 * tw})`;
-  Q('.tg-c').forEach((e, i) => sty(e, k(ts2, 2.2 + i * .1, 2.3 + i * .1), `scale(${pop(ts2, 2.2 + i * .1)})`));
+  const tw = eo(k(ts2, 2.5, 3.1)); blur($('tg-w'), tw, 0); $('tg-w').style.transform = `scale(${.86 + .14 * tw})`;
+  Q('.tg-c').forEach((e, i) => sty(e, k(ts2, 3.0 + i * .1, 3.1 + i * .1), `scale(${pop(ts2, 3.0 + i * .1)})`));
 
   // ratio: one person, the count, the flood of machine identities, then the agents
   const rs = s('ratio');
   sty($('ra-me'), cl(pop(rs, -.2)), `scale(${pop(rs, -.2)})`);
   blur($('ra-num'), eo(k(rs, .2, .8)), 0);
-  Q('.ra-m').forEach((e, i) => { const a0 = 1.6 + i * .04; sty(e, k(rs, a0, a0 + .1), `scale(${pop(rs, a0, .35)})`); });
-  $('ra-n').textContent = Math.max(1, Math.round(82 * eo(k(rs, 1.6, 3.6))));
-  blur($('ra-l'), eo(k(rs, 3.0, 3.6)) * (1 - k(rs, 4.6, 4.9)), 10);
-  blur($('ra-l2'), eo(k(rs, 4.9, 5.4)), 10);
-  Q('.ra-b').forEach((e, i) => sty(e, k(rs, 4.9 + i * .08, 5 + i * .08), `scale(${pop(rs, 4.9 + i * .08, .35)})`));
+  Q('.ra-m').forEach((e, i) => { const a0 = 3.9 + i * .04; sty(e, k(rs, a0, a0 + .1), `scale(${pop(rs, a0, .35)})`); });
+  $('ra-n').textContent = Math.max(1, Math.round(82 * eo(k(rs, 3.9, 5.9))));
+  blur($('ra-l'), eo(k(rs, 5.4, 6.0)) * (1 - k(rs, 7.0, 7.3)), 10);
+  blur($('ra-l2'), eo(k(rs, 7.3, 7.8)), 10);
+  Q('.ra-b').forEach((e, i) => sty(e, k(rs, 7.4 + i * .08, 7.5 + i * .08), `scale(${pop(rs, 7.4 + i * .08, .35)})`));
 
   // agents: bots, systems, connections, data moving
   Q('.ag-b').forEach((e, i) => sty(e, k(s('agents'), .5 + i * .3, .6 + i * .3), `scale(${pop(s('agents'), .5 + i * .3)})`));
@@ -573,17 +580,17 @@ function seek(t) {
   // valid: the login passes, the stamp lands, the real person shows
   sty($('va-c'), eo(k(s('valid'), -.3, .3)));
   sty($('va-ok'), eo(k(s('valid'), .6, 1)));
-  const st = k(s('valid'), 1.1, 1.35); sty($('va-st'), st > 0 ? 1 : 0, `rotate(-12deg) scale(${lerp(2.2, 1, eo(st))})`);
-  const sh = eo(k(s('valid'), 1.9, 2.6)); sty($('va-sh'), sh, `translateX(${(1 - sh) * 120}px)`); $('va-p').style.transform = `translateX(${lerp(-40, 30, k(s('valid'), 1.9, 4.6)).toFixed(1)}px)`;
+  const st = k(s('valid'), 1.6, 1.85); sty($('va-st'), st > 0 ? 1 : 0, `rotate(-12deg) scale(${lerp(2.2, 1, eo(st))})`);
+  const sh = eo(k(s('valid'), 2.4, 3.1)); sty($('va-sh'), sh, `translateX(${(1 - sh) * 120}px)`); $('va-p').style.transform = `translateX(${lerp(-40, 30, k(s('valid'), 1.9, 4.6)).toFixed(1)}px)`;
   // the same token on both sides: it appears on her sign-in, then a copy is lifted across to the attacker
-  const vs = s('valid'); sty($('va-tk'), eo(k(vs, .9, 1.3)), `translateY(${(1 - eo(k(vs, .9, 1.3))) * 16}px)`);
-  const tk = eio(k(vs, 2.05, 2.75)); $('va-tk2').style.opacity = vs > 2.0 ? 1 : 0;
+  const vs = s('valid'); sty($('va-tk'), eo(k(vs, 1.3, 1.7)), `translateY(${(1 - eo(k(vs, 1.3, 1.7))) * 16}px)`);
+  const tk = eio(k(vs, 2.6, 3.3)); $('va-tk2').style.opacity = vs > 2.55 ? 1 : 0;
   $('va-tk2').style.transform = `translate(${(tk * 770).toFixed(1)}px, ${(tk * -230 - Math.sin(Math.PI * tk) * 140).toFixed(1)}px) rotate(${(Math.sin(Math.PI * tk) * -6).toFixed(2)}deg) scale(${(1 + .08 * Math.sin(Math.PI * tk)).toFixed(3)})`;
-  blur($('va-t'), eo(k(s('valid'), 2.5, 3.1)), 20);
+  blur($('va-t'), eo(k(s('valid'), 3.4, 4.0)), 20);
 
   // pains: she comes in, a thought rises off her hand, the named gaps land on their words, the cloud fills in
   const ps = s('pains'), pin = eo(k(ps, -.6, .2));
-  const pa0 = [0, 1.6, 3.2, 5.6];
+  const pa0 = [0, 2.2, 3.64, 5.68];
   const pj = pa0.reduce((m, a0) => { const d = ps - a0 - .1; return d > 0 && d < .45 ? Math.max(m, Math.sin(d / .45 * Math.PI)) : m; }, 0);
   $('pa-c').style.opacity = pin; $('pa-c').style.transform = `translateX(${(1 - pin) * -80}px) rotate(${(pj * 1.2).toFixed(2)}deg) ${idle(t, 3)}`;
   Q('.pa-t').forEach((e, i) => sty(e, k(ps, -.3 + i * .12, -.2 + i * .12), `scale(${pop(ps, -.3 + i * .12, .35)}) translateY(${Math.sin(t * 2 + i) * 4}px)`));
@@ -610,18 +617,19 @@ function seek(t) {
   const punch = Math.sin(Math.PI * k(ss, .55, .9)); cam('solution').style.transform += ` scale(${1 + .03 * punch})`;
 
   // name: the burst, the mark, the category
-  $('nm-b').style.opacity = eo(k(s('name'), -1, 0)); $('nm-b').style.transform = `rotate(${t * 4}deg)`; $('nm-b').style.transformOrigin = '960px 400px';
+  const nb = eo(k(s('name'), -1, 0)); $('nm-b').style.opacity = nb * (1 - .6 * eio(k(s('name'), 4.4, 5.0))); $('nm-b').style.transform = `translateY(${(-200 * eio(k(s('name'), 4.4, 5.0))).toFixed(1)}px) scale(${(.85 + .15 * nb).toFixed(3)})`;
+  const rg = k(s('name'), -.55, .45); $('nm-ring').style.opacity = rg > 0 && rg < 1 ? (1 - rg) * .7 : 0; $('nm-ring').style.transform = `scale(${(.7 + .9 * eo(rg)).toFixed(3)})`;
   // the name, then the promise: the mark and the name rise, three cards land on "finds", "fixes", "keeps … strong"
-  const ns = s('name'), up = eio(k(ns, 4.2, 4.9));
+  const ns = s('name'), up = eio(k(ns, 4.4, 5.0));
   sty($('nm-m'), cl(pop(ns, -.6)), `translateY(${(-up * 200).toFixed(1)}px) scale(${(pop(ns, -.6) * (1 - .3 * up)).toFixed(3)})`);
   blur($('nm-t'), eo(k(ns, .3, .9)), 24); $('nm-t').style.transform = `translateY(${(-up * 300).toFixed(1)}px) scale(${(1 - .3 * up).toFixed(3)})`;
   blur($('nm-s'), eo(k(ns, 2.4, 2.9)) * (1 - k(ns, 4.0, 4.4)), 10);
-  Q('.nm-c').forEach((e) => { const i = +e.dataset.i, a0 = [4.75, 6.5, 7.3][i]; sty(e, k(ns, a0, a0 + .1), `translateY(${(140 - 140 * eo(k(ns, 4.4, 4.9))).toFixed(1)}px) scale(${pop(ns, a0)})`); });
-  Q('.nm-ar').forEach((e, i) => { e.style.opacity = eo(k(ns, [6.3, 7.1][i], [6.6, 7.4][i])); });
-  $('nm-lens').style.transform = `translateX(${(Math.sin(k(ns, 5.0, 6.0) * Math.PI * 1.5) * 80 + 40).toFixed(1)}px)`;
-  Q('.nm-dot').forEach((e, j) => { e.style.transform = `scale(${pop(ns, 5.1 + j * .22, .3)})`; e.style.opacity = k(ns, 5.1 + j * .22, 5.2 + j * .22); });
-  Q('.nm-fx').forEach((e, j) => { const on = ns > 6.65 + j * .14; e.style.background = on ? '#2e9b6c' : '#d24b44'; e.querySelector('.nm-fxc').style.opacity = on ? 1 : 0; e.style.transform = `scale(${on ? 1 + .15 * Math.sin(Math.PI * k(ns, 6.65 + j * .14, 6.95 + j * .14)) : 1})`; });
-  $('nm-ga').style.strokeDashoffset = 1 - eo(k(ns, 7.5, 8.3)); $('nm-gn').style.transform = `rotate(${lerp(10, 160, eb(k(ns, 7.5, 8.3))).toFixed(1)}deg)`;
+  Q('.nm-c').forEach((e) => { const i = +e.dataset.i, a0 = [5.0, 6.9, 8.1][i]; sty(e, k(ns, a0, a0 + .1), `translateY(${(140 - 140 * eo(k(ns, 4.4, 4.9))).toFixed(1)}px) scale(${pop(ns, a0)})`); });
+  Q('.nm-ar').forEach((e, i) => { e.style.opacity = eo(k(ns, [6.7, 7.9][i], [7.0, 8.2][i])); });
+  $('nm-lens').style.transform = `translateX(${(Math.sin(k(ns, 5.2, 6.4) * Math.PI * 1.5) * 80 + 40).toFixed(1)}px)`;
+  Q('.nm-dot').forEach((e, j) => { e.style.transform = `scale(${pop(ns, 5.3 + j * .22, .3)})`; e.style.opacity = k(ns, 5.3 + j * .22, 5.4 + j * .22); });
+  Q('.nm-fx').forEach((e, j) => { const on = ns > 7.0 + j * .14; e.style.background = on ? '#2e9b6c' : '#d24b44'; e.querySelector('.nm-fxc').style.opacity = on ? 1 : 0; e.style.transform = `scale(${on ? 1 + .15 * Math.sin(Math.PI * k(ns, 7.0 + j * .14, 7.3 + j * .14)) : 1})`; });
+  $('nm-ga').style.strokeDashoffset = 1 - eo(k(ns, 8.3, 9.3)); $('nm-gn').style.transform = `rotate(${lerp(10, 160, eb(k(ns, 8.3, 9.3))).toFixed(1)}deg)`;
 
   // command wide shot: Asha at the console, then the camera flies into the screen
   const ws0 = eo(k(s('command'), -.4, .3));
@@ -634,7 +642,7 @@ function seek(t) {
   const sc = lerp(.67, 1, fly), dx = 0, dy = lerp(-195, 0, fly);
   $('app').style.opacity = appVis;
   // a headline over the shrunken window, twice in the walkthrough: the window steps back, the line lands above it, the window returns
-  const HEAD = [['zenstra', 'Every AI agent gets <span style="color:#2f5bea">its own identity.</span>'], ['comply', 'The evidence <span style="color:#2f5bea">your auditors ask for.</span>']];
+  const HEAD = [['zenstra', 'Every AI agent receives <span style="color:#2f5bea">its own identity.</span>'], ['comply', 'Audit-ready evidence, <span style="color:#2f5bea">available on demand.</span>']];
   let shrink = 0;
   for (const [key, line] of HEAD) { const hs = s(key), v = eio(k(hs, -.4, .5)) * (1 - eio(k(hs, 2.5, 3.3))); if (v > shrink) { shrink = v; $('hd-t').innerHTML = line; } }
   blur($('hd-t'), shrink * appVis, 18);
@@ -687,31 +695,31 @@ function seek(t) {
   // v2 zenstra: the agent's identity on its words, the gate, the calls one by one; the blocked one opens
   const zs = s('zenstra');
   sty($('zn-a'), eo(k(zs, -.3, .3)), `translateY(${(1 - eo(k(zs, -.3, .3))) * 30}px)`);
-  Q('.zn-p').forEach((e, i) => sty(e, eo(k(zs, [1.2, 2.9, 3.7, 4.3][i], [1.2, 2.9, 3.7, 4.3][i] + .4))));
-  const g = eo(k(zs, 4.8, 5.3)); sty($('zn-g'), g, `scaleY(${.6 + .4 * g})`); sty($('zn-gl'), eo(k(zs, 5.1, 5.5)));
-  Q('.zn-r').forEach((e, i) => { const a0 = [5.6, 6.9, 8.6][i]; const p = eo(k(zs, a0, a0 + .4)); sty(e, p, `translateX(${(1 - p) * -40}px)`); const d = e.querySelector('.zn-d'); sty(d, k(zs, a0 + .6, a0 + .7), `scale(${pop(zs, a0 + .6)})`); });
-  const zp = eo(k(zs, 9.75, 10.2)); sty($('zn-pop'), zp, `translateY(${(1 - zp) * 24}px) scale(${.96 + .04 * zp})`);
+  Q('.zn-p').forEach((e, i) => sty(e, eo(k(zs, [1.9, 3.2, 4.7, 5.2][i], [1.9, 3.2, 4.7, 5.2][i] + .4))));
+  const g = eo(k(zs, 6.5, 7.0)); sty($('zn-g'), g, `scaleY(${.6 + .4 * g})`); sty($('zn-gl'), eo(k(zs, 6.8, 7.2)));
+  Q('.zn-r').forEach((e, i) => { const a0 = [7.4, 8.9, 10.5][i]; const p = eo(k(zs, a0, a0 + .4)); sty(e, p, `translateX(${(1 - p) * -40}px)`); const d = e.querySelector('.zn-d'); sty(d, k(zs, a0 + .6, a0 + .7), `scale(${pop(zs, a0 + .6)})`); });
+  const zp = eo(k(zs, 11.55, 12.0)); sty($('zn-pop'), zp, `translateY(${(1 - zp) * 24}px) scale(${.96 + .04 * zp})`);
 
   // v3 adapID: four signals run into the dial, the score climbs, then each response lands on its words
   const as = s('act');
   Q('.ac-s').forEach((e, i) => { const p = eo(k(as, -.2 + i * .3, .3 + i * .3)); sty(e, p, `translateX(${(1 - p) * -30}px)`); });
   let bump = 0;
   Q('.ac-d').forEach((c, i) => { const ln = $(`acl${i}`), L0 = ln.getTotalLength(), a0 = .4 + i * .42, f = k(as, a0, a0 + .7); const pt = ln.getPointAtLength(L0 * eio(f)); c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); c.style.opacity = f > 0 && f < 1 ? 1 : 0; const d = as - (a0 + .7); if (d > 0 && d < .3) bump = Math.max(bump, 1 - d / .3); ln.style.stroke = f > 0 ? '#f0a39d' : '#c9cfdb'; });
-  const rv = 12 + 82 * eo(k(as, .9, 2.7)); $('ac-n').textContent = Math.round(rv); $('ac-arc').style.strokeDashoffset = 1 - rv / 100;
+  const rv = 12 + 82 * eo(k(as, 1.2, 3.0)); $('ac-n').textContent = Math.round(rv); $('ac-arc').style.strokeDashoffset = 1 - rv / 100;
   $('ac-arc').style.stroke = rv > 80 ? '#d24b44' : rv > 55 ? '#e0662f' : rv > 35 ? '#d98a1e' : '#2e9b6c'; $('ac-n').style.fill = rv > 80 ? '#d24b44' : '#1c1f26';
   $('ac-c').style.transform = `scale(${(1 + .03 * bump).toFixed(3)})`;
-  sty($('ac-h'), k(as, 2.4, 2.5), `scale(${pop(as, 2.4)})`);
-  Q('.ac-r').forEach((e, i) => { const a0 = [5.25, 6.0, 7.25][i]; const p = eo(k(as, -.1 + i * .15, .3 + i * .15)); const on = as > a0; sty(e, p, `scale(${on ? 1 + .05 * Math.sin(Math.PI * k(as, a0, a0 + .4)) : 1})`); e.style.background = on ? '#eef2ff' : '#fff'; e.style.borderColor = on ? '#2f5bea' : '#1c1f26'; const icn = e.querySelector('.ac-i'); icn.style.background = on ? '#2f5bea' : '#f0eadf'; icn.querySelector('.ac-o').style.opacity = on ? 0 : 1; icn.querySelector('.ac-ck').style.opacity = on ? 1 : 0; });
-  Q('.ac-a').forEach((e) => { const i = +e.dataset.i, a0 = 7.7 + i * .16, f = k(as, a0, a0 + .35); const st = e.querySelector('.ac-st'); const out = f > .5; e.style.transform = `rotateY(${(Math.sin(Math.PI * f) * 70).toFixed(1)}deg)`; st.textContent = out ? 'Signed out' : 'Active'; st.style.background = out ? '#f9dedb' : '#dcf2e7'; st.style.color = out ? '#d24b44' : '#2e9b6c'; e.style.borderColor = out ? '#d24b44' : '#1c1f26'; sty(e, eo(k(as, 3.0 + i * .1, 3.4 + i * .1)), e.style.transform); });
-  const kp = k(as, 9.25, 9.35); sty($('ac-k'), kp, `scale(${pop(as, 9.25)})`); $('ac-sl').style.background = as > 10.4 ? '#dcf2e7' : '#f4eee3';
+  sty($('ac-h'), k(as, 2.8, 2.9), `scale(${pop(as, 2.8)})`);
+  Q('.ac-r').forEach((e, i) => { const a0 = [6.7, 8.3, 9.8][i]; const p = eo(k(as, -.1 + i * .15, .3 + i * .15)); const on = as > a0; sty(e, p, `scale(${on ? 1 + .05 * Math.sin(Math.PI * k(as, a0, a0 + .4)) : 1})`); e.style.background = on ? '#eef2ff' : '#fff'; e.style.borderColor = on ? '#2f5bea' : '#1c1f26'; const icn = e.querySelector('.ac-i'); icn.style.background = on ? '#2f5bea' : '#f0eadf'; icn.querySelector('.ac-o').style.opacity = on ? 0 : 1; icn.querySelector('.ac-ck').style.opacity = on ? 1 : 0; });
+  Q('.ac-a').forEach((e) => { const i = +e.dataset.i, a0 = 10.2 + i * .16, f = k(as, a0, a0 + .35); const st = e.querySelector('.ac-st'); const out = f > .5; e.style.transform = `rotateY(${(Math.sin(Math.PI * f) * 70).toFixed(1)}deg)`; st.textContent = out ? 'Signed out' : 'Active'; st.style.background = out ? '#f9dedb' : '#dcf2e7'; st.style.color = out ? '#d24b44' : '#2e9b6c'; e.style.borderColor = out ? '#d24b44' : '#1c1f26'; sty(e, eo(k(as, 3.0 + i * .1, 3.4 + i * .1)), e.style.transform); });
+  const kp = k(as, 11.8, 11.9); sty($('ac-k'), kp, `scale(${pop(as, 11.8)})`); $('ac-sl').style.background = as > 12.9 ? '#dcf2e7' : '#f4eee3';
 
   // v4 ICMS: the framework tabs light on their names, the controls fill, export, ready
   const qs4 = s('comply');
-  Q('.co-t').forEach((e, i) => { const on = qs4 > [3.55, 5.3, 6.15][i]; e.style.background = on ? '#2f5bea' : '#fff'; e.style.color = on ? '#fff' : '#1c1f26'; e.style.transform = `scale(${on ? 1 + .06 * Math.sin(Math.PI * k(qs4, [3.55, 5.3, 6.15][i], [3.55, 5.3, 6.15][i] + .35)) : 1})`; });
+  Q('.co-t').forEach((e, i) => { const on = qs4 > [2.9, 4.7, 5.55][i]; e.style.background = on ? '#2f5bea' : '#fff'; e.style.color = on ? '#fff' : '#1c1f26'; e.style.transform = `scale(${on ? 1 + .06 * Math.sin(Math.PI * k(qs4, [2.9, 4.7, 5.55][i], [2.9, 4.7, 5.55][i] + .35)) : 1})`; });
   Q('.co-b').forEach((e, i) => { e.style.width = `${+e.dataset.p * eo(k(qs4, .6 + i * .18, 1.6 + i * .18))}%`; });
   Q('.co-d').forEach((e, i) => { const p = eo(k(qs4, .2 + i * .25, .7 + i * .25)); sty(e, p, `translateY(${(1 - p) * 50}px)`); });
-  const xp = k(qs4, 7.2, 7.4); sty($('co-x'), eo(k(qs4, 3.8, 4.2)), `scale(${1 - .06 * Math.sin(xp * Math.PI)})`);
-  const ok = eo(k(qs4, 7.45, 7.9)); sty($('co-ok'), ok, `translateY(${(1 - ok) * 20}px)`);
+  const xp = k(qs4, 6.9, 7.1); sty($('co-x'), eo(k(qs4, 3.6, 4.0)), `scale(${1 - .06 * Math.sin(xp * Math.PI)})`);
+  const ok = eo(k(qs4, 7.15, 7.6)); sty($('co-ok'), ok, `translateY(${(1 - ok) * 20}px)`);
 
   // cursor and its click ripple
   const { pos, click } = cursorAt(t);
@@ -725,18 +733,18 @@ function seek(t) {
   // posture: the four weak spots flip into checks on "gap by gap"; a cobalt frame rises;
   // the gauge swings from weak to strong; the CISO, close up; people, machines and agents all checked
   const qs = s('posture');
-  $('po-p').style.transform = idle(t, 4);
+  $('po-p').style.transform = idle(t, 4); blur($('po-for'), eo(k(qs, -.3, .4)), 8);
   Q('.po-d').forEach((e) => {
     const i = +e.dataset.i, a0 = PO_AT[i], f = k(qs, a0, a0 + .4), c = Math.cos(Math.PI * f);
     e.style.transform = `scaleX(${Math.abs(c).toFixed(3)}) scale(${(1 + .12 * Math.sin(Math.PI * k(qs, a0 + .2, a0 + .6))).toFixed(3)})`;
     e.querySelector('.po-k').style.opacity = f > .5 ? 1 : 0; e.querySelector('.po-f').style.opacity = f > .5 ? 0 : 1;
   });
   Q('.po-l').forEach((e, i) => { e.style.color = qs > PO_AT[i] + .2 ? '#2f5bea' : '#555b68'; });
-  const wipe = eio(k(qs, 5.1, 5.7)); $('po-b').style.transform = `translateY(${((1 - wipe) * 100).toFixed(2)}%)`; $('po-b').style.opacity = wipe > 0 ? 1 : 0;
-  const nd = k(qs, 6.5, 7.5); $('po-n').style.transform = `rotate(${lerp(12, 158, eb(nd)).toFixed(2)}deg)`;
-  blur($('po-t'), eo(k(qs, 5.8, 6.3)), 14);
-  Q('.po-c').forEach((e, i) => sty(e, k(qs, [8.25, 8.95, 9.5][i], [8.25, 8.95, 9.5][i] + .1), `scale(${pop(qs, [8.25, 8.95, 9.5][i])})`));
-  const cc = eo(k(qs, 5.9, 6.5)); $('po-cw').style.opacity = cc; $('po-cw').style.transform = `translateY(${((1 - cc) * 60).toFixed(1)}px) ${idle(t, 5, .6)}`;
+  const wipe = eio(k(qs, 5.3, 5.9)); $('po-b').style.transform = `translateY(${((1 - wipe) * 100).toFixed(2)}%)`; $('po-b').style.opacity = wipe > 0 ? 1 : 0;
+  const nd = k(qs, 7.3, 8.3); $('po-n').style.transform = `rotate(${lerp(12, 158, eb(nd)).toFixed(2)}deg)`;
+  blur($('po-t'), eo(k(qs, 6.0, 6.5)), 14);
+  Q('.po-c').forEach((e, i) => sty(e, k(qs, [8.9, 9.6, 10.3][i], [8.9, 9.6, 10.3][i] + .1), `scale(${pop(qs, [8.9, 9.6, 10.3][i])})`));
+  const cc = eo(k(qs, 6.0, 6.6)); $('po-cw').style.opacity = cc; $('po-cw').style.transform = `translateY(${((1 - cc) * 60).toFixed(1)}px) ${idle(t, 5, .6)}`;
 
   // safe: the shield draws over them, attacks strike and bounce away; then her office, all clear, her tag
   const fs2 = s('safe');
@@ -756,16 +764,11 @@ function seek(t) {
     ring = Math.max(ring, q > 0 && q < 1 ? 1 - q : 0);
   });
   $('sf-d').style.strokeWidth = 8 + 8 * ring;
-  const sw = eio(k(fs2, 3.3, 3.9)); $('sf-a').style.opacity = 1 - sw; $('sf-b').style.opacity = sw;
+  const sw = eio(k(fs2, 4.2, 4.8)); $('sf-a').style.opacity = 1 - sw; $('sf-b').style.opacity = sw;
   $('sb-r').style.opacity = 0; $('sb-p').style.transform = idle(t, .5, .7);
-  $('sb-m').style.borderColor = fs2 > 3.9 ? '#2e9b6c' : '#1c1f26'; $('sb-m').style.boxShadow = fs2 > 3.9 ? `10px 12px 0 #1c1f26, 0 0 0 ${(10 * eo(k(fs2, 3.9, 4.5))).toFixed(1)}px rgb(46 155 108 / .25)` : '10px 12px 0 #1c1f26';
-  sty($('sb-c'), k(fs2, 4.15, 4.25), `translateX(-50%) scale(${pop(fs2, 4.15)}) translateY(${Math.sin(t * 1.6) * 4}px)`);
-  cam('safe').style.transformOrigin = '50% 60%'; cam('safe').style.transform = `scale(${(fs2 < 3.6 ? 1 + .03 * k(fs2, -.5, 3.6) : lerp(1.08, 1.0, eio(k(fs2, 3.3, 6.5)))).toFixed(4)})`;
-
-  // results: each line lands on its words, then its underline draws
-  const r0 = [0, 1.8, 3.2];
-  Q('.tri').forEach((e, i) => blur(e, eo(k(s('results'), r0[i] - .15, r0[i] + .45)), 18));
-  Q('.tri-u').forEach((e, i) => { e.style.strokeDashoffset = 1 - eio(k(s('results'), r0[i] + .5, r0[i] + 1.1)); });
+  $('sb-m').style.borderColor = fs2 > 4.9 ? '#2e9b6c' : '#1c1f26'; $('sb-m').style.boxShadow = fs2 > 4.9 ? `10px 12px 0 #1c1f26, 0 0 0 ${(10 * eo(k(fs2, 4.9, 5.5))).toFixed(1)}px rgb(46 155 108 / .25)` : '10px 12px 0 #1c1f26';
+  sty($('sb-c'), k(fs2, 5.0, 5.1), `translateX(-50%) scale(${pop(fs2, 5.0)}) translateY(${Math.sin(t * 1.6) * 4}px)`);
+  cam('safe').style.transformOrigin = '50% 60%'; cam('safe').style.transform = `scale(${(fs2 < 4.5 ? 1 + .03 * k(fs2, -.5, 4.5) : lerp(1.08, 1.0, eio(k(fs2, 4.2, 7.4)))).toFixed(4)})`;
 
   // tagline: two lines, the logo, then the lines step back and the logo settles alone in the centre
   const tgs = s('tagline'), out = eio(k(tgs, 5.2, 6.2));
@@ -784,29 +787,29 @@ function SFX() {
   // a sweep as each scene arrives (the app's views change inside one window, softer)
   for (const k0 of Object.keys(L)) if (k0 !== 'intro' && k0 !== 'solution' && k0 !== 'name') add(L[k0].a - .45, 166, VIEWS.includes(k0) && k0 !== 'command' ? .24 : .4);
   add(.4, 2531, .12, 2, 9.6);                                   // she types, under the opening line
-  add(at('intro', 2.4), 3005, .45); add(at('intro', 6.35), 3005, .4);   // the cost lands; her tag
-  add(at('intro', 9.48), 996, .38);                             // her display goes red
-  [4.75, 7.0, 9.7, 11.62].forEach((x) => add(at('flood', x + .25), 2655, .55));   // each attack hits its target
+  add(at('intro', 3.0), 3005, .45); add(at('intro', 7.2), 3005, .35);   // the cost lands; her tag
+  add(at('intro', 10.65), 996, .38); add(at('intro', 10.95), 166, .3); add(at('intro', 11.5), 3005, .4);   // red; the push-in; the cloud of warnings
+  [4.85, 6.85, 9.6, 11.7].forEach((x) => add(at('flood', x + .25), 2655, .55));   // each attack hits its target
   add(at('stat', -.1), 3005, .4); add(at('stat', 2.7), 166, .15);
-  add(at('target', 1.55), 2655, .3); add(at('target', 2.2), 3005, .3);
-  add(at('ratio', 1.6), 3005, .3); add(at('ratio', 4.9), 3005, .3);
-  add(at('valid', 1.12), 2655, .5); add(at('valid', 1.85), 166, .25);
-  [0, 1.6, 3.2, 5.6].forEach((x) => add(at('pains', x), 3005, .4));
+  add(at('target', 2.45), 2655, .3); add(at('target', 3.0), 3005, .3);
+  add(at('ratio', 3.9), 3005, .3); add(at('ratio', 7.4), 3005, .3);
+  add(at('valid', 1.62), 2655, .5); add(at('valid', 2.4), 166, .25);
+  [0, 2.2, 3.64, 5.68].forEach((x) => add(at('pains', x), 3005, .4));
   add(at('solution', .4), 2585, .7); add(at('solution', .5), 2350, .45);   // the press, the light
   add(at('name', -.95), 2903, .4);                              // the name arrives
-  [4.75, 6.5, 7.3].forEach((x) => add(at('name', x), 3005, .35)); [0, 1, 2].forEach((j) => add(at('name', 6.65 + j * .14), 2867, .2));
-  add(at('valid', 2.05), 166, .3);                              // the token is lifted across
+  [5.0, 6.9, 8.1].forEach((x) => add(at('name', x), 3005, .35)); [0, 1, 2].forEach((j) => add(at('name', 7.0 + j * .14), 2867, .2));
+  add(at('valid', 2.6), 166, .3);                              // the token is lifted across
   add(at('command', 1.0), 1490, .3);                            // into the screen
   for (const v of VIEWS) for (const p of PATH[v]) if (p[2]) add(at(v, p[0]), 1109, .45);   // every cursor click
   add(at('graph', 8.0), 2867, .35);
-  [5.6, 6.9, 8.6].forEach((x, i) => add(at('zenstra', x + .6), [2867, 3005, 2655][i], [.3, .35, .35][i])); add(at('zenstra', 9.75), 3005, .35);
-  [0, 1, 2, 3].forEach((i) => add(at('act', 1.1 + i * .42), 3005, .22)); add(at('act', 2.4), 2655, .3);
-  [5.25, 6.0, 7.25].forEach((x) => add(at('act', x), 2867, .3)); [0, 1, 2, 3, 4, 5].forEach((i) => add(at('act', 7.85 + i * .16), 3005, .18)); add(at('act', 9.25), 3005, .35);
-  [3.55, 5.3, 6.15].forEach((x) => add(at('comply', x), 3005, .3)); add(at('comply', 7.45), 2867, .35);
+  [7.4, 8.9, 10.5].forEach((x, i) => add(at('zenstra', x + .6), [2867, 3005, 2655][i], [.3, .35, .35][i])); add(at('zenstra', 11.55), 3005, .35);
+  [0, 1, 2, 3].forEach((i) => add(at('act', 1.1 + i * .42), 3005, .22)); add(at('act', 2.8), 2655, .3);
+  [6.7, 8.3, 9.8].forEach((x) => add(at('act', x), 2867, .3)); [0, 1, 2, 3, 4, 5].forEach((i) => add(at('act', 10.35 + i * .16), 3005, .18)); add(at('act', 11.8), 3005, .35);
+  [2.9, 4.7, 5.55].forEach((x) => add(at('comply', x), 3005, .3)); add(at('comply', 7.15), 2867, .35);
   PO_AT.forEach((x) => add(at('posture', x + .15), 2867, .4));  // each weak spot becomes a check
-  add(at('posture', 5.1), 166, .3); add(at('posture', 6.5), 1490, .22); [8.25, 8.95, 9.5].forEach((x) => add(at('posture', x), 3005, .3));
+  add(at('posture', 5.3), 166, .3); add(at('posture', 7.3), 1490, .22); [8.9, 9.6, 10.3].forEach((x) => add(at('posture', x), 3005, .3));
   SB.forEach((_, i) => add(at('safe', .9 + i * .38), 3005, .3));   // attacks bounce off the shield
-  add(at('safe', 3.3), 166, .25); add(at('safe', 3.9), 2867, .3);
+  add(at('safe', 4.2), 166, .25); add(at('safe', 4.9), 2867, .3);
   add(at('tagline', 2.6), 2861, .4);                            // the logo
   return c.sort((a1, b1) => a1[0] - b1[0]);
 }

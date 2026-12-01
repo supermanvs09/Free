@@ -1,137 +1,125 @@
 WEBVTT
 
 1
-00:00:01.000 --> 00:00:06.602
-One data breach now costs an Indian business ₹25.5 crore on average.
+00:00:01.000 --> 00:00:07.000
+A single data breach now costs an Indian enterprise ₹25.5 crore on average.
 
 2
-00:00:06.602 --> 00:00:11.050
-Meet the CISO. Her job is to keep every identity safe.
+00:00:07.000 --> 00:00:11.560
+And protecting every identity falls to one security team.
 
 3
-00:00:11.950 --> 00:00:16.573
-Every day, Microsoft sees more than 600 million identity attacks.
+00:00:14.160 --> 00:00:19.103
+Every day, Microsoft records more than 600 million identity attacks.
 
 4
-00:00:16.573 --> 00:00:18.636
-Phishing mails written by AI.
+00:00:19.103 --> 00:00:23.246
+Phishing written by AI. Passwords tried at machine speed.
 
 5
-00:00:18.636 --> 00:00:20.983
-Passwords tried at machine speed.
-
-6
-00:00:20.983 --> 00:00:23.046
+00:00:23.246 --> 00:00:25.354
 Sessions stolen and replayed.
 
+6
+00:00:25.354 --> 00:00:28.770
+And AI agents hijacked through a hidden prompt.
+
 7
-00:00:23.046 --> 00:00:25.820
-And agents hijacked by a hidden prompt.
+00:00:29.670 --> 00:00:35.170
+71% of organizations suffered an identity-related breach in the past year.
 
 8
-00:00:26.720 --> 00:00:31.330
-71% of organizations had an identity breach in the past year.
+00:00:35.970 --> 00:00:38.877
+Every one of these attacks targets the same thing:
 
 9
-00:00:32.130 --> 00:00:34.373
-Every attack is after the same thing:
+00:00:38.877 --> 00:00:39.400
+identity.
 
 10
-00:00:34.373 --> 00:00:35.100
-an identity.
+00:00:40.400 --> 00:00:43.920
+And identity now reaches far beyond your people.
 
 11
-00:00:36.100 --> 00:00:40.837
-Not only your people. Machine identities outnumber them 82 to 1.
+00:00:43.920 --> 00:00:50.960
+Machine identities outnumber employees 82 to 1, and AI agents now carry identities of their own.
 
 12
-00:00:40.837 --> 00:00:43.650
-And AI agents now have identities too.
+00:00:51.460 --> 00:00:59.050
+They access sensitive data, call critical systems and act with real credentials, often with no accountable owner.
 
 13
-00:00:44.150 --> 00:00:50.040
-They read your data, call your systems and act with real credentials, often with no owner at all.
+00:01:00.050 --> 00:01:04.340
+Most breaches now begin with a sign-in that looks entirely legitimate.
 
 14
-00:00:51.040 --> 00:00:54.970
-Most breaches now begin with a login that looks completely valid.
+00:01:05.040 --> 00:01:08.367
+Unreviewed admin access. Keys without owners.
 
 15
-00:00:55.670 --> 00:00:58.696
-Admins nobody reviews. Keys nobody owns.
+00:01:08.367 --> 00:01:13.320
+Unapproved AI agents. And MFA gaps an attacker can find in minutes.
 
 16
-00:00:58.696 --> 00:01:03.690
-Agents nobody approved. And MFA gaps an attacker finds in minutes.
-
-17
-00:01:04.990 --> 00:01:05.910
+00:01:14.620 --> 00:01:15.540
 The answer?
 
-18
-00:01:07.310 --> 00:01:11.711
+17
+00:01:16.940 --> 00:01:21.329
 Continuous AI Security Posture Management, from Deep Algorithms.
 
+18
+00:01:21.329 --> 00:01:27.090
+It identifies every weakness, remediates it, and keeps your security posture strong.
+
 19
-00:01:11.711 --> 00:01:16.250
-It finds every weak spot, fixes it, and keeps your posture strong.
+00:01:28.290 --> 00:01:35.520
+One command view of every human, machine and AI agent identity, assessed continuously, not once a quarter.
 
 20
-00:01:17.450 --> 00:01:24.550
-One command view of every human, machine and AI agent identity, scored continuously, not once a quarter.
+00:01:36.520 --> 00:01:45.650
+The identity graph maps every identity to the accounts, keys and agents it controls, revealing the path an attacker would take, before they take it.
 
 21
-00:01:25.550 --> 00:01:34.550
-The identity graph connects each identity to every account, key and agent it controls, so you see the path an attacker would take, before they take it.
+00:01:46.750 --> 00:01:52.825
+Every AI agent receives its own identity, an accountable owner and a defined scope.
 
 22
-00:01:35.650 --> 00:01:39.933
-Every AI agent gets its own identity, an owner and a scope.
+00:01:52.825 --> 00:02:00.510
+Zenstra AI verifies each action against its task before it runs, and stops a compromised agent instantly.
 
 23
-00:01:39.933 --> 00:01:46.830
-Zenstra AI checks each action against its task before it runs, and stops a hijacked agent cold.
+00:02:01.610 --> 00:02:07.740
+When signals from your security tools indicate rising risk, adapID responds in seconds.
 
 24
-00:01:47.930 --> 00:01:52.928
-When signals from your tools say risk is rising, adapID acts in seconds:
+00:02:07.740 --> 00:02:15.350
+It steps up verification, holds the session, or revokes access everywhere, and opens the case automatically.
 
 25
-00:01:52.928 --> 00:01:58.620
-step up, hold the session, or revoke access everywhere, and the case opens itself.
+00:02:16.350 --> 00:02:24.240
+ICMS maintains audit-ready evidence for the DPDP Act, RBI and SOC 2, available on demand.
 
 26
-00:01:59.620 --> 00:02:07.810
-ICMS keeps the evidence your auditors ask for, for the DPDP Act, RBI and SOC 2, ready on demand.
-
-27
-00:02:09.010 --> 00:02:11.440
+00:02:25.440 --> 00:02:27.987
 Admins reviewed. Keys with owners.
 
-28
-00:02:11.440 --> 00:02:13.728
+27
+00:02:27.987 --> 00:02:30.384
 Agents approved. MFA everywhere.
 
+28
+00:02:30.384 --> 00:02:36.900
+Your security posture moves from weak to strong, across people, machines and AI agents.
+
 29
-00:02:13.728 --> 00:02:19.160
-Your posture moves from weak to strong, for every person, machine and agent.
+00:02:38.100 --> 00:02:45.100
+Your people, machines and AI agents stay protected, seamlessly, and your security team stays in control.
 
 30
-00:02:20.360 --> 00:02:26.180
-Your people, your machines and your AI agents stay protected, and your CISO is back in control.
-
-31
-00:02:27.180 --> 00:02:30.105
-See every identity. Stop attacks in seconds.
-
-32
-00:02:30.105 --> 00:02:31.700
-Prove it to any auditor.
-
-33
-00:02:33.000 --> 00:02:36.345
+00:02:51.920 --> 00:02:55.265
 Secure every identity. Verify every intent.
 
-34
-00:02:36.345 --> 00:02:37.590
+31
+00:02:55.265 --> 00:02:56.510
 Deep Algorithms.

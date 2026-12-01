@@ -1,35 +1,35 @@
 [
  [
   "intro",
-  "One data breach now costs an Indian business twenty-five and a half crore rupees on average. Meet the see-so. Her job is to keep every identity safe."
+  "A single data breach now costs an Indian enterprise twenty-five and a half crore rupees on average. And protecting every identity falls to one security team."
  ],
  [
   "flood",
-  "Every day, Microsoft sees more than six hundred million identity attacks. Phishing mails written by AI. Passwords tried at machine speed. Sessions stolen and replayed. And agents hijacked by a hidden prompt."
+  "Every day, Microsoft records more than six hundred million identity attacks. Phishing written by AI. Passwords tried at machine speed. Sessions stolen and replayed. And AI agents hijacked through a hidden prompt."
  ],
  [
   "stat",
-  "Seventy-one percent of organizations had an identity breach in the past year."
+  "Seventy-one percent of organizations suffered an identity-related breach in the past year."
  ],
  [
   "target",
-  "Every attack is after the same thing: an identity."
+  "Every one of these attacks targets the same thing: identity."
  ],
  [
   "ratio",
-  "Not only your people. Machine identities outnumber them eighty-two to one. And AI agents now have identities too."
+  "And identity now reaches far beyond your people. Machine identities outnumber employees eighty-two to one, and AI agents now carry identities of their own."
  ],
  [
   "agents",
-  "They read your data, call your systems and act with real credentials, often with no owner at all."
+  "They access sensitive data, call critical systems and act with real credentials, often with no accountable owner."
  ],
  [
   "valid",
-  "Most breaches now begin with a login that looks completely valid."
+  "Most breaches now begin with a sign-in that looks entirely legitimate."
  ],
  [
   "pains",
-  "Admins nobody reviews. Keys nobody owns. Agents nobody approved. And MFA gaps an attacker finds in minutes."
+  "Unreviewed admin access. Keys without owners. Unapproved AI agents. And MFA gaps an attacker can find in minutes."
  ],
  [
   "solution",
@@ -37,39 +37,35 @@
  ],
  [
   "name",
-  "Continuous AI Security Posture Management, from Deep Algorithms. It finds every weak spot, fixes it, and keeps your posture strong."
+  "Continuous AI Security Posture Management, from Deep Algorithms. It identifies every weakness, remediates it, and keeps your security posture strong."
  ],
  [
   "command",
-  "One command view of every human, machine and AI agent identity, scored continuously, not once a quarter."
+  "One command view of every human, machine and AI agent identity, assessed continuously, not once a quarter."
  ],
  [
   "graph",
-  "The identity graph connects each identity to every account, key and agent it controls, so you see the path an attacker would take, before they take it."
+  "The identity graph maps every identity to the accounts, keys and agents it controls, revealing the path an attacker would take, before they take it."
  ],
  [
   "zenstra",
-  "Every AI agent gets its own identity, an owner and a scope. Zenstra AI checks each action against its task before it runs, and stops a hijacked agent cold."
+  "Every AI agent receives its own identity, an accountable owner and a defined scope. Zenstra AI verifies each action against its task before it runs, and stops a compromised agent instantly."
  ],
  [
   "act",
-  "When signals from your tools say risk is rising, adap I D acts in seconds: step up, hold the session, or revoke access everywhere, and the case opens itself."
+  "When signals from your security tools indicate rising risk, adap I D responds in seconds. It steps up verification, holds the session, or revokes access everywhere, and opens the case automatically."
  ],
  [
   "comply",
-  "I C M S keeps the evidence your auditors ask for, for the D P D P Act, R B I and SOC 2, ready on demand."
+  "I C M S maintains audit-ready evidence for the D P D P Act, R B I and SOC 2, available on demand."
  ],
  [
   "posture",
-  "Admins reviewed. Keys with owners. Agents approved. MFA everywhere. Your posture moves from weak to strong, for every person, machine and agent."
+  "Admins reviewed. Keys with owners. Agents approved. MFA everywhere. Your security posture moves from weak to strong, across people, machines and AI agents."
  ],
  [
   "safe",
-  "Your people, your machines and your AI agents stay protected, and your see-so is back in control."
- ],
- [
-  "results",
-  "See every identity. Stop attacks in seconds. Prove it to any auditor."
+  "Your people, machines and AI agents stay protected, seamlessly, and your security team stays in control."
  ],
  [
   "tagline",

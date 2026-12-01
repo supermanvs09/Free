@@ -4,7 +4,7 @@
 //   node tools/explainer/render.mjs film               -> out/explainer.mp4
 //   node tools/explainer/render.mjs teaser             -> out/teaser.mp4 (silent loop for the home card)
 // VO: the wav files tts.py writes (Kokoro TTS, voice af_heart, Apache-2.0),
-// mixed below. MUSIC (problem half) and MUSIC2 (from the button press): Mixkit tracks; SFX_DIR: the Mixkit
+// mixed below. MUSIC: the score already cut to the film by score.py; SFX_DIR: the Mixkit
 // sound effects SFX() names, as <id>.mp3 (see README.md).
 import { spawn, execFileSync } from 'node:child_process';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -36,18 +36,18 @@ function mix(silent, cues) {
   cues.forEach(([t, id, g, from, len], i) => {
     ins.push(...(from ? ['-ss', String(from)] : []), ...(len ? ['-t', String(len)] : []), '-i', join(SFXD, `${id}.mp3`));
     const ms = Math.max(0, Math.round((t - (PEAK[id] ?? 0)) * 1000));
-    fx.push(`[${4 + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${g}${len ? `,afade=t=out:st=${len - 1.5}:d=1.5` : ''},adelay=${ms}|${ms}[s${i}]`);
+    fx.push(`[${3 + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${g}${len ? `,afade=t=out:st=${len - 1.5}:d=1.5` : ''},adelay=${ms}|${ms}[s${i}]`);
   });
   const filter = [
     '[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=1.6,asplit=2[vo][sc]',
-    `[2:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${X + 2},afade=t=in:d=1.5,afade=t=out:st=${X - 1}:d=2.5,volume=0.3[m1]`,
-    `[3:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${T - X + 2},asetpts=PTS-STARTPTS,afade=t=in:d=2,afade=t=out:st=${T - X - 2.5}:d=4,volume=0.21,adelay=${Math.round((X - 1.5) * 1000)}|${Math.round((X - 1.5) * 1000)}[m2]`,
-    '[m1][m2]amix=inputs=2:normalize=0:duration=longest[m]', '[m][sc]sidechaincompress=threshold=0.05:ratio=2.5:attack=80:release=900[md]',
+    // the score arrives already cut to the film (score.py); here: in, a breath just before "the answer?", the lift on the press, out
+    `[2:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${T},afade=t=in:d=1.2,afade=t=out:st=${T - 2.5}:d=2.5,volume='1-0.5*clip((t-${(X - 2.0).toFixed(2)})/0.6,0,1)*clip((${(X - 0.1).toFixed(2)}-t)/0.35,0,1)':eval=frame,volume='1-0.3*clip((t-${(X + 1.2).toFixed(2)})/2.2,0,1)':eval=frame,volume=${process.env.MUSIC_GAIN || 0.22}[m]`,   // the press lifts it, then it settles under the name
+'[m][sc]sidechaincompress=threshold=0.05:ratio=2.5:attack=80:release=900[md]',
     ...fx, `${cues.map((_, i) => `[s${i}]`).join('')}amix=inputs=${cues.length}:normalize=0:duration=longest[fx]`,
     '[vo][md][fx]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5:LRA=9[a]',
   ].join(';');
   writeFileSync(join(OUT, 'sfx.json'), JSON.stringify(cues));
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', silent, '-i', join(VO, 'vo.wav'), '-i', MUSIC, '-i', process.env.MUSIC2, ...ins,
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', silent, '-i', join(VO, 'vo.wav'), '-i', MUSIC, ...ins,
     '-filter_complex', filter, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', String(T), join(OUT, 'explainer.mp4')], { stdio: 'inherit' });
 }
 const [cmd, arg] = process.argv.slice(2);
@@ -72,7 +72,7 @@ if (cmd === 'stills') {
   // the silent loop for the home card: the strongest moments, each faded in
   // and out through the film's paper colour, so the loop has no hard cut
   const src = arg || join(OUT, 'explainer.mp4');
-  const cuts = [[3.4, 2.8], [16.9, 3.0], [27.3, 3.0], [52.9, 2.8], [60.8, 3.0], [65.3, 2.8], [73.0, 3.4], [80.6, 4.0], [91.6, 3.4], [105.0, 3.0], [115.4, 3.4], [126.6, 2.6], [129.6, 4.2], [141.2, 2.8], [144.6, 2.6], [156.2, 3.6]];
+  const cuts = [[4.6, 2.6], [12.1, 2.4], [19.4, 3.0], [30.0, 3.0], [62.5, 2.6], [70.0, 2.8], [74.9, 2.6], [84.2, 3.4], [91.5, 4.0], [103.2, 3.2], [118.0, 3.0], [131.6, 3.4], [142.8, 2.4], [145.7, 4.4], [159.5, 2.8], [163.0, 2.6], [175.5, 4.0]];
   const f = cuts.map(([a, d], i) => `[0:v]trim=start=${a}:duration=${d},setpts=PTS-STARTPTS,scale=1280:720,fade=t=in:st=0:d=0.3:color=0xf4eee3,fade=t=out:st=${d - 0.3}:d=0.3:color=0xf4eee3[v${i}]`).join(';');
   const cat = cuts.map((_, i) => `[v${i}]`).join('') + `concat=n=${cuts.length}:v=1:a=0[v]`;
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-filter_complex', `${f};${cat}`, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(OUT, 'teaser.mp4')], { stdio: 'inherit' });

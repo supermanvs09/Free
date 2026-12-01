@@ -1,119 +1,113 @@
 {
- "total": 162.09,
+ "total": 181.01,
  "lines": [
   {
    "k": "intro",
-   "text": "One data breach now costs an Indian business twenty-five and a half crore rupees on average. Meet the see-so. Her job is to keep every identity safe.",
+   "text": "A single data breach now costs an Indian enterprise twenty-five and a half crore rupees on average. And protecting every identity falls to one security team.",
    "at": 1.0,
-   "end": 11.05
+   "end": 11.56
   },
   {
    "k": "flood",
-   "text": "Every day, Microsoft sees more than six hundred million identity attacks. Phishing mails written by AI. Passwords tried at machine speed. Sessions stolen and replayed. And agents hijacked by a hidden prompt.",
-   "at": 11.95,
-   "end": 25.82
+   "text": "Every day, Microsoft records more than six hundred million identity attacks. Phishing written by AI. Passwords tried at machine speed. Sessions stolen and replayed. And AI agents hijacked through a hidden prompt.",
+   "at": 14.16,
+   "end": 28.77
   },
   {
    "k": "stat",
-   "text": "Seventy-one percent of organizations had an identity breach in the past year.",
-   "at": 26.72,
-   "end": 31.33
+   "text": "Seventy-one percent of organizations suffered an identity-related breach in the past year.",
+   "at": 29.67,
+   "end": 35.17
   },
   {
    "k": "target",
-   "text": "Every attack is after the same thing: an identity.",
-   "at": 32.13,
-   "end": 35.1
+   "text": "Every one of these attacks targets the same thing: identity.",
+   "at": 35.97,
+   "end": 39.4
   },
   {
    "k": "ratio",
-   "text": "Not only your people. Machine identities outnumber them eighty-two to one. And AI agents now have identities too.",
-   "at": 36.1,
-   "end": 43.65
+   "text": "And identity now reaches far beyond your people. Machine identities outnumber employees eighty-two to one, and AI agents now carry identities of their own.",
+   "at": 40.4,
+   "end": 50.96
   },
   {
    "k": "agents",
-   "text": "They read your data, call your systems and act with real credentials, often with no owner at all.",
-   "at": 44.15,
-   "end": 50.04
+   "text": "They access sensitive data, call critical systems and act with real credentials, often with no accountable owner.",
+   "at": 51.46,
+   "end": 59.05
   },
   {
    "k": "valid",
-   "text": "Most breaches now begin with a login that looks completely valid.",
-   "at": 51.04,
-   "end": 54.97
+   "text": "Most breaches now begin with a sign-in that looks entirely legitimate.",
+   "at": 60.05,
+   "end": 64.34
   },
   {
    "k": "pains",
-   "text": "Admins nobody reviews. Keys nobody owns. Agents nobody approved. And MFA gaps an attacker finds in minutes.",
-   "at": 55.67,
-   "end": 63.69
+   "text": "Unreviewed admin access. Keys without owners. Unapproved AI agents. And MFA gaps an attacker can find in minutes.",
+   "at": 65.04,
+   "end": 73.32
   },
   {
    "k": "solution",
    "text": "The answer?",
-   "at": 64.99,
-   "end": 65.91
+   "at": 74.62,
+   "end": 75.54
   },
   {
    "k": "name",
-   "text": "Continuous AI Security Posture Management, from Deep Algorithms. It finds every weak spot, fixes it, and keeps your posture strong.",
-   "at": 67.31,
-   "end": 76.25
+   "text": "Continuous AI Security Posture Management, from Deep Algorithms. It identifies every weakness, remediates it, and keeps your security posture strong.",
+   "at": 76.94,
+   "end": 87.09
   },
   {
    "k": "command",
-   "text": "One command view of every human, machine and AI agent identity, scored continuously, not once a quarter.",
-   "at": 77.45,
-   "end": 84.55
+   "text": "One command view of every human, machine and AI agent identity, assessed continuously, not once a quarter.",
+   "at": 88.29,
+   "end": 95.52
   },
   {
    "k": "graph",
-   "text": "The identity graph connects each identity to every account, key and agent it controls, so you see the path an attacker would take, before they take it.",
-   "at": 85.55,
-   "end": 94.55
+   "text": "The identity graph maps every identity to the accounts, keys and agents it controls, revealing the path an attacker would take, before they take it.",
+   "at": 96.52,
+   "end": 105.65
   },
   {
    "k": "zenstra",
-   "text": "Every AI agent gets its own identity, an owner and a scope. Zenstra AI checks each action against its task before it runs, and stops a hijacked agent cold.",
-   "at": 95.65,
-   "end": 106.83
+   "text": "Every AI agent receives its own identity, an accountable owner and a defined scope. Zenstra AI verifies each action against its task before it runs, and stops a compromised agent instantly.",
+   "at": 106.75,
+   "end": 120.51
   },
   {
    "k": "act",
-   "text": "When signals from your tools say risk is rising, adap I D acts in seconds: step up, hold the session, or revoke access everywhere, and the case opens itself.",
-   "at": 107.93,
-   "end": 118.62
+   "text": "When signals from your security tools indicate rising risk, adap I D responds in seconds. It steps up verification, holds the session, or revokes access everywhere, and opens the case automatically.",
+   "at": 121.61,
+   "end": 135.35
   },
   {
    "k": "comply",
-   "text": "I C M S keeps the evidence your auditors ask for, for the D P D P Act, R B I and SOC 2, ready on demand.",
-   "at": 119.62,
-   "end": 127.81
+   "text": "I C M S maintains audit-ready evidence for the D P D P Act, R B I and SOC 2, available on demand.",
+   "at": 136.35,
+   "end": 144.24
   },
   {
    "k": "posture",
-   "text": "Admins reviewed. Keys with owners. Agents approved. MFA everywhere. Your posture moves from weak to strong, for every person, machine and agent.",
-   "at": 129.01,
-   "end": 139.16
+   "text": "Admins reviewed. Keys with owners. Agents approved. MFA everywhere. Your security posture moves from weak to strong, across people, machines and AI agents.",
+   "at": 145.44,
+   "end": 156.9
   },
   {
    "k": "safe",
-   "text": "Your people, your machines and your AI agents stay protected, and your see-so is back in control.",
-   "at": 140.36,
-   "end": 146.18
-  },
-  {
-   "k": "results",
-   "text": "See every identity. Stop attacks in seconds. Prove it to any auditor.",
-   "at": 147.18,
-   "end": 151.7
+   "text": "Your people, machines and AI agents stay protected, seamlessly, and your security team stays in control.",
+   "at": 158.1,
+   "end": 165.1
   },
   {
    "k": "tagline",
    "text": "Secure every identity. Verify every intent. Deep Algorithms.",
-   "at": 153.0,
-   "end": 157.59
+   "at": 171.92,
+   "end": 176.51
   }
  ]
 }
