@@ -1,4 +1,4 @@
-# AI-SPM overview (2:06)
+# AI-SPM overview (2:19)
 
 `public/video/ai-spm-overview.mp4`: an illustrated explainer of Continuous AI Security Posture Management, shown in the home page's AI-SPM band as a card: a silent cut (`public/video/ai-spm-teaser.mp4`, made by `render.mjs teaser`) loops in the box, and a click opens the full film. Captions: `public/video/ai-spm-overview.vtt`.
 

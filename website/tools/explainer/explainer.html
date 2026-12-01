@@ -50,6 +50,8 @@
 <body>
 <div id="s">
   <div id="clouds"></div>
+  <div class="sc" id="intro"><div class="cam"></div></div>
+  <div class="sc" id="stat"><div class="cam"></div></div>
   <div class="sc" id="flood"><div class="cam"></div></div>
   <div class="sc" id="ratio"><div class="cam"></div></div>
   <div class="sc" id="agents" style="background:var(--navy)"><div class="cam"></div></div>
@@ -121,7 +123,7 @@ const CLOUD = 'M10 52 C2 52 0 40 8 34 C4 20 20 12 32 20 C38 4 66 2 74 20 C88 12 
 /* ---------- the people (unDraw, recoloured and cropped by art/build; see art/CREDITS.md) ----------
    Three colleagues open the film; from then on one CISO carries it, always in
    the same cobalt jacket. AD holds each drawing's size. */
-const AD = { team: [842, 642], 'ciso-alert': [498, 648], 'ciso-press': [188, 503], 'ciso-stand': [146, 297], 'ciso-close': [769, 662], attacker: [879, 713] };
+const AD = { team: [842, 642], 'team-a': [842, 642], 'team-b': [842, 642], 'team-c': [842, 642], 'ciso-alert': [498, 648], 'ciso-press': [188, 503], 'ciso-stand': [146, 297], 'ciso-close': [769, 662], attacker: [879, 713] };
 const art = (n, h, id, style = '') => `<img class="a" id="${id}" src="art/${n}.svg" alt="" style="height:${h}px;width:${Math.round(h * AD[n][0] / AD[n][1])}px;${style}">`;
 /* a figure is never a still: it breathes and sways a little, from its feet */
 const idle = (t, seed = 0, a = 1) => `rotate(${(Math.sin(t * .9 + seed) * .5 * a).toFixed(2)}deg) scaleY(${(1 + .008 * a * Math.sin(t * 2.1 + seed)).toFixed(4)})`;
@@ -148,17 +150,44 @@ function build() {
   // drifting line-art clouds, the film's weather
   $('clouds').innerHTML = Array.from({ length: 6 }, (_, i) => `<svg class="cloud" data-i="${i}" width="${[130, 96, 150, 110, 140, 90][i]}" viewBox="0 0 116 60"><path d="${CLOUD}" fill="#f8f3ea" stroke="#cfc4b1" stroke-width="2.6" stroke-linejoin="round"/></svg>`).join('');
 
+  // intro: the CISO at her post, three screens all clear; a slow push-in; as the line ends the screens go red
+  const MON = [
+    [470, `<div style="display:grid;place-items:center;height:100%;gap:10px;padding-top:18px">${ic('shield', 86, '#2e9b6c', 2)}<span class="chip" style="font-size:22px;padding:6px 16px;background:#dcf2e7;box-shadow:none;border-width:3px">All clear</span></div>`],
+    [830, `<svg width="320" height="190" viewBox="0 0 320 190"><path d="M20 150 L70 120 L120 132 L170 90 L220 104 L270 60 L300 70" stroke="#2f5bea" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 170 H300" stroke="#ece4d5" stroke-width="4"/></svg>`],
+    [1190, `<div style="display:grid;grid-template-columns:repeat(6,32px);gap:14px;justify-content:center;padding-top:34px">${Array.from({ length: 18 }, (_, i) => `<i style="width:32px;height:32px;border-radius:50%;background:${['#dbe4ff', '#dcf2e7', '#fbecd2'][i % 3]};border:3px solid #1c1f26"></i>`).join('')}</div>`],
+  ];
+  cam('intro').innerHTML = MON.map(([x, inner], i) => `<div class="a in-m" style="left:${x}px;top:200px;width:340px;height:230px;border:6px solid #1c1f26;border-radius:22px;background:#fff;box-shadow:10px 12px 0 #1c1f26;overflow:hidden">${inner}<div class="in-r" style="position:absolute;inset:0;background:#f9dedb;display:grid;place-items:center;opacity:0">${ic('alert', 110, '#d24b44', 2)}</div></div>`).join('')
+    + `<div class="a" style="left:300px;top:730px;width:1320px;height:130px;border:6px solid #1c1f26;border-radius:30px 30px 10px 10px;background:#2f5bea;box-shadow:0 14px 0 #1c1f26">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<i style="position:absolute;left:${84 + i * 150}px;top:34px;width:90px;height:44px;border-radius:12px;border:4px solid #1c1f26;background:${['#dbe4ff', '#fff', '#dcf2e7', '#fff', '#fbecd2', '#fff', '#dbe4ff', '#fff'][i]}"></i>`).join('')}</div>`
+    + art('ciso-stand', 560, 'in-p', 'left:72px;top:522px;transform-origin:50% 100%')
+    + `<div class="a" id="in-c" style="left:96px;top:420px"><span class="chip" style="font-size:34px;font-weight:700;letter-spacing:.06em;background:#2f5bea;color:#fff">${ic('shield', 34, '#fff', 2.4)}CISO</span></div>`
+    + `<div class="a" style="left:0;width:1920px;top:940px;text-align:center"><span class="mid" id="in-t" style="display:inline-block">Every identity in the business, kept safe.</span></div>`;
+
+  // stat: 71% of organizations, one dot per organization in a hundred, seventy-one of them turning red
+  cam('stat').innerHTML = `<div class="a" style="left:190px;top:270px;width:900px">
+      <div id="st-n" style="font-size:300px;font-weight:700;letter-spacing:-0.03em;line-height:.9;color:#2f5bea"><span id="st-v">0</span>%</div>
+      <p id="st-c" style="margin:34px 0 0;font-size:44px;font-weight:600;line-height:1.15;letter-spacing:-0.01em">of organizations had at least one<br>identity-related breach in the past 12 months</p>
+      <p id="st-s" class="lab" style="margin:26px 0 0;font-size:22px">Sophos, The State of Identity Security 2026<br>Survey of 5,000 IT and security leaders in 17 countries</p>
+    </div>
+    <div class="a" style="left:1190px;top:268px;display:grid;grid-template-columns:repeat(10,40px);gap:16px">${Array.from({ length: 100 }, (_, i) => `<i class="st-d" data-i="${i}" style="width:40px;height:40px;border-radius:50%;border:3px solid #1c1f26;background:#dbe4ff"></i>`).join('')}</div>`;
+
   // flood: AI-driven attacks close in on three colleagues. Four named threats, a ring of smaller ones
   const orb = (n, r) => `<div style="width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:radial-gradient(circle at 34% 30%, #f3847b, #dc4a42 58%, #b9362f);border:5px solid #1c1f26;box-shadow:6px 8px 0 #1c1f26;display:grid;place-items:center">${ic(n, r * .95, '#fff', 2.1)}</div>`;
-  let f = `<div class="a" style="left:960px;top:96px;transform:translate(-50%,-50%)"><div id="fl-n" style="display:flex;align-items:baseline;gap:18px;white-space:nowrap"><span id="fl-v" class="num" style="font-size:84px;font-weight:600;letter-spacing:-0.026em;color:#d24b44">0</span><span style="font-size:34px;font-weight:500">AI-driven attacks this minute</span></div></div>`;
+  // the number at the top is Microsoft's (Digital Defense Report 2024), counted up in millions
+  let f = `<div class="a" style="left:0;width:1920px;top:74px;text-align:center"><div id="fl-n" style="display:inline-flex;align-items:baseline;gap:18px;white-space:nowrap"><span id="fl-v" class="num" style="font-size:84px;font-weight:700;letter-spacing:-0.025em;color:#d24b44">0</span><span style="font-size:36px;font-weight:600">identity attacks every day</span></div><div id="fl-src" class="lab" style="font-size:20px;margin-top:4px">Microsoft Digital Defense Report 2024</div></div>`;
   for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.283 + .3, x = 960 + Math.cos(a) * 820, y = 520 + Math.sin(a) * 400; if (Math.abs(x - 960) < 420 && y < 300) continue; const r = 18 + (i * 7) % 20; f += `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%)"><div class="fl-s" data-i="${i}" data-dx="${Math.cos(a)}" data-dy="${Math.sin(a)}">${orb(['alert', 'key', 'mail', 'cookie', 'bot'][i % 5], r)}</div></div>`; }
-  // three colleagues at work; each named threat lands beside one of them, a dashed trail marking who it hits
-  const BIG = [['mail', 'Phishing, written by AI', 290, 330, 470, 600], ['key', 'Passwords, at machine speed', 1630, 330, 1000, 420], ['cookie', 'Sessions, stolen and replayed', 290, 770, 690, 720], ['bot', 'Agents, hijacked by a prompt', 1630, 770, 1250, 620]];
-  f += `<svg class="a" width="1920" height="1080" style="left:0;top:0">${BIG.map(([, , x, y, tx, ty]) => `<path class="fl-tr" d="M${x} ${y} Q ${(x + tx) / 2} ${Math.min(y, ty) - 90}, ${tx} ${ty}" stroke="#d24b44" stroke-width="6" stroke-dasharray="14 12" fill="none" stroke-linecap="round"/>`).join('')}</svg>`;
-  f += art('team', 760, 'fl-t', 'left:461px;top:340px;transform-origin:50% 100%');
+  // four attacks, four targets: each orb flies in from off the frame, hits its person (or the agent), and stays beside them
+  // [icon, words, rest x, rest y, from x, from y, hit x, hit y, target]
+  const BIG = [['mail', 'Phishing, written by AI', 290, 330, -200, 100, 470, 600, 'fl-ta'], ['key', 'Passwords, at machine speed', 1630, 330, 2120, 80, 1000, 430, 'fl-tb'], ['cookie', 'Sessions, stolen and replayed', 1640, 790, 2120, 1000, 1320, 690, 'fl-tc'], ['bot', 'Agents, hijacked by a prompt', 340, 880, -200, 1180, 215, 610, 'fl-ag']];
+  f += `<svg class="a" width="1920" height="1080" style="left:0;top:0">${BIG.map(([, , x, y, , , tx, ty]) => `<path class="fl-tr" d="M${x} ${y} Q ${(x + tx) / 2} ${Math.min(y, ty) - 90}, ${tx} ${ty}" stroke="#d24b44" stroke-width="6" stroke-dasharray="14 12" fill="none" stroke-linecap="round"/>`).join('')}</svg>`;
+  // the three colleagues, one drawing each so each can flinch on its own
+  f += ['a', 'b', 'c'].map((x) => art(`team-${x}`, 760, `fl-t${x}`, 'left:461px;top:340px;transform-origin:' + { a: '30% 100%', b: '55% 100%', c: '80% 100%' }[x])).join('');
+  // and the fourth identity under attack: an AI agent at work
+  f += `<div class="a" id="fl-ag" style="left:${215 - 85}px;top:${610 - 85}px;width:170px;text-align:center;transform-origin:50% 50%"><div id="fl-agt" style="width:170px;height:170px;border-radius:40px;border:5px solid #1c1f26;background:#2f5bea;box-shadow:8px 9px 0 #1c1f26;display:grid;place-items:center">${ic('bot', 96, '#fff', 2)}</div><div class="mono" style="margin:14px -40px 0;font-size:22px;font-weight:600;white-space:nowrap">invoice-agent</div></div>`;
   // the phone in her hand, where the phishing mail arrives
   f += `<div class="a" id="fl-ph" style="left:432px;top:540px;width:76px;height:128px;border:5px solid #1c1f26;border-radius:16px;background:#fff;box-shadow:5px 6px 0 #1c1f26;transform:rotate(-14deg);display:grid;place-items:center">${ic('mail', 40)}<i id="fl-bd" style="position:absolute;right:-16px;top:-16px;width:34px;height:34px;border-radius:50%;background:#d24b44;border:4px solid #1c1f26;color:#fff;font:700 18px/26px 'Inter Display';text-align:center;font-style:normal">1</i></div>`;
-  f += BIG.map(([n, t, x, y], i) => `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%);text-align:center"><div class="fl-b" data-i="${i}">${orb(n, 92)}</div><div class="fl-l" style="margin-top:20px"><span class="chip" style="font-size:27px;padding:12px 22px;background:#fff">${t}</span></div></div>`).join('');
+  // the hits: a red ring where each attack lands
+  f += BIG.map(([, , , , , , tx, ty], i) => `<i class="a fl-hit" style="left:${tx - 60}px;top:${ty - 60}px;width:120px;height:120px;border-radius:50%;border:8px solid #d24b44;opacity:0"></i>`).join('');
+  f += BIG.map(([n, t, x, y, fx, fy], i) => `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%);text-align:center"><div class="fl-b" data-i="${i}" data-fx="${fx - x}" data-fy="${fy - y}">${orb(n, 86)}</div><div class="fl-l" style="margin-top:18px"><span class="chip" style="font-size:27px;padding:12px 22px;background:#fff">${t}</span></div></div>`).join('');
   cam('flood').innerHTML = f;
 
   // target: every threat converges on one thing, an identity
@@ -372,23 +401,47 @@ function seek(t) {
   const cloudO = .75 * (1 - Math.min(k(t, L.command.a, L.command.a + 1), 1 - k(t, L.posture.a - .5, L.posture.a)));
   Q('.cloud').forEach((e) => { const i = +e.dataset.i; const span = 2300; const x = ((i * 293 + t * (14 + i * 3)) % span) - 260; e.style.left = `${x}px`; e.style.top = `${[28, 120, 70, 40, 140, 20][i]}px`; e.style.opacity = cloudO; });
 
+  // intro: the push-in, her name tag, the line, then the screens go red one by one
+  const is = s('intro');
+  cam('intro').style.transformOrigin = '42% 58%'; cam('intro').style.transform = `scale(${lerp(.86, 1.02, eio(k(is, -.5, 5.4))).toFixed(4)})`;
+  $('in-p').style.transform = idle(t, .5);
+  sty($('in-c'), k(is, .35, .45), `scale(${pop(is, .35)}) translateY(${Math.sin(t * 1.6) * 4}px)`);
+  blur($('in-t'), eo(k(is, 1.6, 2.2)), 16);
+  Q('.in-r').forEach((e, i) => { const a0 = 4.3 + i * .25; e.style.opacity = k(is, a0, a0 + .12) * (.85 + .15 * Math.sin(t * 14)); });
+  Q('.in-m').forEach((e, i) => { const a0 = 4.3 + i * .25; e.style.borderColor = is > a0 ? '#d24b44' : '#1c1f26'; e.style.transform = is > a0 && is < a0 + .3 ? `translateX(${Math.sin(t * 80) * 5}px)` : 'none'; });
+
+  // stat: the number blurs in and counts, the dots fill red, the words and the source arrive
+  const sts = s('stat');
+  blur($('st-n'), eo(k(sts, -.3, .5)), 0); $('st-n').style.transform = `scale(${(.9 + .1 * eo(k(sts, -.3, .6))).toFixed(3)})`; $('st-n').style.transformOrigin = '0 50%';
+  $('st-v').textContent = Math.round(71 * eo(k(sts, -.2, 1.1)));
+  blur($('st-c'), eo(k(sts, 1.0, 1.6)), 14); blur($('st-s'), eo(k(sts, 2.2, 2.7)), 8);
+  Q('.st-d').forEach((e) => { const i = +e.dataset.i, a0 = .3 + i * .016; e.style.opacity = k(sts, -.4 + i * .004, -.3 + i * .004); const red = i < 71 && sts > a0; e.style.background = red ? '#d24b44' : '#dbe4ff'; e.style.transform = `scale(${red ? pop(sts, a0, .3) : 1})`; });
+
   // flood: the counter climbs, small threats close in, four named threats land on their words
   const fs = s('flood');
   // the establishing push-in: wide on the team, closing in as the attacks mount
   cam('flood').style.transform = `scale(${lerp(.94, 1.06, eio(k(fs, -.6, 11.5))).toFixed(4)})`;
   // the team flinches each time a named threat lands: a jolt back, then they settle
-  const fl0 = [3.2, 5.5, 8.0, 9.95].reduce((m, a0) => { const d = fs - a0 - .3; return d > 0 && d < .5 ? Math.max(m, Math.sin(Math.min(1, d / .5) * Math.PI) * (1 - d / .5)) : m; }, 0);
-  const fla = eo(k(fs, -.6, .4)); $('fl-t').style.opacity = fla; $('fl-t').style.transform = `translateY(${(1 - fla) * 70 + fl0 * 10}px) rotate(${(-fl0 * 1.4).toFixed(2)}deg) ${idle(t, 0, .6)}`;
+  // the four attacks land on their words; each target flinches on its own hit
+  const fc0 = [4.65, 7.0, 9.6, 11.55], TGT = ['fl-ta', 'fl-tb', 'fl-tc', 'fl-ag'];
+  const jolt = (a0) => { const d = fs - a0 - .3; return d > 0 && d < .55 ? Math.sin(Math.min(1, d / .55) * Math.PI) * (1 - d / .55) : 0; };
+  const fla = eo(k(fs, -.6, .4));
+  ['a', 'b', 'c'].forEach((x, i) => { const j = jolt(fc0[i]); const e = $(`fl-t${x}`); e.style.opacity = fla; e.style.transform = `translateY(${(1 - fla) * 70 + j * 12}px) rotate(${(-j * 2.4).toFixed(2)}deg) ${idle(t, i * 1.3, .6)}`; });
+  const ja = jolt(fc0[3]), ag = eo(k(fs, .4, 1.0)); $('fl-ag').style.opacity = ag; $('fl-ag').style.transform = `translate(${Math.sin(t * 70) * 7 * ja}px, ${(1 - ag) * 40}px) rotate(${(ja * 6).toFixed(2)}deg)`;
+  $('fl-agt').style.background = fs > fc0[3] + .3 ? '#d24b44' : '#2f5bea';
   // the phone: it rises into her hand, then the phishing mail lands on it
-  const ph = eo(k(fs, .8, 1.4)); $('fl-ph').style.opacity = ph; $('fl-ph').style.transform = `translateY(${(1 - ph) * 30 + fl0 * 10}px) rotate(-14deg)`;
-  sty($('fl-bd'), k(fs, 3.5, 3.6), `scale(${pop(fs, 3.5) * (1 + .1 * Math.sin(Math.max(0, fs - 4.0) * 8))})`);
-  Q('.fl-tr').forEach((e, i) => { const a0 = [3.2, 5.5, 8.0, 9.95][i] + .2; e.style.opacity = eo(k(fs, a0, a0 + .3)); e.style.strokeDashoffset = -t * 50; });
-  blur($('fl-n'), eo(k(fs, .1, .7))); $('fl-v').textContent = Math.round(4812 * eo(k(fs, .3, 9))).toLocaleString('en-IN');
+  const j0 = jolt(fc0[0]), ph = eo(k(fs, .8, 1.4)); $('fl-ph').style.opacity = ph; $('fl-ph').style.transform = `translateY(${(1 - ph) * 30 + j0 * 12}px) rotate(${-14 - j0 * 2.4}deg)`;
+  sty($('fl-bd'), k(fs, fc0[0] + .3, fc0[0] + .4), `scale(${pop(fs, fc0[0] + .3) * (1 + .1 * Math.sin(Math.max(0, fs - fc0[0] - .8) * 8))})`);
+  Q('.fl-tr').forEach((e, i) => { const a0 = fc0[i] + .25; e.style.opacity = eo(k(fs, a0, a0 + .3)); e.style.strokeDashoffset = -t * 50; });
+  Q('.fl-hit').forEach((e, i) => { const p = k(fs, fc0[i] + .28, fc0[i] + .9); e.style.opacity = p > 0 && p < 1 ? 1 - p : 0; e.style.transform = `scale(${.4 + 1.4 * eo(p)})`; });
+  // the counter: Microsoft's daily figure, counted up in millions on "six hundred million"
+  blur($('fl-n'), eo(k(fs, .5, 1.1))); blur($('fl-src'), eo(k(fs, 2.6, 3.1)), 8);
+  const mv = Math.round(600 * eo(k(fs, 1.0, 3.0))); $('fl-v').textContent = mv >= 600 ? '600 million+' : `${mv} million`;
   Q('.fl-s').forEach((e) => { const i = +e.dataset.i; const t0 = .2 + (i % 9) * .25; const p = eo(k(fs, t0, t0 + 1)); const out = (1 - p) * 520; e.style.opacity = cl(k(fs, t0, t0 + .2)); e.style.transform = `translate(${+e.dataset.dx * out}px, ${+e.dataset.dy * out + Math.sin(t * 1.7 + i) * 8}px) scale(${.6 + .4 * p})`; });
-  const fc0 = [3.2, 5.5, 8.0, 9.95];
-  Q('.fl-b').forEach((e) => { const i = +e.dataset.i; const p = k(fs, fc0[i], fc0[i] + .45); e.style.opacity = p > 0 ? 1 : 0; e.style.transform = `scale(${eb(p)}) translateY(${Math.sin(t * 1.4 + i * 1.7) * 7}px)`; });
-  Q('.fl-l').forEach((e, i) => blur(e, eo(k(fs, fc0[i] + .25, fc0[i] + .7)), 14));
-  const fsh = Math.max(...fc0.map((a0) => { const d = fs - a0 - .3; return d > 0 && d < .22 ? (1 - d / .22) : 0; }));
+  // each named attack flies in along a curve from off the frame and lands beside its target
+  Q('.fl-b').forEach((e) => { const i = +e.dataset.i; const p = eio(k(fs, fc0[i] - .5, fc0[i] + .3)); const fx = +e.dataset.fx, fy = +e.dataset.fy; const arc = Math.sin(Math.PI * p) * -60; e.style.opacity = p > 0 ? 1 : 0; e.style.transform = `translate(${(fx * (1 - p)).toFixed(1)}px, ${(fy * (1 - p) + arc).toFixed(1)}px) scale(${(.7 + .3 * p) * (1 + .12 * Math.sin(Math.PI * k(fs, fc0[i] + .3, fc0[i] + .6)))}) translateY(${Math.sin(t * 1.4 + i * 1.7) * 7}px)`; });
+  Q('.fl-l').forEach((e, i) => blur(e, eo(k(fs, fc0[i] + .3, fc0[i] + .75)), 14));
+  const fsh = .5 * Math.max(...fc0.map((a0) => { const d = fs - a0 - .3; return d > 0 && d < .22 ? (1 - d / .22) : 0; }));
   cam('flood').style.transform += ` translate(${Math.sin(t * 90) * 8 * fsh}px, ${Math.cos(t * 70) * 6 * fsh}px)`;
 
   // target: the threats fly to the centre, the arrows follow, the word arrives, then every kind of identity

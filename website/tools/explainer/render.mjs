@@ -47,7 +47,7 @@ if (cmd === 'stills') {
   // the silent loop for the home card: the strongest moments, each faded in
   // and out through the film's paper colour, so the loop has no hard cut
   const src = arg || join(OUT, 'explainer.mp4');
-  const cuts = [[4.3, 3.4], [9.8, 3.0], [15.3, 2.6], [41.2, 3.2], [46.2, 2.8], [55.3, 4.4], [67.8, 3.6], [85.5, 3.4], [103.3, 2.8], [106.5, 3.2], [111.5, 4.4], [120.7, 3.6]];
+  const cuts = [[1.2, 3.2], [10.6, 3.0], [16.6, 3.4], [21.3, 3.2], [27.6, 2.6], [53.6, 3.2], [58.6, 2.8], [67.6, 4.4], [80.4, 3.6], [98.2, 3.4], [115.8, 2.8], [119.0, 3.2], [124.1, 4.4], [133.2, 3.6]];
   const f = cuts.map(([a, d], i) => `[0:v]trim=start=${a}:duration=${d},setpts=PTS-STARTPTS,scale=1280:720,fade=t=in:st=0:d=0.3:color=0xf4eee3,fade=t=out:st=${d - 0.3}:d=0.3:color=0xf4eee3[v${i}]`).join(';');
   const cat = cuts.map((_, i) => `[v${i}]`).join('') + `concat=n=${cuts.length}:v=1:a=0[v]`;
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-filter_complex', `${f};${cat}`, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(OUT, 'teaser.mp4')], { stdio: 'inherit' });

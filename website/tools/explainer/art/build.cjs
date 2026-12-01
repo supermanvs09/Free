@@ -1,7 +1,7 @@
 // Builds the film's characters from unDraw SVGs: drop parts, recolour, crop to what is left.
 // node build.cjs <outdir>   (spec below)
 const { chromium } = require('playwright'); const fs = require('fs');
-const SRC = '/tmp/claude-0/-home-user-Free/17719bd1-0499-58c9-802c-024d28e84f53/scratchpad/undraw/x-undraw-svg-2.0.0.tgz/package/svgs/';
+const SRC = process.env.UNDRAW || '/tmp/claude-0/-home-user-Free/17719bd1-0499-58c9-802c-024d28e84f53/scratchpad/undraw/x-undraw-svg-2.0.0.tgz/package/svgs/';
 const OUT = process.argv[2];
 const CISO = { skin: '#c98d6b', shade: '#9a5c45', top: '#2f5bea', hair: '#16141f' };
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -17,7 +17,7 @@ const SPEC = {
   attacker: { src: 'hacker-mind', drop: [331], idx: { 0: '#0d1733' }, cur: '#d24b44', map: {} },
 };
 (async () => {
-  const br = await chromium.launch(); const pg = await br.newPage();
+  const br = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}); const pg = await br.newPage();
   for (const [name, s] of Object.entries(SPEC)) {
     let svg = fs.readFileSync(SRC + s.src + '.svg', 'utf8');
     await pg.setContent(svg);
@@ -36,6 +36,22 @@ const SPEC = {
       return [S.outerHTML, Math.round(b.width + 2 * p), Math.round(b.height + 2 * p)];
     }, { s });
     fs.writeFileSync(`${OUT}/${name}.svg`, out[0]); console.log(name, out[1], out[2]);
+  }
+  await br.close();
+})();
+
+// The team, one person per file, each in the whole group's frame, so the three
+// stack back into the group exactly and can each react on their own.
+// Element numbers are their order in team.svg (left woman, man, right woman).
+const PEOPLE = { 'team-a': [13, 19], 'team-b': [20, 27], 'team-c': [0, 12] };
+(async () => {
+  await new Promise((r) => setTimeout(r, 4000)); // after the build above has written team.svg
+  const br = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}); const pg = await br.newPage();
+  const team = fs.readFileSync(`${OUT}/team.svg`, 'utf8');
+  for (const [name, [a, b]] of Object.entries(PEOPLE)) {
+    await pg.setContent(team);
+    const svg = await pg.evaluate(([a, b]) => { [...document.querySelectorAll('path,circle,ellipse,rect,polygon,line,polyline')].forEach((e, i) => { if (i < a || i > b) e.remove(); }); return document.querySelector('svg').outerHTML; }, [a, b]);
+    fs.writeFileSync(`${OUT}/${name}.svg`, svg); console.log(name);
   }
   await br.close();
 })();

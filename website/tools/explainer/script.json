@@ -1,11 +1,19 @@
 [
  [
+  "intro",
+  "Meet the see-so. Her job is to keep every identity in the business safe."
+ ],
+ [
   "flood",
-  "Every second, AI-driven attacks hit your business. Phishing mails written by AI. Passwords tried at machine speed. Sessions stolen and replayed. And agents hijacked by a hidden prompt."
+  "Every day, Microsoft sees more than six hundred million identity attacks. Phishing mails written by AI. Passwords tried at machine speed. Sessions stolen and replayed. And agents hijacked by a hidden prompt."
+ ],
+ [
+  "stat",
+  "Seventy-one percent of organizations had an identity breach in the past year."
  ],
  [
   "target",
-  "Every one of them is after the same thing: an identity."
+  "Every attack is after the same thing: an identity."
  ],
  [
   "ratio",
