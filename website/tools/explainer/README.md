@@ -1,4 +1,4 @@
-# AI-SPM overview (2:34)
+# AI-SPM overview (2:42)
 
 `public/video/ai-spm-overview.mp4`: an illustrated explainer of Continuous AI Security Posture Management, shown in the home page's AI-SPM band as a card: a silent cut (`public/video/ai-spm-teaser.mp4`, made by `render.mjs teaser`) loops in the box, and a click opens the full film. Captions: `public/video/ai-spm-overview.vtt`.
 
@@ -7,7 +7,7 @@ The structure follows the enterprise product explainer: the problem first (a flo
 | File | What |
 |---|---|
 | `script.json` | The narration, one line per scene. Acronyms are written the way the voice says them right: `AI` (spelled `A I` it says "uh-eye"), `adap I D`, `I C M S`. Check a new one with `Kokoro(...).tokenizer.phonemize(text, "en-us")`: AI must come out as eɪ aɪ. |
-| `tts.py` | Speaks each line with Kokoro TTS (`kokoro-onnx`, Apache-2.0; voice `af_heart`) and writes `l-<scene>.wav` and `durations.json`. |
+| `tts.py` | Voices the lines (`python3 tts.py --all`, or `key=text` for one): Kokoro TTS (`kokoro-onnx`, Apache-2.0; voice `af_heart`, speed 0.96), the melody widened 1.3x with Praat (`expand.py`, `praat-parselmouth`) so it moves like a human narrator's (3.7 semitones of pitch variation against 3.5 to 4.5 for Okta's narrators; 2.9 before), then a broadcast polish (low-cut, mud dip, presence, de-ess, gentle compression) and equal loudness per line. Keeps the pauses between lines; writes `timeline.json` and `vo.wav`. |
 | `timeline.json` | When each line plays (from the durations plus the pauses between acts). The scenes are timed from it. |
 | `art/` | The people: unDraw SVGs cut down, cropped and recoloured by `build.cjs` (needs the `undraw-svg` package unpacked; the path is at its top). |
 | `explainer.html` | Every frame as a pure function of time, `seek(t)`. Open it with `#t=50` after setting `window.TL`. |

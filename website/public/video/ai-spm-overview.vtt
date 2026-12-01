@@ -1,133 +1,137 @@
 WEBVTT
 
 1
-00:00:01.000 --> 00:00:06.518
+00:00:01.000 --> 00:00:06.602
 One data breach now costs an Indian business ₹25.5 crore on average.
 
 2
-00:00:06.518 --> 00:00:10.900
+00:00:06.602 --> 00:00:11.050
 Meet the CISO. Her job is to keep every identity safe.
 
 3
-00:00:11.800 --> 00:00:16.387
+00:00:11.950 --> 00:00:16.573
 Every day, Microsoft sees more than 600 million identity attacks.
 
 4
-00:00:16.387 --> 00:00:18.433
+00:00:16.573 --> 00:00:18.636
 Phishing mails written by AI.
 
 5
-00:00:18.433 --> 00:00:20.762
+00:00:18.636 --> 00:00:20.983
 Passwords tried at machine speed.
 
 6
-00:00:20.762 --> 00:00:22.808
+00:00:20.983 --> 00:00:23.046
 Sessions stolen and replayed.
 
 7
-00:00:22.808 --> 00:00:25.560
+00:00:23.046 --> 00:00:25.820
 And agents hijacked by a hidden prompt.
 
 8
-00:00:26.460 --> 00:00:30.980
+00:00:26.720 --> 00:00:31.330
 71% of organizations had an identity breach in the past year.
 
 9
-00:00:31.780 --> 00:00:34.000
+00:00:32.130 --> 00:00:34.373
 Every attack is after the same thing:
 
 10
-00:00:34.000 --> 00:00:34.720
+00:00:34.373 --> 00:00:35.100
 an identity.
 
 11
-00:00:35.720 --> 00:00:40.407
+00:00:36.100 --> 00:00:40.837
 Not only your people. Machine identities outnumber them 82 to 1.
 
 12
-00:00:40.407 --> 00:00:43.190
+00:00:40.837 --> 00:00:43.650
 And AI agents now have identities too.
 
 13
-00:00:43.690 --> 00:00:49.470
+00:00:44.150 --> 00:00:50.040
 They read your data, call your systems and act with real credentials, often with no owner at all.
 
 14
-00:00:50.470 --> 00:00:54.370
+00:00:51.040 --> 00:00:54.970
 Most breaches now begin with a login that looks completely valid.
 
 15
-00:00:55.070 --> 00:00:58.040
+00:00:55.670 --> 00:00:58.696
 Admins nobody reviews. Keys nobody owns.
 
 16
-00:00:58.040 --> 00:01:02.940
+00:00:58.696 --> 00:01:03.690
 Agents nobody approved. And MFA gaps an attacker finds in minutes.
 
 17
-00:01:04.240 --> 00:01:05.140
+00:01:04.990 --> 00:01:05.910
 The answer?
 
 18
-00:01:06.540 --> 00:01:10.790
+00:01:07.310 --> 00:01:11.711
 Continuous AI Security Posture Management, from Deep Algorithms.
 
 19
-00:01:11.990 --> 00:01:19.010
-One command view of every human, machine and AI agent identity, scored continuously, not once a quarter.
+00:01:11.711 --> 00:01:16.250
+It finds every weak spot, fixes it, and keeps your posture strong.
 
 20
-00:01:20.010 --> 00:01:28.930
-The identity graph connects each identity to every account, key and agent it controls, so you see the path an attacker would take, before they take it.
+00:01:17.450 --> 00:01:24.550
+One command view of every human, machine and AI agent identity, scored continuously, not once a quarter.
 
 21
-00:01:30.030 --> 00:01:34.233
-Every AI agent gets its own identity, an owner and a scope.
+00:01:25.550 --> 00:01:34.550
+The identity graph connects each identity to every account, key and agent it controls, so you see the path an attacker would take, before they take it.
 
 22
-00:01:34.233 --> 00:01:41.000
-Zenstra AI checks each action against its task before it runs, and stops a hijacked agent cold.
+00:01:35.650 --> 00:01:39.933
+Every AI agent gets its own identity, an owner and a scope.
 
 23
-00:01:42.100 --> 00:01:44.870
-When risk rises, adapID acts in seconds:
+00:01:39.933 --> 00:01:46.830
+Zenstra AI checks each action against its task before it runs, and stops a hijacked agent cold.
 
 24
-00:01:44.870 --> 00:01:50.550
-step up, hold the session, or revoke access everywhere, and the case opens itself.
+00:01:47.930 --> 00:01:52.928
+When signals from your tools say risk is rising, adapID acts in seconds:
 
 25
-00:01:51.550 --> 00:01:59.660
-ICMS keeps the evidence your auditors ask for, for the DPDP Act, RBI and SOC 2, ready on demand.
+00:01:52.928 --> 00:01:58.620
+step up, hold the session, or revoke access everywhere, and the case opens itself.
 
 26
-00:02:00.860 --> 00:02:03.262
-Admins reviewed. Keys with owners.
+00:01:59.620 --> 00:02:07.810
+ICMS keeps the evidence your auditors ask for, for the DPDP Act, RBI and SOC 2, ready on demand.
 
 27
-00:02:03.262 --> 00:02:05.522
-Agents approved. MFA everywhere.
+00:02:09.010 --> 00:02:11.440
+Admins reviewed. Keys with owners.
 
 28
-00:02:05.522 --> 00:02:10.890
-Your posture moves from weak to strong, for every person, machine and agent.
+00:02:11.440 --> 00:02:13.728
+Agents approved. MFA everywhere.
 
 29
-00:02:12.090 --> 00:02:17.850
-Your people, your machines and your AI agents stay protected, and your CISO is back in control.
+00:02:13.728 --> 00:02:19.160
+Your posture moves from weak to strong, for every person, machine and agent.
 
 30
-00:02:18.850 --> 00:02:21.749
-See every identity. Stop attacks in seconds.
+00:02:20.360 --> 00:02:26.180
+Your people, your machines and your AI agents stay protected, and your CISO is back in control.
 
 31
-00:02:21.749 --> 00:02:23.330
-Prove it to any auditor.
+00:02:27.180 --> 00:02:30.105
+See every identity. Stop attacks in seconds.
 
 32
-00:02:24.630 --> 00:02:27.961
-Secure every identity. Verify every intent.
+00:02:30.105 --> 00:02:31.700
+Prove it to any auditor.
 
 33
-00:02:27.961 --> 00:02:29.200
+00:02:33.000 --> 00:02:36.345
+Secure every identity. Verify every intent.
+
+34
+00:02:36.345 --> 00:02:37.590
 Deep Algorithms.
