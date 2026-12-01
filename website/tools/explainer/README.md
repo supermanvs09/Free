@@ -1,4 +1,4 @@
-# AI-SPM overview (2:19)
+# AI-SPM overview (2:34)
 
 `public/video/ai-spm-overview.mp4`: an illustrated explainer of Continuous AI Security Posture Management, shown in the home page's AI-SPM band as a card: a silent cut (`public/video/ai-spm-teaser.mp4`, made by `render.mjs teaser`) loops in the box, and a click opens the full film. Captions: `public/video/ai-spm-overview.vtt`.
 
@@ -21,7 +21,12 @@ pip install kokoro-onnx soundfile
 # model files: kokoro-v1.0.onnx and voices-v1.0.bin from github.com/thewh1teagle/kokoro-onnx/releases (model-files-v1.0)
 python3 tts.py                       # in a folder holding script.json and the model files
 # build timeline.json and vo.wav from durations.json (pauses between acts as in timeline.json)
-OUT=out VO=<folder with vo.wav> MUSIC=<464.mp3 crossfaded into itself so it outlasts the film, starting 2.8 s in: ffmpeg -i 464.mp3 -i 464.mp3 -filter_complex acrossfade=d=8 464x2.wav; ffmpeg -ss 2.8 -i 464x2.wav 464-film.wav> node tools/explainer/render.mjs film
+OUT=out VO=<folder with vo.wav> MUSIC=<464-film.wav: 464.mp3 crossfaded into itself and started 2.8 s in> MUSIC2=<175.mp3> SFX_DIR=<folder of Mixkit sound effects named <id>.mp3, the ids SFX() lists> node tools/explainer/render.mjs film
+node tools/explainer/render.mjs mix   # the sound only, onto the last out/silent.mp4, for tuning the mix
 ```
 
-Score: "Sci-Fi Score" by Arulo, Mixkit (https://mixkit.co/free-stock-music/, track 464), Mixkit Stock Music Free License. Chosen from twelve Mixkit tracks by mixing each under the narration with the film's ducking and measuring the voice against the music in the 1 to 4 kHz speech band: it keeps the voice at least 8 dB clear at the worst moment, where the others managed 5 dB or less. Started 2.8 s in so its first build lands on "an identity". Checked by speech recognition: with the product names given as context, every line transcribes exactly.
+Sound, measured against Okta's ISPM and Identity Threat Protection films (their soundtracks recorded from the public player and analysed: voice level, the music bed between words, effect peaks):
+
+- Music: "Sci-Fi Score" by Arulo (Mixkit track 464) for the problem, crossfading on the button press to the brighter "Digital Clouds" by Alejandro Magaña (Mixkit track 175). Mixkit Stock Music Free License. Okta's music sits a steady 6.3 dB under the voice; ours sits 6.1 dB (problem) and 5.3 dB (solution) under it, with gentle ducking (ratio 2.5, 0.9 s release) instead of a pump.
+- Sound effects: Mixkit free sound effects (Mixkit Sound Effects Free License), placed by `SFX()` in explainer.html from the timeline: a sweep on each scene, a light pop on chips and bubbles, an impact on each attack, an alarm tone when her display turns red, a switch tap and sparkle on the button, a whoosh impact on the name, clicks on the cursor, a confirmation on each check, typing under the opening, tones on the logo. Their peaks reach about the voice's level, as Okta's do.
+- Figures: IBM Cost of a Data Breach Report 2026 (₹25.5 crore, India), Microsoft Digital Defense Report 2024 (600 million identity attacks a day), Sophos State of Identity Security 2026 (71%).

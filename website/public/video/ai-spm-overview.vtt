@@ -1,117 +1,133 @@
 WEBVTT
 
 1
-00:00:01.000 --> 00:00:05.540
-Meet the CISO. Her job is to keep every identity in the business safe.
+00:00:01.000 --> 00:00:06.518
+One data breach now costs an Indian business ₹25.5 crore on average.
 
 2
-00:00:06.440 --> 00:00:11.027
-Every day, Microsoft sees more than 600 million identity attacks.
+00:00:06.518 --> 00:00:10.900
+Meet the CISO. Her job is to keep every identity safe.
 
 3
-00:00:11.027 --> 00:00:13.073
-Phishing mails written by AI.
+00:00:11.800 --> 00:00:16.387
+Every day, Microsoft sees more than 600 million identity attacks.
 
 4
-00:00:13.073 --> 00:00:15.402
-Passwords tried at machine speed.
+00:00:16.387 --> 00:00:18.433
+Phishing mails written by AI.
 
 5
-00:00:15.402 --> 00:00:17.448
-Sessions stolen and replayed.
+00:00:18.433 --> 00:00:20.762
+Passwords tried at machine speed.
 
 6
-00:00:17.448 --> 00:00:20.200
-And agents hijacked by a hidden prompt.
+00:00:20.762 --> 00:00:22.808
+Sessions stolen and replayed.
 
 7
-00:00:21.100 --> 00:00:25.620
-71% of organizations had an identity breach in the past year.
+00:00:22.808 --> 00:00:25.560
+And agents hijacked by a hidden prompt.
 
 8
-00:00:26.420 --> 00:00:28.640
-Every attack is after the same thing:
+00:00:26.460 --> 00:00:30.980
+71% of organizations had an identity breach in the past year.
 
 9
-00:00:28.640 --> 00:00:29.360
-an identity.
+00:00:31.780 --> 00:00:34.000
+Every attack is after the same thing:
 
 10
-00:00:30.360 --> 00:00:35.047
-Not only your people. Machine identities outnumber them 82 to 1.
+00:00:34.000 --> 00:00:34.720
+an identity.
 
 11
-00:00:35.047 --> 00:00:37.830
-And AI agents now have identities too.
+00:00:35.720 --> 00:00:40.407
+Not only your people. Machine identities outnumber them 82 to 1.
 
 12
-00:00:38.330 --> 00:00:44.110
-They read your data, call your systems and act with real credentials, often with no owner at all.
+00:00:40.407 --> 00:00:43.190
+And AI agents now have identities too.
 
 13
-00:00:45.110 --> 00:00:49.010
-Most breaches now begin with a login that looks completely valid.
+00:00:43.690 --> 00:00:49.470
+They read your data, call your systems and act with real credentials, often with no owner at all.
 
 14
-00:00:49.710 --> 00:00:52.680
-Admins nobody reviews. Keys nobody owns.
+00:00:50.470 --> 00:00:54.370
+Most breaches now begin with a login that looks completely valid.
 
 15
-00:00:52.680 --> 00:00:57.580
-Agents nobody approved. And MFA gaps an attacker finds in minutes.
+00:00:55.070 --> 00:00:58.040
+Admins nobody reviews. Keys nobody owns.
 
 16
-00:00:58.880 --> 00:00:59.780
-The answer?
+00:00:58.040 --> 00:01:02.940
+Agents nobody approved. And MFA gaps an attacker finds in minutes.
 
 17
-00:01:01.180 --> 00:01:05.430
-Continuous AI Security Posture Management, from Deep Algorithms.
+00:01:04.240 --> 00:01:05.140
+The answer?
 
 18
-00:01:06.630 --> 00:01:13.650
-One command view of every human, machine and AI agent identity, scored continuously, not once a quarter.
+00:01:06.540 --> 00:01:10.790
+Continuous AI Security Posture Management, from Deep Algorithms.
 
 19
-00:01:14.650 --> 00:01:23.570
-The identity graph connects each identity to every account, key and agent it controls, so you see the path an attacker would take, before they take it.
+00:01:11.990 --> 00:01:19.010
+One command view of every human, machine and AI agent identity, scored continuously, not once a quarter.
 
 20
-00:01:24.670 --> 00:01:28.873
-Every AI agent gets its own identity, an owner and a scope.
+00:01:20.010 --> 00:01:28.930
+The identity graph connects each identity to every account, key and agent it controls, so you see the path an attacker would take, before they take it.
 
 21
-00:01:28.873 --> 00:01:35.640
-Zenstra AI checks each action against its task before it runs, and stops a hijacked agent cold.
+00:01:30.030 --> 00:01:34.233
+Every AI agent gets its own identity, an owner and a scope.
 
 22
-00:01:36.740 --> 00:01:39.510
-When risk rises, adapID acts in seconds:
+00:01:34.233 --> 00:01:41.000
+Zenstra AI checks each action against its task before it runs, and stops a hijacked agent cold.
 
 23
-00:01:39.510 --> 00:01:45.190
-step up, hold the session, or revoke access everywhere, and the case opens itself.
+00:01:42.100 --> 00:01:44.870
+When risk rises, adapID acts in seconds:
 
 24
-00:01:46.190 --> 00:01:54.300
-ICMS keeps the evidence your auditors ask for, for the DPDP Act, RBI and SOC 2, ready on demand.
+00:01:44.870 --> 00:01:50.550
+step up, hold the session, or revoke access everywhere, and the case opens itself.
 
 25
-00:01:55.500 --> 00:02:02.600
-Gap by gap, the weak spots close, and your posture moves from weak to strong, for every person, machine and agent.
+00:01:51.550 --> 00:01:59.660
+ICMS keeps the evidence your auditors ask for, for the DPDP Act, RBI and SOC 2, ready on demand.
 
 26
-00:02:03.800 --> 00:02:06.699
-See every identity. Stop attacks in seconds.
+00:02:00.860 --> 00:02:03.262
+Admins reviewed. Keys with owners.
 
 27
-00:02:06.699 --> 00:02:08.280
-Prove it to any auditor.
+00:02:03.262 --> 00:02:05.522
+Agents approved. MFA everywhere.
 
 28
-00:02:09.580 --> 00:02:12.911
-Secure every identity. Verify every intent.
+00:02:05.522 --> 00:02:10.890
+Your posture moves from weak to strong, for every person, machine and agent.
 
 29
-00:02:12.911 --> 00:02:14.150
+00:02:12.090 --> 00:02:17.850
+Your people, your machines and your AI agents stay protected, and your CISO is back in control.
+
+30
+00:02:18.850 --> 00:02:21.749
+See every identity. Stop attacks in seconds.
+
+31
+00:02:21.749 --> 00:02:23.330
+Prove it to any auditor.
+
+32
+00:02:24.630 --> 00:02:27.961
+Secure every identity. Verify every intent.
+
+33
+00:02:27.961 --> 00:02:29.200
 Deep Algorithms.

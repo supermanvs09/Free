@@ -615,7 +615,7 @@ html.intro-on header { visibility: hidden; }
   .pk-cards li, .pk-long, .pk-cta, .pk-scene, .pk-plane, .pk-p, .pk-chip, .pk-orb, .pk-phone { transition: none !important; }
 }
 
-/* the AI-SPM band offers its 2:19 overview, the way enterprise pages put a video next to what it explains */
+/* the AI-SPM band offers its 2:34 overview, the way enterprise pages put a video next to what it explains */
 .ai-watch { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; height: 48px; padding: 0 22px; border-radius: 999px; border: 1.5px solid rgb(255 255 255 / .55); background: transparent; color: #fff; font: 500 16px/1 inherit; cursor: pointer; transition: background .2s, color .2s; }
 .ai-watch:hover { background: #fff; color: #0f2f8f; }
 .ai-watch:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
