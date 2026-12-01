@@ -1,101 +1,101 @@
 {
- "total": 125.01,
+ "total": 126.32,
  "lines": [
   {
    "k": "flood",
-   "text": "Every second, A I-driven attacks hit your business. Phishing mails written by A I. Passwords tried at machine speed. Sessions stolen and replayed. And agents hijacked by a hidden prompt.",
+   "text": "Every second, AI-driven attacks hit your business. Phishing mails written by AI. Passwords tried at machine speed. Sessions stolen and replayed. And agents hijacked by a hidden prompt.",
    "at": 1.0,
-   "end": 12.86
+   "end": 13.12
   },
   {
    "k": "target",
    "text": "Every one of them is after the same thing: an identity.",
-   "at": 13.66,
-   "end": 16.77
+   "at": 13.92,
+   "end": 17.03
   },
   {
    "k": "ratio",
-   "text": "Not only your people. Machine identities outnumber them eighty-two to one. And A I agents now have identities too.",
-   "at": 17.77,
-   "end": 24.94
+   "text": "Not only your people. Machine identities outnumber them eighty-two to one. And AI agents now have identities too.",
+   "at": 18.03,
+   "end": 25.5
   },
   {
    "k": "agents",
    "text": "They read your data, call your systems and act with real credentials, often with no owner at all.",
-   "at": 25.44,
-   "end": 31.22
+   "at": 26.0,
+   "end": 31.78
   },
   {
    "k": "valid",
    "text": "Most breaches now begin with a login that looks completely valid.",
-   "at": 32.22,
-   "end": 36.12
+   "at": 32.78,
+   "end": 36.68
   },
   {
    "k": "pains",
    "text": "Admins nobody reviews. Keys nobody owns. Agents nobody approved. And MFA gaps an attacker finds in minutes.",
-   "at": 36.82,
-   "end": 44.69
+   "at": 37.38,
+   "end": 45.25
   },
   {
    "k": "solution",
    "text": "The answer?",
-   "at": 45.99,
-   "end": 46.89
+   "at": 46.55,
+   "end": 47.45
   },
   {
    "k": "name",
-   "text": "Continuous A I Security Posture Management, from Deep Algorithms.",
-   "at": 48.29,
-   "end": 52.39
+   "text": "Continuous AI Security Posture Management, from Deep Algorithms.",
+   "at": 48.85,
+   "end": 53.1
   },
   {
    "k": "command",
-   "text": "One command view of every human, machine and A I agent identity, scored continuously, not once a quarter.",
-   "at": 53.59,
-   "end": 60.4
+   "text": "One command view of every human, machine and AI agent identity, scored continuously, not once a quarter.",
+   "at": 54.3,
+   "end": 61.32
   },
   {
    "k": "graph",
    "text": "The identity graph connects each identity to every account, key and agent it controls, so you see the path an attacker would take, before they take it.",
-   "at": 61.4,
-   "end": 70.32
+   "at": 62.32,
+   "end": 71.24
   },
   {
    "k": "zenstra",
-   "text": "Every A I agent gets its own identity, an owner and a scope. Zenstra A I checks each action against its task before it runs, and stops a hijacked agent cold.",
-   "at": 71.42,
-   "end": 82.0
+   "text": "Every AI agent gets its own identity, an owner and a scope. Zenstra AI checks each action against its task before it runs, and stops a hijacked agent cold.",
+   "at": 72.34,
+   "end": 83.31
   },
   {
    "k": "act",
    "text": "When risk rises, adap I D acts in seconds: step up, hold the session, or revoke access everywhere, and the case opens itself.",
-   "at": 83.1,
-   "end": 91.55
+   "at": 84.41,
+   "end": 92.86
   },
   {
    "k": "comply",
    "text": "I C M S keeps the evidence your auditors ask for, for the D P D P Act, R B I and SOC 2, ready on demand.",
-   "at": 92.55,
-   "end": 100.66
+   "at": 93.86,
+   "end": 101.97
   },
   {
    "text": "Gap by gap, the weak spots close, and your posture moves from weak to strong, for every person, machine and agent.",
    "k": "posture",
-   "at": 101.86,
-   "end": 108.96
+   "at": 103.17,
+   "end": 110.27
   },
   {
    "k": "results",
    "text": "See every identity. Stop attacks in seconds. Prove it to any auditor.",
-   "at": 110.16,
-   "end": 114.64
+   "at": 111.47,
+   "end": 115.95
   },
   {
    "k": "tagline",
    "text": "Secure every identity. Verify every intent. Deep Algorithms.",
-   "at": 115.94,
-   "end": 120.51
+   "at": 117.25,
+   "end": 121.82
   }
  ]
 }

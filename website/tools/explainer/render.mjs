@@ -40,14 +40,14 @@ if (cmd === 'stills') {
   const click = TL.lines.find((l) => l.k === 'solution').at + 0.5;
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', silent, '-i', join(VO, 'vo.wav'), '-i', MUSIC,
     '-f', 'lavfi', '-i', `sine=frequency=1400:duration=0.05`,
-    '-filter_complex', `[1:a]aresample=48000,volume=1.6,asplit=2[vo][sc];[2:a]aresample=48000,atrim=0:${TL.total},afade=t=in:d=1.5,afade=t=out:st=${TL.total - 4}:d=4,volume=0.5[m];[m][sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[md];[3:a]aresample=48000,volume=0.35,adelay=${Math.round(click * 1000)}|${Math.round(click * 1000)}[ck];[vo][md][ck]amix=inputs=3:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=9[a]`,
+    '-filter_complex', `[1:a]aresample=48000,volume=1.6,asplit=2[vo][sc];[2:a]aresample=48000,atrim=0:${TL.total},afade=t=in:d=1.5,afade=t=out:st=${TL.total - 4}:d=4,volume=0.6[m];[m][sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[md];[3:a]aresample=48000,volume=0.35,adelay=${Math.round(click * 1000)}|${Math.round(click * 1000)}[ck];[vo][md][ck]amix=inputs=3:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=9[a]`,
     '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', join(OUT, 'explainer.mp4')], { stdio: 'inherit' });
   console.log('done', join(OUT, 'explainer.mp4'));
 } else if (cmd === 'teaser') {
   // the silent loop for the home card: the strongest moments, each faded in
   // and out through the film's paper colour, so the loop has no hard cut
   const src = arg || join(OUT, 'explainer.mp4');
-  const cuts = [[4.2, 3.4], [9.6, 3.0], [15.0, 2.6], [40.6, 3.2], [45.6, 2.8], [54.6, 4.4], [66.9, 3.6], [84.2, 3.4], [102.0, 2.8], [105.2, 3.2], [110.2, 4.4], [119.4, 3.6]];
+  const cuts = [[4.3, 3.4], [9.8, 3.0], [15.3, 2.6], [41.2, 3.2], [46.2, 2.8], [55.3, 4.4], [67.8, 3.6], [85.5, 3.4], [103.3, 2.8], [106.5, 3.2], [111.5, 4.4], [120.7, 3.6]];
   const f = cuts.map(([a, d], i) => `[0:v]trim=start=${a}:duration=${d},setpts=PTS-STARTPTS,scale=1280:720,fade=t=in:st=0:d=0.3:color=0xf4eee3,fade=t=out:st=${d - 0.3}:d=0.3:color=0xf4eee3[v${i}]`).join(';');
   const cat = cuts.map((_, i) => `[v${i}]`).join('') + `concat=n=${cuts.length}:v=1:a=0[v]`;
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-filter_complex', `${f};${cat}`, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(OUT, 'teaser.mp4')], { stdio: 'inherit' });

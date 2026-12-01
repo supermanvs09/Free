@@ -11,17 +11,21 @@
      then one CISO in a cobalt jacket carries it. The doodles, product screens
      and cursor are drawn in this file. -->
 <style>
-  @font-face { font-family: 'Inter Tight'; src: url('../../node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  /* Inter Display, the full font (fonts/, OFL): the npm subsets drop the alternates,
+     and the film needs one, cv08, a capital I with serifs, so "AI" never reads "Al" */
+  @font-face { font-family: 'Inter Display'; src: url('fonts/InterDisplay-Medium.otf') format('opentype'); font-weight: 500; }
+  @font-face { font-family: 'Inter Display'; src: url('fonts/InterDisplay-SemiBold.otf') format('opentype'); font-weight: 600; }
+  @font-face { font-family: 'Inter Display'; src: url('fonts/InterDisplay-Bold.otf') format('opentype'); font-weight: 700; }
   :root { --paper: #f4eee3; --paper-2: #e9e0cf; --ink: #1c1f26; --ink-2: #555b68; --blue: #2f5bea; --blue-d: #1638b8; --blue-2: #dbe4ff; --navy: #0d1733; --green: #2e9b6c; --green-2: #dcf2e7; --amber: #d98a1e; --amber-2: #fbecd2; --red: #d24b44; --red-2: #f9dedb; --line: #1c1f26; }
   html, body { margin: 0; background: var(--paper); }
-  #s { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); font-family: 'Inter Tight', system-ui, sans-serif; color: var(--ink); }
+  #s { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); font-family: 'Inter Display', system-ui, sans-serif; font-feature-settings: 'cv08'; color: var(--ink); }
   #s * { box-sizing: border-box; }
   .sc { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
   .cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
   .a { position: absolute; }
-  .huge { font-size: 230px; font-weight: 600; letter-spacing: -0.05em; line-height: .9; }
-  .big { font-size: 84px; font-weight: 500; letter-spacing: -0.035em; line-height: 1.04; }
-  .mid { font-size: 46px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+  .huge { font-size: 230px; font-weight: 600; letter-spacing: -0.033em; line-height: .9; }
+  .big { font-size: 84px; font-weight: 500; letter-spacing: -0.023em; line-height: 1.04; }
+  .mid { font-size: 46px; font-weight: 500; letter-spacing: -0.013em; line-height: 1.15; }
   .lab { font-size: 24px; font-weight: 500; color: var(--ink-2); }
   .card { position: absolute; background: #fff; border: 4px solid var(--line); border-radius: 26px; box-shadow: 10px 12px 0 var(--line); }
   .chip { display: inline-flex; align-items: center; gap: 12px; padding: 14px 26px; border: 4px solid var(--line); border-radius: 999px; background: #fff; font-size: 30px; font-weight: 500; box-shadow: 6px 7px 0 var(--line); white-space: nowrap; }
@@ -63,7 +67,7 @@
   <div class="sc" id="posture"><div class="cam"></div></div>
   <div class="sc" id="tagline"><div class="cam"></div></div>
   <div id="app"></div>
-  <div id="hd" style="position:absolute;left:0;width:1920px;top:62px;text-align:center;z-index:21"><span id="hd-t" style="display:inline-block;font-size:70px;font-weight:600;letter-spacing:-0.035em;opacity:0"></span></div>
+  <div id="hd" style="position:absolute;left:0;width:1920px;top:62px;text-align:center;z-index:21"><span id="hd-t" style="display:inline-block;font-size:70px;font-weight:600;letter-spacing:-0.023em;opacity:0"></span></div>
   <i id="ripple"></i>
   <svg id="cur" viewBox="0 0 24 24"><path d="M4 2.5 20 11l-7 1.8-3.6 6.7z" fill="#fff" stroke="#1c1f26" stroke-width="1.8" stroke-linejoin="round"/></svg>
   <div class="grain"></div>
@@ -146,14 +150,14 @@ function build() {
 
   // flood: AI-driven attacks close in on three colleagues. Four named threats, a ring of smaller ones
   const orb = (n, r) => `<div style="width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:radial-gradient(circle at 34% 30%, #f3847b, #dc4a42 58%, #b9362f);border:5px solid #1c1f26;box-shadow:6px 8px 0 #1c1f26;display:grid;place-items:center">${ic(n, r * .95, '#fff', 2.1)}</div>`;
-  let f = `<div class="a" style="left:960px;top:96px;transform:translate(-50%,-50%)"><div id="fl-n" style="display:flex;align-items:baseline;gap:18px;white-space:nowrap"><span id="fl-v" class="num" style="font-size:84px;font-weight:600;letter-spacing:-0.04em;color:#d24b44">0</span><span style="font-size:34px;font-weight:500">AI-driven attacks this minute</span></div></div>`;
+  let f = `<div class="a" style="left:960px;top:96px;transform:translate(-50%,-50%)"><div id="fl-n" style="display:flex;align-items:baseline;gap:18px;white-space:nowrap"><span id="fl-v" class="num" style="font-size:84px;font-weight:600;letter-spacing:-0.026em;color:#d24b44">0</span><span style="font-size:34px;font-weight:500">AI-driven attacks this minute</span></div></div>`;
   for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.283 + .3, x = 960 + Math.cos(a) * 820, y = 520 + Math.sin(a) * 400; if (Math.abs(x - 960) < 420 && y < 300) continue; const r = 18 + (i * 7) % 20; f += `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%)"><div class="fl-s" data-i="${i}" data-dx="${Math.cos(a)}" data-dy="${Math.sin(a)}">${orb(['alert', 'key', 'mail', 'cookie', 'bot'][i % 5], r)}</div></div>`; }
   // three colleagues at work; each named threat lands beside one of them, a dashed trail marking who it hits
   const BIG = [['mail', 'Phishing, written by AI', 290, 330, 470, 600], ['key', 'Passwords, at machine speed', 1630, 330, 1000, 420], ['cookie', 'Sessions, stolen and replayed', 290, 770, 690, 720], ['bot', 'Agents, hijacked by a prompt', 1630, 770, 1250, 620]];
   f += `<svg class="a" width="1920" height="1080" style="left:0;top:0">${BIG.map(([, , x, y, tx, ty]) => `<path class="fl-tr" d="M${x} ${y} Q ${(x + tx) / 2} ${Math.min(y, ty) - 90}, ${tx} ${ty}" stroke="#d24b44" stroke-width="6" stroke-dasharray="14 12" fill="none" stroke-linecap="round"/>`).join('')}</svg>`;
   f += art('team', 760, 'fl-t', 'left:461px;top:340px;transform-origin:50% 100%');
   // the phone in her hand, where the phishing mail arrives
-  f += `<div class="a" id="fl-ph" style="left:432px;top:540px;width:76px;height:128px;border:5px solid #1c1f26;border-radius:16px;background:#fff;box-shadow:5px 6px 0 #1c1f26;transform:rotate(-14deg);display:grid;place-items:center">${ic('mail', 40)}<i id="fl-bd" style="position:absolute;right:-16px;top:-16px;width:34px;height:34px;border-radius:50%;background:#d24b44;border:4px solid #1c1f26;color:#fff;font:700 18px/26px 'Inter Tight';text-align:center;font-style:normal">1</i></div>`;
+  f += `<div class="a" id="fl-ph" style="left:432px;top:540px;width:76px;height:128px;border:5px solid #1c1f26;border-radius:16px;background:#fff;box-shadow:5px 6px 0 #1c1f26;transform:rotate(-14deg);display:grid;place-items:center">${ic('mail', 40)}<i id="fl-bd" style="position:absolute;right:-16px;top:-16px;width:34px;height:34px;border-radius:50%;background:#d24b44;border:4px solid #1c1f26;color:#fff;font:700 18px/26px 'Inter Display';text-align:center;font-style:normal">1</i></div>`;
   f += BIG.map(([n, t, x, y], i) => `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%);text-align:center"><div class="fl-b" data-i="${i}">${orb(n, 92)}</div><div class="fl-l" style="margin-top:20px"><span class="chip" style="font-size:27px;padding:12px 22px;background:#fff">${t}</span></div></div>`).join('');
   cam('flood').innerHTML = f;
 
@@ -168,7 +172,7 @@ function build() {
   // ratio: one person, eighty-two machine identities, and now AI agents
   const kinds = ['key', 'gear', 'cloud'];
   const gx = 434 + 220 + 80, gy = 372;
-  let r = `<div class="a" style="left:0;width:1920px;top:178px;transform:translateY(-50%);text-align:center"><div id="ra-num" style="display:inline-block;font-size:190px;font-weight:600;letter-spacing:-0.06em;line-height:1" class="num"><span>1</span><span style="color:#2f5bea"> : </span><span id="ra-n">1</span></div></div>`;
+  let r = `<div class="a" style="left:0;width:1920px;top:178px;transform:translateY(-50%);text-align:center"><div id="ra-num" style="display:inline-block;font-size:190px;font-weight:600;letter-spacing:-0.039em;line-height:1" class="num"><span>1</span><span style="color:#2f5bea"> : </span><span id="ra-n">1</span></div></div>`;
   r += `<div class="a" style="left:0;width:1920px;top:302px;transform:translateY(-50%);text-align:center"><span id="ra-l" style="display:inline-block;font-size:36px;font-weight:500">machine identities for every person</span><span id="ra-l2" style="position:absolute;left:0;right:0;top:0;display:block;font-size:36px;font-weight:600;color:#2f5bea">and now, AI agents with identities of their own</span></div>`;
   r += `<div class="a" id="ra-me" style="left:400px;top:${gy + 328 - 140}px;transform-origin:50% 100%">${person(2, 240, '#dbe4ff')}</div>`;
   for (let i = 0; i < 48; i++) r += `<div class="a ra-m" style="left:${gx + (i % 8) * 96}px;top:${gy + Math.floor(i / 8) * 96}px">${tile(kinds[i % 3], ['#fbecd2', '#dcf2e7', '#dbe4ff'][i % 3], 80)}</div>`;
@@ -208,7 +212,7 @@ function build() {
     if ([...PB, ...bubs].some(([bx, by, br]) => Math.hypot(bx - x, by - y) < br + r + 8)) continue;
     bubs.push([x, y, r]);
   }
-  const bub = (x, y, r, bg, txt, fs, cls, i) => `<div class="a" style="left:${x}px;top:${y}px"><div class="${cls}" data-i="${i}" style="position:absolute;left:${-r}px;top:${-r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:${bg};border:4px solid #1c1f26;box-shadow:5px 6px 0 #1c1f26;display:grid;place-items:center;text-align:center;color:${bg === '#dbe4ff' || bg === '#8aa2f2' ? '#1c1f26' : '#fff'};font-size:${fs}px;font-weight:600;line-height:1.1;padding:0 ${r * .18}px;letter-spacing:-0.01em">${txt}</div></div>`;
+  const bub = (x, y, r, bg, txt, fs, cls, i) => `<div class="a" style="left:${x}px;top:${y}px"><div class="${cls}" data-i="${i}" style="position:absolute;left:${-r}px;top:${-r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:${bg};border:4px solid #1c1f26;box-shadow:5px 6px 0 #1c1f26;display:grid;place-items:center;text-align:center;color:${bg === '#dbe4ff' || bg === '#8aa2f2' ? '#1c1f26' : '#fff'};font-size:${fs}px;font-weight:600;line-height:1.1;padding:0 ${r * .18}px;letter-spacing:-0.007em">${txt}</div></div>`;
   let pc = bubs.map(([x, y, r], i) => bub(x, y, r, ['#4d6fe8', '#8aa2f2', '#2f5bea', '#dbe4ff'][i % 4], r > 46 ? SMALL[i % SMALL.length] : '', 16, 'pa-s', i)).join('');
   pc += PB.map(([x, y, r, t, bg], i) => bub(x, y, r, bg, t, 31, 'pa', i)).join('');
   // the trail from her hand to the cloud
@@ -232,7 +236,7 @@ function build() {
   let rays = ''; for (let i = 0; i < 24; i++) rays += `<path d="M960 400 L${960 + Math.cos(i / 24 * 6.283) * 1000} ${400 + Math.sin(i / 24 * 6.283) * 1000}" stroke="#dbe4ff" stroke-width="${i % 2 ? 18 : 34}" />`;
   cam('name').innerHTML = `<svg class="a" id="nm-b" width="1920" height="1080" style="left:0;top:0">${rays}</svg>
     <div class="a" id="nm-m" style="left:840px;top:250px;width:240px;height:240px;border-radius:56px;border:5px solid #1c1f26;background:#fff;box-shadow:10px 12px 0 #1c1f26;display:grid;place-items:center"><img src="../../public/brand/mark.webp" style="width:150px;height:150px;object-fit:contain" alt="" /></div>
-    <div class="a" style="left:0;width:1920px;top:560px;text-align:center"><p class="big" id="nm-t" style="display:inline-block;margin:0;font-size:96px">Continuous AI Security<br/>Posture Management</p></div>
+    <div class="a" style="left:0;width:1920px;top:560px;text-align:center"><p class="big" id="nm-t" style="display:inline-block;margin:0;font-size:100px;font-weight:600;line-height:1.04;text-shadow:0 0 28px #f4eee3, 0 0 56px #f4eee3, 0 0 90px #f4eee3">Continuous <span style="color:#2f5bea">AI</span> Security<br/>Posture Management</p></div>
     <div class="a" style="left:0;width:1920px;top:830px;text-align:center"><span class="lab" id="nm-s" style="display:inline-block;font-size:34px;color:#1c1f26">from Deep Algorithms</span></div>`;
 
   // command: the wide shot. The screen, the console, the CISO at it
@@ -259,14 +263,14 @@ function build() {
         <circle cx="1210" cy="640" r="34" fill="#fff" stroke="#1c1f26" stroke-width="6"/>
         <text x="880" y="720" text-anchor="middle" font-size="36" font-weight="600" fill="#fff">weak</text><text x="1540" y="720" text-anchor="middle" font-size="36" font-weight="600" fill="#fff">strong</text>
       </svg>
-      <div class="a" style="left:880px;width:660px;top:780px;text-align:center"><span id="po-t" style="display:inline-block;font-size:64px;font-weight:600;letter-spacing:-0.03em;color:#fff">Posture</span></div>
+      <div class="a" style="left:880px;width:660px;top:780px;text-align:center"><span id="po-t" style="display:inline-block;font-size:64px;font-weight:600;letter-spacing:-0.019em;color:#fff">Posture</span></div>
       <div class="a" style="left:880px;width:660px;top:900px;display:flex;justify-content:center;gap:18px">${['People', 'Machines', 'AI agents'].map((x) => `<span class="chip po-c" style="font-size:28px;padding:12px 24px">${ic('check', 30, '#2e9b6c', 3)}${x}</span>`).join('')}</div>
       <div class="a" id="po-cw" style="left:120px;top:250px;transform-origin:50% 100%">${art('ciso-close', 560, 'po-cc', 'position:relative;display:block')}</div>
     </div>`;
 
   // results: three lines, each landing on its words, the key words underlined in cobalt
   const TRI = [['See ', 'every identity.'], ['Stop attacks ', 'in seconds.'], ['Prove it to ', 'any auditor.']];
-  cam('results').innerHTML = TRI.map(([a1, b], i) => `<div class="a" style="left:0;width:1920px;top:${330 + i * 170}px;transform:translateY(-50%);text-align:center"><p class="tri" id="tri${i}" style="display:inline-block;margin:0;font-size:112px;font-weight:600;letter-spacing:-0.045em;line-height:1">${a1}<span style="position:relative;color:#2f5bea">${b}<svg viewBox="0 0 600 30" preserveAspectRatio="none" style="position:absolute;left:0;bottom:-26px;width:100%;height:30px;overflow:visible"><path class="tri-u" d="M6 18 C 160 6, 380 28, 594 12" stroke="#2f5bea" stroke-width="9" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span></p></div>`).join('');
+  cam('results').innerHTML = TRI.map(([a1, b], i) => `<div class="a" style="left:0;width:1920px;top:${330 + i * 170}px;transform:translateY(-50%);text-align:center"><p class="tri" id="tri${i}" style="display:inline-block;margin:0;font-size:112px;font-weight:600;letter-spacing:-0.029em;line-height:1">${a1}<span style="position:relative;color:#2f5bea">${b}<svg viewBox="0 0 600 30" preserveAspectRatio="none" style="position:absolute;left:0;bottom:-26px;width:100%;height:30px;overflow:visible"><path class="tri-u" d="M6 18 C 160 6, 380 28, 594 12" stroke="#2f5bea" stroke-width="9" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span></p></div>`).join('');
 
   // tagline: the line, then the logo, which settles alone in the centre
   cam('tagline').innerHTML = `<div class="a" style="left:0;width:1920px;top:330px;transform:translateY(-50%);text-align:center"><p class="big" id="tg-1" style="display:inline-block;margin:0;font-size:110px">Secure every identity.</p></div>
@@ -284,7 +288,7 @@ function build() {
     <div class="top"><span style="font-size:30px;font-weight:600" id="ap-t">Identity posture</span><span style="display:flex;align-items:center;gap:20px"><span class="chip" style="font-size:22px;padding:8px 18px;background:#dcf2e7;box-shadow:none;border-width:3px"><span class="dot" style="background:#2e9b6c"></span>Live</span>${person(1, 56, '#dbe4ff')}</span></div>
     <div class="view" id="v0">
       <div style="display:grid;grid-template-columns:repeat(3,1fr) 300px;gap:26px">
-        ${[['People', 3412, 0], ['Machine identities', 12708, 1], ['AI agents', 64, 2]].map(([t, n, i]) => `<div style="border:4px solid #1c1f26;border-radius:20px;padding:26px 28px"><p class="lab" style="margin:0">${t}</p><p class="cm-n" data-n="${n}" data-i="${i}" style="margin:10px 0 0;font-size:68px;font-weight:500;letter-spacing:-0.03em">0</p></div>`).join('')}
+        ${[['People', 3412, 0], ['Machine identities', 12708, 1], ['AI agents', 64, 2]].map(([t, n, i]) => `<div style="border:4px solid #1c1f26;border-radius:20px;padding:26px 28px"><p class="lab" style="margin:0">${t}</p><p class="cm-n" data-n="${n}" data-i="${i}" style="margin:10px 0 0;font-size:68px;font-weight:500;letter-spacing:-0.019em">0</p></div>`).join('')}
         <div style="border:4px solid #1c1f26;border-radius:20px;display:grid;place-items:center"><svg width="180" height="180" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#ece4d5" stroke-width="12"/><circle id="cm-ring" cx="60" cy="60" r="48" fill="none" stroke="#2f5bea" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="301.6" stroke-dashoffset="301.6"/><text id="cm-sc" x="60" y="69" text-anchor="middle" font-size="30" font-weight="600" fill="#1c1f26">0</text></svg></div>
       </div>
       <p class="lab" style="margin:40px 0 8px">Fix first</p>
@@ -311,7 +315,7 @@ function build() {
     </div>
     <div class="view" id="v3">
       <div class="a" id="ac-c" style="left:44px;top:40px;width:600px;height:640px;padding:44px;border:4px solid #1c1f26;border-radius:22px">
-        <p class="lab" style="margin:0">Risk · k.rao</p><p id="ac-n" style="margin:10px 0 30px;font-size:160px;font-weight:600;letter-spacing:-0.05em;line-height:1">12</p>
+        <p class="lab" style="margin:0">Risk · k.rao</p><p id="ac-n" style="margin:10px 0 30px;font-size:160px;font-weight:600;letter-spacing:-0.033em;line-height:1">12</p>
         <div style="height:28px;border-radius:14px;border:4px solid #1c1f26;overflow:hidden;background:#fff"><i id="ac-f" style="display:block;height:100%;width:12%;background:#2e9b6c"></i></div>
         <div style="display:flex;justify-content:space-between;margin-top:14px" class="lab"><span>Allow</span><span>Step up</span><span>Hold</span><span>Revoke</span></div>
         <span class="chip" id="ac-h" style="margin-top:44px;background:#f9dedb;color:#d24b44;font-size:30px">Session held · 94</span>
@@ -373,15 +377,15 @@ function seek(t) {
   // the establishing push-in: wide on the team, closing in as the attacks mount
   cam('flood').style.transform = `scale(${lerp(.94, 1.06, eio(k(fs, -.6, 11.5))).toFixed(4)})`;
   // the team flinches each time a named threat lands: a jolt back, then they settle
-  const fl0 = [3.1, 5.3, 7.5, 9.8].reduce((m, a0) => { const d = fs - a0 - .3; return d > 0 && d < .5 ? Math.max(m, Math.sin(Math.min(1, d / .5) * Math.PI) * (1 - d / .5)) : m; }, 0);
+  const fl0 = [3.2, 5.5, 8.0, 9.95].reduce((m, a0) => { const d = fs - a0 - .3; return d > 0 && d < .5 ? Math.max(m, Math.sin(Math.min(1, d / .5) * Math.PI) * (1 - d / .5)) : m; }, 0);
   const fla = eo(k(fs, -.6, .4)); $('fl-t').style.opacity = fla; $('fl-t').style.transform = `translateY(${(1 - fla) * 70 + fl0 * 10}px) rotate(${(-fl0 * 1.4).toFixed(2)}deg) ${idle(t, 0, .6)}`;
   // the phone: it rises into her hand, then the phishing mail lands on it
   const ph = eo(k(fs, .8, 1.4)); $('fl-ph').style.opacity = ph; $('fl-ph').style.transform = `translateY(${(1 - ph) * 30 + fl0 * 10}px) rotate(-14deg)`;
-  sty($('fl-bd'), k(fs, 3.4, 3.5), `scale(${pop(fs, 3.4) * (1 + .1 * Math.sin(Math.max(0, fs - 3.9) * 8))})`);
-  Q('.fl-tr').forEach((e, i) => { const a0 = [3.1, 5.3, 7.5, 9.8][i] + .2; e.style.opacity = eo(k(fs, a0, a0 + .3)); e.style.strokeDashoffset = -t * 50; });
+  sty($('fl-bd'), k(fs, 3.5, 3.6), `scale(${pop(fs, 3.5) * (1 + .1 * Math.sin(Math.max(0, fs - 4.0) * 8))})`);
+  Q('.fl-tr').forEach((e, i) => { const a0 = [3.2, 5.5, 8.0, 9.95][i] + .2; e.style.opacity = eo(k(fs, a0, a0 + .3)); e.style.strokeDashoffset = -t * 50; });
   blur($('fl-n'), eo(k(fs, .1, .7))); $('fl-v').textContent = Math.round(4812 * eo(k(fs, .3, 9))).toLocaleString('en-IN');
   Q('.fl-s').forEach((e) => { const i = +e.dataset.i; const t0 = .2 + (i % 9) * .25; const p = eo(k(fs, t0, t0 + 1)); const out = (1 - p) * 520; e.style.opacity = cl(k(fs, t0, t0 + .2)); e.style.transform = `translate(${+e.dataset.dx * out}px, ${+e.dataset.dy * out + Math.sin(t * 1.7 + i) * 8}px) scale(${.6 + .4 * p})`; });
-  const fc0 = [3.1, 5.3, 7.5, 9.8];
+  const fc0 = [3.2, 5.5, 8.0, 9.95];
   Q('.fl-b').forEach((e) => { const i = +e.dataset.i; const p = k(fs, fc0[i], fc0[i] + .45); e.style.opacity = p > 0 ? 1 : 0; e.style.transform = `scale(${eb(p)}) translateY(${Math.sin(t * 1.4 + i * 1.7) * 7}px)`; });
   Q('.fl-l').forEach((e, i) => blur(e, eo(k(fs, fc0[i] + .25, fc0[i] + .7)), 14));
   const fsh = Math.max(...fc0.map((a0) => { const d = fs - a0 - .3; return d > 0 && d < .22 ? (1 - d / .22) : 0; }));
