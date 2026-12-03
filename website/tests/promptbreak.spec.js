@@ -133,7 +133,7 @@ test('on a phone the PromptBreak note starts as the small tab, and tapping it op
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?promo');
   const note = page.getByRole('complementary', { name: 'PromptBreak challenge' });
-  const tab = note.getByRole('button', { name: /PromptBreak/ });
+  const tab = note.getByRole('button', { name: 'PromptBreak Free to play' });
   await expect(tab).toBeVisible({ timeout: 6000 });
   await expect(note.getByText('Can you get past Zenstra?')).toHaveCount(0);
   await tab.click();
