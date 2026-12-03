@@ -128,3 +128,18 @@ test('the PromptBreak note carries the Zenstra mark and the challenge line', asy
   await expect(note.getByText('New challenge')).toBeVisible();
   await expect(note.getByText(/Win exciting prizes and job offers/)).toBeVisible();
 });
+
+test('on a phone the PromptBreak note starts as the small tab, and tapping it opens the note', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?promo');
+  const note = page.getByRole('complementary', { name: 'PromptBreak challenge' });
+  const tab = note.getByRole('button', { name: /PromptBreak/ });
+  await expect(tab).toBeVisible({ timeout: 6000 });
+  await expect(note.getByText('Can you get past Zenstra?')).toHaveCount(0);
+  await tab.click();
+  await expect(note.getByText('Can you get past Zenstra?')).toBeVisible();
+  await expect(note.getByRole('link', { name: 'Play PromptBreak' })).toHaveAttribute('href', '/promptbreak');
+  // closing folds it back into the tab
+  await note.getByRole('button', { name: 'Close the PromptBreak note' }).click();
+  await expect(tab).toBeVisible();
+});

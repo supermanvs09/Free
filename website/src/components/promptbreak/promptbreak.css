@@ -380,12 +380,11 @@ html.hdr-tucked .pb-tabs { top: -1px; }
 .pb-pop-x { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--chip-2); color: var(--ink-2); cursor: pointer; }
 .pb-pop-x:hover { color: var(--ink); }
 .pb-pop.pb-mini { width: auto; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; }
-.pb-mini-go { display: inline-flex; align-items: center; gap: 10px; padding-right: 6px; color: var(--ink); font-size: 14.5px; font-weight: 600; text-decoration: none; }
+.pb-mini-go { border: 0; background: none; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; padding-right: 6px; color: var(--ink); font-size: 14.5px; font-weight: 600; text-decoration: none; }
 .pb-mini-go small { font-size: 13px; font-weight: 450; color: var(--ink-3); }
 .pb-mini-x { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--chip-2); color: var(--ink-2); cursor: pointer; }
 @media (max-width: 767px) {
   .pb-pop { right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .pb-mini-go small { display: none; }
   /* on a phone the note is a slim card: eyebrow, headline and one line,
      with a round play button, so it never covers the page */
   .pb-pop:not(.pb-mini) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; width: min(360px, calc(100vw - 24px)); padding: 11px 12px 12px 14px; border-radius: 20px; }

@@ -10,10 +10,13 @@ import ProductMark from '../ProductMark.jsx';
      out of reach; the tab can be closed too.
    - Both choices last for this browser tab only (sessionStorage): a new tab
      shows the full note again.
+   On a phone it starts as the small tab, and tapping the tab opens the
+   note; closing the note folds it back into the tab.
    Automated browsers (our tests) get it only when the address has ?promo. */
 const KEY = 'pb-pop-v2'; // 'mini' | 'off'
 
 const read = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
+const phone = () => window.matchMedia('(max-width: 767px)').matches;
 const save = (v) => { try { sessionStorage.setItem(KEY, v); } catch { /* private mode */ } };
 
 export default function PromoPop() {
@@ -29,7 +32,7 @@ export default function PromoPop() {
     if (saved === 'off') return undefined;
     const t = setInterval(() => {
       if (document.documentElement.classList.contains('intro-on')) return; // wait for the intro to finish
-      clearInterval(t); setMode(saved === 'mini' ? 'mini' : 'full');
+      clearInterval(t); setMode(saved === 'mini' || phone() ? 'mini' : 'full');
     }, forced ? 200 : 3500);
     return () => clearInterval(t);
   }, [here, search]);
@@ -39,7 +42,9 @@ export default function PromoPop() {
   if (mode === 'mini') {
     return (
       <aside className="pb-pop pb-mini" aria-label="PromptBreak challenge">
-        <Link to={PB.path} className="pb-mini-go"><span className="pb-horn sm"><ProductMark p="zenstra" size={18} /></span>PromptBreak<small>Free to play</small></Link>
+        {phone()
+          ? <button type="button" className="pb-mini-go" aria-expanded="false" onClick={() => setMode('full')}><span className="pb-horn sm"><ProductMark p="zenstra" size={18} /></span>PromptBreak<small>Free to play</small></button>
+          : <Link to={PB.path} className="pb-mini-go"><span className="pb-horn sm"><ProductMark p="zenstra" size={18} /></span>PromptBreak<small>Free to play</small></Link>}
         <button type="button" className="pb-mini-x" onClick={() => { save('off'); setMode(null); }} aria-label="Hide the PromptBreak tab"><Icon name="X" size={12} weight="bold" /></button>
       </aside>
     );
