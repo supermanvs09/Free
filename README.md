@@ -1,0 +1,43 @@
+# Neelaryan — café website
+
+A one-page website for **Neelaryan · Crave the goodness**. Plain HTML, CSS and JavaScript — no framework, no build step. Open `index.html` in a browser, or put the folder on any static host (GitHub Pages, Netlify, Vercel, cPanel).
+
+## What's on the page
+
+| Section | Interaction |
+|---|---|
+| Intro | Gold swash draws under the wordmark, letters rise, steam curls, then the table arrives |
+| Rotating table (hero) | 8 signature plates on a round table. Arrows, dashes, drag or tap to turn. **View the dish** zooms the plate and throws its ingredients out around it. `+` adds it to your order |
+| Set your own table | Tabs per category, tap `+` and the plate drops onto the table (×2 badge on repeats). Live ticket with total; **Order with my booking** carries the order into the booking form |
+| Brew bar | Parallax photo, word-by-word headline, combo cards with savings |
+| Inside Neelaryan | Expanding photo strips (hover on laptop, tap/scroll on phone) |
+| Shake reel | Pinned section: vertical scroll moves the cards sideways, cards tilt with speed, typing headline, jelly ribbon that ripples and reacts to the pointer |
+| Offers | Auto-playing promo slider (arrows, dots, swipe) |
+| Menu book | The full printed menu as a 3D book whose pages turn as you scroll, with chapter chips. One page at a time on phones |
+| Hot & Cold | Drag handle wipes between a hot and an iced coffee |
+| Every day has a mood | Endless strip of tilted cards; hover/tap lifts a card and opens its details |
+| Book a table | Day and time chips (from opening hours), seat zones with photos, guests, live reservation ticket with a "Requested" stamp |
+
+## Editing content
+
+Everything lives in **`js/data.js`**: menu (all 12 chapters and prices from the printed menu), signature plates, combos, offers, weekly moods, seat zones, opening hours and the bottom ticker.
+
+**Please fill in** in `js/data.js → brand`:
+- `address`, `phone`, `instagram`
+- `whatsapp` (e.g. `"9198xxxxxxxx"`): when set, a booking request opens WhatsApp with the full reservation and pre-order filled in. Without it the form only shows the confirmation on screen.
+- `hours` — currently 7 AM – 11 PM (till 11:30 PM Fri/Sat) as a placeholder.
+
+The combos, offers and weekly events are sample content — edit or remove them freely.
+
+## Files
+
+```
+index.html        page structure
+css/style.css     theme (navy, gold, ivory), layout, animation states
+js/data.js        all content
+js/art.js         top-down dish illustrations (SVG, generated from the menu)
+js/main.js        interactions
+assets/img/       photos + logo
+```
+
+The dish plates on the tables are drawn in SVG (same camera, light and tableware for every item), so every menu item has a matching plate and they stay sharp at any size. Atmosphere photos are from Unsplash (free to use under the Unsplash License); swap in your own café photos in `assets/img/` with the same file names when you have them.

@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Neelaryan — Crave the Goodness</title>
+  <meta name="description" content="Neelaryan café — hot brews, soda bar, shakes, oats bowls, sandwiches and desserts. Spin the table, open the menu book, build your order and book a table.">
+  <meta name="theme-color" content="#0b1d4a">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="is-loading">
+
+  <!-- ============ INTRO LOADER ============ -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__glow"></div>
+    <div class="loader__steam"><span></span><span></span><span></span></div>
+    <div class="loader__mark" id="loaderMark">
+      <svg class="wordmark" viewBox="0 0 720 220" aria-label="Neelaryan">
+        <defs>
+          <linearGradient id="lgGold" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#8f6b26"/><stop offset=".35" stop-color="#f3d991"/><stop offset=".6" stop-color="#c9a14a"/><stop offset="1" stop-color="#f3d991"/>
+          </linearGradient>
+          <linearGradient id="lgNavy" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e9eefc"/><stop offset="1" stop-color="#b9c6ec"/>
+          </linearGradient>
+        </defs>
+        <path class="wm-swash" d="M30 92 C 70 40 128 44 150 92 C 170 140 196 178 260 168 C 360 152 470 150 560 160 C 610 166 650 160 690 146" fill="none" stroke="url(#lgGold)" stroke-width="5" stroke-linecap="round"/>
+        <text class="wm-text" x="360" y="140" text-anchor="middle">
+          <tspan>N</tspan><tspan>e</tspan><tspan>e</tspan><tspan>l</tspan><tspan>a</tspan><tspan>r</tspan><tspan>y</tspan><tspan>a</tspan><tspan>n</tspan>
+        </text>
+      </svg>
+      <div class="loader__tag"><i></i><span>Crave the goodness.</span><i></i></div>
+    </div>
+    <div class="loader__count"><span id="loaderPct">0</span>%</div>
+  </div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <a href="#top" class="nav__logo" aria-label="Neelaryan home">
+      <span class="nav__word">Neelaryan</span>
+      <svg class="nav__swash" viewBox="0 0 160 18" aria-hidden="true"><path d="M2 12 C 40 2 70 18 100 10 C 120 5 140 6 158 9" fill="none" stroke="#c9a14a" stroke-width="2" stroke-linecap="round"/></svg>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#top" class="is-active">Home</a>
+      <a href="#shakes">Shakes</a>
+      <a href="#menu">Menu</a>
+      <a href="#brewbar">Brew bar</a>
+    </nav>
+    <div class="nav__cta">
+      <a href="#table" class="btn btn--ghost">Build my table</a>
+      <a href="#book" class="btn btn--gold">Book a table <span class="btn__arrow">→</span></a>
+    </div>
+    <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+  <div class="drawer" id="drawer">
+    <a href="#top">Home</a><a href="#table">Build my table</a><a href="#brewbar">Brew bar</a><a href="#inside">Inside</a>
+    <a href="#shakes">Shakes</a><a href="#menu">Menu book</a><a href="#moods">This week</a><a href="#book" class="btn btn--gold">Book a table →</a>
+  </div>
+
+  <main>
+    <!-- ============ HERO · ROTATING TABLE ============ -->
+    <section class="hero" id="top">
+      <div class="hero__bg"></div>
+      <div class="hero__copy">
+        <p class="eyebrow"><i class="line"></i><span class="hero__crest">✦</span> Neelaryan café · Crave the goodness</p>
+        <p class="hero__count"><b id="heroIdx">01</b> / <span id="heroTotal">08</span> <i class="line"></i> <span id="heroCat">From the brew bar</span></p>
+        <h1 class="hero__title" id="heroTitle" aria-live="polite"><span class="l1">Cappuccino</span><span class="l2"></span></h1>
+        <p class="hero__desc" id="heroDesc"></p>
+        <div class="hero__buy">
+          <span class="veg-dot" aria-label="Vegetarian"></span>
+          <span class="hero__price" id="heroPrice">₹89</span>
+          <button class="btn btn--light" id="viewDish">View the dish <span>→</span></button>
+          <button class="btn btn--icon" id="heroAdd" aria-label="Add to my table">+</button>
+        </div>
+        <div class="hero__inside" id="heroInside"></div>
+        <div class="hero__nav">
+          <button class="round" id="heroPrev" aria-label="Previous dish">←</button>
+          <div class="hero__dashes" id="heroDashes"></div>
+          <button class="round" id="heroNext" aria-label="Next dish">→</button>
+        </div>
+        <p class="hero__hint"><span class="hint-ring"></span> Drag the table · tap the plate to see what's inside</p>
+      </div>
+      <div class="table-stage" id="tableStage">
+        <div class="table" id="heroTable">
+          <div class="table__cloth"></div>
+          <svg class="table__ring" viewBox="0 0 1000 1000" aria-hidden="true">
+            <defs><path id="ringPath" d="M500,500 m-300,0 a300,300 0 1,1 600,0 a300,300 0 1,1 -600,0"/></defs>
+            <circle cx="500" cy="500" r="270" fill="none" stroke="#c9a14a" stroke-opacity=".35" stroke-width="1.5"/>
+            <circle cx="500" cy="500" r="332" fill="none" stroke="#c9a14a" stroke-opacity=".25" stroke-width="1"/>
+            <text><textPath href="#ringPath" startOffset="0">CRAVE THE GOODNESS · SIP · SAVOUR · SMILE · CRAVE THE GOODNESS · BREWED WITH LOVE · </textPath></text>
+          </svg>
+          <div class="table__dishes" id="tableDishes"></div>
+        </div>
+        <div class="props" id="props"></div>
+        <div class="open-pill" id="openPill"><i></i><span>Open now</span></div>
+      </div>
+    </section>
+
+    <!-- ============ SET YOUR OWN TABLE ============ -->
+    <section class="build" id="table">
+      <div class="build__table-wrap">
+        <div class="build__table" id="buildTable">
+          <div class="build__cloth"></div>
+          <div class="build__empty" id="buildEmpty"><b>Your table is empty</b><span>Tap + to set a plate</span></div>
+        </div>
+      </div>
+      <div class="build__list">
+        <p class="eyebrow eyebrow--dark"><i class="line"></i> Pre-order with your booking</p>
+        <h2 class="h-display">Set your own <em>table</em></h2>
+        <div class="tabs" id="buildTabs" role="tablist"></div>
+        <ul class="dish-list" id="buildList"></ul>
+      </div>
+      <aside class="ticket" id="ticket">
+        <div class="ticket__head">
+          <span class="ticket__count" id="ticketCount">0 items</span>
+          <h3>Your table</h3>
+          <button class="ticket__clear" id="ticketClear">Clear</button>
+        </div>
+        <ul class="ticket__lines" id="ticketLines"><li class="ticket__none">Nothing yet — add a plate.</li></ul>
+        <div class="ticket__total"><span>Total</span><b id="ticketTotal">₹0</b></div>
+        <button class="btn btn--gold btn--wide" id="ticketOrder">Order with my booking <span class="btn__arrow">→</span></button>
+      </aside>
+    </section>
+
+    <!-- ============ BREW BAR ============ -->
+    <section class="brewbar" id="brewbar">
+      <div class="brewbar__media">
+        <img src="assets/img/brew.jpg" alt="Coffee being poured over at the brew bar" loading="lazy" class="parallax" data-speed="0.12">
+        <div class="brewbar__shade"></div>
+        <div class="brewbar__copy">
+          <p class="eyebrow"><i class="line"></i> The brew bar</p>
+          <h2 class="h-display h-light reveal-words">Slow brews, fresh bowls, <em>honest goodness.</em></h2>
+          <p class="brewbar__sub">Tea simmered the old way, espresso pulled to order, oats cooked slow and shakes blended thick. Nothing waits under a lamp.</p>
+          <a href="#menu" class="btn btn--gold">See the menu <span class="btn__arrow">→</span></a>
+        </div>
+      </div>
+      <div class="combos" id="combos"></div>
+    </section>
+
+    <!-- ============ INSIDE · STRIPS ============ -->
+    <section class="inside" id="inside">
+      <div class="section-head">
+        <p class="eyebrow eyebrow--dark"><i class="line"></i> Come in, sit down</p>
+        <h2 class="h-display">Inside <em>Neelaryan</em></h2>
+      </div>
+      <div class="strips" id="strips"></div>
+    </section>
+
+    <!-- ============ SHAKE REEL (pinned horizontal) ============ -->
+    <section class="reel" id="shakes">
+      <div class="reel__sticky">
+        <div class="reel__head">
+          <h2 class="reel__title"><span class="type" id="typeWord">Thick</span><span class="caret"></span><br><b>& delicious.</b></h2>
+          <p class="reel__lead">Shakes, sodas and coolers — blended, shaken and poured to order.</p>
+        </div>
+        <div class="reel__track" id="reelTrack"></div>
+        <div class="reel__foot">
+          <span class="reel__num"><b id="reelNum">01</b> / <span id="reelTotal">08</span></span>
+          <div class="reel__bar"><i id="reelBar"></i></div>
+          <span class="reel__hint">Scroll to pour →</span>
+        </div>
+        <svg class="jelly" id="jelly" viewBox="0 0 1600 220" preserveAspectRatio="none" aria-hidden="true">
+          <defs><path id="jellyPath" d="M0 110 L1600 110"/></defs>
+          <path class="jelly__band" id="jellyBand" d=""/>
+          <text class="jelly__text"><textPath href="#jellyPath" id="jellyText"></textPath></text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ============ OFFERS ============ -->
+    <section class="offers" id="offers">
+      <div class="offers__card">
+        <div class="offers__slides" id="offerSlides"></div>
+        <div class="offers__ctrl">
+          <button class="round round--light" id="offerPrev" aria-label="Previous offer">←</button>
+          <div class="offers__dots" id="offerDots"></div>
+          <button class="round round--light" id="offerNext" aria-label="Next offer">→</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MENU BOOK ============ -->
+    <section class="book-sec" id="menu">
+      <div class="book-sec__sticky">
+        <div class="section-head section-head--tight">
+          <p class="eyebrow eyebrow--dark"><i class="line"></i> The menu <i class="line"></i></p>
+          <h2 class="h-display">Open the <em>book</em></h2>
+        </div>
+        <div class="book-bg" aria-hidden="true">Menu</div>
+        <div class="book-view" id="bookView">
+          <div class="book" id="menuBook"></div>
+        </div>
+        <div class="book-ctrl">
+          <button class="round round--navy" id="bookPrev" aria-label="Previous page">←</button>
+          <div class="chips" id="bookChips"></div>
+          <button class="round round--navy" id="bookNext" aria-label="Next page">→</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOT & COLD WIPE ============ -->
+    <section class="hotcold" id="hotcold">
+      <div class="marquee-outline" aria-hidden="true"><div>Hot &amp; Cold · Brewed · Poured · Hot &amp; Cold · Brewed · Poured · </div></div>
+      <div class="wipe" id="wipe">
+        <img src="assets/img/blackcoffee.jpg" alt="Hot coffee with crema" loading="lazy" class="wipe__a">
+        <div class="wipe__b" id="wipeB"><img src="assets/img/iced.jpg" alt="Iced coffee with cream" loading="lazy"></div>
+        <div class="wipe__label wipe__label--a"><b>01</b> Hot <em>— simmered, pulled, steaming</em></div>
+        <div class="wipe__label wipe__label--b"><b>02</b> Cold <em>— shaken, iced, poured</em></div>
+        <button class="wipe__handle" id="wipeHandle" aria-label="Drag to compare hot and cold"><span>⟷</span></button>
+      </div>
+      <div class="hotcold__side">
+        <h2 class="h-display">Two moods, <em>one cup.</em></h2>
+        <p>Ginger tea at seven, iced mocha at four. Whatever the hour, the same care goes in.</p>
+        <a href="#book" class="btn btn--navy">Book a table <span class="btn__arrow">→</span></a>
+      </div>
+    </section>
+
+    <!-- ============ EVERY DAY HAS A MOOD ============ -->
+    <section class="moods" id="moods">
+      <div class="moods__inner">
+        <div class="moods__head">
+          <p class="eyebrow"><i class="line"></i> At Neelaryan this week</p>
+          <h2 class="h-display h-light">Every day has a <em>mood.</em></h2>
+        </div>
+        <div class="moods__strip" id="moodStrip"><div class="moods__track" id="moodTrack"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ BOOKING ============ -->
+    <section class="booking" id="book">
+      <div class="booking__card">
+        <div class="booking__photo" id="bookPhoto">
+          <img src="assets/img/interior.jpg" alt="" class="is-on">
+          <img src="assets/img/terrace.jpg" alt="">
+          <img src="assets/img/lattes.jpg" alt="">
+          <div class="booking__photo-shade"></div>
+          <div class="booking__ticket" id="bookTicket">
+            <span class="bt__label">Reservation</span>
+            <div class="bt__row"><span>Date</span><b id="btDate">—</b></div>
+            <div class="bt__row"><span>Time</span><b id="btTime">—</b></div>
+            <div class="bt__row"><span>Guests</span><b id="btGuests">2</b></div>
+            <div class="bt__row"><span>Seat</span><b id="btSeat">—</b></div>
+            <div class="bt__pre" id="btPre" hidden></div>
+            <div class="bt__stamp" id="btStamp">Requested</div>
+          </div>
+        </div>
+        <form class="booking__form" id="bookForm" novalidate>
+          <p class="eyebrow eyebrow--dark"><i class="line"></i> Reserve</p>
+          <h2 class="h-display">Book a <em>table.</em></h2>
+          <div class="field"><label>Day</label><div class="chiprow" id="dayChips"></div></div>
+          <div class="field"><label>Time</label><div class="chiprow chiprow--wrap" id="timeChips"></div></div>
+          <div class="field"><label>Where would you like to sit?</label><div class="zones" id="zones"></div></div>
+          <div class="field field--row">
+            <div><label>Guests</label>
+              <div class="stepper"><button type="button" id="gMinus" aria-label="Fewer guests">−</button><output id="gOut">2</output><button type="button" id="gPlus" aria-label="More guests">+</button></div>
+            </div>
+            <div class="grow"><label for="bName">Name</label><input id="bName" autocomplete="name" placeholder="Your name" required></div>
+            <div class="grow"><label for="bPhone">Phone</label><input id="bPhone" type="tel" autocomplete="tel" placeholder="10-digit mobile" required></div>
+          </div>
+          <div class="pre-line" id="preLine" hidden></div>
+          <p class="form-msg" id="formMsg" role="status"></p>
+          <button class="btn btn--gold btn--wide" type="submit">Request my table <span class="btn__arrow">→</span></button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__brand">
+      <img src="assets/img/logo-wall.jpg" alt="Neelaryan — Crave the goodness" loading="lazy">
+    </div>
+    <div class="foot__cols">
+      <div><h4>Visit</h4><p id="footAddr"></p><p id="footHours"></p></div>
+      <div><h4>Explore</h4><a href="#table">Build my table</a><a href="#menu">Menu book</a><a href="#shakes">Shakes</a><a href="#book">Book a table</a></div>
+      <div><h4>Say hello</h4><p id="footContact"></p></div>
+    </div>
+    <p class="foot__base">© <span id="year"></span> Neelaryan · Crave the goodness.</p>
+  </footer>
+
+  <!-- fixed bottom ticker -->
+  <div class="ticker" aria-hidden="true"><div class="ticker__track" id="ticker"></div></div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
