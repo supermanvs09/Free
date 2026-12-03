@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-03T15:01:31.788Z",
+        "reason": "Claude: booking photo crossfade slideshow; images at opacity 0 rotate in every 4.5s via .is-on"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-03T15:01:37.883Z",
+        "reason": "Claude: only match is the loader steam wisps (curved border-left on round spans), not a side-tab card"
+      }
+    ]
+  }
+}
