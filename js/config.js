@@ -5,6 +5,6 @@
    here. Left empty, the website simply uses js/data.js.
    ========================================================================= */
 window.SITE_CONFIG = {
-  supabaseUrl: "",       // e.g. "https://abcdefgh.supabase.co"
-  supabaseAnonKey: ""    // the anon / publishable key
+  supabaseUrl: "https://flxyjrmhahbkehocuqck.supabase.co",
+  supabaseAnonKey: "sb_publishable_3kLfukVQAzasW9Vjom4O0Q_orOYOR1K"  // publishable key (public)
 };
