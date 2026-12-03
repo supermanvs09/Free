@@ -1,6 +1,7 @@
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js'
 import { AppError, toAppError } from '../lib/errors'
 import { bundledImage, isBundledImage } from '../lib/images'
+import { checkSite } from '../lib/site'
 import { cafeDayStartIso, addDays } from '../lib/format'
 import type {
   DayClosing, FeedbackEntry, IngredientUsage, KitchenEta, Offer, ServiceRequest,
@@ -8,7 +9,7 @@ import type {
   ProfitAndLossData, SalesSummary, StaffMember, StaffOrder, StaffProfile, StockLevel, StockMovement,
 } from '../lib/types'
 import type { DayCloseSummary, KitchenBoard, OfferStat } from '../lib/types'
-import type { Backend, LiveStatus, MenuItemInput, PublicData, StatusChange } from './types'
+import type { Backend, LiveStatus, MenuItemInput, PublicData, SiteDocument, StatusChange } from './types'
 
 const ORDER_COLUMNS =
   'id, order_no, customer_name, customer_phone, table_label, status, payment_method, payment_status, ' +
@@ -337,9 +338,9 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       if ((unwrap(res) ?? []).length === 0) throw new AppError('not_allowed')
     },
 
-    async uploadImage(file) {
+    async uploadImage(file, folder = 'items') {
       const ext = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : 'webp'
-      const path = `items/${crypto.randomUUID()}.${ext}`
+      const path = `${folder}/${crypto.randomUUID()}.${ext}`
       const { error } = await sb.storage.from(IMAGE_BUCKET).upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false })
       if (error) throw toAppError(error)
       return path
@@ -367,6 +368,21 @@ export function createSupabaseBackend(url: string, key: string): Backend {
     async deleteCategory(id) {
       const res = await sb.from('categories').delete().eq('id', id).select('id')
       if ((unwrap(res) ?? []).length === 0) throw new AppError('not_allowed')
+    },
+
+    async getSiteContent() {
+      const res = await sb.from('site_content').select('content, updated_at').eq('id', true).maybeSingle()
+      const row = unwrap(res) as SiteDocument | null
+      return { content: row?.content ?? {}, updated_at: row?.updated_at ?? null }
+    },
+
+    async saveSiteContent(content) {
+      const problem = checkSite(content)
+      if (problem) throw new AppError('invalid', problem)
+      const res = await sb.from('site_content').update({ content }).eq('id', true).select('content, updated_at').maybeSingle()
+      const row = unwrap(res) as SiteDocument | null
+      if (!row) throw new AppError('owner_only')
+      return row
     },
 
     async updateSettings(patch) {

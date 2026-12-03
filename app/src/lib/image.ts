@@ -7,7 +7,7 @@ const MAX_SIDE = 1000
  * Shrinks a photo on the device before upload (phones produce 3–8 MB images;
  * the menu needs ~100 KB). Output is WebP, falling back to JPEG.
  */
-export async function prepareMenuPhoto(file: File): Promise<Blob> {
+export async function prepareMenuPhoto(file: File, maxSide = MAX_SIDE): Promise<Blob> {
   if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) {
     throw new AppError('invalid', 'Choose a JPG, PNG or WebP photo.')
   }
@@ -19,7 +19,7 @@ export async function prepareMenuPhoto(file: File): Promise<Blob> {
   } catch {
     throw new AppError('invalid', 'This photo format isn’t supported here. Try a JPG or PNG.')
   }
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
   const w = Math.round(bitmap.width * scale)
   const h = Math.round(bitmap.height * scale)
   const canvas = document.createElement('canvas')

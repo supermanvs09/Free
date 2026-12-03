@@ -199,7 +199,7 @@ test('pages fit the screen and pass automated accessibility checks', async ({ pa
   }
   await signIn(page, OWNER)
   for (const path of [
-    '/staff', '/staff/floor', '/staff/menu', '/staff/inventory', '/staff/offers', '/staff/reports', '/staff/close-day', '/staff/profit', '/staff/expenses',
+    '/staff', '/staff/floor', '/staff/menu', '/staff/inventory', '/staff/offers', '/staff/reports', '/staff/close-day', '/staff/profit', '/staff/expenses', '/staff/website',
     '/staff/insights', '/staff/feedback', '/staff/audit', '/staff/settings',
   ]) {
     await page.goto(path)

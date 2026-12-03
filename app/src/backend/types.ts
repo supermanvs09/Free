@@ -1,3 +1,4 @@
+import type { SiteContent } from '../lib/site'
 import type {
   DayCloseInput, DayCloseSummary, DayClosing, FeedbackEntry, IngredientUsage, KitchenBoard, KitchenEta, Lang, Offer, OfferInput,
   OfferStat, PushSubscriptionJson, ServiceKind, ServiceRequest,
@@ -7,6 +8,12 @@ import type {
 } from '../lib/types'
 
 export type LiveStatus = 'connecting' | 'live' | 'offline'
+
+/** The website's content as saved by the admin ({} until the first save). */
+export interface SiteDocument {
+  content: SiteContent
+  updated_at: string | null
+}
 
 export interface PublicData {
   settings: CafeSettings
@@ -100,11 +107,16 @@ export interface Backend {
   deleteMenuItem(id: string): Promise<void>
   setItemAvailability(id: string, available: boolean): Promise<void>
   setAddonAvailability(id: string, available: boolean): Promise<void>
-  uploadImage(file: Blob): Promise<string>
+  /** Uploads a photo (menu item, or website with folder 'site'); returns its storage path. */
+  uploadImage(file: Blob, folder?: 'items' | 'site'): Promise<string>
   removeImage(path: string): Promise<void>
   createCategory(name: string): Promise<Category>
   updateCategory(id: string, patch: Partial<Pick<Category, 'name' | 'sort_order'>>): Promise<void>
   deleteCategory(id: string): Promise<void>
+
+  // Website (owner edits; the public website reads the same document)
+  getSiteContent(): Promise<SiteDocument>
+  saveSiteContent(content: SiteContent): Promise<SiteDocument>
 
   // Owner
   updateSettings(patch: Partial<Omit<CafeSettings, 'updated_at'>>): Promise<CafeSettings>

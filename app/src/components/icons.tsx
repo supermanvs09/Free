@@ -162,3 +162,12 @@ export const IconShare = (p: IconProps) => (
 export const IconMap = (p: IconProps) => (
   <svg {...base(p)}><rect x="3" y="3" width="18" height="18" rx="2.5" /><circle cx="8.5" cy="8.5" r="2" /><circle cx="15.5" cy="8.5" r="2" /><circle cx="8.5" cy="15.5" r="2" /><circle cx="15.5" cy="15.5" r="2" /></svg>
 )
+export const IconGlobe = (p: IconProps) => (
+  <svg {...base(p)}><circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c2.6 2.6 3.9 5.8 3.9 9.5s-1.3 6.9-3.9 9.5c-2.6-2.6-3.9-5.8-3.9-9.5S9.4 5.1 12 2.5Z" /></svg>
+)
+export const IconArrowUp = (p: IconProps) => (
+  <svg {...base(p)}><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg>
+)
+export const IconArrowDown = (p: IconProps) => (
+  <svg {...base(p)}><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5" /></svg>
+)

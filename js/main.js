@@ -1,9 +1,10 @@
 /* =========================================================================
    NEELARYAN — interactions
-   Vanilla JS, no build step. Content comes from js/data.js, dish art from
-   js/art.js. Every scroll loop runs only while its section is on screen.
+   Vanilla JS, no build step. Content comes from js/data.js, merged with the
+   admin's edits and the live menu by js/live.js. Every scroll loop runs only
+   while its section is on screen.
    ========================================================================= */
-(function () {
+function siteMain() {
   "use strict";
   const D = window.DATA;
   const $ = (s, r = document) => r.querySelector(s);
@@ -38,13 +39,22 @@
     }
     return "cappuccino";
   }
-  const dishImg = (key, cls = "") => `<img class="dimg ${cls}" src="assets/dish/${key}.webp" alt="" draggable="false" decoding="async">`;
+  // A built-in cut-out (assets/dish/<key>.webp) or a photo uploaded in the app (shown round).
+  const dishImg = (key, cls = "") => /^[a-z0-9-]+$/.test(key)
+    ? `<img class="dimg ${cls}" src="assets/dish/${key}.webp" alt="" draggable="false" decoding="async">`
+    : `<img class="dimg dimg--photo ${cls}" src="${key}" alt="" draggable="false" decoding="async">`;
 
   /* ---------- menu index ------------------------------------------------- */
   const ITEMS = new Map();
-  D.menu.forEach(cat => cat.items.forEach(([name, price]) => {
-    ITEMS.set(name, { name, price, cat: cat.id, catTitle: cat.title, blurb: cat.blurb, photo: photoFor(name, cat.id), nv: /egg|chicken|omelette/i.test(name) });
+  // Items are [name, price] in data.js; the live menu adds { veg, desc, photo }.
+  D.menu.forEach(cat => cat.items.forEach(([name, price, x = {}]) => {
+    ITEMS.set(name, { name, price, cat: cat.id, catTitle: cat.title, blurb: cat.blurb, photo: x.photo || photoFor(name, cat.id),
+      nv: typeof x.veg === "boolean" ? !x.veg : /egg|chicken|omelette/i.test(name), desc: x.desc || "" });
   }));
+  // Hero dishes and combos only show items that are on the menu.
+  D.signature = D.signature.filter(s => ITEMS.has(s.item));
+  if (!D.signature.length) D.signature = [...ITEMS.values()].slice(0, 6).map((it, i) => ({ item: it.name, photo: it.photo, name: it.name, line2: "", cat: it.catTitle, desc: it.desc || it.blurb, props: ["cinnamon", "choc", "almond", "cinnamon", "almond", "choc"], inside: [] }));
+  D.combos = D.combos.map(c => ({ ...c, items: c.items.filter(n => ITEMS.has(n)) })).filter(c => c.items.length);
   const DESC = {
     "Classic Tea": "Strong, milky and just sweet enough.", "Ginger Tea": "Fresh ginger crushed into the brew.", "Elaichi Tea": "Green cardamom, simmered slow.",
     "Mint Tea": "Milk tea with torn garden mint.", "Black Tea": "No milk, a slice of lemon.", "Green Tea": "Light, grassy, caffeine-gentle.",
@@ -57,12 +67,13 @@
     "Chicken Shawarma-Style Wrap": "Garlic sauce, pickled onions.", "Whey Protein Oats": "High-protein, fruit-topped.", "Banana Peanut Butter Oats": "Banana coins, PB ribbon.",
     "Chocolate Overload": "Fudge, brownie bits, nuts.", "Royal Dry Fruit": "Kaju, badam, pista, kishmish.", "Masala Omelette": "Onion, chilli, coriander."
   };
-  const descFor = (it) => DESC[it.name] || it.blurb.split("·")[0].trim();
+  const descFor = (it) => it.desc || DESC[it.name] || it.blurb.split("·")[0].trim();
 
   /* =======================================================================
      ORDER STATE (shared by hero +, build table, combos, booking)
      ======================================================================= */
-  const order = new Map(store.get("order", []));
+  // A saved table may name dishes that have since left the menu.
+  const order = new Map(store.get("order", []).filter(([n, q]) => ITEMS.has(n) && q > 0));
   const orderListeners = [];
   function addToOrder(name, qty = 1, silent) {
     if (!ITEMS.has(name)) return;
@@ -495,7 +506,7 @@
     const list = (id, extra = "") => {
       const c = cat(id);
       return `<p class="page__chap">Chapter ${c.no}</p><h3>${c.title}</h3><p class="page__blurb">${c.blurb}</p>
-        <ul>${c.items.map(([n, p]) => `<li><span class="veg-dot ${/egg|chicken|omelette/i.test(n) ? "nv" : ""}"></span><span>${n}</span><i></i><b>₹${p}</b></li>`).join("")}</ul>${c.note ? `<p class="page__note">${c.note}</p>` : ""}${extra}`;
+        <ul>${c.items.map(([n, p]) => `<li><span class="veg-dot ${ITEMS.get(n).nv ? "nv" : ""}"></span><span>${n}</span><i></i><b>₹${p}</b></li>`).join("")}</ul>${c.note ? `<p class="page__note">${c.note}</p>` : ""}${extra}`;
     };
     const photo = (src, tall) => `<div class="page__photo ${tall ? "page__photo--tall" : ""}"><img src="${src}" alt="" loading="lazy"></div>`;
     const page = (inner, no, cls = "") => `<div class="page ${cls}">${inner}${no ? `<span class="page__no">${no}</span>` : ""}</div>`;
@@ -824,7 +835,8 @@
      ======================================================================= */
   (function loader() {
     const L = $("#loader"), mark = $("#loaderMark"), line = $("#loaderLine"), roll = $$("#lmRoll span"), tag = $("#lmTag");
-    const total = reduced ? 300 : 3900, t0 = performance.now();
+    // live.js started the clock (and the loader) before the menu loaded.
+    const total = reduced ? 300 : 3900, t0 = window.SITE_T0 || performance.now(), since = performance.now() - t0;
     let ready = false, imgsReady = false;
     Promise.all([document.fonts ? document.fonts.ready : 0, ...$$("img", L).map(i => i.decode ? i.decode().catch(() => 0) : 0)]).then(() => { imgsReady = true; });
     setTimeout(() => { imgsReady = true; }, 5000);
@@ -833,11 +845,11 @@
     if (!reduced) {
       const at = [1700, 2250, 2800];
       roll.forEach((sp, i) => {
-        setTimeout(() => { if (i) roll[i - 1].className = "out"; sp.className = "in"; }, at[i]);
+        setTimeout(() => { if (i) roll[i - 1].className = "out"; sp.className = "in"; }, at[i] - since);
       });
-      setTimeout(() => { roll[roll.length - 1].className = "out"; tag.classList.add("in"); }, 3350);
+      setTimeout(() => { roll[roll.length - 1].className = "out"; tag.classList.add("in"); }, 3350 - since);
     } else tag.classList.add("in");
-    setTimeout(() => document.body.classList.add("is-ready"), reduced ? 0 : 3000);
+    setTimeout(() => document.body.classList.add("is-ready"), reduced ? 0 : 3000 - since);
     function fly() {
       window.scrollTo(0, 0);
       const navWord = $(".nav__word"), to = navWord.getBoundingClientRect(), img = $(".lm__mark", L), from = img.getBoundingClientRect(), mr = mark.getBoundingClientRect();
@@ -857,4 +869,10 @@
     requestAnimationFrame(tick);
   })();
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-})();
+}
+// Wait for js/live.js (at most ~2.5 s, during the intro) before building the page.
+(window.SITE_READY || Promise.resolve()).then(function () {
+  siteMain();
+  // If the page finished loading while we waited, re-measure the scroll scenes.
+  if (document.readyState === "complete") requestAnimationFrame(function () { window.dispatchEvent(new Event("resize")); });
+});

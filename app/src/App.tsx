@@ -31,6 +31,7 @@ const PrintQrPage = lazy(() => import('./pages/staff/PrintQrPage').then((m) => (
 const ProfitLossPage = lazy(() => import('./pages/staff/ProfitLossPage').then((m) => ({ default: m.ProfitLossPage })))
 const ReportsPage = lazy(() => import('./pages/staff/ReportsPage').then((m) => ({ default: m.ReportsPage })))
 const SettingsPage = lazy(() => import('./pages/staff/SettingsPage').then((m) => ({ default: m.SettingsPage })))
+const WebsitePage = lazy(() => import('./pages/staff/WebsitePage').then((m) => ({ default: m.WebsitePage })))
 const StaffLayout = lazy(() => import('./pages/staff/StaffLayout').then((m) => ({ default: m.StaffLayout })))
 const KitchenScreen = lazy(() => import('./pages/KitchenScreen').then((m) => ({ default: m.KitchenScreen })))
 
@@ -62,6 +63,7 @@ export function AppRoutes() {
         <Route path="insights" element={<RequireStaff ownerOnly><InsightsPage /></RequireStaff>} />
         <Route path="feedback" element={<RequireStaff ownerOnly><FeedbackPage /></RequireStaff>} />
         <Route path="audit" element={<RequireStaff ownerOnly><AuditLogPage /></RequireStaff>} />
+        <Route path="website" element={<RequireStaff ownerOnly><WebsitePage /></RequireStaff>} />
         <Route path="settings" element={<RequireStaff ownerOnly><SettingsPage /></RequireStaff>} />
         <Route path="*" element={<Navigate to="/staff" replace />} />
       </Route>

@@ -10,7 +10,7 @@ export const AUDIT_CATEGORIES: { value: AuditCategory; label: string }[] = [
   { value: 'orders', label: 'Orders & payments' },
   { value: 'stock', label: 'Stock' },
   { value: 'money', label: 'Expenses' },
-  { value: 'team', label: 'Team & settings' },
+  { value: 'team', label: 'Team, settings & website' },
 ]
 
 export function categoryOf(e: AuditEntry): AuditCategory {
@@ -62,6 +62,14 @@ const FIELD_LABEL: Record<string, string> = {
   title: 'Name', percent_off: 'Discount', menu_item_ids: 'Items', days: 'Days', starts_at: 'From', ends_at: 'Until', valid_from: 'Starts on',
   valid_to: 'Ends on', counted_cash: 'Counted cash', difference: 'Difference',
   on_hand: 'On hand', low_at: 'Low-stock level', quantity: 'Quantity', display_unit: 'Unit', note: 'Note', amount: 'Amount', spent_on: 'Date', category: 'Category', label: 'Table',
+}
+
+// Website sections (Staff → Website); café details arrive as "brand.<field>".
+const SITE_LABEL: Record<string, string> = {
+  'brand.address': 'Address', 'brand.phone': 'Phone', 'brand.whatsapp': 'WhatsApp', 'brand.instagram': 'Instagram',
+  'brand.appUrl': 'Ordering app link', 'brand.siteUrl': 'Website address', 'brand.hours': 'Opening hours',
+  signature: 'Hero dishes', offers: 'Offers slider', combos: 'Combos', reel: 'Drinks reel', moods: 'Daily moods',
+  strips: 'Photo strips', zones: 'Seating areas', ticker: 'Ticker',
 }
 
 const HIDDEN = new Set(['id', 'menu_item_id', 'user_id'])
@@ -125,7 +133,7 @@ export function fieldChanges(e: AuditEntry, ctx: AuditContext): FieldChange[] {
     .filter(([f]) => !HIDDEN.has(f))
     .map(([field, [before, after]]) => ({
       field,
-      label: e.entity === 'offer' && field === 'is_active' ? 'Status' : (FIELD_LABEL[field] ?? field.replaceAll('_', ' ')),
+      label: e.entity === 'website' ? (SITE_LABEL[field] ?? field) : e.entity === 'offer' && field === 'is_active' ? 'Status' : (FIELD_LABEL[field] ?? field.replaceAll('_', ' ')),
       before: formatValue(field, before, ctx, e.entity),
       after: formatValue(field, after, ctx, e.entity),
       mono: field === 'upi_id' || field === 'payment_reference',
@@ -144,6 +152,7 @@ export function summary(e: AuditEntry, ctx: AuditContext): string {
     return main ? `Was ${main.before}` : ''
   }
   if (rows.length === 0) return ''
+  if (e.entity === 'website' && rows.some((r) => !r.field.startsWith('brand.') || r.field === 'brand.hours')) return `${rows.map((r) => r.label).join(', ')} changed`
   if (rows.length === 1 || rows.length === 2) return rows.map((r) => (r.field === 'image_path' ? 'New photo' : `${r.label} ${r.before} → ${r.after}`)).join(' · ')
   return `${rows.map((r) => r.label).join(', ')} changed`
 }
@@ -217,6 +226,7 @@ export function describe(e: AuditEntry): string {
     case 'expense.created': return `logged an expense (${expenseLabel(what)})`
     case 'expense.updated': return `edited an expense (${expenseLabel(what)})`
     case 'expense.deleted': return `deleted an expense (${expenseLabel(what)})`
+    case 'website.updated': return 'updated the website'
     default: return `${e.action.replace('.', ' ')} ${what}`.trim()
   }
 }

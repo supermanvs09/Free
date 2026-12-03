@@ -251,6 +251,8 @@ body.hero-in .hero__copy > *:nth-child(8) { transition-delay: .56s; }
 .tdish__inner { position: relative; width: 100%; height: 100%; transition: transform .8s var(--ease-spring), filter .6s; }
 .tdish__inner .art { width: 100%; height: 100%; overflow: visible; }
 .dimg { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+/* A photo uploaded in the app: cropped round, like a plate seen from above. */
+.dimg--photo { object-fit: cover; border-radius: 50%; aspect-ratio: 1; box-shadow: 0 10px 24px -10px rgba(7, 19, 48, .55), inset 0 0 0 1px rgba(255, 255, 255, .4); }
 .tdish__pop { width: 100%; height: 100%; transform: scale(.2) rotate(-140deg); opacity: 0; transition: transform 1.1s var(--ease-spring), opacity .5s; }
 .table.dishes-in .tdish__pop { transform: none; opacity: 1; }
 .tdish.is-active .tdish__inner { transform: scale(1.16); }

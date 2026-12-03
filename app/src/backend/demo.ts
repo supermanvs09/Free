@@ -21,7 +21,8 @@ import type {
 import { cleanText, normalizePhone, normalizeTableLabel } from '../lib/validation'
 import { isValidUpiId } from '../lib/upi'
 import { bundledImage, isBundledImage } from '../lib/images'
-import type { Backend, LiveStatus, MenuItemInput, PublicData } from './types'
+import { checkSite, type SiteContent } from '../lib/site'
+import type { Backend, LiveStatus, MenuItemInput, PublicData, SiteDocument } from './types'
 
 const STORE_KEY = 'neelaryan-demo-v1'
 const SESSION_KEY = 'neelaryan-demo-session'
@@ -78,6 +79,8 @@ interface Store {
   help: ServiceRequest[]
   closings: DayClosing[]
   kitchen: { key: string; topic: string; created_at: string } | null
+  /** Website edits (added after version 7; missing in older demo stores). */
+  site?: SiteDocument
 }
 
 const delay = (ms = 120) => new Promise((r) => setTimeout(r, ms))
@@ -503,6 +506,23 @@ function mutate<T>(fn: (s: Store) => T, orderId: string | null = null): T {
 }
 
 // ---- helpers ---------------------------------------------------------------
+/** Mirrors private.audit_site_content(): café details field by field, lists as entry counts. */
+function siteChanges(before: SiteContent, after: SiteContent): AuditEntry['changes'] {
+  const sum = (v: unknown) => (Array.isArray(v) ? `${v.length} entries` : v && typeof v === 'object' ? 'edited' : (v ?? null))
+  const out: AuditEntry['changes'] = {}
+  const a = (before.brand ?? {}) as Record<string, unknown>
+  const b = (after.brand ?? {}) as Record<string, unknown>
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) out[`brand.${k}`] = [sum(a[k]), sum(b[k])]
+  }
+  const x = before as Record<string, unknown>
+  const y = after as Record<string, unknown>
+  for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) {
+    if (k !== 'brand' && JSON.stringify(x[k]) !== JSON.stringify(y[k])) out[k] = [sum(x[k]), sum(y[k])]
+  }
+  return out
+}
+
 function toCustomer(o: DemoOrder, feedback: Store['feedback'] = load().feedback): CustomerOrder {
   return {
     id: o.id, order_no: o.order_no, customer_name: o.customer_name, phone_last4: o.customer_phone.slice(-4),
@@ -1209,6 +1229,7 @@ export function createDemoBackend(): Backend {
 
     async uploadImage(file) {
       requireOwner()
+      // Demo photos are kept as data URLs in this browser (both menu and website).
       if (file.size > 2 * 1024 * 1024) throw new AppError('invalid', 'Images must be under 2 MB.')
       return await new Promise<string>((resolve, reject) => {
         const r = new FileReader()
@@ -1261,6 +1282,26 @@ export function createDemoBackend(): Backend {
         const c = s.categories.find((x) => x.id === id)
         s.categories = s.categories.filter((x) => x.id !== id)
         if (c) audit(s, me.name, 'category.deleted', 'category', id, c.name, { name: [c.name, null] })
+      })
+    },
+
+    async getSiteContent() {
+      await delay()
+      requireOwner()
+      return clone(load().site ?? { content: {}, updated_at: null })
+    },
+
+    async saveSiteContent(content) {
+      await delay()
+      const me = requireOwner()
+      const problem = checkSite(content)
+      if (problem) throw new AppError('invalid', problem)
+      return mutate((s) => {
+        const before = s.site?.content ?? {}
+        s.site = { content: clone(content), updated_at: now() }
+        const changes = siteChanges(before, content)
+        if (Object.keys(changes).length) audit(s, me.name, 'website.updated', 'website', 'site', 'Website', changes)
+        return clone(s.site)
       })
     },
 

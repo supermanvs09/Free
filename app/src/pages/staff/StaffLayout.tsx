@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { backend, isDemo } from '../../backend'
 import {
   IconBoard, IconBox, IconChart, IconHistory, IconLogOut, IconMenuBook, IconMore, IconReceipt, IconSettings, IconStar, IconTag, IconTrend, IconWallet,
-  IconLightbulb, IconMap,
+  IconGlobe, IconLightbulb, IconMap,
 } from '../../components/icons'
 import { setManifest } from '../../lib/push'
 import { Button, Dialog, useToast, Wordmark } from '../../components/ui'
@@ -52,6 +52,7 @@ const GROUPS: { label: string; items: NavEntry[] }[] = [
     label: 'Admin',
     items: [
       { to: '/staff/audit', label: 'Audit log', icon: IconHistory, owner: true },
+      { to: '/staff/website', label: 'Website', icon: IconGlobe, owner: true },
       { to: '/staff/settings', label: 'Settings', icon: IconSettings, owner: true },
     ],
   },

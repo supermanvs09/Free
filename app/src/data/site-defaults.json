@@ -1,0 +1,497 @@
+{
+  "brand": {
+    "address": "Your café address, City",
+    "phone": "",
+    "whatsapp": "",
+    "instagram": "",
+    "appUrl": "",
+    "siteUrl": "",
+    "hours": {
+      "0": [
+        "07:00",
+        "23:00"
+      ],
+      "1": [
+        "07:00",
+        "23:00"
+      ],
+      "2": [
+        "07:00",
+        "23:00"
+      ],
+      "3": [
+        "07:00",
+        "23:00"
+      ],
+      "4": [
+        "07:00",
+        "23:00"
+      ],
+      "5": [
+        "07:00",
+        "23:30"
+      ],
+      "6": [
+        "07:00",
+        "23:30"
+      ]
+    }
+  },
+  "signature": [
+    {
+      "item": "Cappuccino",
+      "photo": "cappuccino",
+      "name": "Classic",
+      "line2": "Cappuccino",
+      "cat": "From the brew bar",
+      "desc": "Double-shot espresso under silky steamed milk, poured into a rosetta and served on the saucer.",
+      "props": [
+        "cinnamon",
+        "choc",
+        "almond",
+        "cinnamon",
+        "almond",
+        "choc"
+      ],
+      "inside": [
+        "Espresso",
+        "Steamed milk",
+        "Latte art"
+      ]
+    },
+    {
+      "item": "Masala Boiled Eggs – 2 Pieces",
+      "photo": "eggs",
+      "name": "Masala",
+      "line2": "Boiled Eggs",
+      "cat": "Eggs & omelettes",
+      "desc": "Two farm eggs, halved and dusted with house masala, served with crunchy greens.",
+      "props": [
+        "egg",
+        "chilli",
+        "tomato",
+        "egg",
+        "ginger",
+        "chilli"
+      ],
+      "inside": [
+        "Farm eggs",
+        "House masala",
+        "Fresh greens"
+      ]
+    },
+    {
+      "item": "Strawberry Soda",
+      "photo": "strawsoda",
+      "name": "Strawberry",
+      "line2": "Soda",
+      "cat": "Soda bar",
+      "desc": "Crushed strawberry, a squeeze of citrus and fresh mint, topped up with a cold fizz.",
+      "props": [
+        "strawberry",
+        "cherry",
+        "orange",
+        "strawberry",
+        "cherry",
+        "orange"
+      ],
+      "inside": [
+        "Strawberry",
+        "Mint",
+        "Soda"
+      ]
+    },
+    {
+      "item": "Light Dry Fruit Oats",
+      "photo": "oatsberry",
+      "name": "Fruit &",
+      "line2": "Oats Bowl",
+      "cat": "Oats bowls",
+      "desc": "Slow-cooked oats topped with fresh fruit, berries, nuts and seeds. Wholesome, warm and filling.",
+      "props": [
+        "banana",
+        "almond",
+        "strawberry",
+        "banana",
+        "almond",
+        "cherry"
+      ],
+      "inside": [
+        "Rolled oats",
+        "Fresh fruit",
+        "Nuts & seeds"
+      ]
+    },
+    {
+      "item": "Black Tea",
+      "photo": "tea",
+      "name": "Black",
+      "line2": "Tea",
+      "cat": "Everyday favourite",
+      "desc": "Strong leaves brewed clear and bright — no milk, a little citrus if you like.",
+      "props": [
+        "orange",
+        "ginger",
+        "cinnamon",
+        "orange",
+        "ginger",
+        "cinnamon"
+      ],
+      "inside": [
+        "Assam leaves",
+        "Citrus",
+        "Ginger"
+      ]
+    },
+    {
+      "item": "Roasted Chana & Black Chana Salad",
+      "photo": "chanasalad",
+      "name": "Chana",
+      "line2": "Salad",
+      "cat": "Snacks & chaat",
+      "desc": "Roasted and black chana tossed with crunchy vegetables, tangy masala and a squeeze of lime.",
+      "props": [
+        "tomato",
+        "chilli",
+        "ginger",
+        "tomato",
+        "chilli",
+        "tangerine"
+      ],
+      "inside": [
+        "Black chana",
+        "Fresh vegetables",
+        "Chaat masala"
+      ]
+    },
+    {
+      "item": "Café Latte",
+      "photo": "latte",
+      "name": "Café",
+      "line2": "Latte",
+      "cat": "From the brew bar",
+      "desc": "A long, silky latte with a smooth espresso base and a heart poured on top.",
+      "props": [
+        "choc",
+        "cinnamon",
+        "almond",
+        "choc",
+        "cinnamon",
+        "almond"
+      ],
+      "inside": [
+        "Espresso",
+        "Steamed milk"
+      ]
+    },
+    {
+      "item": "Chocolate Scoop",
+      "photo": "icecream",
+      "name": "Chocolate",
+      "line2": "Scoop",
+      "cat": "Ice creams",
+      "desc": "Rich chocolate ice cream in a crisp waffle cone. Simple, cold, perfect.",
+      "props": [
+        "choc",
+        "cherry",
+        "almond",
+        "choc",
+        "cherry",
+        "strawberry"
+      ],
+      "inside": [
+        "Chocolate ice cream",
+        "Waffle cone"
+      ]
+    }
+  ],
+  "offers": [
+    {
+      "kicker": "Every morning · 7 – 10 AM",
+      "title": "Breakfast",
+      "accent": "Ritual",
+      "text": "Any hot brew with an omelette or sandwich — save 15% before ten.",
+      "img": "assets/img/latte.jpg",
+      "cta": "Build my breakfast"
+    },
+    {
+      "kicker": "Weekdays · 4 – 7 PM",
+      "title": "Happy",
+      "accent": "Shakes",
+      "text": "A free ice cream scoop on every milkshake. Thick, cold, on us.",
+      "img": "assets/img/oreoshake.jpg",
+      "cta": "See the shakes"
+    },
+    {
+      "kicker": "All day · protein menu",
+      "title": "Gym",
+      "accent": "Fuel",
+      "text": "Whey Protein Oats + Banana Whey Shake for ₹299. Made with real fruit.",
+      "img": "assets/img/bowls.jpg",
+      "cta": "Add to my table"
+    }
+  ],
+  "combos": [
+    {
+      "tag": "Morning ritual",
+      "name": "Masala Omelette + Ginger Tea",
+      "items": [
+        "Masala Omelette",
+        "Ginger Tea"
+      ],
+      "img": "assets/img/eggtoast.jpg",
+      "rating": 4.8,
+      "price": 59
+    },
+    {
+      "tag": "Gym fuel",
+      "name": "Whey Protein Oats + Banana Whey Shake",
+      "items": [
+        "Whey Protein Oats",
+        "Banana Whey Protein Shake"
+      ],
+      "img": "assets/img/bowls.jpg",
+      "rating": 4.9,
+      "price": 299
+    },
+    {
+      "tag": "Study break",
+      "name": "Paneer Sandwich + Classic Cold Coffee",
+      "items": [
+        "Paneer Sandwich",
+        "Classic Cold Coffee"
+      ],
+      "img": "assets/img/sandwich.jpg",
+      "rating": 4.7,
+      "price": 179
+    },
+    {
+      "tag": "Sweet tooth",
+      "name": "Oreo Milkshake + Chocolate Overload",
+      "items": [
+        "Oreo Milkshake",
+        "Chocolate Overload"
+      ],
+      "img": "assets/img/choco.jpg",
+      "rating": 4.9,
+      "price": 239
+    }
+  ],
+  "reel": [
+    {
+      "name": "Oreo Milkshake",
+      "note": "Cookies & cream, whipped",
+      "price": 129,
+      "img": "assets/img/oreoshake.jpg"
+    },
+    {
+      "name": "Iced Mocha",
+      "note": "Espresso, cocoa, cold milk",
+      "price": 129,
+      "img": "assets/img/iced.jpg"
+    },
+    {
+      "name": "Blueberry Soda",
+      "note": "Berry fizz over ice",
+      "price": 69,
+      "img": "assets/img/smoothie.jpg"
+    },
+    {
+      "name": "Mango Soda",
+      "note": "Alphonso, lime, soda",
+      "price": 59,
+      "img": "assets/img/mango.jpg"
+    },
+    {
+      "name": "Sprite Mint Mojito",
+      "note": "Lime, mint, sparkle",
+      "price": 79,
+      "img": "assets/img/mojito.jpg"
+    },
+    {
+      "name": "Orange Soda",
+      "note": "Fresh orange, crushed ice",
+      "price": 49,
+      "img": "assets/img/orange.jpg"
+    },
+    {
+      "name": "Chocolate Overload",
+      "note": "Fudge, brownie, nuts",
+      "price": 139,
+      "img": "assets/img/choco.jpg"
+    },
+    {
+      "name": "Banana Smoothie",
+      "note": "Banana, dates, honey",
+      "price": 129,
+      "img": "assets/img/juices.jpg"
+    }
+  ],
+  "moods": [
+    {
+      "day": "Mon",
+      "title": "Monday Brew Club",
+      "cat": "Coffee",
+      "text": "Try a new brew method every week with our baristas.",
+      "img": "assets/img/portafilter.jpg"
+    },
+    {
+      "day": "Tue",
+      "title": "Chaat Tuesday",
+      "cat": "Street food",
+      "text": "Tangy chaat and chat phata specials all evening.",
+      "img": "assets/img/bowls.jpg"
+    },
+    {
+      "day": "Wed",
+      "title": "Shake Wednesday",
+      "cat": "Shakes",
+      "text": "Two shakes, one extra scoop, zero regrets.",
+      "img": "assets/img/oreoshake.jpg"
+    },
+    {
+      "day": "Thu",
+      "title": "Study Café",
+      "cat": "Quiet hours",
+      "text": "Long tables, fast Wi-Fi and refills on tea.",
+      "img": "assets/img/interior.jpg"
+    },
+    {
+      "day": "Fri",
+      "title": "Acoustic Evenings",
+      "cat": "Live music",
+      "text": "Unplugged sets from 7 PM. Bring a friend.",
+      "img": "assets/img/cafesign.jpg"
+    },
+    {
+      "day": "Sat",
+      "title": "Slow Brunch",
+      "cat": "Brunch",
+      "text": "Eggs, oats bowls and lattes till noon.",
+      "img": "assets/img/eggtoast.jpg"
+    },
+    {
+      "day": "Sun",
+      "title": "Family Table",
+      "cat": "Together",
+      "text": "Book the long table for the whole family.",
+      "img": "assets/img/hall.jpg"
+    }
+  ],
+  "strips": [
+    {
+      "name": "The brew bar",
+      "img": "assets/img/counter.jpg"
+    },
+    {
+      "name": "Latte art",
+      "img": "assets/img/lattes.jpg"
+    },
+    {
+      "name": "Shake station",
+      "img": "assets/img/oreoshake.jpg"
+    },
+    {
+      "name": "Toasted to order",
+      "img": "assets/img/sandwich.jpg"
+    },
+    {
+      "name": "Soda bar",
+      "img": "assets/img/mojito.jpg"
+    },
+    {
+      "name": "Chai hour",
+      "img": "assets/img/tea.jpg"
+    },
+    {
+      "name": "Window seats",
+      "img": "assets/img/interior.jpg"
+    },
+    {
+      "name": "Breakfast bowls",
+      "img": "assets/img/bowls.jpg"
+    },
+    {
+      "name": "Long tables",
+      "img": "assets/img/hall.jpg"
+    }
+  ],
+  "zones": [
+    {
+      "id": "window",
+      "name": "Window seats",
+      "img": "assets/img/interior.jpg"
+    },
+    {
+      "id": "bar",
+      "name": "Brew counter",
+      "img": "assets/img/counter.jpg"
+    },
+    {
+      "id": "terrace",
+      "name": "Terrace",
+      "img": "assets/img/terrace.jpg"
+    },
+    {
+      "id": "hall",
+      "name": "Family hall",
+      "img": "assets/img/hall.jpg"
+    }
+  ],
+  "ticker": [
+    "Fresh brews from 7 AM",
+    "Protein oats bowls · made to order",
+    "Happy shakes 4 – 7 PM",
+    "Soda bar · sweet, salted or masala",
+    "Book the family table",
+    "Crave the goodness"
+  ],
+  "sitePhotos": [
+    "assets/img/blackcoffee.jpg",
+    "assets/img/bowls.jpg",
+    "assets/img/brew.jpg",
+    "assets/img/cafesign.jpg",
+    "assets/img/cheers.jpg",
+    "assets/img/choco.jpg",
+    "assets/img/counter.jpg",
+    "assets/img/dessertcups.jpg",
+    "assets/img/eggtoast.jpg",
+    "assets/img/hall.jpg",
+    "assets/img/iced.jpg",
+    "assets/img/interior.jpg",
+    "assets/img/juices.jpg",
+    "assets/img/latte.jpg",
+    "assets/img/lattes.jpg",
+    "assets/img/logo-wall.jpg",
+    "assets/img/mango.jpg",
+    "assets/img/mojito.jpg",
+    "assets/img/orange.jpg",
+    "assets/img/oreoshake.jpg",
+    "assets/img/portafilter.jpg",
+    "assets/img/sandwich.jpg",
+    "assets/img/smoothie.jpg",
+    "assets/img/tea.jpg",
+    "assets/img/terrace.jpg"
+  ],
+  "dishPhotos": [
+    "cappuccino",
+    "chana",
+    "chanasalad",
+    "crepes",
+    "eggs",
+    "fruitbowl",
+    "icecream",
+    "latte",
+    "oatsacai",
+    "oatsberry",
+    "oatsbowl",
+    "omelette",
+    "oreoshake",
+    "pinkshake",
+    "ricebowl",
+    "salad",
+    "sandwich",
+    "strawsoda",
+    "tea"
+  ]
+}
