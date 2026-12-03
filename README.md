@@ -42,3 +42,12 @@ assets/img/       photos + logo
 ```
 
 The plates on the tables are real top-down photos, cut out with transparent backgrounds and given one shared shadow so they sit on the table like the reference video. Each menu item is mapped to a plate photo by `photoFor()` in `js/main.js`; the eight hero dishes pick theirs with the `photo` key in `js/data.js`. To use your own food photos, shoot them from directly above, remove the background, and save them as square WebPs in `assets/dish/` under the same names. These photos and the atmosphere photos are from Unsplash (free to use under the Unsplash License); swap in your own café photos in `assets/img/` with the same file names when you have them.
+
+## Intro, logo and interactions
+
+- **Intro**: a light cream screen with soft light rays. Your logo (`assets/brand/logo-mark.webp`) wipes in from blur, then a gold shine passes over it. The line beneath rolls through "Crave the coffee / shakes / bowls" and lands on your real tagline (`assets/brand/logo-tag.webp`). The logo then flies into the menu bar and the cream screen lifts to show the spinning table. To change the rolling words, edit the `#lmRoll` spans in `index.html`.
+- **Receipt print**: in "Set your own table", tapping **Order with my booking** prints a pre-order receipt out of a slot at the top of the screen.
+- **Tear to send**: submitting the booking form opens a reservation ticket. Swiping the scissors along the dotted line tears off the stub and sends the request (to WhatsApp if `brand.whatsapp` is set in `js/data.js`). A plain "tap to send" button is there for keyboard users and anyone who would rather not swipe.
+- **Your table pill**: once plates are added, a small pill with the count and total follows you down the page and jumps back to your table.
+- **Haptics**: light vibration on add, remove, printing and tearing, on phones that support it (Android). iPhone browsers do not allow websites to vibrate.
+- **Reduce Motion**: every animation above respects the system setting.

@@ -17,32 +17,24 @@
 
   <!-- ============ INTRO LOADER ============ -->
   <div class="loader" id="loader" aria-hidden="true">
-    <div class="loader__bg"></div>
-    <div class="loader__glow"></div>
+    <div class="loader__bg"><i class="ray r1"></i><i class="ray r2"></i><i class="ray r3"></i></div>
     <div class="loader__mark" id="loaderMark">
-      <svg class="loader__cup" viewBox="0 0 120 100">
-        <path class="d1 steam s1" d="M47 36 C 41 28 53 22 47 12"/>
-        <path class="d1 steam s2" d="M60 36 C 54 26 66 20 60 6"/>
-        <path class="d1 steam s3" d="M73 36 C 67 28 79 22 73 12"/>
-        <path class="d1 c1" d="M28 46 H92 V58 Q92 84 60 84 Q28 84 28 58 Z"/>
-        <path class="d1 c2" d="M92 52 Q108 52 108 62 Q108 72 92 72"/>
-        <path class="d1 c3" d="M12 88 Q60 100 108 88"/>
-      </svg>
-      <div class="wm" id="wm">
-        <span class="wm__word" id="wmWord">Neelaryan</span>
-        <svg class="wm__swash" viewBox="0 0 720 60" preserveAspectRatio="none"><path d="M10 40 C 120 6 220 54 360 30 C 480 10 600 18 710 34" fill="none" stroke="url(#lgGold)" stroke-width="4" stroke-linecap="round"/>
-          <defs><linearGradient id="lgGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f6b26"/><stop offset=".35" stop-color="#f3d991"/><stop offset=".6" stop-color="#c9a14a"/><stop offset="1" stop-color="#f3d991"/></linearGradient></defs></svg>
+      <div class="lm__mark" id="lmMark">
+        <img src="assets/brand/logo-mark.webp" alt="" class="lm__img" draggable="false">
+        <span class="lm__shine"></span>
       </div>
-      <div class="loader__tag" id="loaderTag">Crave the goodness.</div>
+      <div class="lm__tagline">
+        <div class="lm__roll" id="lmRoll"><span>Crave the coffee.</span><span>Crave the shakes.</span><span>Crave the bowls.</span></div>
+        <img src="assets/brand/logo-tag.webp" alt="" class="lm__tag" id="lmTag" draggable="false">
+      </div>
     </div>
-    <div class="loader__count"><span id="loaderPct">0</span></div>
+    <div class="loader__line"><i id="loaderLine"></i></div>
   </div>
 
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
     <a href="#top" class="nav__logo" aria-label="Neelaryan home">
-      <span class="nav__word">Neelaryan</span>
-      <svg class="nav__swash" viewBox="0 0 160 18" aria-hidden="true"><path d="M2 12 C 40 2 70 18 100 10 C 120 5 140 6 158 9" fill="none" stroke="#c9a14a" stroke-width="2" stroke-linecap="round"/></svg>
+      <img class="nav__word" src="assets/brand/logo-mark.webp" alt="Neelaryan" width="950" height="278">
     </a>
     <nav class="nav__links" aria-label="Sections">
       <a href="#top" class="is-active">Home</a>
@@ -280,6 +272,61 @@
     </div>
     <p class="foot__base">© <span id="year"></span> Neelaryan · Crave the goodness.</p>
   </footer>
+
+  <!-- floating "your table" pill (shows when you have plates and the table is off-screen) -->
+  <button class="cart-pill" id="cartPill" type="button" aria-label="Go to your table">
+    <span class="cart-pill__plate"><b id="cpCount">0</b></span>
+    <span class="cart-pill__txt"><small>Your table</small><b id="cpTotal">₹0</b></span>
+    <span class="btn__arrow">→</span>
+  </button>
+
+  <!-- receipt that prints from the top of the screen -->
+  <div class="receipt" id="receipt" hidden>
+    <div class="receipt__scrim" data-close></div>
+    <div class="receipt__printer" aria-hidden="true"><span class="receipt__slot"></span><span class="receipt__led"></span></div>
+    <div class="receipt__clip">
+      <div class="receipt__paper" id="receiptPaper" role="dialog" aria-modal="true" aria-labelledby="rcTitle">
+        <img src="assets/brand/logo.webp" alt="Neelaryan — Crave the goodness" class="receipt__logo">
+        <p class="receipt__title" id="rcTitle">Pre-order</p>
+        <p class="receipt__meta"><span id="rcNo"></span><span id="rcWhen"></span></p>
+        <ul class="receipt__lines" id="rcLines"></ul>
+        <div class="receipt__total"><span>Total</span><b id="rcTotal">₹0</b></div>
+        <p class="receipt__note">Pay at the café when you arrive. Your plates start the moment you sit down.</p>
+        <div class="receipt__code" aria-hidden="true"></div>
+        <div class="receipt__acts">
+          <button class="btn btn--gold btn--wide" id="rcGo" type="button">Book my table <span class="btn__arrow">→</span></button>
+          <button class="receipt__keep" type="button" data-close>Keep adding plates</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- reservation ticket you tear to send -->
+  <div class="tear" id="tear" hidden>
+    <div class="tear__scrim" data-close></div>
+    <div class="tear__ticket" id="tearTicket" role="dialog" aria-modal="true" aria-labelledby="tearTitle">
+      <div class="tear__main">
+        <img src="assets/brand/logo-mark.webp" alt="" class="tear__logo">
+        <p class="tear__title" id="tearTitle">Table request</p>
+        <dl class="tear__rows" id="tearRows"></dl>
+        <div class="tear__stamp" id="tearStamp">Sent</div>
+      </div>
+      <div class="tear__perf">
+        <div class="tear__track" id="tearTrack">
+          <span class="tear__fill" id="tearFill"></span>
+          <button class="tear__knob" id="tearKnob" type="button" aria-label="Tear the ticket to send your request">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>
+          </button>
+        </div>
+        <small id="tearHint">Swipe along the dotted line to send</small>
+      </div>
+      <div class="tear__stub" id="tearStub">
+        <span class="tear__admit">Admit <b id="tearAdmit">2</b></span>
+        <span class="tear__when" id="tearWhen"></span>
+      </div>
+    </div>
+    <button class="tear__alt" id="tearAlt" type="button">Or tap to send without tearing</button>
+  </div>
 
   <!-- fixed bottom ticker -->
   <div class="ticker" aria-hidden="true"><div class="ticker__track" id="ticker"></div></div>

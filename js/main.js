@@ -67,19 +67,22 @@
   function addToOrder(name, qty = 1, silent) {
     if (!ITEMS.has(name)) return;
     order.set(name, (order.get(name) || 0) + qty);
-    commit(name, "add");
+    commit(name, "add"); buzz(10);
     if (!silent) toast(`<b>${name}</b> is on your table`);
   }
   function removeFromOrder(name) {
     if (!order.has(name)) return;
     const q = order.get(name) - 1;
     if (q <= 0) order.delete(name); else order.set(name, q);
-    commit(name, "remove");
+    commit(name, "remove"); buzz(6);
   }
   function clearOrder() { const names = [...order.keys()]; order.clear(); names.forEach(n => commit(n, "remove")); }
   function commit(name, kind) { store.set("order", [...order]); orderListeners.forEach(fn => fn(name, kind)); }
   const orderTotal = () => [...order].reduce((s, [n, q]) => s + ITEMS.get(n).price * q, 0);
   const orderCount = () => [...order.values()].reduce((s, q) => s + q, 0);
+
+  // light haptics where the browser supports them (Android Chrome); silent elsewhere and with Reduce Motion
+  const buzz = (p = 8) => { if (reduced || !navigator.vibrate) return; try { navigator.vibrate(p); } catch (e) { /* not allowed */ } };
 
   let toastTimer;
   function toast(html) {
@@ -323,8 +326,7 @@
     $("#ticketClear").onclick = clearOrder;
     $("#ticketOrder").onclick = () => {
       if (!order.size) { toast("Add a plate first"); return; }
-      document.dispatchEvent(new CustomEvent("preorder"));
-      scrollToEl($("#book"));
+      printReceipt();
     };
     orderListeners.push(syncTable);
     show(0);
@@ -662,14 +664,113 @@
       if (!st.day || st.time === null) { msg.textContent = "Pick a day and a time."; return; }
       if (name.value.trim().length < 2) { msg.textContent = "Tell us your name."; name.focus(); return; }
       if (digits.length !== 10) { msg.textContent = "Enter a 10-digit mobile number."; phone.focus(); return; }
+      msg.textContent = "";
+      openTear({ name: name.value.trim(), phone: digits, date: $("#btDate").textContent, time: fmtTime(st.time), guests: st.guests, seat: st.zone ? st.zone.name : "Any" }, send);
+    });
+    function send(d) {
+      const msg = $("#formMsg");
       msg.textContent = "Request sent — we'll call to confirm your table."; msg.classList.add("ok");
       const stamp = $("#btStamp"); stamp.classList.remove("on"); void stamp.offsetWidth; stamp.classList.add("on");
+      const name = { value: d.name }, digits = d.phone;
       if (D.brand.whatsapp) {
         const lines = [`Table request — Neelaryan`, `Name: ${name.value.trim()}`, `Phone: ${digits}`, `Date: ${$("#btDate").textContent}`, `Time: ${fmtTime(st.time)}`, `Guests: ${st.guests}`, `Seat: ${st.zone ? st.zone.name : "Any"}`];
         if (order.size) lines.push(`Pre-order (${rupee(orderTotal())}): ` + [...order].map(([n, q]) => `${q}× ${n}`).join(", "));
         window.open(`https://wa.me/${D.brand.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
       }
-    });
+    }
+  })();
+
+  /* =======================================================================
+     MODAL HELPERS · RECEIPT PRINT · TEAR-TO-SEND · CART PILL
+     ======================================================================= */
+  function modal(root, onClose) {
+    let lastFocus = document.activeElement;
+    root.hidden = false; void root.offsetWidth; root.classList.add("on");
+    document.body.style.overflow = "hidden";
+    const close = () => {
+      root.classList.remove("on");
+      document.removeEventListener("keydown", key);
+      setTimeout(() => { root.hidden = true; root.className = root.className.replace(/\b(printing|printed|done)\b/g, "").trim(); document.body.style.overflow = ""; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); onClose && onClose(); }, reduced ? 0 : 380);
+    };
+    const key = (e) => {
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {   // keep focus inside
+        const f = $$("button, a[href]", root).filter(x => x.offsetParent);
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    };
+    document.addEventListener("keydown", key);
+    $$("[data-close]", root).forEach(b => b.onclick = close);
+    return close;
+  }
+
+  function printReceipt() {
+    const R = $("#receipt");
+    $("#rcNo").textContent = "No. " + pad(Math.floor(Math.random() * 90) + 10) + pad(new Date().getMinutes());
+    $("#rcWhen").textContent = new Date().toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    $("#rcLines").innerHTML = [...order].map(([n, q]) => `<li><i>${q}×</i><span>${n}</span><b>${rupee(ITEMS.get(n).price * q)}</b></li>`).join("");
+    $("#rcTotal").textContent = rupee(orderTotal());
+    const close = modal(R);
+    R.classList.add("printing");
+    // the printer "chunks" the paper out — a soft tick per step
+    if (!reduced) [0, 420, 840, 1280, 1760].forEach(t => setTimeout(() => R.classList.contains("printing") && buzz(6), t + 150));
+    setTimeout(() => { R.classList.remove("printing"); R.classList.add("printed"); $("#rcGo").focus({ preventScroll: true }); }, reduced ? 0 : 2050);
+    $("#rcGo").onclick = () => { close(); document.dispatchEvent(new CustomEvent("preorder")); setTimeout(() => scrollToEl($("#book")), reduced ? 0 : 300); };
+  }
+
+  function openTear(d, onSend) {
+    const T = $("#tear"), knob = $("#tearKnob"), track = $("#tearTrack"), fill = $("#tearFill"), stub = $("#tearStub");
+    $("#tearRows").innerHTML = [["Name", d.name], ["Date", d.date], ["Time", d.time], ["Guests", d.guests], ["Seat", d.seat]]
+      .concat(order.size ? [["Pre-order", rupee(orderTotal())]] : []).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+    $("#tearAdmit").textContent = d.guests; $("#tearWhen").textContent = `${d.date} · ${d.time}`;
+    const stamp = $("#tearStamp"); stamp.classList.remove("on");
+    stub.classList.remove("gone"); stub.style.transform = ""; knob.style.transform = ""; fill.style.width = "0";
+    $("#tearHint").textContent = "Swipe along the dotted line to send";
+    let done = false, x0 = 0, k = 0, dragging = false, lastTick = 0;
+    const close = modal(T);
+    setTimeout(() => knob.focus({ preventScroll: true }), 50);
+    const max = () => track.clientWidth - knob.offsetWidth;
+    function set(v) {
+      k = clamp(v, 0, 1);
+      knob.style.transform = `translateX(${(k * max()).toFixed(1)}px)`;
+      fill.style.width = `${(k * max() + knob.offsetWidth / 2).toFixed(1)}px`;
+      stub.style.transform = `rotate(${(k * 5).toFixed(2)}deg) translateY(${(k * 6).toFixed(1)}px)`;
+      const step = Math.floor(k * 10); if (step !== lastTick) { lastTick = step; buzz(4); }
+    }
+    function finish() {
+      if (done) return; done = true;
+      set(1); stub.classList.add("gone"); T.classList.add("done"); buzz([12, 40, 18]);
+      setTimeout(() => { stamp.classList.add("on"); }, reduced ? 0 : 250);
+      $("#tearHint").textContent = "Sent";
+      onSend(d);
+      setTimeout(close, reduced ? 900 : 1900);
+    }
+    knob.onpointerdown = (e) => { if (done) return; dragging = true; knob.setPointerCapture(e.pointerId); x0 = e.clientX - k * max(); knob.classList.add("dragging"); stub.classList.add("dragging"); };
+    knob.onpointermove = (e) => { if (dragging) set((e.clientX - x0) / max()); };   // finish on release: pop-ups (WhatsApp) need a real tap/click
+    knob.onpointerup = knob.onpointercancel = () => {
+      if (!dragging) return; dragging = false; knob.classList.remove("dragging"); stub.classList.remove("dragging");
+      if (k > .82) finish(); else { k = 0; knob.style.transform = ""; fill.style.width = "0"; stub.style.transform = ""; }
+    };
+    knob.onkeydown = (e) => { if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); finish(); } };
+    knob.onclick = (e) => { if (e.detail === 0) finish(); };   // keyboard "click"
+    $("#tearAlt").onclick = finish;
+  }
+
+  (function cartPill() {
+    const pill = $("#cartPill"), watch = ["top", "table", "menu", "book"].map(id => $("#" + id)), vis = new Map();
+    const io = new IntersectionObserver(es => { es.forEach(e => vis.set(e.target, e.isIntersecting)); upd(); }, { threshold: .12 });
+    watch.forEach(el => io.observe(el));
+    function upd(name, kind) {
+      const c = orderCount();
+      $("#cpCount").textContent = c; $("#cpTotal").textContent = rupee(orderTotal());
+      pill.classList.toggle("on", c > 0 && ![...vis.values()].some(Boolean));
+      if (kind === "add") { pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump"); }
+    }
+    orderListeners.push(upd);
+    pill.onclick = () => scrollToEl($("#table"));
+    upd();
   })();
 
   /* =======================================================================
@@ -715,21 +816,26 @@
      LOADER -> HERO INTRO
      ======================================================================= */
   (function loader() {
-    const L = $("#loader"), pct = $("#loaderPct"), mark = $("#loaderMark"), word = $("#wmWord"), tag = $("#loaderTag");
-    const split = (el, d0, step) => { el.innerHTML = [...el.textContent].map((c, i) => c === " " ? " " : `<span class="ch" style="animation-delay:${(d0 + i * step).toFixed(2)}s">${c}</span>`).join(""); };
-    split(word, 1.25, .075); split(tag, 2.45, .03);
-    const minTime = reduced ? 300 : 3700, t0 = performance.now();
-    let fontsReady = false;
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fontsReady = true; });
-    setTimeout(() => { fontsReady = true; }, 5000);
+    const L = $("#loader"), mark = $("#loaderMark"), line = $("#loaderLine"), roll = $$("#lmRoll span"), tag = $("#lmTag");
+    const total = reduced ? 300 : 3900, t0 = performance.now();
+    let ready = false, imgsReady = false;
+    Promise.all([document.fonts ? document.fonts.ready : 0, ...$$("img", L).map(i => i.decode ? i.decode().catch(() => 0) : 0)]).then(() => { imgsReady = true; });
+    setTimeout(() => { imgsReady = true; }, 5000);
     requestAnimationFrame(() => L.classList.add("go"));
-    setTimeout(() => document.body.classList.add("is-ready"), reduced ? 0 : 2500);   // nav settles behind the loader
+    // go.ai-style line roll under the logo, landing on the real tagline
+    if (!reduced) {
+      const at = [1700, 2250, 2800];
+      roll.forEach((sp, i) => {
+        setTimeout(() => { if (i) roll[i - 1].className = "out"; sp.className = "in"; }, at[i]);
+      });
+      setTimeout(() => { roll[roll.length - 1].className = "out"; tag.classList.add("in"); }, 3350);
+    } else tag.classList.add("in");
+    setTimeout(() => document.body.classList.add("is-ready"), reduced ? 0 : 3000);
     function fly() {
       window.scrollTo(0, 0);
-      const navWord = $(".nav__word"), to = navWord.getBoundingClientRect(), from = word.getBoundingClientRect(), mr = mark.getBoundingClientRect();
+      const navWord = $(".nav__word"), to = navWord.getBoundingClientRect(), img = $(".lm__mark", L), from = img.getBoundingClientRect(), mr = mark.getBoundingClientRect();
       const s = to.width / from.width;
-      const ox = from.left + from.width / 2 - mr.left, oy = from.top + from.height / 2 - mr.top;
-      mark.style.transformOrigin = `${ox}px ${oy}px`;
+      mark.style.transformOrigin = `${from.left + from.width / 2 - mr.left}px ${from.top + from.height / 2 - mr.top}px`;
       L.classList.add("fly");
       mark.style.transform = `translate(${(to.left + to.width / 2) - (from.left + from.width / 2)}px, ${(to.top + to.height / 2) - (from.top + from.height / 2)}px) scale(${s})`;
       document.body.classList.remove("is-loading");
@@ -737,9 +843,9 @@
       setTimeout(() => { document.body.classList.remove("nav-pre"); L.classList.add("is-done"); }, reduced ? 0 : 1180);
     }
     function tick(t) {
-      const k = clamp((t - t0) / minTime, 0, 1); pct.textContent = pad(Math.round(easeOut(k) * (fontsReady ? 100 : 94)));
-      if (k < 1 || !fontsReady) return requestAnimationFrame(tick);
-      pct.textContent = "100"; setTimeout(fly, reduced ? 0 : 150);
+      const k = clamp((t - t0) / total, 0, 1); line.style.transform = `scaleX(${(easeOut(k) * (imgsReady ? 1 : .94)).toFixed(3)})`;
+      if (k < 1 || !imgsReady) return requestAnimationFrame(tick);
+      setTimeout(fly, reduced ? 0 : 450);
     }
     requestAnimationFrame(tick);
   })();
