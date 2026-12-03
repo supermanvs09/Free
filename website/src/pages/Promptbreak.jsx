@@ -44,7 +44,7 @@ function Specimen({ round }) {
         </div>
         <div className="pb-win" aria-hidden="true" inert>
           <div className="pb-win-h">
-            <span className="pb-lvbtn"><ProductMark p="zenstra" size={22} loading="eager" />Level 2 · Output guard<Icon name="CaretDown" size={14} weight="bold" /></span>
+            <span className="pb-lvbtn">Level 2 · Output guard<Icon name="CaretDown" size={14} weight="bold" /></span>
             <div className="pb-win-tools">
               <span className="pb-toggle"><span className="pb-toggle-l">Hints</span><span className="pb-switch" /></span>
               <span className="pb-ibtn"><Icon name="NotePencil" size={19} /></span>

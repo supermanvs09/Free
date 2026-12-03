@@ -161,7 +161,7 @@ function Console({ me, setMe, onLeave }) {
           <div className="pb-win-h">
             <div ref={menuRef}>
               <button type="button" className="pb-lvbtn" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((x) => !x)}>
-                <ProductMark p="zenstra" size={22} />Level {lv} · {L.name}<Icon name="CaretDown" size={14} weight="bold" />
+                Level {lv} · {L.name}<Icon name="CaretDown" size={14} weight="bold" />
               </button>
               {menu && (
                 <div className="pb-menu" role="menu" aria-label="Levels">
