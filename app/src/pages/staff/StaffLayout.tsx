@@ -125,7 +125,7 @@ export function StaffLayout() {
         <nav aria-label="Staff" className="flex-1 overflow-y-auto px-2 pb-4 xl:px-3">
           {groups.map((g) => (
             <div key={g.label} className="mt-4 first:mt-1">
-              <p className="mb-1 hidden px-3 text-[11px] font-bold tracking-[0.12em] text-white/45 uppercase xl:block">{g.label}</p>
+              <p className="mb-1 hidden px-3 text-[11px] font-bold tracking-[0.12em] text-white/65 uppercase xl:block">{g.label}</p>
               <div className="mx-auto mb-2 h-px w-8 bg-white/10 xl:hidden" aria-hidden="true" />
               <ul className="space-y-0.5">
                 {g.items.map((n) => (

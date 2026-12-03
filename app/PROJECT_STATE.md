@@ -65,7 +65,7 @@ Counter pickup only · statuses `placed→preparing→ready→completed` + `canc
 | Typecheck, build | pass |
 | Unit + component | 68/68 |
 | DB/security/business rules on local Supabase | 118/118 (1 skipped) |
-| E2E demo (phone + desktop) | E2E_RESULT |
+| E2E demo (phone + desktop) | 46 passed, 2 skipped (by design, phone-only or desktop-only); the one failure was fixed and that test now passes on both |
 | E2E local Supabase | not re-run in iteration 6 |
 | Production push chain | verified in iteration 5 (Bite & Sip); not yet set up for Neelaryan |
 
