@@ -28,14 +28,14 @@ export default function Leaderboard() {
   return (
     <div className="pbx-stack">
       <section className="pbx-sec" aria-labelledby="pb-top-h">
-        <SecHead id="pb-top-h" k="Leaderboard" title="Top 20 red teamers" right={board?.sample && <span className="pbx-tag">Sample data · the live board opens with the challenge</span>} />
+        <SecHead id="pb-top-h" k="Leaderboard" title="Top 20 red teamers" right={board?.sample && <span className="pbx-tag">Sample data. The live board opens with the challenge</span>} />
 
         <ol className="pbx-podium" aria-label="Top three">
           {[1, 2, 3].map((r) => {
             const x = rows.find((y) => y.rank === r);
             return (
               <li key={r} className={`r${r}`}>
-                <span className="pbx-pod-rank">{r === 1 ? <Icon name="Trophy" size={18} weight="fill" /> : `#${r}`}</span>
+                <span className="pbx-pod-rank num">{String(r).padStart(2, '0')}</span>
                 <span className="pbx-pod-who"><Ava h={x?.handle || '--'} /><b>{x?.handle || '—'}</b></span>
                 <span className="pbx-pod-pts num">{x ? x.points.toLocaleString('en-IN') : '—'}<small>points</small></span>
                 {x && <span className="pbx-pod-meta"><Levels n={x.levels} />{x.time}</span>}
@@ -68,17 +68,17 @@ export default function Leaderboard() {
                 {me && (
                   <tr className="you">
                     <td><span className="pbx-rank">–</span></td>
-                    <td className="pbx-handle"><Ava h={me.handle} />{me.handle} <em>you</em></td>
+                    <td className="pbx-handle"><Ava h={me.handle} />{me.handle}<em>You</em></td>
                     <td><Levels n={me.cracked.length} /></td>
                     <td className="r num">{score(me).toLocaleString('en-IN')}</td>
-                    <td className="r pbx-hide-sm">practice</td>
+                    <td className="r pbx-hide-sm pbx-muted">Practice</td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
         </div>
-        {!me && <p className="pbx-center"><Link to={PB.path} className="pbx-btn solid">Get on the board<Icon name="ArrowRight" size={16} /></Link></p>}
+        {!me && <p className="pbx-center"><Link to={PB.path} className="pbx-btn solid">Start level 1<Icon name="ArrowRight" size={16} /></Link></p>}
       </section>
 
       <RulesScoring />

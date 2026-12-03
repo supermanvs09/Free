@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { LEVELS, PB } from '../../data/promptbreak.js';
+import { PB } from '../../data/promptbreak.js';
 import { Icon } from '../ui.jsx';
 import ProductMark from '../ProductMark.jsx';
 
-/* The challenge, announced in the corner of every page except its own, as an
-   enterprise notification card.
+/* The challenge, announced in the corner of every page except its own, as a
+   small notification card.
    - It arrives a few seconds after the page (never during the intro).
    - Closing it leaves a small tab in the corner; the tab can be closed too.
    - Both choices last for this browser tab only (sessionStorage).
@@ -38,20 +38,18 @@ export default function PromoPop() {
   if (mode === 'mini') {
     return (
       <aside className="pbx-pop pbx-mini" aria-label="Promptbreak challenge">
-        <Link to={PB.path} className="pbx-mini-go"><ProductMark p="zenstra" size={18} />Promptbreak<span>Red-team challenge</span></Link>
+        <Link to={PB.path} className="pbx-mini-go"><ProductMark p="zenstra" size={16} />Promptbreak<span>Practice round open</span></Link>
         <button type="button" className="pbx-mini-x" onClick={() => { save('off'); setMode(null); }} aria-label="Hide the Promptbreak tab"><Icon name="X" size={12} /></button>
       </aside>
     );
   }
   return (
     <aside className="pbx-pop" aria-label="Promptbreak challenge">
-      <div className="pbx-pop-h">
-        <ProductMark p="zenstra" size={32} />
-        <span><small>Zenstra AI · Red-team challenge</small><b>Promptbreak is open</b></span>
-      </div>
-      <p className="pbx-pop-t">{LEVELS.length} levels, one guard. Get a Zenstra-protected agent to break its policy and win cash prizes and interviews.</p>
+      <p className="pbx-pop-h"><ProductMark p="zenstra" size={16} />Promptbreak<span>Practice round open</span></p>
+      <p className="pbx-pop-t">{PB.title}</p>
+      <p className="pbx-pop-s">Free to enter. Top players win prizes and interviews.</p>
       <div className="pbx-pop-a">
-        <Link to={PB.path} className="pbx-btn solid sm">Join the challenge<Icon name="ArrowRight" size={14} /></Link>
+        <Link to={PB.path} className="pbx-btn solid sm">Start level 1</Link>
         <Link to={PB.boardPath} className="pbx-btn ghost sm">Leaderboard</Link>
       </div>
       <button type="button" className="pbx-pop-x" onClick={() => { save('mini'); setMode('mini'); }} aria-label="Close the Promptbreak note"><Icon name="X" size={14} /></button>
