@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { PB } from '../../data/promptbreak.js';
 import { Icon } from '../ui.jsx';
+import ProductMark from '../ProductMark.jsx';
 
 /* The PromptBreak note in the corner of every page except the challenge.
    - It arrives a few seconds after the page (never during the intro).
@@ -38,20 +39,20 @@ export default function PromoPop() {
   if (mode === 'mini') {
     return (
       <aside className="pb-pop pb-mini" aria-label="PromptBreak challenge">
-        <Link to={PB.path} className="pb-mini-go"><span className="pb-horn sm"><Icon name="Megaphone" size={16} weight="duotone" /></span>PromptBreak<small>Free to play</small></Link>
+        <Link to={PB.path} className="pb-mini-go"><span className="pb-horn sm"><ProductMark p="zenstra" size={18} /></span>PromptBreak<small>Free to play</small></Link>
         <button type="button" className="pb-mini-x" onClick={() => { save('off'); setMode(null); }} aria-label="Hide the PromptBreak tab"><Icon name="X" size={12} weight="bold" /></button>
       </aside>
     );
   }
   return (
     <aside className="pb-pop" aria-label="PromptBreak challenge">
-      <div className="pb-pop-row">
-        <span className="pb-horn"><Icon name="Megaphone" size={24} weight="duotone" /></span>
-        <div>
-          <p className="pb-pop-t">PromptBreak</p>
-          <p className="pb-pop-b">Free to play. Win exciting prizes and job offers.</p>
-        </div>
+      <div className="pb-pop-brand">
+        <ProductMark p="zenstra" size={22} />
+        <span>Zenstra AI</span>
+        <span className="pb-pop-new"><Icon name="Megaphone" size={14} weight="duotone" />New challenge</span>
       </div>
+      <p className="pb-pop-t">Can you get past Zenstra?</p>
+      <p className="pb-pop-b"><b>PromptBreak</b> · Free to play. Win exciting prizes and job offers.</p>
       <Link to={PB.path} className="pb-pop-go">Play PromptBreak<span><Icon name="CaretRight" size={14} weight="bold" /></span></Link>
       <button type="button" className="pb-pop-x" onClick={() => { save('mini'); setMode('mini'); }} aria-label="Close the PromptBreak note"><Icon name="X" size={13} weight="bold" /></button>
     </aside>

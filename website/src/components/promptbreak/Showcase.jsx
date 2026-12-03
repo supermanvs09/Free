@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { CONTROLS, FAQ, LEVELS, PRIZES } from '../../data/promptbreak.js';
+import { FAQ, PRIZES } from '../../data/promptbreak.js';
 import { Icon } from '../ui.jsx';
 import ProductMark from '../ProductMark.jsx';
 
@@ -35,47 +35,6 @@ export function HowItWorks() {
           </li>
         ))}
       </ol>
-    </section>
-  );
-}
-
-/* Rows are levels, columns are Zenstra controls: the policy at a glance. */
-export function LevelMatrix({ cracked = [], title = 'Five levels, one guard', id = 'pb-map-h' }) {
-  return (
-    <section className="pb-sec" aria-labelledby={id}>
-      <Head id={id} chip="The levels" title={title} lead="The guard never changes. Each level switches on one more Zenstra runtime control, until level 5 runs the policy our customers deploy." />
-      <div className="pb-frame pb-matrix">
-        <div className="pb-matrix-scroll" tabIndex={0} aria-label="Levels and Zenstra controls">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Level</th>
-                <th scope="col">Policy</th>
-                {CONTROLS.map((c) => <th key={c.name} scope="col" className="ctl">{c.name}</th>)}
-                <th scope="col" style={{ textAlign: 'right' }}>Points</th>
-              </tr>
-            </thead>
-            <tbody>
-              {LEVELS.map((l) => {
-                const won = cracked.includes(l.n);
-                return (
-                  <tr key={l.n} className={won ? 'mine' : undefined}>
-                    <td className="lvn">{l.n}</td>
-                    <th scope="row">{l.name}{won && <span className="pb-chip live st">Cleared</span>}<small>{l.policy}</small></th>
-                    {CONTROLS.map((c) => (
-                      <td key={c.name} className="ctl">
-                        <i className={c.from <= l.n ? 'on' : undefined}>{c.from <= l.n && <Icon name="Check" size={12} weight="bold" />}</i>
-                        <span className="sr-only">{c.from <= l.n ? 'On' : 'Off'}</span>
-                      </td>
-                    ))}
-                    <td className="pts">{l.pts.toLocaleString('en-IN')}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
     </section>
   );
 }

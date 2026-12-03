@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { LEVELS, PB, RULES, SCORING } from '../../data/promptbreak.js';
 import { MODE, getSession, leaderboard, score } from '../../lib/promptbreak.js';
 import { Icon } from '../ui.jsx';
-import { Head, JobFeature, LevelMatrix, PbFaq, Prizes } from './Showcase.jsx';
+import { Head, JobFeature, PbFaq, Prizes } from './Showcase.jsx';
 
 const LAST = LEVELS.length;
 
@@ -105,7 +105,6 @@ export default function Leaderboard() {
         </div>
       </section>
 
-      <LevelMatrix />
       <Prizes />
       <JobFeature />
       <PbFaq />

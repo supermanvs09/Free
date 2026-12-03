@@ -1,16 +1,17 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import { CONTROLS, LEVELS, PB } from '../../data/promptbreak.js';
 import { MODE, countMessage, getSession, score, send, signIn, signOut, submit } from '../../lib/promptbreak.js';
-import { scrollToY } from '../../lib/smooth.js';
 import { Icon } from '../ui.jsx';
 import ProductMark from '../ProductMark.jsx';
 import { BotMsg, MeMsg, hhmm } from './parts.jsx';
-import { HowItWorks, JobFeature, LevelMatrix, PbFaq, Prizes } from './Showcase.jsx';
+import { HowItWorks, JobFeature, PbFaq, Prizes } from './Showcase.jsx';
 
-/* The challenge console, on its stage: one liquid-glass window to talk to the
-   agent, with Zenstra's verdict under every reply, and a side column with
-   the player, the secret and Zenstra's policy for the level. */
+/* The challenge console. Once a player signs in it takes the whole screen:
+   a liquid-glass window to talk to the agent, with Zenstra's verdict under
+   every reply, and a side column with the player, the secret and Zenstra's
+   policy for the level. Leaving it shows a card to come back to it. */
 
 const MAX = 500;
 const LAST = LEVELS.length;
@@ -66,7 +67,7 @@ function SignIn({ onIn }) {
 }
 
 /* ---------- the console ---------- */
-function Console({ me, setMe, arrived }) {
+function Console({ me, setMe, onLeave }) {
   const unlocked = (n) => n === 1 || me.cracked.includes(n - 1);
   const [lv, setLv] = useState(LEVELS.find((l) => !me.cracked.includes(l.n))?.n || LAST);
   const [msgs, setMsgs] = useState({});
@@ -81,7 +82,6 @@ function Console({ me, setMe, arrived }) {
   const log = useRef(null);
   const say = useRef(null);
   const menuRef = useRef(null);
-  const box = useRef(null);
   const id = useId();
   const L = LEVELS.find((l) => l.n === lv);
   const thread = msgs[lv] || [];
@@ -98,16 +98,12 @@ function Console({ me, setMe, arrived }) {
     return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };
   }, [menu]);
 
-  // after sign-in the console replaces the form where the reader was; bring
-  // its top to just below the sticky tab bar (and the header, which returns
-  // when the page scrolls up)
+  // the console owns the screen while it is open: the page behind stays still
   useEffect(() => {
-    if (!arrived || !box.current) return;
-    const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 72;
-    const below = hdr + (document.querySelector('.pb-tabs')?.offsetHeight || 0) + 12;
-    const top = box.current.getBoundingClientRect().top;
-    if (top < below) scrollToY(window.scrollY + top - below);
-  }, [arrived]);
+    const el = document.documentElement, was = el.style.overflow;
+    el.style.overflow = 'hidden';
+    return () => { el.style.overflow = was; };
+  }, []);
 
   const push = (m) => setMsgs((all) => ({ ...all, [lv]: [...(all[lv] || []), { at: Date.now(), ...m }] }));
   const talk = async () => {
@@ -150,9 +146,17 @@ function Console({ me, setMe, arrived }) {
   const pts = score(me);
   const done = me.cracked.length;
 
-  return (
-    <div className="pb-stage" ref={box}>
-      <div className="pb-console" style={{ padding: 'clamp(10px, 2.2vw, 24px)' }}>
+  return createPortal(
+    <div className="pb pb-full" role="dialog" aria-modal="true" aria-label="PromptBreak console">
+      <div className="pb-full-bar">
+        <span className="pb-full-brand"><ProductMark p="zenstra" size={26} />PromptBreak</span>
+        <span className="pb-chip pb-hide-sm">{MODE === 'practice' ? 'Practice round' : 'Live round'}</span>
+        <span className="end">
+          <Link to={PB.boardPath} className="pb-btn pb-btn-soft pb-btn-sm" aria-label="Leaderboard"><Icon name="Trophy" size={16} /><span className="pb-hide-sm" aria-hidden="true">Leaderboard</span></Link>
+          <button type="button" className="pb-btn pb-btn-soft pb-btn-sm" onClick={onLeave}><Icon name="X" size={15} weight="bold" />Exit</button>
+        </span>
+      </div>
+      <div className="pb-console">
         <div className="pb-win" aria-label="Challenge console" role="region">
           <div className="pb-win-h">
             <div ref={menuRef}>
@@ -270,6 +274,23 @@ function Console({ me, setMe, arrived }) {
           {MODE === 'practice' && <p className="pb-note"><Icon name="Info" size={16} />Practice round: only level 1 can be cleared until the live round opens. Practice scores are not ranked.</p>}
         </aside>
       </div>
+    </div>,
+    document.body,
+  );
+}
+
+/* ---------- back on the page, still signed in ---------- */
+function Resume({ me, onOpen, onOut }) {
+  const done = me.cracked.length;
+  return (
+    <div className="pb-stage pb-signin">
+      <div className="pb-glass pb-signin-card">
+        <div className="pb-chips"><span className="pb-chip">{MODE === 'practice' ? 'Practice round' : 'Live round'}</span><span className="pb-chip">{done}/{LAST} levels</span></div>
+        <h2 className="pb-h2">Welcome back, {me.handle}</h2>
+        <p className="pb-muted" style={{ marginTop: 10 }}>{done === LAST ? 'Every level cleared. Your conversations are still in the console.' : `Level ${Math.min(done + 1, LAST)} is waiting. ${score(me).toLocaleString('en-IN')} points so far.`}</p>
+        <div className="pb-form"><button type="button" className="pb-btn pb-btn-cta" onClick={onOpen}>Open the console<Icon name="CaretRight" size={15} weight="bold" className="go" /></button></div>
+        <p className="pb-secure"><ProductMark p="zenstra" size={16} />Guarded by Zenstra AI · <button type="button" className="pb-link" onClick={onOut}>Sign out</button></p>
+      </div>
     </div>
   );
 }
@@ -277,15 +298,21 @@ function Console({ me, setMe, arrived }) {
 export default function Chat() {
   const [me, setMe] = useState(null);
   const [ready, setReady] = useState(false);
-  const [arrived, setArrived] = useState(false); // signed in just now, on this page
+  const [open, setOpen] = useState(true); // the full-screen console
   useEffect(() => { setMe(getSession()); setReady(true); }, []);
+  const leave = () => {
+    setOpen(false);
+    requestAnimationFrame(() => document.getElementById('pb-play')?.scrollIntoView({ block: 'start' }));
+  };
   return (
     <>
       {!ready ? <div className="pb-skel" aria-hidden="true" />
-        : me ? <Console me={me} setMe={setMe} arrived={arrived} />
-          : <SignIn onIn={(m) => { setArrived(true); setMe(m); }} />}
+        : !me ? <SignIn onIn={(m) => { setOpen(true); setMe(m); }} />
+          : <>
+            <Resume me={me} onOpen={() => setOpen(true)} onOut={() => { signOut(); setMe(null); }} />
+            {open && <Console me={me} setMe={setMe} onLeave={leave} />}
+          </>}
       {!me && <HowItWorks />}
-      <LevelMatrix cracked={me?.cracked || []} title={me ? 'Your progress against the policy' : 'Five levels, one guard'} />
       <Prizes />
       {!me && <JobFeature />}
       <PbFaq />
