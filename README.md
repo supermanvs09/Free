@@ -35,9 +35,10 @@ The combos, offers and weekly events are sample content — edit or remove them 
 index.html        page structure
 css/style.css     theme (navy, gold, ivory), layout, animation states
 js/data.js        all content
-js/art.js         top-down dish illustrations (SVG, generated from the menu)
+assets/dish/      top-down dish cut-outs (transparent WebP, baked shadow)
+assets/prop/      ingredient cut-outs that burst out on "View the dish"
 js/main.js        interactions
 assets/img/       photos + logo
 ```
 
-The dish plates on the tables are drawn in SVG (same camera, light and tableware for every item), so every menu item has a matching plate and they stay sharp at any size. Atmosphere photos are from Unsplash (free to use under the Unsplash License); swap in your own café photos in `assets/img/` with the same file names when you have them.
+The plates on the tables are real top-down photos, cut out with transparent backgrounds and given one shared shadow so they sit on the table like the reference video. Each menu item is mapped to a plate photo by `photoFor()` in `js/main.js`; the eight hero dishes pick theirs with the `photo` key in `js/data.js`. To use your own food photos, shoot them from directly above, remove the background, and save them as square WebPs in `assets/dish/` under the same names. These photos and the atmosphere photos are from Unsplash (free to use under the Unsplash License); swap in your own café photos in `assets/img/` with the same file names when you have them.

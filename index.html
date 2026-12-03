@@ -12,30 +12,30 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="is-loading">
+<body class="is-loading nav-pre">
+  <div class="progress" id="progress"></div>
 
   <!-- ============ INTRO LOADER ============ -->
   <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__bg"></div>
     <div class="loader__glow"></div>
-    <div class="loader__steam"><span></span><span></span><span></span></div>
     <div class="loader__mark" id="loaderMark">
-      <svg class="wordmark" viewBox="0 0 720 220" aria-label="Neelaryan">
-        <defs>
-          <linearGradient id="lgGold" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#8f6b26"/><stop offset=".35" stop-color="#f3d991"/><stop offset=".6" stop-color="#c9a14a"/><stop offset="1" stop-color="#f3d991"/>
-          </linearGradient>
-          <linearGradient id="lgNavy" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#e9eefc"/><stop offset="1" stop-color="#b9c6ec"/>
-          </linearGradient>
-        </defs>
-        <path class="wm-swash" d="M30 92 C 70 40 128 44 150 92 C 170 140 196 178 260 168 C 360 152 470 150 560 160 C 610 166 650 160 690 146" fill="none" stroke="url(#lgGold)" stroke-width="5" stroke-linecap="round"/>
-        <text class="wm-text" x="360" y="140" text-anchor="middle">
-          <tspan>N</tspan><tspan>e</tspan><tspan>e</tspan><tspan>l</tspan><tspan>a</tspan><tspan>r</tspan><tspan>y</tspan><tspan>a</tspan><tspan>n</tspan>
-        </text>
+      <svg class="loader__cup" viewBox="0 0 120 100">
+        <path class="d1 steam s1" d="M47 36 C 41 28 53 22 47 12"/>
+        <path class="d1 steam s2" d="M60 36 C 54 26 66 20 60 6"/>
+        <path class="d1 steam s3" d="M73 36 C 67 28 79 22 73 12"/>
+        <path class="d1 c1" d="M28 46 H92 V58 Q92 84 60 84 Q28 84 28 58 Z"/>
+        <path class="d1 c2" d="M92 52 Q108 52 108 62 Q108 72 92 72"/>
+        <path class="d1 c3" d="M12 88 Q60 100 108 88"/>
       </svg>
-      <div class="loader__tag"><i></i><span>Crave the goodness.</span><i></i></div>
+      <div class="wm" id="wm">
+        <span class="wm__word" id="wmWord">Neelaryan</span>
+        <svg class="wm__swash" viewBox="0 0 720 60" preserveAspectRatio="none"><path d="M10 40 C 120 6 220 54 360 30 C 480 10 600 18 710 34" fill="none" stroke="url(#lgGold)" stroke-width="4" stroke-linecap="round"/>
+          <defs><linearGradient id="lgGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f6b26"/><stop offset=".35" stop-color="#f3d991"/><stop offset=".6" stop-color="#c9a14a"/><stop offset="1" stop-color="#f3d991"/></linearGradient></defs></svg>
+      </div>
+      <div class="loader__tag" id="loaderTag">Crave the goodness.</div>
     </div>
-    <div class="loader__count"><span id="loaderPct">0</span>%</div>
+    <div class="loader__count"><span id="loaderPct">0</span></div>
   </div>
 
   <!-- ============ NAV ============ -->
@@ -286,7 +286,6 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="js/data.js"></script>
-  <script src="js/art.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -20,10 +20,30 @@
     set(k, v) { try { localStorage.setItem("neelaryan:" + k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } }
   };
 
+  /* ---------- real dish photos (cut-out, top-down) ------------------------ */
+  function photoFor(name, cat) {
+    const n = name.toLowerCase();
+    switch (cat) {
+      case "brews": return /cappuccino|mocha/.test(n) ? "cappuccino" : /latte|coffee|espresso|java/.test(n) ? "latte" : "tea";
+      case "soda": return "strawsoda";
+      case "iced": return "oreoshake";
+      case "chaat": return /vegetable/.test(n) ? "salad" : /salad/.test(n) ? "chanasalad" : "chana";
+      case "phata": return "chana";
+      case "eggs": return /omelette/.test(n) ? "omelette" : "eggs";
+      case "sandwich": case "wraps": return "sandwich";
+      case "rice": return "ricebowl";
+      case "oats": return /banana/.test(n) ? "oatsberry" : /apple|light/.test(n) ? "fruitbowl" : /pomegranate|dry fruit/.test(n) ? "oatsbowl" : "oatsacai";
+      case "shakes": return /choc|oreo|kitkat|coffee|dates|peanut|butterscotch/.test(n) ? "oreoshake" : "pinkshake";
+      case "desserts": return "icecream";
+    }
+    return "cappuccino";
+  }
+  const dishImg = (key, cls = "") => `<img class="dimg ${cls}" src="assets/dish/${key}.webp" alt="" draggable="false" decoding="async">`;
+
   /* ---------- menu index ------------------------------------------------- */
   const ITEMS = new Map();
   D.menu.forEach(cat => cat.items.forEach(([name, price]) => {
-    ITEMS.set(name, { name, price, cat: cat.id, catTitle: cat.title, blurb: cat.blurb, art: Art.keyFor(name, cat.id), nv: /egg|chicken|omelette/i.test(name) });
+    ITEMS.set(name, { name, price, cat: cat.id, catTitle: cat.title, blurb: cat.blurb, photo: photoFor(name, cat.id), nv: /egg|chicken|omelette/i.test(name) });
   }));
   const DESC = {
     "Classic Tea": "Strong, milky and just sweet enough.", "Ginger Tea": "Fresh ginger crushed into the brew.", "Elaichi Tea": "Green cardamom, simmered slow.",
@@ -98,7 +118,7 @@
       const el = document.createElement("button");
       el.className = "tdish"; el.type = "button"; el.setAttribute("aria-label", `${s.name} ${s.line2}`.trim());
       const it = ITEMS.get(s.item);
-      el.innerHTML = `<div class="tdish__inner"><div class="tdish__glow"></div><div class="tdish__pop" style="transition-delay:${i * 0.09}s">${Art.dish(it.art, it.name)}</div></div>`;
+      el.innerHTML = `<div class="tdish__inner"><div class="tdish__glow"></div><div class="tdish__pop" style="transition-delay:${i * 0.09}s">${dishImg(s.photo)}</div></div>`;
       wrap.appendChild(el); return el;
     });
     sig.forEach((s, i) => { const b = document.createElement("button"); b.setAttribute("aria-label", `Show ${s.name}`); b.onclick = () => { touch(); goTo(i); }; dashes.appendChild(b); });
@@ -167,7 +187,7 @@
         const keys = sig[current].props; propsEl.innerHTML = "";
         const base = isMobile() ? -100 : -150;
         keys.forEach((k, j) => {
-          const p = document.createElement("div"); p.className = "prop"; p.innerHTML = Art.prop(k);
+          const p = document.createElement("div"); p.className = "prop"; p.innerHTML = `<img src="assets/prop/${k}.webp" alt="" draggable="false">`;
           p._d = { a: (base + j * (isMobile() ? 42 : 58) + (Math.random() * 16 - 8)) * Math.PI / 180, r: .15 + (j % 2) * .035 + Math.random() * .015, rot: Math.random() * 120 - 60 };
           p.style.transitionDelay = (j * .05) + "s"; propsEl.appendChild(p);
         });
@@ -258,7 +278,7 @@
       const items = [...ITEMS.values()].filter(it => tabs[i].cats.includes(it.cat));
       list.innerHTML = items.map((it, k) => `
         <li class="dish-row" style="animation-delay:${Math.min(k, 10) * .04}s" data-name="${it.name}">
-          <div class="dish-row__img">${Art.dish(it.art, it.name)}<span class="dish-row__qty"></span></div>
+          <div class="dish-row__img">${dishImg(it.photo)}<span class="dish-row__qty"></span></div>
           <div><h4>${it.name} <span class="veg-dot ${it.nv ? "nv" : ""}" aria-label="${it.nv ? "Non-vegetarian" : "Vegetarian"}"></span></h4><p>${descFor(it)}</p></div>
           <span class="dish-row__price">${rupee(it.price)}</span>
           <button class="add" aria-label="Add ${it.name}">+</button>
@@ -277,7 +297,7 @@
       if (q > 0 && !el) {
         if (plates.size >= SLOTS.length) { toast("Table's full — it's still on your ticket"); }
         el = document.createElement("div"); el.className = "bplate"; el.style.transition = "left .6s cubic-bezier(.16,1,.3,1), top .6s cubic-bezier(.16,1,.3,1)";
-        const it = ITEMS.get(name); el.innerHTML = Art.dish(it.art, it.name) + `<span class="bplate__badge"></span>`;
+        const it = ITEMS.get(name); el.innerHTML = dishImg(it.photo) + `<span class="bplate__badge"></span>`;
         tableEl.appendChild(el); plates.set(name, el); layoutPlates();
       }
       if (el) {
@@ -672,12 +692,14 @@
   $$(".section-head, .build__list > .h-display, .hotcold__side, .moods__head, .booking__form > .h-display").forEach(el => el.classList.add("reveal"));
   $$(".reveal-words").forEach(el => { let k = 0; el.innerHTML = el.innerHTML.replace(/(<em>)|(<\/em>)|([^\s<>]+)/g, (m, a, b, w) => a || b || `<span class="rw" style="transition-delay:${(k++) * .06}s">${w}</span>`); });
   const rIO = new IntersectionObserver((ents) => ents.forEach(e => { if (e.isIntersecting) { e.target.classList.add("is-in"); rIO.unobserve(e.target); } }), { threshold: .15 });
-  $$(".reveal, .reveal-words").forEach(el => rIO.observe(el));
+  $$(".combo__img, .wipe").forEach(el => el.classList.add("ireveal"));
+  $$(".reveal, .reveal-words, .ireveal").forEach(el => rIO.observe(el));
 
+  const prog = $("#progress");
   const par = $$(".parallax"); let parTick = false;
   window.addEventListener("scroll", () => {
     if (parTick) return; parTick = true;
-    requestAnimationFrame(() => { parTick = false; par.forEach(img => { const r = img.parentElement.getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) return; img.style.transform = `translate3d(0, ${(r.top * -(+img.dataset.speed)).toFixed(1)}px, 0) scale(1.02)`; }); });
+    requestAnimationFrame(() => { parTick = false; if (prog) prog.style.transform = `scaleX(${(window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)).toFixed(4)})`; par.forEach(img => { const r = img.parentElement.getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) return; img.style.transform = `translate3d(0, ${(r.top * -(+img.dataset.speed)).toFixed(1)}px, 0) scale(1.02)`; }); });
   }, { passive: true });
 
   $("#ticker").innerHTML = [...D.ticker, ...D.ticker, ...D.ticker, ...D.ticker].map(t => `<span>${t}</span>`).join("");
@@ -693,22 +715,31 @@
      LOADER -> HERO INTRO
      ======================================================================= */
   (function loader() {
-    const L = $("#loader"), pct = $("#loaderPct");
-    $$(".wm-text tspan").forEach((t, i) => t.style.animationDelay = (.35 + i * .09) + "s");
-    const minTime = reduced ? 300 : 3000, t0 = performance.now();
+    const L = $("#loader"), pct = $("#loaderPct"), mark = $("#loaderMark"), word = $("#wmWord"), tag = $("#loaderTag");
+    const split = (el, d0, step) => { el.innerHTML = [...el.textContent].map((c, i) => c === " " ? " " : `<span class="ch" style="animation-delay:${(d0 + i * step).toFixed(2)}s">${c}</span>`).join(""); };
+    split(word, 1.25, .075); split(tag, 2.45, .03);
+    const minTime = reduced ? 300 : 3700, t0 = performance.now();
     let fontsReady = false;
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fontsReady = true; });
-    setTimeout(() => { fontsReady = true; }, 4000);
+    setTimeout(() => { fontsReady = true; }, 5000);
     requestAnimationFrame(() => L.classList.add("go"));
-    function tick(t) {
-      const k = clamp((t - t0) / minTime, 0, 1); pct.textContent = Math.round(easeOut(k) * (fontsReady ? 100 : 92));
-      if (k < 1 || !fontsReady) return requestAnimationFrame(tick);
+    setTimeout(() => document.body.classList.add("is-ready"), reduced ? 0 : 2500);   // nav settles behind the loader
+    function fly() {
+      window.scrollTo(0, 0);
+      const navWord = $(".nav__word"), to = navWord.getBoundingClientRect(), from = word.getBoundingClientRect(), mr = mark.getBoundingClientRect();
+      const s = to.width / from.width;
+      const ox = from.left + from.width / 2 - mr.left, oy = from.top + from.height / 2 - mr.top;
+      mark.style.transformOrigin = `${ox}px ${oy}px`;
       L.classList.add("fly");
-      setTimeout(() => {
-        window.scrollTo(0, 0);
-        L.classList.add("is-done"); document.body.classList.remove("is-loading"); document.body.classList.add("is-ready");
-        hero.intro();
-      }, reduced ? 0 : 500);
+      mark.style.transform = `translate(${(to.left + to.width / 2) - (from.left + from.width / 2)}px, ${(to.top + to.height / 2) - (from.top + from.height / 2)}px) scale(${s})`;
+      document.body.classList.remove("is-loading");
+      hero.intro();
+      setTimeout(() => { document.body.classList.remove("nav-pre"); L.classList.add("is-done"); }, reduced ? 0 : 1180);
+    }
+    function tick(t) {
+      const k = clamp((t - t0) / minTime, 0, 1); pct.textContent = pad(Math.round(easeOut(k) * (fontsReady ? 100 : 94)));
+      if (k < 1 || !fontsReady) return requestAnimationFrame(tick);
+      pct.textContent = "100"; setTimeout(fly, reduced ? 0 : 150);
     }
     requestAnimationFrame(tick);
   })();
