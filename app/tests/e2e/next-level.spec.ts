@@ -225,7 +225,9 @@ test('close the day: expected cash, the count, and the history', async ({ page }
   await page.goto('/staff/close-day')
   await page.getByLabel('Cash at the start of the day').fill('500')
   await page.getByLabel('Cash taken out').fill('0')
-  const expected = Number((await page.getByText('Should be in the drawer').locator('..').locator('strong').textContent())!.replace(/[^\d]/g, ''))
+  const drawer = page.getByText('Should be in the drawer').locator('..').locator('strong')
+  await expect(drawer).toHaveText(/₹/) // wait for the day's figures to load
+  const expected = Number((await drawer.textContent())!.replace(/[^\d]/g, ''))
   expect(expected).toBeGreaterThanOrEqual(500)
   await page.getByLabel('Cash counted now').fill(String(expected - 20))
   await expect(page.getByText('Short by ₹20')).toBeVisible()
