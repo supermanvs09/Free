@@ -1,0 +1,1427 @@
+{
+  "settings": {
+    "cafe_name": "Neelaryan",
+    "is_open": true,
+    "closed_message": "We're closed right now. Please check back soon.",
+    "upi_id": "demo.neelaryan@exampleupi",
+    "upi_payee_name": "Neelaryan"
+  },
+  "tables": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9",
+    "T10",
+    "T11",
+    "T12"
+  ],
+  "categories": [
+    {
+      "id": "6c1f0d4e-0001-4a7e-9a10-000000000001",
+      "name": "Hot Brews",
+      "sort_order": 1
+    },
+    {
+      "id": "6c1f0d4e-0001-4a7e-9a10-000000000002",
+      "name": "Soda Bar",
+      "sort_order": 2
+    },
+    {
+      "id": "6c1f0d4e-0001-4a7e-9a10-000000000003",
+      "name": "Iced Coffee",
+      "sort_order": 3
+    },
+    {
+      "id": "6c1f0d4e-0001-4a7e-9a10-000000000004",
+      "name": "Snacks & Chaat",
+      "sort_order": 4
+    },
+    {
+      "id": "6c1f0d4e-0001-4a7e-9a10-000000000005",
+      "name": "Chat Phata",
+      "sort_order": 5
+    },
+    {
+      "id": "6c1f0d4e-0001-4a7e-9a10-000000000006",
+      "name": "Eggs",
+      "sort_order": 6
+    },
+    {
+      "id": "6c1f0d4e-0001-4a7e-9a10-000000000007",
+      "name": "Sandwiches",
+      "sort_order": 7
+    },
+    {
+      "id": "6c1f0d4e-0001-4a7e-9a10-000000000008",
+      "name": "Wraps",
+      "sort_order": 8
+    },
+    {
+      "id": "6c1f0d4e-0001-4a7e-9a10-000000000009",
+      "name": "Rice Bowls",
+      "sort_order": 9
+    },
+    {
+      "id": "6c1f0d4e-0001-4a7e-9a10-00000000000a",
+      "name": "Oats Bowls",
+      "sort_order": 10
+    },
+    {
+      "id": "6c1f0d4e-0001-4a7e-9a10-00000000000b",
+      "name": "Shakes",
+      "sort_order": 11
+    },
+    {
+      "id": "6c1f0d4e-0001-4a7e-9a10-00000000000c",
+      "name": "Desserts",
+      "sort_order": 12
+    },
+    {
+      "id": "6c1f0d4e-0001-4a7e-9a10-00000000000d",
+      "name": "Combos",
+      "sort_order": 13
+    }
+  ],
+  "items": [
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000001",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000001",
+      "name": "Classic Tea",
+      "description": "Strong, milky and just sweet enough.",
+      "price": 20,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 1,
+      "addons": [],
+      "image_path": "/menu/tea.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000002",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000001",
+      "name": "Ginger Tea",
+      "description": "Fresh ginger crushed into the brew.",
+      "price": 20,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": true,
+      "sort_order": 2,
+      "addons": [],
+      "image_path": "/menu/tea.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000003",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000001",
+      "name": "Elaichi Tea",
+      "description": "Green cardamom, simmered slow.",
+      "price": 20,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 3,
+      "addons": [],
+      "image_path": "/menu/tea.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000004",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000001",
+      "name": "Mint Tea",
+      "description": "Milk tea with torn garden mint.",
+      "price": 20,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 4,
+      "addons": [],
+      "image_path": "/menu/tea.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000005",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000001",
+      "name": "Black Tea",
+      "description": "No milk, a slice of lemon.",
+      "price": 20,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": true,
+      "sort_order": 5,
+      "addons": [],
+      "image_path": "/menu/tea.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000006",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000001",
+      "name": "Green Tea",
+      "description": "Light, grassy, caffeine-gentle.",
+      "price": 30,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 6,
+      "addons": [],
+      "image_path": "/menu/tea.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000007",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000001",
+      "name": "Ragi Java",
+      "description": "Malted finger millet, warm and nourishing.",
+      "price": 40,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 7,
+      "addons": [],
+      "image_path": "/menu/latte.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000008",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000001",
+      "name": "Classic Hot Coffee",
+      "description": "Frothy filter-style coffee.",
+      "price": 40,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 8,
+      "addons": [],
+      "image_path": "/menu/latte.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000009",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000001",
+      "name": "Espresso - Double Shot",
+      "description": "Two shots, thick crema.",
+      "price": 69,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 9,
+      "addons": [],
+      "image_path": "/menu/latte.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000000a",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000001",
+      "name": "Cappuccino",
+      "description": "Espresso under velvet foam.",
+      "price": 89,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": true,
+      "sort_order": 10,
+      "addons": [],
+      "image_path": "/menu/cappuccino.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000000b",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000001",
+      "name": "Café Latte",
+      "description": "Long, silky, rosetta on top.",
+      "price": 99,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": true,
+      "sort_order": 11,
+      "addons": [],
+      "image_path": "/menu/latte.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000000c",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000001",
+      "name": "Café Mocha",
+      "description": "Espresso, cocoa and steamed milk.",
+      "price": 109,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 12,
+      "addons": [],
+      "image_path": "/menu/cappuccino.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000000d",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000002",
+      "name": "Salt/Sugar Soda",
+      "description": "Customise your soda with sweet, salted or masala flavours.",
+      "price": 39,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 1,
+      "addons": [],
+      "image_path": "/menu/strawsoda.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000000e",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000002",
+      "name": "Masala Soda",
+      "description": "Chatpata masala fizz.",
+      "price": 49,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 2,
+      "addons": [],
+      "image_path": "/menu/strawsoda.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000000f",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000002",
+      "name": "Jeera Soda",
+      "description": "Customise your soda with sweet, salted or masala flavours.",
+      "price": 49,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 3,
+      "addons": [],
+      "image_path": "/menu/strawsoda.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000010",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000002",
+      "name": "Lemon Soda",
+      "description": "Fresh lemon, sweet or salted.",
+      "price": 49,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 4,
+      "addons": [],
+      "image_path": "/menu/strawsoda.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000011",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000002",
+      "name": "Orange Soda",
+      "description": "Customise your soda with sweet, salted or masala flavours.",
+      "price": 49,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 5,
+      "addons": [],
+      "image_path": "/menu/strawsoda.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000012",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000002",
+      "name": "Mint Soda",
+      "description": "Customise your soda with sweet, salted or masala flavours.",
+      "price": 49,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 6,
+      "addons": [],
+      "image_path": "/menu/strawsoda.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000013",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000002",
+      "name": "Rose Soda",
+      "description": "Customise your soda with sweet, salted or masala flavours.",
+      "price": 59,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 7,
+      "addons": [],
+      "image_path": "/menu/strawsoda.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000014",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000002",
+      "name": "Strawberry Soda",
+      "description": "Customise your soda with sweet, salted or masala flavours.",
+      "price": 59,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": true,
+      "sort_order": 8,
+      "addons": [],
+      "image_path": "/menu/strawsoda.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000015",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000002",
+      "name": "Mango Soda",
+      "description": "Customise your soda with sweet, salted or masala flavours.",
+      "price": 59,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 9,
+      "addons": [],
+      "image_path": "/menu/strawsoda.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000016",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000002",
+      "name": "Green Apple Soda",
+      "description": "Customise your soda with sweet, salted or masala flavours.",
+      "price": 69,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 10,
+      "addons": [],
+      "image_path": "/menu/strawsoda.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000017",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000002",
+      "name": "Blueberry Soda",
+      "description": "Customise your soda with sweet, salted or masala flavours.",
+      "price": 69,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 11,
+      "addons": [],
+      "image_path": "/menu/strawsoda.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000018",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000002",
+      "name": "Lemon Mint Soda",
+      "description": "Customise your soda with sweet, salted or masala flavours.",
+      "price": 69,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 12,
+      "addons": [],
+      "image_path": "/menu/strawsoda.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000019",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000002",
+      "name": "Sprite Mint Mojito",
+      "description": "Lime, mint and Sprite over ice.",
+      "price": 79,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 13,
+      "addons": [],
+      "image_path": "/menu/strawsoda.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000001a",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000002",
+      "name": "Blue Lagoon Mocktail",
+      "description": "Blue curaçao syrup, lime and soda.",
+      "price": 79,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 14,
+      "addons": [],
+      "image_path": "/menu/strawsoda.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000001b",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000003",
+      "name": "Classic Cold Coffee",
+      "description": "Blended thick and frothy.",
+      "price": 99,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": true,
+      "sort_order": 1,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-000000000001",
+          "name": "Ice cream scoop",
+          "price": 30,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/oreoshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000001c",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000003",
+      "name": "Iced Latte",
+      "description": "Espresso poured over cold milk.",
+      "price": 109,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 2,
+      "addons": [],
+      "image_path": "/menu/oreoshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000001d",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000003",
+      "name": "Chocolate Cold Coffee",
+      "description": "Pulled hot, poured cold.",
+      "price": 119,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 3,
+      "addons": [],
+      "image_path": "/menu/oreoshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000001e",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000003",
+      "name": "Iced Mocha",
+      "description": "Chocolate, espresso, ice.",
+      "price": 129,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 4,
+      "addons": [],
+      "image_path": "/menu/oreoshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000001f",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000004",
+      "name": "Roasted Chana",
+      "description": "Light, tangy, made fresh.",
+      "price": 39,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 1,
+      "addons": [],
+      "image_path": "/menu/chana.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000020",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000004",
+      "name": "Black Chana Chaat",
+      "description": "Light, tangy, made fresh.",
+      "price": 59,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 2,
+      "addons": [],
+      "image_path": "/menu/chana.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000021",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000004",
+      "name": "Peanut Masala Chaat",
+      "description": "Light, tangy, made fresh.",
+      "price": 59,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 3,
+      "addons": [],
+      "image_path": "/menu/chana.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000022",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000004",
+      "name": "Corn Masala Chaat",
+      "description": "Light, tangy, made fresh.",
+      "price": 69,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 4,
+      "addons": [],
+      "image_path": "/menu/chana.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000023",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000004",
+      "name": "Roasted Chana & Black Chana Salad",
+      "description": "Light, tangy, made fresh.",
+      "price": 69,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": true,
+      "sort_order": 5,
+      "addons": [],
+      "image_path": "/menu/chanasalad.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000024",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000004",
+      "name": "Fresh Vegetable Salad",
+      "description": "Light, tangy, made fresh.",
+      "price": 79,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 6,
+      "addons": [],
+      "image_path": "/menu/salad.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000025",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000004",
+      "name": "Roasted Flavoured Makhana",
+      "description": "Crunchy fox nuts, lightly spiced. Packed fresh daily.",
+      "price": 79,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 7,
+      "addons": [],
+      "image_path": "/menu/chana.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000026",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000005",
+      "name": "Peri-Peri Chat Phata",
+      "description": "Crunchy Kurkure chaat with fresh vegetables and bold flavours.",
+      "price": 59,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 1,
+      "addons": [],
+      "image_path": "/menu/chana.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000027",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000005",
+      "name": "Crunchy Peanut Chat Phata",
+      "description": "Crunchy Kurkure chaat with fresh vegetables and bold flavours.",
+      "price": 69,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 2,
+      "addons": [],
+      "image_path": "/menu/chana.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000028",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000006",
+      "name": "Boiled Eggs – 2 Pieces",
+      "description": "Farm eggs, cooked to order.",
+      "price": 25,
+      "is_veg": false,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 1,
+      "addons": [],
+      "image_path": "/menu/eggs.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000029",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000006",
+      "name": "Masala Boiled Eggs – 2 Pieces",
+      "description": "Farm eggs, cooked to order.",
+      "price": 35,
+      "is_veg": false,
+      "is_available": true,
+      "is_popular": true,
+      "sort_order": 2,
+      "addons": [],
+      "image_path": "/menu/eggs.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000002a",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000006",
+      "name": "Plain Omelette",
+      "description": "Farm eggs, cooked to order.",
+      "price": 40,
+      "is_veg": false,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 3,
+      "addons": [],
+      "image_path": "/menu/omelette.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000002b",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000006",
+      "name": "Onion Omelette",
+      "description": "Farm eggs, cooked to order.",
+      "price": 45,
+      "is_veg": false,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 4,
+      "addons": [],
+      "image_path": "/menu/omelette.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000002c",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000006",
+      "name": "Masala Omelette",
+      "description": "Onion, chilli, coriander.",
+      "price": 50,
+      "is_veg": false,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 5,
+      "addons": [],
+      "image_path": "/menu/omelette.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000002d",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000006",
+      "name": "Onion & Tomato Omelette",
+      "description": "Farm eggs, cooked to order.",
+      "price": 60,
+      "is_veg": false,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 6,
+      "addons": [],
+      "image_path": "/menu/omelette.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000002e",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000007",
+      "name": "Vegetable Sandwich",
+      "description": "Cucumber, tomato, onion and green chutney, toasted.",
+      "price": 79,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 1,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-000000000002",
+          "name": "Cheese slice",
+          "price": 20,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/sandwich.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000002f",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000007",
+      "name": "Chocolate Sandwich",
+      "description": "Toasted golden, pressed to order.",
+      "price": 79,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 2,
+      "addons": [],
+      "image_path": "/menu/sandwich.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000030",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000007",
+      "name": "Egg Sandwich",
+      "description": "Toasted golden, pressed to order.",
+      "price": 89,
+      "is_veg": false,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 3,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-000000000003",
+          "name": "Extra Cheese",
+          "price": 25,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/sandwich.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000031",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000007",
+      "name": "Paneer Sandwich",
+      "description": "Spiced paneer, mint chutney.",
+      "price": 109,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 4,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-000000000004",
+          "name": "Extra Cheese",
+          "price": 25,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/sandwich.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000032",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000007",
+      "name": "Chicken Sandwich",
+      "description": "Pulled chicken, crunchy veg.",
+      "price": 129,
+      "is_veg": false,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 5,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-000000000005",
+          "name": "Extra Cheese",
+          "price": 25,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/sandwich.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000033",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000008",
+      "name": "Egg Bhurji Wrap",
+      "description": "Rolled warm, eaten on the go.",
+      "price": 99,
+      "is_veg": false,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 1,
+      "addons": [],
+      "image_path": "/menu/sandwich.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000034",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000008",
+      "name": "Paneer Wrap",
+      "description": "Tikka paneer, onions and mint mayo, rolled warm.",
+      "price": 119,
+      "is_veg": true,
+      "is_available": false,
+      "is_popular": false,
+      "sort_order": 2,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-000000000006",
+          "name": "Extra Paneer",
+          "price": 40,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/sandwich.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000035",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000008",
+      "name": "Chicken Shawarma-Style Wrap",
+      "description": "Garlic sauce, pickled onions.",
+      "price": 149,
+      "is_veg": false,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 3,
+      "addons": [],
+      "image_path": "/menu/sandwich.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000036",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000009",
+      "name": "Egg Rice Bowl",
+      "description": "Egg fried rice with spring onion.",
+      "price": 119,
+      "is_veg": false,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 1,
+      "addons": [],
+      "image_path": "/menu/ricebowl.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000037",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000009",
+      "name": "Paneer Rice Bowl",
+      "description": "Paneer tikka over masala rice.",
+      "price": 149,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 2,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-000000000007",
+          "name": "Extra Paneer",
+          "price": 40,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/ricebowl.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000038",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-000000000009",
+      "name": "Chicken Rice Bowl",
+      "description": "Filling meal bowls.",
+      "price": 169,
+      "is_veg": false,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 3,
+      "addons": [],
+      "image_path": "/menu/ricebowl.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000039",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000a",
+      "name": "Banana Cinnamon Oats",
+      "description": "Wholesome bowls with fruits, nuts, seeds and protein options.",
+      "price": 99,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 1,
+      "addons": [],
+      "image_path": "/menu/oatsberry.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000003a",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000a",
+      "name": "Apple Cinnamon Oats",
+      "description": "Wholesome bowls with fruits, nuts, seeds and protein options.",
+      "price": 119,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 2,
+      "addons": [],
+      "image_path": "/menu/fruitbowl.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000003b",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000a",
+      "name": "Pomegranate Oats",
+      "description": "Wholesome bowls with fruits, nuts, seeds and protein options.",
+      "price": 129,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 3,
+      "addons": [],
+      "image_path": "/menu/oatsbowl.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000003c",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000a",
+      "name": "Light Dry Fruit Oats",
+      "description": "Wholesome bowls with fruits, nuts, seeds and protein options.",
+      "price": 129,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": true,
+      "sort_order": 4,
+      "addons": [],
+      "image_path": "/menu/fruitbowl.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000003d",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000a",
+      "name": "Banana Peanut Butter Oats",
+      "description": "Banana coins, peanut butter ribbon.",
+      "price": 129,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 5,
+      "addons": [],
+      "image_path": "/menu/oatsberry.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000003e",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000a",
+      "name": "Banana & Dry Fruit Oats",
+      "description": "Wholesome bowls with fruits, nuts, seeds and protein options.",
+      "price": 139,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 6,
+      "addons": [],
+      "image_path": "/menu/oatsberry.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000003f",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000a",
+      "name": "Chocolate Peanut Butter Oats",
+      "description": "Wholesome bowls with fruits, nuts, seeds and protein options.",
+      "price": 139,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 7,
+      "addons": [],
+      "image_path": "/menu/oatsacai.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000040",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000a",
+      "name": "Dry Fruit & Seeds Oats",
+      "description": "Wholesome bowls with fruits, nuts, seeds and protein options.",
+      "price": 149,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 8,
+      "addons": [],
+      "image_path": "/menu/oatsbowl.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000041",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000a",
+      "name": "Plant Protein Oats",
+      "description": "Wholesome bowls with fruits, nuts, seeds and protein options.",
+      "price": 169,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 9,
+      "addons": [],
+      "image_path": "/menu/oatsacai.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000042",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000a",
+      "name": "Whey Protein Oats",
+      "description": "High-protein, fruit-topped.",
+      "price": 179,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 10,
+      "addons": [],
+      "image_path": "/menu/oatsacai.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000043",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000b",
+      "name": "Vanilla Milkshake",
+      "description": "Thick, cold and blended to order.",
+      "price": 109,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 1,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-000000000008",
+          "name": "Ice cream scoop",
+          "price": 30,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/pinkshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000044",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000b",
+      "name": "Chocolate Milkshake",
+      "description": "Rich cocoa, blended thick.",
+      "price": 109,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 2,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-000000000009",
+          "name": "Ice cream scoop",
+          "price": 30,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/oreoshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000045",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000b",
+      "name": "Peanut Butter & Milkmaid Shake",
+      "description": "Thick, cold and blended to order.",
+      "price": 119,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 3,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-00000000000a",
+          "name": "Ice cream scoop",
+          "price": 30,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/oreoshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000046",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000b",
+      "name": "Banana Smoothie",
+      "description": "Thick, cold and blended to order.",
+      "price": 129,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 4,
+      "addons": [],
+      "image_path": "/menu/pinkshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000047",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000b",
+      "name": "Dates Shake",
+      "description": "Thick, cold and blended to order.",
+      "price": 129,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 5,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-00000000000b",
+          "name": "Ice cream scoop",
+          "price": 30,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/oreoshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000048",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000b",
+      "name": "Butterscotch Shake",
+      "description": "Thick, cold and blended to order.",
+      "price": 129,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 6,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-00000000000c",
+          "name": "Ice cream scoop",
+          "price": 30,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/oreoshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000049",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000b",
+      "name": "Cold Coffee & Chocolate Shake",
+      "description": "Thick, cold and blended to order.",
+      "price": 129,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 7,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-00000000000d",
+          "name": "Ice cream scoop",
+          "price": 30,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/oreoshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000004a",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000b",
+      "name": "Oreo Milkshake",
+      "description": "Cookies & cream, blended thick.",
+      "price": 129,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": true,
+      "sort_order": 8,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-00000000000e",
+          "name": "Ice cream scoop",
+          "price": 30,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/oreoshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000004b",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000b",
+      "name": "Kesar Badam Shake",
+      "description": "Saffron, almonds, chilled milk.",
+      "price": 139,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 9,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-00000000000f",
+          "name": "Ice cream scoop",
+          "price": 30,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/pinkshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000004c",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000b",
+      "name": "Chocolate Peanut Butter Shake",
+      "description": "Thick, cold and blended to order.",
+      "price": 149,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 10,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-000000000010",
+          "name": "Ice cream scoop",
+          "price": 30,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/oreoshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000004d",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000b",
+      "name": "KitKat Shake",
+      "description": "Wafer crunch in every sip.",
+      "price": 149,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 11,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-000000000011",
+          "name": "Ice cream scoop",
+          "price": 30,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/oreoshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000004e",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000b",
+      "name": "Pista Shake",
+      "description": "Thick, cold and blended to order.",
+      "price": 149,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 12,
+      "addons": [
+        {
+          "id": "b3c4d5e6-0003-4c2f-9d30-000000000012",
+          "name": "Ice cream scoop",
+          "price": 30,
+          "sort_order": 1
+        }
+      ],
+      "image_path": "/menu/pinkshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000004f",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000b",
+      "name": "Banana Plant Protein Shake",
+      "description": "Thick, cold and blended to order.",
+      "price": 169,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 13,
+      "addons": [],
+      "image_path": "/menu/pinkshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000050",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000b",
+      "name": "Banana Whey Protein Shake",
+      "description": "Banana and a scoop of whey.",
+      "price": 169,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 14,
+      "addons": [],
+      "image_path": "/menu/pinkshake.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000051",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000c",
+      "name": "Vanilla Scoop",
+      "description": "Scoops and sundaes worth saving room for.",
+      "price": 49,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 1,
+      "addons": [],
+      "image_path": "/menu/icecream.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000052",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000c",
+      "name": "Chocolate Scoop",
+      "description": "Scoops and sundaes worth saving room for.",
+      "price": 59,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": true,
+      "sort_order": 2,
+      "addons": [],
+      "image_path": "/menu/icecream.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000053",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000c",
+      "name": "Butterscotch Scoop",
+      "description": "Scoops and sundaes worth saving room for.",
+      "price": 59,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 3,
+      "addons": [],
+      "image_path": "/menu/icecream.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000054",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000c",
+      "name": "Nutty Delight",
+      "description": "Scoops and sundaes worth saving room for.",
+      "price": 119,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 4,
+      "addons": [],
+      "image_path": "/menu/icecream.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000055",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000c",
+      "name": "Oreo Cookies & Cream",
+      "description": "Scoops and sundaes worth saving room for.",
+      "price": 119,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 5,
+      "addons": [],
+      "image_path": "/menu/icecream.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000056",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000c",
+      "name": "Royal Dry Fruit",
+      "description": "Kaju, badam, pista, kishmish.",
+      "price": 139,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 6,
+      "addons": [],
+      "image_path": "/menu/icecream.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000057",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000c",
+      "name": "Chocolate Overload",
+      "description": "Fudge, brownie bits, nuts.",
+      "price": 139,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 7,
+      "addons": [],
+      "image_path": "/menu/icecream.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000058",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000c",
+      "name": "Chocolate Hazelnut Delight",
+      "description": "Scoops and sundaes worth saving room for.",
+      "price": 149,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 8,
+      "addons": [],
+      "image_path": "/menu/icecream.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-000000000059",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000c",
+      "name": "Vanilla Hazelnut Delight",
+      "description": "Scoops and sundaes worth saving room for.",
+      "price": 149,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 9,
+      "addons": [],
+      "image_path": "/menu/icecream.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000005a",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000d",
+      "name": "Masala Omelette + Ginger Tea",
+      "description": "Morning ritual — Masala Omelette and Ginger Tea, together for less.",
+      "price": 59,
+      "is_veg": false,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 1,
+      "addons": [],
+      "image_path": "/menu/combo-morning.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000005b",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000d",
+      "name": "Whey Protein Oats + Banana Whey Shake",
+      "description": "Gym fuel — Whey Protein Oats and Banana Whey Protein Shake, together for less.",
+      "price": 299,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 2,
+      "addons": [],
+      "image_path": "/menu/combo-gym.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000005c",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000d",
+      "name": "Paneer Sandwich + Classic Cold Coffee",
+      "description": "Study break — Paneer Sandwich and Classic Cold Coffee, together for less.",
+      "price": 179,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 3,
+      "addons": [],
+      "image_path": "/menu/combo-study.webp"
+    },
+    {
+      "id": "8a2b0c11-0002-4b1e-8c20-00000000005d",
+      "category_id": "6c1f0d4e-0001-4a7e-9a10-00000000000d",
+      "name": "Oreo Milkshake + Chocolate Overload",
+      "description": "Sweet tooth — Oreo Milkshake and Chocolate Overload, together for less.",
+      "price": 239,
+      "is_veg": true,
+      "is_available": true,
+      "is_popular": false,
+      "sort_order": 4,
+      "addons": [],
+      "image_path": "/menu/combo-sweet.webp"
+    }
+  ]
+}

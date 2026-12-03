@@ -26,8 +26,13 @@ Everything lives in **`js/data.js`**: menu (all 12 chapters and prices from the 
 - `address`, `phone`, `instagram`
 - `whatsapp` (e.g. `"9198xxxxxxxx"`): when set, a booking request opens WhatsApp with the full reservation and pre-order filled in. Without it the form only shows the confirmation on screen.
 - `hours` — currently 7 AM – 11 PM (till 11:30 PM Fri/Sat) as a placeholder.
+- `appUrl` — where the ordering app is deployed (see below). When set, the footer gets an "At the café" column: Order from your table, My orders, and Staff & admin login.
 
 The combos, offers and weekly events are sample content — edit or remove them freely.
+
+## Ordering app (`app/`)
+
+`app/` holds the café's table-ordering and management app (React + Supabase): QR menu at each table, live order tracking, "Your bill" with tip, split and UPI / card / cash, WhatsApp receipts, waiting games, guest Wi-Fi, call a waiter, the kitchen board, the floor map with waiter alerts, inventory and raw materials, sales, profit & loss, and separate **Admin** and **Staff** logins. It uses the same logo, colours and menu as this site. See [`app/README.md`](app/README.md) to run the demo in one command or deploy it (Vercel with Root Directory `app`).
 
 ## Files
 

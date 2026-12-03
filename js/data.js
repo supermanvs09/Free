@@ -18,7 +18,10 @@ window.DATA = {
     address: "Your café address, City",
     phone: "",            // e.g. "+91 98xxxxxxx" — enables the call button
     whatsapp: "",         // e.g. "9198xxxxxxxx" — sends bookings to WhatsApp
-    instagram: ""         // e.g. "https://instagram.com/neelaryan"
+    instagram: "",        // e.g. "https://instagram.com/neelaryan"
+    // Where the ordering app (the app/ folder) is deployed, e.g. "https://order.neelaryan.in".
+    // When set, the footer shows "Order from your table" and "Staff login" links.
+    appUrl: ""
   },
 
   /* ---- The full menu (from the printed menu) ---------------------------- */

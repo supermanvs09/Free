@@ -619,7 +619,7 @@ input.err { border-color: #c0392b; }
    ========================================================================= */
 .foot { background: var(--navy-950); color: rgba(248, 242, 230, .75); padding: 70px var(--gutter) 30px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 50px; align-items: center; }
 .foot__brand img { border-radius: 20px; width: 100%; max-width: 520px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .8); }
-.foot__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+.foot__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 30px; }
 .foot h4 { font-family: var(--f-caps); color: var(--gold-hi); font-size: 12px; letter-spacing: .25em; margin: 0 0 12px; }
 .foot p { margin: 0 0 8px; font-size: 14px; }
 .foot a { display: block; font-size: 14px; padding: 2px 0; transition: color .3s; }

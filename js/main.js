@@ -810,6 +810,13 @@
   const odd = [0, 1, 2, 3, 4, 5, 6].filter(d => !h[d] || h[d][1] !== base[1]);
   $("#footHours").innerHTML = `Daily ${fmtTime(toMin(base[0]))} – ${fmtTime(toMin(base[1]))}` + (odd.length ? "<br>" + odd.map(d => h[d] ? `${names[d]} till ${fmtTime(toMin(h[d][1]))}` : `${names[d]} closed`).join(" · ") : "");
   $("#footContact").innerHTML = [D.brand.phone && `<a href="tel:${D.brand.phone.replace(/\s/g, "")}">${D.brand.phone}</a>`, D.brand.instagram && `<a href="${D.brand.instagram}" target="_blank" rel="noopener">Instagram</a>`].filter(Boolean).join("") || `<a href="#book">Book a table</a><a href="#table">Pre-order</a>`;
+  // Links into the ordering app (app/), once its address is set in data.js.
+  const appUrl = (D.brand.appUrl || "").replace(/\/+$/, "");
+  if (appUrl) {
+    const col = document.createElement("div");
+    col.innerHTML = `<h4>At the café</h4><a href="${appUrl}/">Order from your table</a><a href="${appUrl}/orders">My orders</a><a href="${appUrl}/staff/login">Staff &amp; admin login</a>`;
+    $(".foot__cols").appendChild(col);
+  }
   $("#year").textContent = new Date().getFullYear();
 
   /* =======================================================================
