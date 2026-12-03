@@ -2,6 +2,13 @@
 
 A one-page website for **Neelaryan · Crave the goodness**. Plain HTML, CSS and JavaScript — no framework, no build step. Open `index.html` in a browser, or put the folder on any static host (GitHub Pages, Netlify, Vercel, cPanel).
 
+
+## Live
+
+- Website: https://neelaryan-cafe-nine.vercel.app (Vercel project `neelaryan-cafe`, repo root, no build)
+- Ordering app: https://neelaryan-cafe-app-xi.vercel.app (Vercel project `neelaryan-cafe-app`, Root Directory `app`); staff and admin sign in at `/staff/login`
+- Database: Supabase project `neelaryan-cafe` (Mumbai). Both Vercel projects redeploy on every push to `main`.
+
 ## What's on the page
 
 | Section | Interaction |
