@@ -52,3 +52,12 @@ export async function showStage(page: Page, stage: 'New' | 'Preparing' | 'Ready'
   const tab = page.getByRole('tab', { name: new RegExp(`^${stage}`) })
   if (await tab.isVisible().catch(() => false)) await tab.click()
 }
+
+/** Waits for entrance animations (fades, slides) to finish, so checks see the settled page. Endless loops are ignored. */
+export async function settle(page: Page) {
+  await page.waitForFunction(
+    () => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity),
+    undefined,
+    { timeout: 5000 },
+  ).catch(() => undefined)
+}

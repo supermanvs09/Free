@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { expectNoHorizontalOverflow, KITCHEN, OWNER, showStage, signIn, staffPage, uniquePhone } from './helpers'
+import { expectNoHorizontalOverflow, KITCHEN, OWNER, settle, showStage, signIn, staffPage, uniquePhone } from './helpers'
 
 // The brand intro plays once per session; skip it except in the test that covers it.
 test.beforeEach(async ({ context }, testInfo) => {
@@ -193,6 +193,7 @@ test('pages fit the screen and pass automated accessibility checks', async ({ pa
     await page.goto(path)
     await page.waitForLoadState('networkidle')
     await expectNoHorizontalOverflow(page)
+    await settle(page)
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
     expect(results.violations.map((v) => `${path}: ${v.id} (${v.nodes.length})`)).toEqual([])
   }
@@ -204,6 +205,7 @@ test('pages fit the screen and pass automated accessibility checks', async ({ pa
     await page.goto(path)
     await page.waitForLoadState('networkidle')
     await expectNoHorizontalOverflow(page)
+    await settle(page)
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
     expect(results.violations.map((v) => `${path}: ${v.id} (${v.nodes.length})`)).toEqual([])
   }
