@@ -53,7 +53,7 @@ export default function PromoPop() {
       </div>
       <p className="pb-pop-t">Can you get past Zenstra?</p>
       <p className="pb-pop-b"><b>PromptBreak</b> · Free to play. Win exciting prizes and job offers.</p>
-      <Link to={PB.path} className="pb-pop-go">Play PromptBreak<span><Icon name="CaretRight" size={14} weight="bold" /></span></Link>
+      <Link to={PB.path} className="pb-pop-go" aria-label="Play PromptBreak"><em>Play PromptBreak</em><span><Icon name="CaretRight" size={14} weight="bold" /></span></Link>
       <button type="button" className="pb-pop-x" onClick={() => { save('mini'); setMode('mini'); }} aria-label="Close the PromptBreak note"><Icon name="X" size={13} weight="bold" /></button>
     </aside>
   );
