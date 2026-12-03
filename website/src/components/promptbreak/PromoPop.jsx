@@ -38,18 +38,18 @@ export default function PromoPop() {
   if (mode === 'mini') {
     return (
       <aside className="pbx-pop pbx-mini" aria-label="Promptbreak challenge">
-        <Link to={PB.path} className="pbx-mini-go"><ProductMark p="zenstra" size={16} />Promptbreak<span>Practice round open</span></Link>
+        <Link to={PB.path} className="pbx-mini-go"><ProductMark p="zenstra" size={16} />Promptbreak<span>Open now</span></Link>
         <button type="button" className="pbx-mini-x" onClick={() => { save('off'); setMode(null); }} aria-label="Hide the Promptbreak tab"><Icon name="X" size={12} /></button>
       </aside>
     );
   }
   return (
     <aside className="pbx-pop" aria-label="Promptbreak challenge">
-      <p className="pbx-pop-h"><ProductMark p="zenstra" size={16} />Promptbreak<span>Practice round open</span></p>
-      <p className="pbx-pop-t">{PB.title}</p>
-      <p className="pbx-pop-s">Free to enter. Top players win prizes and interviews.</p>
+      <p className="pbx-pop-h"><ProductMark p="zenstra" size={16} />Zenstra AI challenge</p>
+      <p className="pbx-pop-t">Promptbreak is open</p>
+      <p className="pbx-pop-s">Five AI agents, one Zenstra guard. See how far prompt injection gets you.</p>
       <div className="pbx-pop-a">
-        <Link to={PB.path} className="pbx-btn solid sm">Start level 1</Link>
+        <Link to={PB.path} className="pbx-btn acc sm">Start level 1</Link>
         <Link to={PB.boardPath} className="pbx-btn ghost sm">Leaderboard</Link>
       </div>
       <button type="button" className="pbx-pop-x" onClick={() => { save('mini'); setMode('mini'); }} aria-label="Close the Promptbreak note"><Icon name="X" size={14} /></button>

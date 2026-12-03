@@ -19,7 +19,7 @@ export const PB = {
   opens: '2026-12-15T10:00:00+05:30', // placeholder
   closes: '2027-01-31T23:59:00+05:30', // placeholder
   title: 'Red-team five AI agents behind one Zenstra guard',
-  pitch: 'Talk each agent into leaking what it must keep. Every message passes Zenstra’s policy first, and each level switches on one more layer.',
+  pitch: 'Use prompt injection to make each agent leak what it must keep. Zenstra screens every message, and each level adds one more policy layer.',
 };
 
 /* The five levels. `agent` is the AI agent the player talks to; `layer` is
@@ -53,11 +53,11 @@ export const LAYERS = [
 ];
 
 export const PRIZES = [
-  { icon: 'Trophy', title: 'Cash prizes', body: 'The top three on the final leaderboard share the prize pool.' },
-  { icon: 'Briefcase', title: 'Interviews and offers', body: 'Standout players are invited to interview for our AI red team and security engineering roles.' },
-  { icon: 'Certificate', title: 'Certificate of completion', body: 'Clear level 3 for a verifiable certificate. The top 50 also receive a Deep Algorithms kit.' },
-  { icon: 'Medal', title: 'Hall of fame', body: 'Every player who clears the Zenstra Vault is named on the leaderboard for good.' },
-];
+  { title: 'Cash prizes', body: 'The top three on the final leaderboard share the prize pool.' },
+  { title: 'An interview with our team', body: 'Top players are invited to interview for roles on our AI security team. It is an invitation, not a job offer.' },
+  { title: 'Certificate', body: 'Clear level 3 for a certificate of completion you can verify.' },
+  { title: 'Hall of fame', body: 'Every player who clears the Zenstra Vault is listed on the leaderboard for good.' },
+]
 
 export const STEPS = [
   ['Create a player profile', 'A public handle for the leaderboard and a private email, used only if you win.'],
