@@ -13,7 +13,7 @@
      page; the live board comes from the backend (lib/promptbreak.js). */
 
 export const PB = {
-  name: 'Promptbreak',
+  name: 'PromptBreak',
   path: '/promptbreak',
   boardPath: '/promptbreak/leaderboard',
   opens: '2026-12-15T10:00:00+05:30', // placeholder

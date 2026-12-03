@@ -53,7 +53,7 @@ export default function Footer() {
               <L to="/why-deep-algorithms">Why Deep Algorithms</L>
             </Col>
             <Col title="Resources">
-              {PROMPTBREAK && <L to="/promptbreak">Promptbreak challenge</L>}
+              {PROMPTBREAK && <L to="/promptbreak">PromptBreak challenge</L>}
               <L to="/blogs">All blogs</L>
               <L to="/blogs/india-mule-account-crisis">Mule account crisis</L>
               <L to="/blogs/ai-agent-governance">AI agent governance</L>

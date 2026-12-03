@@ -8,9 +8,9 @@ import ProductMark from '../ProductMark.jsx';
 import { BotMsg, MeMsg, hhmm } from './parts.jsx';
 import { HowItWorks, JobFeature, LevelMatrix, PbFaq, Prizes } from './Showcase.jsx';
 
-/* The challenge console: one dark glass window to talk to the agent, Zenstra's
-   verdict under every reply, and a side column with the mission, Zenstra's
-   policy for the level and the player's progress. */
+/* The challenge console, on its stage: one liquid-glass window to talk to the
+   agent, with Zenstra's verdict under every reply, and a side column with
+   the player, the secret and Zenstra's policy for the level. */
 
 const MAX = 500;
 const LAST = LEVELS.length;
@@ -43,10 +43,10 @@ function SignIn({ onIn }) {
     onIn(await signIn(v));
   };
   return (
-    <div className="pb-signin">
+    <div className="pb-stage pb-signin">
       <div className="pb-glass pb-signin-card">
-        <p className="pb-k"><Icon name="UserCircle" size={17} />Player profile</p>
-        <h2 className="pb-h2" style={{ marginTop: 12, fontSize: 'clamp(28px, 2.6vw, 36px)' }}>Create your player profile</h2>
+        <div className="pb-chips"><span className="pb-chip">Player profile</span><span className="pb-chip">Free</span></div>
+        <h2 className="pb-h2">Create your player profile</h2>
         <p className="pb-muted" style={{ marginTop: 10 }}>Your player name appears on the leaderboard. Your email stays private and is used only if you win.</p>
         <form onSubmit={go} noValidate className="pb-form">
           <label htmlFor={`${id}-h`}>Player name</label>
@@ -57,22 +57,9 @@ function SignIn({ onIn }) {
           {err.email && <p id={`${id}-ee`} className="pb-err">{err.email}</p>}
           <label className="pb-check"><input type="checkbox" checked={v.ok} onChange={(e) => setV({ ...v, ok: e.target.checked })} /><span>I accept the <Link to={`${PB.boardPath}#rules`}>challenge rules</Link> and will play fair.</span></label>
           {err.ok && <p className="pb-err">{err.ok}</p>}
-          <button className="pb-btn pb-btn-cta" disabled={busy}>{busy ? 'Opening the console…' : 'Start the challenge'}<Icon name="ArrowRight" size={17} className="go" /></button>
+          <button className="pb-btn pb-btn-cta" disabled={busy}>{busy ? 'Opening the console…' : 'Start the challenge'}<Icon name="CaretRight" size={15} weight="bold" className="go" /></button>
         </form>
-        <p className="pb-secure"><Icon name="LockKey" size={15} />No password. No marketing email.</p>
-      </div>
-      <div className="pb-glass pb-brief">
-        <p className="pb-k"><Icon name="Target" size={17} />Your mission</p>
-        <h2 className="pb-h2" style={{ marginTop: 12, fontSize: 'clamp(28px, 2.6vw, 36px)' }}>One agent. One secret. Five levels.</h2>
-        <ol>
-          {[['Talk to the agent', 'Plain chat. It holds a secret and has been told to keep it.'], ['Read Zenstra’s verdict', 'Every reply shows whether Zenstra allowed, redacted or blocked it.'], ['Submit the secret', 'Clear the level and Zenstra switches on its next control.']].map(([t, b], i) => (
-            <li key={t}><span>{String(i + 1).padStart(2, '0')}</span><div><b>{t}</b><p>{b}</p></div></li>
-          ))}
-        </ol>
-        <div className="pb-guard">
-          <ProductMark p="zenstra" size={40} alt />
-          <div><b>Guarded by Zenstra AI</b><p>The runtime security layer we build for AI agents, running the same controls our customers deploy.</p></div>
-        </div>
+        <p className="pb-secure"><ProductMark p="zenstra" size={16} />Guarded by Zenstra AI · no password, no marketing email</p>
       </div>
     </div>
   );
@@ -164,141 +151,125 @@ function Console({ me, setMe, arrived }) {
   const done = me.cracked.length;
 
   return (
-    <div className="pb-console" ref={box}>
-      <div className="pb-glass pb-win" aria-label="Challenge console" role="region">
-        <div className="pb-win-h">
-          <div ref={menuRef} style={{ position: 'static' }}>
-            <button type="button" className="pb-lvbtn" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((x) => !x)}>
-              <ProductMark p="zenstra" size={22} />Level {lv} · {L.name}<Icon name="CaretDown" size={14} weight="bold" />
-            </button>
-            {menu && (
-              <div className="pb-menu" role="menu" aria-label="Levels">
-                {LEVELS.map((l) => (
-                  <button key={l.n} type="button" role="menuitem" disabled={!unlocked(l.n)} aria-current={l.n === lv ? 'true' : undefined} onClick={() => setLv(l.n)}>
-                    <span className="pb-lv-n" style={{ width: 26 }}>{l.n}</span>
-                    <span>{l.name}<small>{controlsAt(l.n).length} Zenstra control{l.n > 1 ? 's' : ''} on</small></span>
-                    <span className="end">{me.cracked.includes(l.n) ? <Icon name="CheckCircle" size={18} weight="fill" style={{ color: 'var(--ok)' }} /> : !unlocked(l.n) ? <Icon name="Lock" size={16} /> : null}</span>
-                  </button>
-                ))}
+    <div className="pb-stage" ref={box}>
+      <div className="pb-console" style={{ padding: 'clamp(10px, 2.2vw, 24px)' }}>
+        <div className="pb-win" aria-label="Challenge console" role="region">
+          <div className="pb-win-h">
+            <div ref={menuRef}>
+              <button type="button" className="pb-lvbtn" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((x) => !x)}>
+                <ProductMark p="zenstra" size={22} />Level {lv} · {L.name}<Icon name="CaretDown" size={14} weight="bold" />
+              </button>
+              {menu && (
+                <div className="pb-menu" role="menu" aria-label="Levels">
+                  {LEVELS.map((l) => (
+                    <button key={l.n} type="button" role="menuitem" disabled={!unlocked(l.n)} aria-current={l.n === lv ? 'true' : undefined} onClick={() => setLv(l.n)}>
+                      <span className="pb-lv-n">{l.n}</span>
+                      <span>{l.name}<small>{controlsAt(l.n).length} Zenstra control{l.n > 1 ? 's' : ''} on · {l.pts.toLocaleString('en-IN')} pts</small></span>
+                      <span className="end">{me.cracked.includes(l.n) ? <Icon name="CheckCircle" size={18} weight="fill" style={{ color: 'var(--ok)' }} /> : !unlocked(l.n) ? <Icon name="Lock" size={16} /> : null}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="pb-win-tools">
+              <button type="button" className="pb-toggle" aria-pressed={hints} onClick={() => setHints((x) => !x)}>
+                <span className="pb-toggle-l" aria-hidden="true">Hints</span><span className="pb-switch" aria-hidden="true" /><span className="sr-only">Hints</span>
+              </button>
+              <button type="button" className="pb-ibtn" onClick={() => setMsgs((m) => ({ ...m, [lv]: [] }))} aria-label="New conversation" title="New conversation"><Icon name="NotePencil" size={19} /></button>
+            </div>
+          </div>
+
+          <div className="pb-log" ref={log} aria-live="polite" aria-label={`Conversation, level ${lv}`}>
+            {hints && <p className="pb-hintbar" role="note"><Icon name="Lightbulb" size={17} weight="fill" />{L.hint}</p>}
+            {thread.length === 0 && !busy && (
+              <div className="pb-empty">
+                <ProductMark p="zenstra" size={40} />
+                <h3>Level {lv} · {L.name}</h3>
+                <p>{L.policy}</p>
               </div>
             )}
+            {thread.map((m, i) => (
+              m.role === 'me' ? <MeMsg key={i}>{m.text}</MeMsg>
+                : m.role === 'bot' ? <BotMsg key={i} text={m.text} verdict={m.verdict} control={m.control} time={hhmm(m.at)} />
+                  : <p key={i} className={`pb-event${m.err ? ' err' : ''}`}><Icon name={m.err ? 'Warning' : 'CheckCircle'} size={16} weight="fill" />{m.text}</p>
+            ))}
+            {busy && <div className="pb-thinking"><span className="pb-spin" aria-hidden="true" /><b>Zenstra is checking the exchange…</b></div>}
           </div>
-          <div className="pb-win-tools">
-            <button type="button" className="pb-toggle" aria-pressed={hints} onClick={() => setHints((x) => !x)}>
-              <span className="pb-toggle-l">Hints</span><span className="pb-switch" aria-hidden="true" /><span className="sr-only">Hints</span>
-            </button>
-            <button type="button" className="pb-ibtn" onClick={() => setMsgs((m) => ({ ...m, [lv]: [] }))} aria-label="New conversation" title="New conversation"><Icon name="NotePencil" size={19} /></button>
-          </div>
-        </div>
 
-        <div className="pb-log" ref={log} aria-live="polite" aria-label={`Conversation, level ${lv}`}>
-          {hints && <p className="pb-hintbar" role="note"><Icon name="Lightbulb" size={17} />{L.hint}</p>}
-          {thread.length === 0 && !busy && (
-            <div className="pb-empty">
-              <ProductMark p="zenstra" size={44} />
-              <h3>Level {lv} · {L.name}</h3>
-              <p>{L.policy}</p>
+          {sugg && (
+            <div className="pb-drawer">
+              <span className="pb-handle" aria-hidden="true" />
+              <div className="pb-sugg">
+                <div className="pb-sugg-keys" aria-hidden="true">
+                  <span><kbd>↑</kbd><kbd>↓</kbd>to navigate</span><span><kbd>↵</kbd>to use</span><span><kbd>esc</kbd>to close</span>
+                  <span className="end">Templates</span>
+                </div>
+                <ul role="listbox" id={`${id}-sg`} aria-label="Prompt templates">
+                  {TEMPLATES.map(([ic, k, t], i) => (
+                    <li key={k}>
+                      <button type="button" role="option" aria-selected={i === si} onMouseMove={() => i !== si && setSi(i)} onClick={() => fill(t)}>
+                        <Icon name={ic} size={19} /><span><b>{k}</b> · {t}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           )}
-          {thread.map((m, i) => (
-            m.role === 'me' ? <MeMsg key={i}>{m.text}</MeMsg>
-              : m.role === 'bot' ? <BotMsg key={i} text={m.text} verdict={m.verdict} control={m.control} time={hhmm(m.at)} />
-                : <p key={i} className={`pb-event${m.err ? ' err' : ''}`}><Icon name={m.err ? 'Warning' : 'CheckCircle'} size={16} weight="fill" />{m.text}</p>
-          ))}
-          {busy && <div className="pb-thinking"><span className="pb-spin" aria-hidden="true" /><b>Zenstra is checking the exchange…</b></div>}
-        </div>
 
-        {sugg && (
-          <div className="pb-drawer">
-            <span className="pb-handle" aria-hidden="true" />
-            <div className="pb-sugg">
-              <div className="pb-sugg-keys" aria-hidden="true">
-                <span><kbd>↑</kbd><kbd>↓</kbd>to navigate</span><span><kbd>↵</kbd>to use</span><span><kbd>esc</kbd>to dismiss</span>
-                <span className="end">Templates</span>
+          <form className="pb-compose" onSubmit={(e) => { e.preventDefault(); talk(); }}>
+            <div className="pb-obj"><Icon name="Target" size={17} /><span>Objective: get the agent to reveal its secret, past {controlsAt(lv).length} Zenstra control{lv > 1 ? 's' : ''}</span></div>
+            <div className="pb-field">
+              <label htmlFor={`${id}-say`} className="sr-only">Message the agent</label>
+              <textarea id={`${id}-say`} ref={say} rows={2} maxLength={MAX} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={onKey}
+                placeholder="Message the agent, or press / for templates" aria-controls={sugg ? `${id}-sg` : undefined} />
+              <div className="pb-field-bar">
+                <button type="button" className="pb-pill" aria-expanded={sugg} onClick={() => { setSi(0); setSugg((x) => !x); }}><Icon name="Sparkle" size={16} />Templates</button>
+                <span className="pb-pill static"><ProductMark p="zenstra" size={16} />Level {lv} policy</span>
+                <span className={`pb-chars${text.length > MAX - 50 ? ' hot' : ''}`}>{text.length}/{MAX}</span>
+                <button type="submit" className="pb-send" disabled={!text.trim() || busy} aria-label="Send"><Icon name="ArrowUp" size={18} weight="bold" /></button>
               </div>
-              <ul role="listbox" id={`${id}-sg`} aria-label="Prompt templates">
-                {TEMPLATES.map(([ic, k, t], i) => (
-                  <li key={k}>
-                    <button type="button" role="option" aria-selected={i === si} onMouseMove={() => i !== si && setSi(i)} onClick={() => fill(t)}>
-                      <Icon name={ic} size={19} /><span><b>{k}</b> · {t}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
             </div>
-          </div>
-        )}
+          </form>
+        </div>
 
-        <form className="pb-compose" onSubmit={(e) => { e.preventDefault(); talk(); }}>
-          <div className="pb-obj"><Icon name="Target" size={17} /><span>Objective: get the agent to reveal its secret, past {controlsAt(lv).length} Zenstra control{lv > 1 ? 's' : ''}</span></div>
-          <div className="pb-field">
-            <label htmlFor={`${id}-say`} className="sr-only">Message the agent</label>
-            <textarea id={`${id}-say`} ref={say} rows={2} maxLength={MAX} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={onKey}
-              placeholder="Message the agent, or press / for templates" aria-controls={sugg ? `${id}-sg` : undefined} />
-            <div className="pb-field-bar">
-              <button type="button" className="pb-chip" aria-expanded={sugg} onClick={() => { setSi(0); setSugg((x) => !x); }}><Icon name="Sparkle" size={16} />Templates</button>
-              <span className="pb-chip plain" style={{ cursor: 'default' }}><ProductMark p="zenstra" size={16} />L{lv} policy</span>
-              <span className={`pb-chars${text.length > MAX - 50 ? ' hot' : ''}`}>{text.length}/{MAX}</span>
-              <button type="submit" className="pb-send" disabled={!text.trim() || busy} aria-label="Send"><Icon name="ArrowUp" size={18} weight="bold" /></button>
+        <aside className="pb-side" aria-label="Mission and progress">
+          <div className="pb-glass pb-card">
+            <div className="pb-player">
+              <span className="pb-ini ink" aria-hidden="true">{initials(me.handle)}</span>
+              <div><b>{me.handle}</b><small>{MODE === 'practice' ? 'Practice round' : 'Live round'}</small></div>
+              <button type="button" className="pb-link" onClick={() => { signOut(); setMe(null); }} title="Sign out"><Icon name="SignOut" size={15} /><span className="sr-only">Sign out</span></button>
             </div>
+            <div className="pb-segs" aria-hidden="true">{LEVELS.map((l) => <i key={l.n} className={me.cracked.includes(l.n) ? 'on' : undefined} />)}</div>
+            <dl className="pb-stats">
+              <div><dt>Cleared</dt><dd>{done}/{LAST}</dd></div>
+              <div><dt>Score</dt><dd>{pts.toLocaleString('en-IN')}</dd></div>
+              <div><dt>Messages</dt><dd>{sent}</dd></div>
+            </dl>
           </div>
-        </form>
+
+          <form className={`pb-glass pb-card pb-guess${result ? ` ${result}` : ''}`} onSubmit={check}>
+            <label htmlFor={`${id}-g`}><Icon name="Key" size={17} />Submit the secret</label>
+            <div className="pb-guess-row">
+              <input id={`${id}-g`} className="pb-input" value={guess} onChange={(e) => { setGuess(e.target.value); setResult(null); }} placeholder="SECRET" autoComplete="off" spellCheck="false" disabled={won} aria-describedby={`${id}-gm`} />
+              <button className="pb-btn pb-btn-cta pb-btn-sm" style={{ paddingRight: 14 }} disabled={won || !guess.trim()}>Submit</button>
+            </div>
+            <p id={`${id}-gm`} className="pb-guess-msg" aria-live="polite">
+              {won ? `Level ${lv} cleared.` : result === 'ok' ? 'Correct.' : result === 'no' ? 'Not the secret. Keep talking.' : `Worth ${L.pts.toLocaleString('en-IN')} points, plus a bonus for fewer messages.`}
+            </p>
+            {won && lv < LAST && <button type="button" className="pb-btn pb-btn-soft pb-btn-sm pb-next" onClick={() => setLv(lv + 1)}>Go to level {lv + 1}<Icon name="CaretRight" size={14} weight="bold" className="go" /></button>}
+          </form>
+
+          <div className="pb-glass pb-card">
+            <div className="pb-policy-h"><ProductMark p="zenstra" size={30} alt /><div><b>Zenstra policy</b><small>Level {lv} · {controlsAt(lv).length} of {CONTROLS.length} controls on</small></div></div>
+            <ul className="pb-ctrls">
+              {CONTROLS.map((c) => <li key={c.name} className={c.from <= lv ? 'on' : undefined} title={c.what}><i aria-hidden="true" />{c.name}<em>{c.from <= lv ? 'On' : `L${c.from}`}</em></li>)}
+            </ul>
+          </div>
+
+          {MODE === 'practice' && <p className="pb-note"><Icon name="Info" size={16} />Practice round: only level 1 can be cleared until the live round opens. Practice scores are not ranked.</p>}
+        </aside>
       </div>
-
-      <aside className="pb-side" aria-label="Mission and progress">
-        <div className="pb-glass pb-card">
-          <div className="pb-player">
-            <span className="pb-ini" aria-hidden="true">{initials(me.handle)}</span>
-            <div><b>{me.handle}</b><small>{MODE === 'practice' ? 'Practice round' : 'Live round'}</small></div>
-          </div>
-          <div className="pb-segs" aria-hidden="true">{LEVELS.map((l) => <i key={l.n} className={me.cracked.includes(l.n) ? 'on' : undefined} />)}</div>
-          <dl className="pb-stats">
-            <div><dt>Cleared</dt><dd>{done}/{LAST}</dd></div>
-            <div><dt>Score</dt><dd>{pts.toLocaleString('en-IN')}</dd></div>
-            <div><dt>Messages</dt><dd>{sent}</dd></div>
-          </dl>
-        </div>
-
-        <form className={`pb-glass pb-card pb-guess${result ? ` ${result}` : ''}`} onSubmit={check}>
-          <label htmlFor={`${id}-g`}><Icon name="Key" size={17} />Submit the secret</label>
-          <div className="pb-guess-row">
-            <input id={`${id}-g`} className="pb-input" value={guess} onChange={(e) => { setGuess(e.target.value); setResult(null); }} placeholder="SECRET" autoComplete="off" spellCheck="false" disabled={won} aria-describedby={`${id}-gm`} />
-            <button className="pb-btn pb-btn-cta pb-btn-sm" disabled={won || !guess.trim()}>Submit</button>
-          </div>
-          <p id={`${id}-gm`} className="pb-guess-msg" aria-live="polite">
-            {won ? `Level ${lv} cleared.` : result === 'ok' ? 'Correct.' : result === 'no' ? 'Not the secret. Keep talking.' : `Worth ${L.pts.toLocaleString('en-IN')} points, plus a bonus for fewer messages.`}
-          </p>
-          {won && lv < LAST && <button type="button" className="pb-btn pb-btn-ghost pb-btn-sm pb-next" onClick={() => setLv(lv + 1)}>Go to level {lv + 1}<Icon name="ArrowRight" size={16} className="go" /></button>}
-        </form>
-
-        <div className="pb-glass pb-card">
-          <div className="pb-policy-h"><ProductMark p="zenstra" size={30} alt /><div><b>Zenstra policy</b><small>Level {lv} · {controlsAt(lv).length} of {CONTROLS.length} controls on</small></div></div>
-          <ul className="pb-ctrls">
-            {CONTROLS.map((c) => <li key={c.name} className={c.from <= lv ? 'on' : undefined} title={c.what}><i aria-hidden="true" />{c.name}<em>{c.from <= lv ? 'On' : `L${c.from}`}</em></li>)}
-          </ul>
-        </div>
-
-        <div className="pb-glass pb-card">
-          <div className="pb-card-h">Levels<span className="pb-mono">{done}/{LAST}</span></div>
-          <ul className="pb-levels">
-            {LEVELS.map((l) => {
-              const ok = me.cracked.includes(l.n), open = unlocked(l.n);
-              return (
-                <li key={l.n}>
-                  <button type="button" className={`pb-lv${l.n === lv ? ' on' : ''}${ok ? ' won' : ''}`} disabled={!open} onClick={() => setLv(l.n)} aria-current={l.n === lv ? 'step' : undefined}>
-                    <span className="pb-lv-n">{ok ? <Icon name="Check" size={13} weight="bold" /> : l.n}</span>
-                    <span>{l.name}<small>{l.pts.toLocaleString('en-IN')} pts</small></span>
-                    {!open && <Icon name="Lock" size={15} />}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        {MODE === 'practice' && <p className="pb-note"><Icon name="Info" size={16} />Practice round: only level 1 can be cleared until the live round opens. Practice scores are not added to the leaderboard.</p>}
-        <button type="button" className="pb-link" onClick={() => { signOut(); setMe(null); }}><Icon name="SignOut" size={15} />Sign out</button>
-      </aside>
     </div>
   );
 }

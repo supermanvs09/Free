@@ -183,7 +183,7 @@ function MobileMenu({ onNav }) {
             )}
           </li>
         ))}
-        {[['Blogs', '/blogs'], ['Why Deep Algorithms', '/why-deep-algorithms'], ...(PROMPTBREAK ? [['Promptbreak challenge', '/promptbreak']] : [])].map(([n, to]) => (
+        {[['Blogs', '/blogs'], ['Why Deep Algorithms', '/why-deep-algorithms'], ...(PROMPTBREAK ? [['PromptBreak challenge', '/promptbreak']] : [])].map(([n, to]) => (
           <li key={to}><Link to={to} onClick={onNav} className={row}>{n}<Icon name="CaretRight" size={16} className="mm-car" /></Link></li>
         ))}
       </ul>

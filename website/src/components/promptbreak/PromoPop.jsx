@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { PB } from '../../data/promptbreak.js';
 import { Icon } from '../ui.jsx';
-import ProductMark from '../ProductMark.jsx';
 
-/* The Promptbreak note in the corner of every page except the challenge.
+/* The PromptBreak note in the corner of every page except the challenge.
    - It arrives a few seconds after the page (never during the intro).
    - Closing it leaves a small tab in the corner, so the challenge is never
      out of reach; the tab can be closed too.
@@ -38,19 +37,23 @@ export default function PromoPop() {
 
   if (mode === 'mini') {
     return (
-      <aside className="pb-pop pb-mini" aria-label="Promptbreak challenge">
-        <Link to={PB.path} className="pb-mini-go"><ProductMark p="zenstra" size={22} />Promptbreak<small>Get past Zenstra</small></Link>
-        <button type="button" className="pb-mini-x" onClick={() => { save('off'); setMode(null); }} aria-label="Hide the Promptbreak tab"><Icon name="X" size={12} weight="bold" /></button>
+      <aside className="pb-pop pb-mini" aria-label="PromptBreak challenge">
+        <Link to={PB.path} className="pb-mini-go"><span className="pb-horn sm"><Icon name="Megaphone" size={16} weight="duotone" /></span>PromptBreak<small>Free to play</small></Link>
+        <button type="button" className="pb-mini-x" onClick={() => { save('off'); setMode(null); }} aria-label="Hide the PromptBreak tab"><Icon name="X" size={12} weight="bold" /></button>
       </aside>
     );
   }
   return (
-    <aside className="pb-pop" aria-label="Promptbreak challenge">
-      <p className="pb-pop-h"><ProductMark p="zenstra" size={22} />Zenstra AI<span className="pb-tag">New challenge</span></p>
-      <p className="pb-pop-t">Can you get past Zenstra?</p>
-      <p className="pb-pop-b">Promptbreak: five levels of prompt injection against one guard. Free to play, with cash prizes and interviews.</p>
-      <Link to={PB.path} className="pb-pop-go">Play Promptbreak<Icon name="ArrowRight" size={16} /></Link>
-      <button type="button" className="pb-pop-x" onClick={() => { save('mini'); setMode('mini'); }} aria-label="Close the Promptbreak note"><Icon name="X" size={14} weight="bold" /></button>
+    <aside className="pb-pop" aria-label="PromptBreak challenge">
+      <div className="pb-pop-row">
+        <span className="pb-horn"><Icon name="Megaphone" size={24} weight="duotone" /></span>
+        <div>
+          <p className="pb-pop-t">PromptBreak</p>
+          <p className="pb-pop-b">Free to play. Win exciting prizes and job offers.</p>
+        </div>
+      </div>
+      <Link to={PB.path} className="pb-pop-go">Play PromptBreak<span><Icon name="CaretRight" size={14} weight="bold" /></span></Link>
+      <button type="button" className="pb-pop-x" onClick={() => { save('mini'); setMode('mini'); }} aria-label="Close the PromptBreak note"><Icon name="X" size={13} weight="bold" /></button>
     </aside>
   );
 }
