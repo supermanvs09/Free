@@ -29,9 +29,6 @@ const FAQ = [
   { title: 'Does it work with hybrid identity?', body: 'Yes. Active Directory is mapped alongside Microsoft 365, so paths that cross from the cloud into the domain are visible.' },
   { title: 'Does it help with RBI and CERT-In expectations on privileged access?', body: 'Yes. Tier 0 membership, every privileged change and every containment action are logged with their evidence, ready for the auditor and for incident reporting.' },
   { title: 'How is the fix list ranked?', body: 'By how many paths a single change closes. The first item on the list is the one change that removes the most routes to Domain Admins.' },
-  { title: 'Does it help with SOC 2 and ISO 27001 audits?', body: 'Yes. Privileged group membership, stale admin accounts, password and Kerberos settings and every change are reported with evidence, mapped to the access-control requirements auditors check.' },
-  { title: 'Does it find dormant and unused accounts?', body: 'Yes. Accounts with no sign-in for 90 days, disabled accounts still in privileged groups and service accounts nobody uses are flagged, ranked by the access they still hold.' },
-  { title: 'How does it find over-privileged accounts?', body: 'By mapping effective rights, including nested groups, delegations, ACLs and GPO links, so an account that can reach Domain Admins through three hops is shown, not hidden.' },
 ];
 
 export default function AdSecurity() {

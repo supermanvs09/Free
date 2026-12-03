@@ -29,9 +29,6 @@ html.mo .rd-hero h1 { animation: mo-focus var(--mo-hero) var(--mo-ease) both; }
 .mo-pre { transition: opacity var(--mo-in) var(--mo-ease), transform var(--mo-in) var(--mo-ease), filter var(--mo-in) var(--mo-ease), clip-path 1s var(--mo-ease); transition-delay: var(--mo-d, 0ms); }
 .mo-pre.mo-in { opacity: 1; transform: none; filter: none; clip-path: inset(0 0 0 0 round 0); }
 
-/* ── reading progress, under the header ── */
-.mo-progress { position: fixed; left: 0; right: 0; top: 0; z-index: 60; height: 2px; background: #2f5bea; transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
-
 /* ── links and buttons: an underline that draws, a press that gives ── */
 .ent .e-link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size var(--mo-fast) var(--mo-ease); text-decoration: none; }
 .ent .e-link:hover { background-size: 100% 1.5px; }
@@ -46,9 +43,7 @@ html.mo .rd-hero h1 { animation: mo-focus var(--mo-hero) var(--mo-ease) both; }
 @media (prefers-reduced-motion: reduce) {
   html.mo .e-hero *, html.mo .rd-hero h1 { animation: none !important; }
   .mo-pre { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
-  .mo-progress { display: none; }
 }
-@media print { .mo-progress { display: none; } }
 
 /* ── page transitions (lib/pageTransition.js): the old page dims and steps
    back, the new one settles in; a clicked card's picture and title travel

@@ -11,6 +11,8 @@ import { CtaBand, ResearchRow } from '../../components/blocks.jsx';
 import { Integrations, Compare, Explorer, LINKS } from '../../components/ProductKit.jsx';
 import { ZenGateway, ZenInventory, ZenGrant, ZenMcp, ZenDetect, ZenRecord } from '../../components/viz/zenstra.jsx';
 import { Logo, logoTitle } from '../../components/viz/kit.jsx';
+import { Brand } from '../../components/Dash.jsx';
+import ProductMark from '../../components/ProductMark.jsx';
 
 const p = PRODUCTS.zenstra;
 
@@ -26,11 +28,8 @@ const CAPS = [
 const FAQ = [
   { title: 'Do we have to rewrite our agents?', body: 'No. Tool calls pass through the Zenstra gateway, and discovery uses read-only connections to the platforms your teams already build on. Agents keep working as they are.' },
   { title: 'Where does Zenstra run?', body: 'The gateway runs inside your own VPC. Prompts and payloads stay in your cloud; Zenstra decides on the call and records the decision.' },
-  { title: 'Which agents and platforms does it cover?', body: 'Copilots, cloud agents, workflow automations such as n8n and Zapier, coding agents such as Cursor and Claude, and the MCP servers they connect to.' },
-  { title: 'Will it slow our agents down?', body: 'Decisions are made inline in milliseconds. Only the actions your policy marks as high-impact wait for a person.' },
+  { title: 'Which agents and platforms does it cover?', body: 'Copilots, cloud agents, workflow automations such as n8n and Zapier, coding agents such as Cursor and Claude, and the MCP servers they connect to, including shadow agents built without IT.' },
   { title: 'What do auditors get?', body: 'A tamper-evident decision record with the agent, its task, the policy version and the outcome for every action, exported as PDF or CSV.' },
-  { title: 'Why can’t traditional IAM handle AI agents?', body: 'Agents act on their own, at machine speed, across many tools, often with a person’s or a shared credential. Login-time checks and static roles do not see what an agent does after it starts, so Zenstra checks each tool call at runtime.' },
-  { title: 'Can Zenstra find shadow AI agents?', body: 'Yes. It discovers agents and MCP servers across your cloud platforms, automation tools and staff devices, including the ones built without IT, and asks for an owner for each.' },
   { title: 'How does it help against prompt injection and excessive agency?', body: 'It does not trust what the agent was told. Each tool call is compared with the agent’s declared task and grant, so an injected instruction to export data or call an unapproved tool is blocked, whatever the prompt said.' },
 ];
 
@@ -65,21 +64,77 @@ function Deployment() {
 }
 
 
-/* The platform at a glance, from the Zenstra AI product sheet: three pillars,
-   twelve capabilities, the stacks it covers, and the technical snapshot. */
-const PILLARS = [
-  ['Eye', 'Identity Vector', 'Observability', 'See every agent, every action, in real time.'],
-  ['LockKey', 'Khetaka Vault', 'Governance', 'Institutional memory of intent and behaviour.'],
-  ['ShieldCheck', 'Zero Standing Privilege', 'Security', 'Access granted only when needed, verified continuously.'],
+/* The platform at a glance, from the Zenstra AI product sheet: three modules
+   on one control plane, each with the capabilities it owns; the stacks it
+   covers; and the technical facts a security architect asks for first. */
+const MODULES = [
+  { k: 'Identity Vector', h: 'Observability', p: 'See every agent and every action, as it happens.', caps: ['Agent and shadow agent discovery', 'Shadow LLM detection', 'Behavioural drift detection', 'Runtime anomaly detection'] },
+  { k: 'Khetaka Vault', h: 'Governance', p: 'The record of what each agent was meant to do, and did.', caps: ['Intent verification', 'Policy-driven governance', 'PII and sensitive data protection', 'Cryptographic audit trail'] },
+  { k: 'Zero Standing Privilege', h: 'Security', p: 'Access granted for the task, checked on every call.', caps: ['Zero standing privilege', 'Dynamic contextual identity', 'Deterministic acceleration', 'Vendor-neutral by design'] },
 ];
-const CAPLIST = [
-  ['MagnifyingGlass', 'Agent and shadow agent discovery'], ['Target', 'Intent verification'], ['LockKey', 'Zero standing privilege'],
-  ['EyeSlash', 'PII and sensitive data protection'], ['ChartBar', 'Behavioural drift detection'], ['Desktop', 'Shadow LLM detection'],
-  ['UserCircle', 'Dynamic contextual identity'], ['Sliders', 'Policy-driven governance'], ['Pulse', 'Runtime anomaly detection'],
-  ['Lightning', 'Deterministic acceleration'], ['FileText', 'Cryptographic audit trail'], ['Stack', 'Vendor-neutral by design'],
+const STACK = [['microsoft', 'Copilot Studio'], ['microsoft', 'Microsoft Copilot'], ['chatgpt', 'ChatGPT'], ['claude', 'Claude'], ['githubcopilot', 'GitHub Copilot'], ['cursor', 'Cursor'], ['n8n', 'n8n'], ['langchain', 'LangChain'], [null, 'crewAI'], ['aws', 'AWS Bedrock']];
+const SPECS = [
+  ['Deployment', 'Gateway in your VPC or Kubernetes cluster (Helm, Terraform) on AWS, Azure or Google Cloud'],
+  ['Data residency', 'Prompts and payloads stay in your cloud; only decisions and redacted evidence leave it'],
+  ['Identity', 'Context-based identity per agent, recomputed for every action'],
+  ['Authorisation', 'Zero standing privilege, with action-scoped tokens that expire with the task'],
+  ['Decision latency', 'Inline, p95 18 ms at the gateway'],
+  ['Compliance', 'DPDPA, HIPAA, GDPR, SOC 2 Type II, ISO/IEC 42001'],
 ];
-const STACK = [['copilotstudio', 'Copilot Studio'], ['n8n', 'n8n'], [null, 'crewAI'], ['langchain', 'LangChain'], [null, 'ChatGPT'], ['m365', 'Microsoft Copilot'], ['claude', 'Claude'], [null, 'Codex'], ['aws', 'AWS Bedrock']];
-const SNAPSHOT = [['Identity', 'S-stream context-based identity, recomputed for every action'], ['Authorisation', 'Zero standing privilege, action-scoped tokens'], ['Compliance', 'DPDPA · HIPAA · GDPR · SOC 2 Type II']];
+
+function Glance() {
+  return (
+    <section className="e-sec e-rule" aria-labelledby="glance-h">
+      <div className="e-wrap">
+        <div className="zg-head">
+          <div>
+            <p className="zg-k">The platform at a glance</p>
+            <h2 id="glance-h" className="e-h2">One control plane for every AI agent you run.</h2>
+          </div>
+          <p className="e-lead">Three modules share one identity, one policy and one record, so what discovery finds, enforcement can act on and an auditor can verify.</p>
+        </div>
+
+        <div className="zg-arch">
+          <div className="zg-arch-top">
+            <span className="zg-brand"><ProductMark p="zenstra" size={28} />Zenstra AI platform</span>
+            <span className="zg-tag">12 capabilities · 3 modules</span>
+          </div>
+          <ol className="zg-mods">
+            {MODULES.map((m, i) => (
+              <li key={m.k}>
+                <span className="zg-num">{String(i + 1).padStart(2, '0')}</span>
+                <p className="zg-mk">{m.k}</p>
+                <h3 className="zg-mh">{m.h}</h3>
+                <p className="zg-mp">{m.p}</p>
+                <ul>{m.caps.map((c) => <li key={c}><Icon name="Check" size={14} weight="bold" />{c}</li>)}</ul>
+              </li>
+            ))}
+          </ol>
+          <div className="zg-plane">
+            <span>Shared control plane</span>
+            <ul>{['One agent identity', 'One policy engine', 'One tamper-evident record'].map((t) => <li key={t}>{t}</li>)}</ul>
+          </div>
+        </div>
+
+        <div className="zg-lower">
+          <div>
+            <h3 className="zg-sub">Works with your stack</h3>
+            <p className="e-body">Native coverage for agent and automation frameworks, plus vendor-neutral monitoring for conversational LLMs.</p>
+            <ul className="zg-logos">
+              {STACK.map(([k, n]) => <li key={n}>{k ? <Brand k={k} s={22} /> : <span className="zg-mono" aria-hidden="true">{n.slice(0, 2)}</span>}<span>{n}</span></li>)}
+            </ul>
+          </div>
+          <div>
+            <h3 className="zg-sub">Technical snapshot</h3>
+            <dl className="zg-spec">
+              {SPECS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Zenstra() {
   return (
@@ -127,46 +182,7 @@ export default function Zenstra() {
         </div>
       </section>
 
-      <section className="sec" aria-labelledby="glance-h">
-        <div className="wrap">
-          <SectionHead align="left" id="glance-h" acc="var(--color-zen)" eyebrow="The platform at a glance" title="See every agent. Check every intent. Keep every record." />
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
-            {PILLARS.map(([ic, k, h, p], i) => (
-              <Reveal key={h} delay={i * 80} className="island island-blue tone-d relative overflow-hidden p-7">
-                <span className="relative grid h-12 w-12 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/25"><Icon name={ic} size={22} /></span>
-                <p className="relative mt-6 text-[11.5px] font-semibold text-white/60">{k}</p>
-                <h3 className="relative mt-1 text-[24px] font-semibold tracking-[-0.02em] text-white">{h}</h3>
-                <p className="relative mt-2 text-[16px] leading-relaxed text-white/80">{p}</p>
-              </Reveal>
-            ))}
-          </div>
-          <p className="kicker mt-14" style={{ '--acc': 'var(--color-zen)' }}>Capabilities</p>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {CAPLIST.map(([ic, t], i) => (
-              <Reveal as="li" key={t} delay={(i % 3) * 50} className="card flex items-center gap-3.5 p-4">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#1b2a6b] text-white"><Icon name={ic} size={18} /></span>
-                <span className="text-[16px] font-medium text-ink">{t}</span>
-              </Reveal>
-            ))}
-          </ul>
-          <div className="mt-14 grid gap-10 lg:grid-cols-2">
-            <div>
-              <p className="kicker" style={{ '--acc': 'var(--color-zen)' }}>Works with your stack</p>
-              <p className="mt-3 text-[16px] text-ink-2">Native coverage for agent and automation frameworks, plus vendor-agnostic monitoring for conversational LLMs.</p>
-              <ul className="mt-5 flex flex-wrap gap-2.5">
-                {STACK.map(([k, n]) => <li key={n} className="inline-flex items-center gap-2 rounded-full border border-line-2 bg-white px-3.5 py-2 text-[14px] font-medium text-[#0f172a] shadow-[0_6px_16px_-12px_rgb(11_42_82/.4)]">{k ? <Logo k={k} size="16px" /> : <Icon name="Robot" size={15} className="text-[#64748b]" />}{n}</li>)}
-                <li className="inline-flex items-center rounded-full border border-dashed border-line-2 px-3.5 py-2 text-[14px] text-ink-3">and more</li>
-              </ul>
-            </div>
-            <div>
-              <p className="kicker" style={{ '--acc': 'var(--color-zen)' }}>Technical snapshot</p>
-              <dl className="mt-5 divide-y divide-line border-y border-line">
-                {SNAPSHOT.map(([k, v]) => <div key={k} className="grid grid-cols-[140px_1fr] gap-4 py-4"><dt className="text-[12.5px] font-semibold text-ink">{k}</dt><dd className="text-[16px] text-ink-2">{v}</dd></div>)}
-              </dl>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Glance />
 
 
       <section className="sec" aria-labelledby="dep-h">

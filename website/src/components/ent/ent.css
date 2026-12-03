@@ -118,6 +118,8 @@
 /* questions */
 .e-faq { display: grid; gap: 40px; }
 @media (min-width: 960px) { .e-faq { grid-template-columns: .8fr 1.2fr; gap: 72px; } }
+.e-faq-more { margin-top: 20px; max-width: 34ch; }
+@media (min-width: 960px) { .e-faq > div:first-child { position: sticky; top: 120px; align-self: start; } }
 .e-faq details { border-bottom: 1px solid var(--e-line); }
 .e-faq details:first-child { border-top: 1px solid var(--e-line); }
 .e-faq summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 24px 0; cursor: pointer; list-style: none; font-size: 18px; font-weight: 400; color: var(--e-ink); }
@@ -381,3 +383,42 @@ html.hdr-tucked { --hdr-on: 0px; }
 @media (min-width: 1200px) { .pb-intel { top: calc(var(--hdr-on, 72px) + 78px) !important; } }
 .sy-stick { top: var(--hdr-on) !important; }
 @media (min-width: 768px) { .jumpbar { top: var(--hdr-on, 72px) !important; transition: transform .3s cubic-bezier(.16, 1, .3, 1), opacity .25s, top .3s cubic-bezier(.16, 1, .3, 1) !important; } }
+
+/* ---- Zenstra: the platform at a glance (an architecture sheet, not tiles) ---- */
+.zg-head { display: grid; gap: 24px; align-items: end; }
+@media (min-width: 960px) { .zg-head { grid-template-columns: 1.1fr .9fr; gap: 72px; } }
+.zg-head .e-h2 { margin-top: 16px; max-width: 18ch; }
+.zg-k { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--e-blue-2); }
+.zg-arch { margin-top: 56px; border-radius: var(--e-r); background: var(--e-card); box-shadow: 0 0 0 1px var(--e-line), 0 40px 80px -60px rgb(10 20 50 / .5); overflow: hidden; }
+.zg-arch-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px clamp(20px, 3vw, 32px); border-bottom: 1px solid var(--e-line); }
+.zg-brand { display: inline-flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 600; color: var(--e-ink); }
+.zg-tag { font-size: 13px; color: var(--e-ink-3); font-variant-numeric: tabular-nums; }
+.zg-mods { display: grid; list-style: none; margin: 0; padding: 0; }
+@media (min-width: 900px) { .zg-mods { grid-template-columns: repeat(3, 1fr); } }
+.zg-mods > li { position: relative; padding: clamp(24px, 3vw, 36px) clamp(20px, 3vw, 32px); }
+.zg-mods > li + li { border-top: 1px solid var(--e-line); }
+@media (min-width: 900px) { .zg-mods > li + li { border-top: 0; border-left: 1px solid var(--e-line); } }
+.zg-num { position: absolute; top: clamp(24px, 3vw, 36px); right: clamp(20px, 3vw, 32px); font: 500 12px/1 'Geist Mono Variable', ui-monospace, monospace; color: var(--e-ink-3); }
+.zg-mk { font-size: 13px; font-weight: 500; color: var(--e-blue-2); }
+.zg-mh { margin-top: 6px; font-size: 26px; font-weight: 400; letter-spacing: -0.02em; color: var(--e-ink); }
+.zg-mp { margin-top: 10px; min-height: 3em; font-size: 15px; line-height: 1.5; color: var(--e-ink-2); }
+.zg-mods ul { margin-top: 22px; padding: 0; list-style: none; border-top: 1px solid var(--e-line); }
+.zg-mods ul li { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--e-line); font-size: 15px; color: var(--e-ink); }
+.zg-mods ul li:last-child { border-bottom: 0; }
+.zg-mods ul svg { flex: none; color: var(--e-blue-2); }
+.zg-plane { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 16px clamp(20px, 3vw, 32px); border-top: 1px solid var(--e-line); background: color-mix(in oklab, var(--e-blue) 7%, var(--e-card)); }
+.zg-plane > span { font-size: 13px; font-weight: 600; color: var(--e-ink); }
+.zg-plane ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.zg-plane li { padding: 6px 12px; border-radius: 999px; font-size: 13px; color: var(--e-ink-2); background: var(--e-card); box-shadow: inset 0 0 0 1px var(--e-line); }
+.zg-lower { display: grid; gap: 56px; margin-top: 72px; }
+@media (min-width: 960px) { .zg-lower { grid-template-columns: 1fr 1fr; gap: 72px; } }
+.zg-sub { font-size: 22px; font-weight: 500; letter-spacing: -0.015em; color: var(--e-ink); margin-bottom: 10px; }
+.zg-logos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; margin: 28px 0 0; padding: 0; list-style: none; background: var(--e-line); border: 1px solid var(--e-line); border-radius: var(--e-r-sm); overflow: hidden; }
+.zg-logos li { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 18px; background: var(--e-bg); font-size: 15px; font-weight: 500; color: var(--e-ink); }
+.zg-logos li .db-brand { flex: none; padding: 6px; box-sizing: content-box; border-radius: 9px; background: #fff; box-shadow: 0 0 0 1px rgb(17 19 24 / .08); }
+.zg-mono { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 9px; background: #fff; color: #111318; font-size: 12px; font-weight: 700; box-shadow: 0 0 0 1px rgb(17 19 24 / .08); }
+.zg-spec { margin: 28px 0 0; border-top: 1px solid var(--e-line); }
+.zg-spec > div { display: grid; grid-template-columns: 150px 1fr; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--e-line); }
+@media (max-width: 520px) { .zg-spec > div { grid-template-columns: 1fr; gap: 4px; } }
+.zg-spec dt { font-size: 14px; font-weight: 600; color: var(--e-ink); }
+.zg-spec dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--e-ink-2); }

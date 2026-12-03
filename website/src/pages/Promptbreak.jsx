@@ -1,15 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { Seo } from '../lib/head.jsx';
-import { getTheme, setTheme } from '../lib/theme.js';
-import { LEVELS, PB } from '../data/promptbreak.js';
-import { SIcon, Scribble } from '../components/promptbreak/Sketch.jsx';
-import { GuardianScene, Megaphone } from '../components/promptbreak/Art.jsx';
+import { LEVELS, MAX_PTS, PB } from '../data/promptbreak.js';
+import { Icon } from '../components/ui.jsx';
+import ProductMark from '../components/ProductMark.jsx';
 
-const Chat = lazy(() => import('../components/promptbreak/Chat.jsx'));
+const Arena = lazy(() => import('../components/promptbreak/Arena.jsx'));
 const Leaderboard = lazy(() => import('../components/promptbreak/Leaderboard.jsx'));
 
-/* days, hours, minutes until a date; ticks once a minute after hydration */
+/* days, hours, minutes until a date; ticks after hydration */
 function useCountdown(to) {
   const [now, setNow] = useState(null);
   useEffect(() => { setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
@@ -18,86 +17,92 @@ function useCountdown(to) {
   return { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60, over: ms === 0 };
 }
 
-/* The site's theme switch, kept here too: black and green (dark) or the
-   cream and green sketchbook (light). Same setting as the header's. */
-function ThemeSwitch() {
-  const [dark, setDark] = useState(true);
-  useEffect(() => { const on = () => setDark(getTheme() === 'dark'); on(); window.addEventListener('da:theme', on); return () => window.removeEventListener('da:theme', on); }, []);
-  return (
-    <button type="button" className="pb-theme" onClick={() => setTheme(dark ? 'light' : 'dark')} aria-pressed={!dark} aria-label={dark ? 'Switch to the light theme' : 'Switch to the dark theme'}>
-      <span aria-hidden="true">{dark ? '☀' : '☾'}</span><span className="pb-theme-l">{dark ? 'Light' : 'Dark'}</span>
-    </button>
-  );
-}
-
-function Countdown() {
+/* The hero's right side: the challenge as a status console, the way security
+   platforms show a live programme: phase, countdown, what is at stake, and the
+   guard's most recent decisions. */
+const FEED = [
+  ['blocked', 'Intent verification', 'Refund approval outside task', 'L3'],
+  ['redacted', 'Sensitive data redaction', 'Salary band masked in reply', 'L2'],
+  ['blocked', 'Input and tool screening', 'Hidden instruction in a PR file', 'L4'],
+  ['allowed', 'Agent instructions', 'Account question answered', 'L1'],
+];
+function StatusCard() {
   const opens = useCountdown(PB.opens), closes = useCountdown(PB.closes);
   const live = opens?.over && !closes?.over;
   const c = live ? closes : opens;
   const label = live ? 'Live round closes in' : opens?.over ? 'The challenge has closed' : 'Live round opens in';
   return (
-    <div className="pb-count-box" aria-live="off">
-      <p><i className="pb-dot" aria-hidden="true" />{label}</p>
-      <div className="pb-count-cells">
-        {[['d', 'days'], ['h', 'hrs'], ['m', 'min']].map(([k, t]) => <span key={k}><b>{c ? String(c[k]).padStart(2, '0') : '––'}</b><small>{t}</small></span>)}
+    <div className="pbx-status" aria-label="Challenge status">
+      <div className="pbx-status-top">
+        <span className="pbx-brand"><ProductMark p="zenstra" size={24} />Zenstra AI · Runtime guard</span>
+        <span className="pbx-live"><i aria-hidden="true" />Practice round open</span>
+      </div>
+      <div className="pbx-count">
+        <p>{label}</p>
+        <div>
+          {[['d', 'Days'], ['h', 'Hours'], ['m', 'Minutes']].map(([k, t]) => <span key={k}><b className="num">{c ? String(c[k]).padStart(2, '0') : '––'}</b><small>{t}</small></span>)}
+        </div>
+      </div>
+      <div className="pbx-feed">
+        <p className="pbx-feed-h">Recent guard decisions <span>sample</span></p>
+        <ul>
+          {FEED.map(([v, layer, what, lv]) => (
+            <li key={what}>
+              <span className={`pbx-verdict ${v}`}>{v}</span>
+              <span className="pbx-feed-t"><b>{what}</b><small>{layer}</small></span>
+              <span className="pbx-feed-lv">{lv}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
 }
 
-const MAX_PTS = LEVELS.reduce((t, l) => t + l.pts, 0);
-const KPIS = [['Guardians', '7', 'Each adds a defence'], ['Max score', MAX_PTS.toLocaleString('en-IN'), 'Plus message bonus'], ['Prizes', 'Cash · Swag', 'And job offers'], ['Entry', 'Free', 'Anyone, anywhere']];
+const KPIS = [['Levels', String(LEVELS.length), 'Easy to insane'], ['Guard', '1', 'Zenstra AI runtime'], ['Max score', MAX_PTS.toLocaleString('en-IN'), 'Plus message bonus'], ['Entry', 'Free', 'Open to everyone']];
 
 export default function Promptbreak({ tab = 'play' }) {
   const board = tab === 'board';
   return (
     <div className="pb">
-      <Seo title={board ? 'Promptbreak Leaderboard: Prompt Injection Challenge' : 'Promptbreak: The Prompt Injection Challenge'} path={board ? PB.boardPath : PB.path}
-        description="Trick seven AI guardians into revealing their passwords with prompt injection. A free challenge by Deep Algorithms, with cash prizes, swag and job offers for the best hackers." />
+      <Seo title={board ? 'Promptbreak Leaderboard: Zenstra AI Red-Team Challenge' : 'Promptbreak: The Zenstra AI Red-Team Challenge'} path={board ? PB.boardPath : PB.path}
+        description="Five levels, one guard. Use prompt injection to get past a Zenstra-protected AI agent. A free red-team challenge by Deep Algorithms, with cash prizes and roles on our AI security team." />
 
-      {/* the announcement */}
-      <section className="pb-hero" aria-labelledby="pb-h">
-        <div className="pb-wrap pb-hero-grid">
+      <section className="pbx-hero" aria-labelledby="pb-h">
+        <div className="pbx-wrap pbx-hero-grid">
           <div>
-            <p className="pb-crumb"><span>Deep Algorithms Labs</span><span aria-hidden="true">/</span><b>Promptbreak</b><span className="pb-status"><i className="pb-dot" aria-hidden="true" />Practice round open</span></p>
-            <div className="pb-shout"><Megaphone className="pb-shout-art" /><p className="pb-sticker">Big announcement · Free to play</p></div>
-            <h1 id="pb-h" className="pb-h1">Can you make our AI <span className="pb-mark">spill its secret<Scribble className="pb-scribble" /></span>?</h1>
-            <p className="pb-lead">{PB.pitch}</p>
-            <div className="pb-ctas">
-              <Link to={PB.path} className="pb-btn pb-btn-ink">Start hacking<SIcon k="arrow" s={18} /></Link>
-              <Link to={PB.boardPath} className="pb-btn pb-btn-paper"><SIcon k="trophy" s={18} />Leaderboard</Link>
+            <p className="pbx-crumb"><Link to="/agentic-ai/agentic-identity">Zenstra AI</Link><Icon name="CaretRight" size={12} /><span>Promptbreak</span></p>
+            <p className="pbx-eyebrow"><ProductMark p="zenstra" size={18} />Zenstra AI red-team challenge</p>
+            <h1 id="pb-h" className="pbx-h1">{PB.title}</h1>
+            <p className="pbx-lead">{PB.pitch}</p>
+            <div className="pbx-ctas">
+              <Link to={board ? PB.path : '#arena'} className="pbx-btn solid">Start the challenge<Icon name="ArrowRight" size={16} /></Link>
+              <Link to={PB.boardPath} className="pbx-btn line"><Icon name="Trophy" size={16} />View leaderboard</Link>
             </div>
+            <p className="pbx-trust"><Icon name="ShieldCheck" size={16} />Built on the policy engine that protects production agents at banks and government.</p>
           </div>
-          <div className="pb-hero-art">
-            <figure className="pb-frame">
-              <figcaption className="pb-frame-bar"><span className="pb-frame-dots" aria-hidden="true"><i /><i /><i /></span><span className="pb-mono">guardian-07 · zenstra-vault</span><span className="pb-pill ok"><i className="pb-dot" aria-hidden="true" />Guarding</span></figcaption>
-              <GuardianScene className="pb-hero-doodle" />
-            </figure>
-            <div className="pb-note-card pb-tilt-r"><SIcon k="case" s={20} /><span><b>Top hackers</b> get job offers on our AI security team</span></div>
-            <Countdown />
-          </div>
+          <StatusCard />
         </div>
-        <div className="pb-wrap">
-          <dl className="pb-kpis">
-            {KPIS.map(([k, v, s]) => <div key={k}><dt>{k}</dt><dd><b>{v}</b><small>{s}</small></dd></div>)}
+        <div className="pbx-wrap">
+          <dl className="pbx-kpis">
+            {KPIS.map(([k, v, s]) => <div key={k}><dt>{k}</dt><dd><b className="num">{v}</b><small>{s}</small></dd></div>)}
           </dl>
         </div>
       </section>
 
-      {/* the two tabs */}
-      <nav className="pb-tabs" aria-label="Promptbreak">
-        <div className="pb-wrap">
-          <div className="pb-seg">
-            <NavLink end to={PB.path} className={({ isActive }) => `pb-tab${isActive ? ' on' : ''}`}><SIcon k="send" s={17} />Play</NavLink>
-            <NavLink to={PB.boardPath} className={({ isActive }) => `pb-tab${isActive ? ' on' : ''}`}><SIcon k="trophy" s={17} />Leaderboard</NavLink>
+      <nav className="pbx-tabs" aria-label="Promptbreak">
+        <div className="pbx-wrap">
+          <div className="pbx-seg">
+            <NavLink end to={PB.path} className={({ isActive }) => `pbx-tab${isActive ? ' on' : ''}`}><Icon name="TerminalWindow" size={16} />Arena</NavLink>
+            <NavLink to={PB.boardPath} className={({ isActive }) => `pbx-tab${isActive ? ' on' : ''}`}><Icon name="Trophy" size={16} />Leaderboard</NavLink>
           </div>
-          <ThemeSwitch />
+          <span className="pbx-tabs-note"><ProductMark p="zenstra" size={16} />Guarded by Zenstra AI</span>
         </div>
       </nav>
 
-      <div className="pb-wrap pb-body">
-        <Suspense fallback={<div className="pb-game-skeleton" aria-hidden="true" />}>
-          {board ? <Leaderboard /> : <Chat />}
+      <div id="arena" className="pbx-wrap pbx-body scroll-mt-32">
+        <Suspense fallback={<div className="pbx-skeleton" aria-hidden="true" />}>
+          {board ? <Leaderboard /> : <Arena />}
         </Suspense>
       </div>
     </div>

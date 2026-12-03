@@ -183,13 +183,20 @@ export function Quote({ photo, pos = '50% 30%', cut, text, name, role, source, h
   );
 }
 
-export function Faq({ items, title = 'Questions security teams ask us' }) {
+/* Frequently asked questions, the way enterprise product pages keep them:
+   a short, curated list (never more than FAQ_MAX), and a way to ask the rest. */
+const FAQ_MAX = 5;
+export function Faq({ items, title = 'Frequently asked questions' }) {
   return (
     <section className="e-sec" aria-labelledby="e-faq-h">
       <div className="e-wrap e-faq">
-        <h2 id="e-faq-h" className="e-h2">{title}</h2>
         <div>
-          {items.map((f) => (
+          <h2 id="e-faq-h" className="e-h2">{title}</h2>
+          <p className="e-body e-faq-more">Have a question that is not here? Our engineers answer it on a call, with your own environment in mind.</p>
+          <p style={{ marginTop: 20 }}><Link to="/request-demo" className="e-link">Talk to an engineer<Arrow /></Link></p>
+        </div>
+        <div>
+          {items.slice(0, FAQ_MAX).map((f) => (
             <details key={f.title}><summary>{f.title}</summary><p className="e-body">{f.body}</p></details>
           ))}
         </div>

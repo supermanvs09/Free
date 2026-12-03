@@ -7,7 +7,6 @@
    - Counters: sourced figures count up once, then settle on the exact text.
    - Tilt: cards lean a few degrees towards the pointer (fine pointers only).
    - Parallax: hero photographs drift a little slower than the page.
-   - Progress: a thin cobalt line under the header shows how far you have read.
 
    Off entirely for reduced motion. Touch devices get the reveals and the
    counters, not the tilt or the parallax. Everything re-scans when a route
@@ -75,13 +74,9 @@ function bootTilt() {
 }
 
 function bootScrollFx() {
-  const bar = document.createElement('i'); bar.className = 'mo-progress'; bar.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(bar);
   let raf = 0;
   const frame = () => {
     raf = 0;
-    const h = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.transform = `scaleX(${h > window.innerHeight ? Math.min(1, window.scrollY / h) : 0})`;
     if (!fine()) return;
     for (const img of document.querySelectorAll(PARALLAX)) {
       const r = img.parentElement.getBoundingClientRect();
