@@ -53,7 +53,9 @@ _Last updated: 3 Dec 2026 (IST)._
   - migrations `20261203000001_card_payments` (payment method `card`) and `20261203000002_table_service` (`orders.tip`, `cafe_settings.wifi_name/wifi_password`, `update_my_bill` RPC, guard trigger allows the guest to change only tip and method while unpaid and unclaimed, `sales_summary` and `day_close_summary` with card and tips)
   - guest order page: Your bill (tip chips, split 1–6, UPI / card / cash), WhatsApp receipt, Waiting? Play (quiz, sliding puzzle, Spin & Win once per order, stamp card — content in `src/data/perks.ts`), Free Wi-Fi, Call a waiter
   - staff: Floor page (`/staff/floor`, both roles) with table states and live waiter-alert timers; card collection on the board; Admin / Staff login tabs; Settings → Guest Wi-Fi and Team (roles and access)
-  - website footer links to the app once `brand.appUrl` is set in `js/data.js`
+  - website footer links to the app once `brand.appUrl` is set (Admin → Website)
+  - **Admin → Website** editor (table `site_content`, audited): café details, hours, hero dishes, offers, combos, moods, gallery, seating, ticker, photo uploads; the website loads it live via `js/live.js` with `js/data.js` as fallback
+  - walkthrough PDF for the team: `docs/Neelaryan-Guide.pdf`
 
 ## Key decisions
 Counter pickup only · statuses `placed→preparing→ready→completed` + `cancelled` · payment `unpaid/paid` kept separate, with UPI "customer says paid" shown as a claim only · completion requires paid · paid→unpaid owner-only · device-generated 256-bit order secret (hash stored) for anonymous access · prices computed only in SQL · max 3 open orders per phone · IST business day · navy = identity, gold = action · tips are stored apart from the order total and kept out of sales · game prizes and stamps live on the guest's phone and are honoured by staff by hand.
@@ -70,7 +72,7 @@ Counter pickup only · statuses `placed→preparing→ready→completed` + `canc
 | Production push chain | verified in iteration 5 (Bite & Sip); not yet set up for Neelaryan |
 
 ## Outstanding
-1. Deploy: Supabase project + Vercel (Root Directory `app`), then set `brand.appUrl` in the website's `js/data.js`.
+1. Deploy: Supabase project + Vercel (Root Directory `app`) and the website (repo root), then fill the website's `js/config.js` and set the app/website addresses in **Admin → Website**.
 2. Decide the real Spin & Win prizes and reward in `src/data/perks.ts`, and set the guest Wi-Fi in Settings.
 3. Set a real UPI ID in Settings and test with ₹1 on a real phone.
 4. Change the simple starter passwords; print the table QR codes from the live domain.

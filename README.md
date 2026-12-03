@@ -30,6 +30,14 @@ Everything lives in **`js/data.js`**: menu (all 12 chapters and prices from the 
 
 The combos, offers and weekly events are sample content — edit or remove them freely.
 
+### Editing from the app (no code)
+
+Once the app is deployed, the owner can change all of this from **Admin → Website** in the app: café details and opening hours, hero dishes, offers, combos, moods, gallery, seating areas, the ticker and photos. Menu items, prices and dish photos come from **Admin → Menu**. The site reads these from Supabase when it loads (`js/live.js`), and falls back to `js/data.js` if Supabase is not set or can't be reached.
+
+To connect the site, fill in **`js/config.js`** with the Supabase project URL and the **publishable / anon** key (the same values as the app's `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`). Never put the secret / `service_role` key there.
+
+A walkthrough PDF of every feature for the café team is in [`docs/Neelaryan-Guide.pdf`](docs/Neelaryan-Guide.pdf).
+
 ## Ordering app (`app/`)
 
 `app/` holds the café's table-ordering and management app (React + Supabase): QR menu at each table, live order tracking, "Your bill" with tip, split and UPI / card / cash, WhatsApp receipts, waiting games, guest Wi-Fi, call a waiter, the kitchen board, the floor map with waiter alerts, inventory and raw materials, sales, profit & loss, and separate **Admin** and **Staff** logins. It uses the same logo, colours and menu as this site. See [`app/README.md`](app/README.md) to run the demo in one command or deploy it (Vercel with Root Directory `app`).
@@ -39,7 +47,9 @@ The combos, offers and weekly events are sample content — edit or remove them 
 ```
 index.html        page structure
 css/style.css     theme (navy, gold, ivory), layout, animation states
-js/data.js        all content
+js/data.js        all content (defaults)
+js/config.js      Supabase URL + publishable key for live content
+js/live.js        loads live content from Supabase, sanitises it, merges over data.js
 assets/dish/      top-down dish cut-outs (transparent WebP, baked shadow)
 assets/prop/      ingredient cut-outs that burst out on "View the dish"
 js/main.js        interactions

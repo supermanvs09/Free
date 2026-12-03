@@ -104,7 +104,8 @@ npm run dev
 1. **Add New → Project →** import this repo and set **Root Directory** to `app` (default settings; `vercel.json` handles routing and security headers).
 2. Add the environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, then deploy. Without them the site runs in demo mode.
 3. Sign in at `/staff/login`. Set the UPI ID and test it with ₹1, add the guest Wi-Fi, then print the table QR codes from Settings.
-4. Put the app's address in the website's `js/data.js` (`brand.appUrl`) so the site footer links to ordering and the staff login.
+4. Connect the website: put the Supabase URL and publishable key in the website's `js/config.js`. Then in **Admin → Website → Café details** set the app address (“Use this app”) and the website address, so the site footer links to ordering and the staff login. Everything on the website (details, hours, offers, combos, photos, ticker) is now edited there; menu prices and dish photos come from **Menu**.
+5. Deploy the website as a second Vercel project with Root Directory left as the repo root (it is static; no build step).
 
 ### Go-live checklist
 - Only the publishable key is in Vercel. No secret key anywhere in the repo or browser.
@@ -121,6 +122,7 @@ npm run dev
 | `npm run test:e2e` / `test:e2e:supabase` | Playwright journeys (demo / local Supabase) |
 | `npm run staff:create -- --email … --name … --role owner\|kitchen` | Create or update an Admin (owner) or Staff (kitchen) account |
 | `npm run seed:generate` | Regenerate `supabase/seed.sql` from `src/data/catalog.json` |
+| `npm run site:defaults` | Regenerate `src/data/site-defaults.json` from the website's `js/data.js` (run after editing it) |
 | `npm run seed:sample-history` | Local only: add a week of sample orders for reports |
 
 ## Project layout
