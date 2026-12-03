@@ -37,13 +37,23 @@ export function Brand({ k, s = 16 }) {
 
 /* scale a fixed-width drawing to its container, like an image */
 /* h, when known, reserves the drawing's space from the first paint (no jump when it is measured) */
-export function Fit({ w = 1200, h, children, className = '' }) {
+/* Scales a fixed-size picture to its box. `m` is an optional narrower
+   design width for phones: when the box is narrower than the full design,
+   the picture lays itself out at `m` instead, so it shrinks far less and
+   its words stay readable. The inner box carries .is-m then. */
+export function Fit({ w = 1200, h, m, children, className = '' }) {
   const box = useRef(null), inner = useRef(null);
   useEffect(() => {
     const fit = () => {
       const b = box.current, i = inner.current;
       if (!b || !i) return;
-      const k = Math.min(1, b.clientWidth / w);
+      const narrow = !!m && b.clientWidth < w * 0.62;
+      const dw = narrow ? m : w;
+      i.style.width = `${dw}px`;
+      i.classList.toggle('is-m', narrow);
+      b.style.aspectRatio = narrow ? '' : (h ? `${w} / ${h}` : '');
+      const k = Math.min(1, b.clientWidth / dw);
+      i.classList.toggle('is-s', k < 0.6); // shrunk hard: pictures may enlarge their labels
       i.style.transform = `scale(${k})`;
       b.style.height = `${i.offsetHeight * k}px`;
     };
@@ -52,7 +62,7 @@ export function Fit({ w = 1200, h, children, className = '' }) {
     if (box.current) ro.observe(box.current);
     if (inner.current) ro.observe(inner.current);
     return () => ro.disconnect();
-  }, [w]);
+  }, [w, h, m]);
   return (
     <div ref={box} className={`db-fit ${className}`} aria-hidden="true" style={h ? { aspectRatio: `${w} / ${h}` } : undefined}>
       <div ref={inner} className="db-fit-in" style={{ width: w }}>{children}</div>

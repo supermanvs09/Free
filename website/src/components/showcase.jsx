@@ -35,10 +35,10 @@ export const I = ({ n, s = 16, w = 1.8, c }) => (
 );
 
 /* the blue panel every picture sits on */
-export function Panel({ w = 700, h = 660, children, label, className = '' }) {
+export function Panel({ w = 700, h = 660, m, children, label, className = '' }) {
   return (
-    <Fit w={w} h={h} className={`sc-fit ${className}`}>
-      <div className="sc-panel" style={{ height: h }}>
+    <Fit w={w} h={h} m={m} className={`sc-fit ${className}`}>
+      <div className="sc-panel" style={{ minHeight: h }}>
         {label && <p className="sc-label">{label}</p>}
         {children}
       </div>
@@ -305,7 +305,7 @@ export function AdminSprawl() {
 /* ── NHI: machine identities at scale ── */
 export function NhiScale() {
   return (
-    <Panel w={720} h={660}>
+    <Panel w={720} h={660} m={400}>
       <div className="sc-card fade" style={{ left: 182, top: 60, width: 290, height: 250, padding: 0 }}>
         <p className="sc-km"><span className="sc-kb"><I n="key" s={18} /><Brand k="aws" s={14} /></span><b>Access keys<em>In prod-payments</em></b></p>
         <p className="sc-kh">Name</p>
@@ -400,7 +400,7 @@ export function AiThreats() {
 export function PostureGlance() {
   const sev = [['Critical', 6, '#dc2626'], ['High', 41, '#f97316'], ['Medium', 128, '#facc15'], ['Low', 302, '#94a3b8']];
   return (
-    <Fit w={1240} h={640} className="sc-fit">
+    <Fit w={1240} h={640} m={420} className="sc-fit">
       <div className="pg">
         <img className="pg-photo" src="/img/photos/p-glance.webp" alt="" />
         <div className="pg-card pg-sev">
@@ -459,7 +459,7 @@ export function NhiInventory() {
     ['google', 'svc-reports@bank', 'Service account', 'Owner', 'Never', 'bad'],
   ];
   return (
-    <Panel w={720} h={660}>
+    <Panel w={720} h={660} m={400}>
       <div className="sc-card fade" style={{ left: 36, top: 70, width: 648, padding: '22px 22px 6px' }}>
         <p className="sc-th"><span className="nv-ic"><I n="key" s={18} c="#1a58d0" /></span><b>Machine identities</b><span className="sc-th-n">2,318</span></p>
         <table className="nv">
@@ -495,7 +495,7 @@ export function SignalsPipeline() {
 export function PiiDiscovery() {
   const rows = [['postgresql', 'core_banking.customers', ['Aadhaar', 'PAN', 'Mobile'], '1.8M'], ['snowflake', 'analytics.kyc_snapshot', ['Aadhaar', 'Address'], '940K'], ['aws', 's3://exports/2026-10/kyc.csv', ['Aadhaar', 'PAN'], '62K', true], ['googledrive', 'HR / payroll_oct.xlsx', ['PAN', 'Bank account'], '4.1K']];
   return (
-    <Panel w={720} h={660}>
+    <Panel w={720} h={660} m={400}>
       <div className="sc-card" style={{ left: 36, top: 60, width: 648, padding: '22px 22px 8px' }}>
         <p className="sc-th"><span className="nv-ic"><I n="search" s={18} c="#1a58d0" /></span><b>Personal data discovered</b><span className="sc-th-n">38 stores scanned</span></p>
         <ul className="pd">
@@ -514,7 +514,7 @@ export function PiiDiscovery() {
 export function ConsentCheck() {
   const chk = [['Principal consented to', 'KYC, account servicing', true], ['Declared purpose', 'Monthly risk report', true], ['Purpose matches consent', 'No: marketing use', false]];
   return (
-    <Panel w={720} h={660}>
+    <Panel w={720} h={660} m={400}>
       <div className="sc-card" style={{ left: 60, top: 70, width: 600, padding: '26px 28px' }}>
         <p className="sc-over">Access request · 14:02</p>
         <p className="cc-who"><span className="sc-av">RS</span><span><b>reports-svc</b><em>is reading customers.mobile for 4,210 principals</em></span></p>
@@ -530,8 +530,8 @@ export function ConsentCheck() {
 export function BreachWindow() {
   const steps = [['Affected stores identified', true], ['Data principals listed (12,408)', true], ['Board notice drafted', true], ['Report to the Board filed', false]];
   return (
-    <Panel w={720} h={660}>
-      <div className="sc-card" style={{ left: 50, top: 70, width: 620, padding: '28px 30px', display: 'grid', gridTemplateColumns: '210px 1fr', gap: 30, alignItems: 'center' }}>
+    <Panel w={720} h={660} m={400}>
+      <div className="sc-card bw-card" style={{ left: 50, top: 70, width: 620, padding: '28px 30px', display: 'grid', gridTemplateColumns: '210px 1fr', gap: 30, alignItems: 'center' }}>
         <div className="pg-donut" style={{ width: 200, height: 200, margin: 0 }}><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" stroke="#e5e7eb" strokeWidth="10" fill="none" /><circle cx="60" cy="60" r="46" stroke="#1a58d0" strokeWidth="10" fill="none" strokeLinecap="round" pathLength="100" strokeDasharray="22 100" transform="rotate(-90 60 60)" /></svg><p><b>56:12</b><span>hours left of 72</span></p></div>
         <div><p className="sc-h">Breach response</p><ul className="bw">{steps.map(([t, ok]) => <li key={t} className={ok ? 'ok' : ''}><i />{t}</li>)}</ul></div>
       </div>

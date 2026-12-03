@@ -77,7 +77,20 @@
 .dx-st > .dx-s { position: absolute; inset: 0; font-size: calc(100cqw / var(--u, 40)); }
 .dx-scroll { overflow-x: auto; scrollbar-width: none; }
 .dx-scroll::-webkit-scrollbar { display: none; }
-@media (max-width: 760px) { .dx-scroll > .dx-st { min-width: 700px; } }
+/* on a phone the film reflows into a taller frame instead of scrolling
+   sideways behind a hidden scrollbar: the whole window stays in view */
+@media (max-width: 760px) {
+  .dx-scroll { overflow: hidden; }
+  .dx-scroll > .dx-st { aspect-ratio: 4 / 5; --u: 46 !important; }
+  .dx-scroll .cl-win { inset: 3% 3% 9%; }
+  .dx-scroll .cl-rail { display: none; }
+  .dx-scroll .cl-main { left: 0; }
+  .dx-scroll .cl-toast { top: 5%; width: 90%; grid-template-columns: auto 1fr; }
+  .dx-scroll .cl-pol { display: none; }
+  .dx-scroll .cl-box { top: 36%; width: 90%; }
+  .dx-scroll .cl-env { white-space: normal; overflow-wrap: anywhere; }
+  .dx-scroll .dx-tag { right: 12px; bottom: 10px; font-size: 9px; }
+}
 .dx-tag { position: absolute; right: 16px; bottom: 14px; z-index: 3; font: 500 10.5px/1 'Geist Mono Variable', monospace; letter-spacing: .1em; text-transform: uppercase; color: rgb(170 185 210 / .55); }
 .dx-abs { position: absolute; }
 .dx-c { translate: -50% -50%; }

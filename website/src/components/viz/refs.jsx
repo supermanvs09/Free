@@ -86,6 +86,23 @@ export function KeyLineage() {
           </div>
         </div>
       </div>
+      {/* phones: the same lineage, one column after another, so nothing
+          hides behind a sideways scroll */}
+      <ol aria-hidden="true" className="kl-list">
+        {LCOLS.map(([ic, name], c) => (
+          <li key={name} className={cx('kl-step', k >= Math.max(0, c - 0) && 'on')}>
+            <span className="kl-col"><I k={ic} s={14} />{name}</span>
+            <div className="kl-step-n">
+              {LNODES.filter((n) => n.c === c).map((n) => (
+                <div key={n.n} className={cx('kl-node', 'on', n.crit && 'crit', n.brand && 'brand')}>
+                  <span className="kl-ic">{n.logo ? <Logo k={n.logo} size="20px" /> : n.file ? <I k="storage" s={18} /> : <I k="person" s={18} />}</span>
+                  <span><b>{n.n}</b><small>{n.sub}</small></span>
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
       <div className={cx('kl-verdict', k >= 5 && 'on')} aria-hidden="true">
         <span className="kl-dot" /><span><b>Orphaned key, reaching customer data.</b> Rotate it in Secrets Manager, remove it from config/notify.env and assign a new owner. The pipeline picks up the new key on its next run.</span>
       </div>
@@ -241,6 +258,23 @@ export function ItdrFlow() {
           </g>
         </svg>
       </div>
+      {/* phones: the same flow, top to bottom */}
+      <div aria-hidden="true" className="itf-m">
+        <ul className="itf-m-caps">
+          {ITDR_LEFT.map(([h, lines]) => <li key={h}><b>{h}</b>{lines.map((l) => <span key={l}>{l}</span>)}</li>)}
+        </ul>
+        <span className="itf-m-ar" />
+        <div className="itf-m-box"><b>Users and service accounts</b><span>Read-only directory access · nothing installed on domain controllers</span></div>
+        <span className="itf-m-ar" />
+        <div className="itf-m-core">adapID AD Security</div>
+        <span className="itf-m-ar" />
+        <div className="itf-m-box stop"><b>Contain · disable · reset · alert</b><span>By your policy, with the reason attached</span></div>
+        <span className="itf-m-ar" />
+        <div className="itf-m-two">
+          <div className="itf-m-box dash"><b>Tier 0</b><span>Domain controllers, admins</span></div>
+          <div className="itf-m-box dash"><b>Apps and servers</b><span>File shares, SQL, line-of-business</span></div>
+        </div>
+      </div>
     </figure>
   );
 }
@@ -319,6 +353,22 @@ export function AgentAccess() {
           </g>
         ))}
       </svg>
+      {/* phones: the owner, then each agent with what it reaches */}
+      <div aria-hidden="true" className="aa-m">
+        <div className="aa-m-owner"><span className="aa-m-av"><svg viewBox="0 0 24 24" width="18" height="18"><path d={ICO.person} fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" /></svg></span><span><b>Priya S.</b><small>Owner · Payments ops</small></span></div>
+        {AA_AGENTS.map((g, a) => (
+          <div key={g.name} className={cx('aa-m-agent', k >= 1 && 'on')}>
+            <p className="aa-m-h"><Logo k={g.tool} size="20" color="#fff" /><span><small>AI agent · {g.via}</small><b>{g.name}</b></span></p>
+            {AA_LINKS.filter((l) => l.a === a).map((l) => (
+              <div key={l.cred} className={cx('aa-m-link', k >= 2 && 'on')}>
+                <span className={cx('aa-m-cred', l.blue && 'blue')}>{l.cred}</span>
+                <span className="aa-m-perm">{l.perm.map((p) => <span key={p}>{p}</span>)}</span>
+                {l.scoped && <span className="aa-m-sc">Scoped</span>}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </figure>
   );
 }

@@ -414,6 +414,8 @@ html.hdr-tucked .pb-tabs { top: -1px; }
   .pb-specimen .pb-win { width: calc(100% - 20px); }
   .pb-cap .pb-btn { margin-left: 0; }
 }
+/* narrow phones: the composer bar keeps Templates, the count and Send */
+@media (max-width: 420px) { .pb-field-bar .pb-pill.static { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .pb *, .pb-pop { animation: none !important; transition: none !important; }
 }
