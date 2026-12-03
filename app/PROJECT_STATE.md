@@ -54,7 +54,7 @@ _Last updated: 3 Dec 2026 (IST)._
   - guest order page: Your bill (tip chips, split 1–6, UPI / card / cash), WhatsApp receipt, Waiting? Play (quiz, sliding puzzle, Spin & Win once per order, stamp card — content in `src/data/perks.ts`), Free Wi-Fi, Call a waiter
   - staff: Floor page (`/staff/floor`, both roles) with table states and live waiter-alert timers; card collection on the board; Admin / Staff login tabs; Settings → Guest Wi-Fi and Team (roles and access)
   - website footer links to the app once `brand.appUrl` is set (Admin → Website)
-  - **Admin → Website** editor (table `site_content`, audited): café details, hours, hero dishes, offers, combos, moods, gallery, seating, ticker, photo uploads; the website loads it live via `js/live.js` with `js/data.js` as fallback
+  - **Admin → Website** editor (table `site_content`, audited): café details, hours, hero dishes, offers, combos, moods, gallery, seating, photo uploads; the website loads it live via `js/live.js` with `js/data.js` as fallback
   - walkthrough PDF for the team: `docs/Neelaryan-Guide.pdf`
 
 ## Key decisions

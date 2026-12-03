@@ -785,7 +785,7 @@ function siteMain() {
   })();
 
   /* =======================================================================
-     NAV · REVEALS · PARALLAX · TICKER · FOOTER
+     NAV · REVEALS · PARALLAX · FOOTER
      ======================================================================= */
   function scrollToEl(el) { window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (el.id === "book" ? 90 : 0), behavior: reduced ? "auto" : "smooth" }); }
   $$('a[href^="#"]').forEach(a => a.addEventListener("click", (e) => {
@@ -814,7 +814,6 @@ function siteMain() {
     requestAnimationFrame(() => { parTick = false; if (prog) prog.style.transform = `scaleX(${(window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)).toFixed(4)})`; par.forEach(img => { const r = img.parentElement.getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) return; img.style.transform = `translate3d(0, ${(r.top * -(+img.dataset.speed)).toFixed(1)}px, 0) scale(1.02)`; }); });
   }, { passive: true });
 
-  $("#ticker").innerHTML = [...D.ticker, ...D.ticker, ...D.ticker, ...D.ticker].map(t => `<span>${t}</span>`).join("");
   const h = D.brand.hours, uniq = new Set(Object.values(h).map(x => x ? x.join("-") : "closed"));
   $("#footAddr").textContent = D.brand.address;
   const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], base = h[1] || h[0];

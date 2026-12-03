@@ -20,7 +20,7 @@ A one-page website for **Neelaryan · Crave the goodness**. Plain HTML, CSS and 
 
 ## Editing content
 
-Everything lives in **`js/data.js`**: menu (all 12 chapters and prices from the printed menu), signature plates, combos, offers, weekly moods, seat zones, opening hours and the bottom ticker.
+Everything lives in **`js/data.js`**: menu (all 12 chapters and prices from the printed menu), signature plates, combos, offers, weekly moods, seat zones, and opening hours.
 
 **Please fill in** in `js/data.js → brand`:
 - `address`, `phone`, `instagram`
@@ -32,7 +32,7 @@ The combos, offers and weekly events are sample content — edit or remove them 
 
 ### Editing from the app (no code)
 
-Once the app is deployed, the owner can change all of this from **Admin → Website** in the app: café details and opening hours, hero dishes, offers, combos, moods, gallery, seating areas, the ticker and photos. Menu items, prices and dish photos come from **Admin → Menu**. The site reads these from Supabase when it loads (`js/live.js`), and falls back to `js/data.js` if Supabase is not set or can't be reached.
+Once the app is deployed, the owner can change all of this from **Admin → Website** in the app: café details and opening hours, hero dishes, offers, combos, moods, gallery, seating areas and photos. Menu items, prices and dish photos come from **Admin → Menu**. The site reads these from Supabase when it loads (`js/live.js`), and falls back to `js/data.js` if Supabase is not set or can't be reached.
 
 To connect the site, fill in **`js/config.js`** with the Supabase project URL and the **publishable / anon** key (the same values as the app's `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`). Never put the secret / `service_role` key there.
 

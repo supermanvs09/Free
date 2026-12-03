@@ -1,6 +1,6 @@
 // Website editor (admin only). Everything visitors see on the public website
 // that isn't the menu: café details, opening hours, hero dishes, offers,
-// combos, drinks, daily moods, photos, seating areas and the ticker. The menu
+// combos, drinks, daily moods, photos and seating areas. The menu
 // itself (names, prices, veg, descriptions, photos) comes from the Menu page.
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -117,10 +117,6 @@ export function WebsitePage() {
               <ListEditor section={s} list={sectionOf(draft, s.key)} onChange={(l) => set(s.key, l)} menuNames={menuNames} siteUrl={siteUrl} />
             </Fold>
           ))}
-
-          <Fold title="Ticker" summary="The gold line of short messages that scrolls under the top of the page." changed={!!draft.ticker} onReset={() => reset('ticker')}>
-            <TickerEditor lines={sectionOf(draft, 'ticker')} onChange={(t) => set('ticker', t)} />
-          </Fold>
         </div>
       )}
 
@@ -435,19 +431,3 @@ function PhotoPicker({ id, label, plate, value, onChange, siteUrl }: { id: strin
 
 const photoName = (p: string) => p.replace(/^assets\/img\//, '').replace(/\.\w+$/, '').replace(/[-_]/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
 
-// ---- Ticker ----------------------------------------------------------------
-function TickerEditor({ lines, onChange }: { lines: string[]; onChange: (t: string[]) => void }) {
-  return (
-    <div className="space-y-2">
-      <ol className="space-y-2">
-        {lines.map((t, i) => (
-          <li key={i} className="flex items-center gap-2">
-            <input className="field-input" aria-label={`Ticker line ${i + 1}`} maxLength={60} value={t} onChange={(e) => onChange(lines.map((x, k) => (k === i ? e.target.value : x)))} />
-            <IconButton label={`Remove ticker line ${i + 1}`} disabled={lines.length <= 1} onClick={() => onChange(lines.filter((_, k) => k !== i))}><IconTrash size={16} /></IconButton>
-          </li>
-        ))}
-      </ol>
-      {lines.length < 12 && <Button variant="secondary" onClick={() => onChange([...lines, ''])}><IconPlus size={16} /> Add a line</Button>}
-    </div>
-  )
-}
