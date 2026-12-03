@@ -133,3 +133,7 @@
 :root .ent .e-panel .sc-panel { background: none !important; box-shadow: none !important; }
 :root .dx .sc-panel { background: none !important; box-shadow: none !important; }
 :root .dx .sc-panel .sc-label { display: none; }
+
+/* Zenstra platform datasheet: a white sheet on the stone page */
+:root[data-theme='light'] .zps { background: var(--color-bg-1); box-shadow: 0 30px 60px -40px rgb(17 19 24 / .25); }
+:root[data-theme='light'] .zps-spec { background: #faf9f6; }

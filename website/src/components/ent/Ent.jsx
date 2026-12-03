@@ -183,7 +183,11 @@ export function Quote({ photo, pos = '50% 30%', cut, text, name, role, source, h
   );
 }
 
+/* Five questions at most, all closed, as Okta does on every product page:
+   the ones a buyer asks first. Depth belongs in the page, not the FAQ. */
+export const FAQ_MAX = 5;
 export function Faq({ items, title = 'Questions security teams ask us' }) {
+  if (import.meta.env.DEV && items.length > FAQ_MAX) console.warn(`Faq: ${items.length} questions; keep it to ${FAQ_MAX}.`);
   return (
     <section className="e-sec" aria-labelledby="e-faq-h">
       <div className="e-wrap e-faq">

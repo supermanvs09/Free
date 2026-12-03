@@ -31,9 +31,16 @@ test('zenstra: one comparison (Why it is different), and the stack names are rea
   await expect(page.locator('#chg-h')).toHaveCount(0);
   await expect(page.locator('#cmp-h')).toHaveCount(1);
   const chip = page.locator('li', { hasText: 'Copilot Studio' }).filter({ has: page.locator('img, svg, span') }).last();
-  const [fg, bg] = await chip.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor]);
-  expect(fg).not.toBe(bg);
-  expect(fg).toBe('rgb(15, 23, 42)');
+  // legible: text against the first opaque background behind it, WCAG AA (4.5:1)
+  const ratio = await chip.evaluate((el) => {
+    const rgb = (c) => c.match(/[\d.]+/g).map(Number);
+    const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+    let n = el, bg = null;
+    while (n && !bg) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length < 4 || c[3] > 0.9) bg = c; n = n.parentElement; }
+    const a = lum(rgb(getComputedStyle(el).color)), b = lum(bg || [255, 255, 255]);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  });
+  expect(ratio).toBeGreaterThanOrEqual(4.5);
 });
 
 test('a product hero offers the demo and a second action that takes the reader into the page', async ({ page }) => {

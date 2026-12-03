@@ -24,14 +24,11 @@ const TECH = [
 ];
 
 const FAQ = [
-  { title: 'What does the assessment need from us?', body: 'Read access to the directory. Users, groups, computers, service accounts, GPOs and trusts are mapped, and the paths to high-value identities ranked.' },
+  { title: 'What does the assessment need from us?', body: 'Read access to the directory. Users, groups, computers, service accounts, GPOs and trusts are mapped alongside Microsoft 365, so paths that cross from the cloud into the domain are visible too.' },
   { title: 'Do you only report, or also respond?', body: 'Both. Weak access is removed at the source, and live abuse such as Kerberoasting or pass-the-hash is contained automatically by policy.' },
-  { title: 'Does it work with hybrid identity?', body: 'Yes. Active Directory is mapped alongside Microsoft 365, so paths that cross from the cloud into the domain are visible.' },
-  { title: 'Does it help with RBI and CERT-In expectations on privileged access?', body: 'Yes. Tier 0 membership, every privileged change and every containment action are logged with their evidence, ready for the auditor and for incident reporting.' },
   { title: 'How is the fix list ranked?', body: 'By how many paths a single change closes. The first item on the list is the one change that removes the most routes to Domain Admins.' },
-  { title: 'Does it help with SOC 2 and ISO 27001 audits?', body: 'Yes. Privileged group membership, stale admin accounts, password and Kerberos settings and every change are reported with evidence, mapped to the access-control requirements auditors check.' },
-  { title: 'Does it find dormant and unused accounts?', body: 'Yes. Accounts with no sign-in for 90 days, disabled accounts still in privileged groups and service accounts nobody uses are flagged, ranked by the access they still hold.' },
-  { title: 'How does it find over-privileged accounts?', body: 'By mapping effective rights, including nested groups, delegations, ACLs and GPO links, so an account that can reach Domain Admins through three hops is shown, not hidden.' },
+  { title: 'How does it find over-privileged and dormant accounts?', body: 'By mapping effective rights, including nested groups, delegations, ACLs and GPO links, so an account three hops from Domain Admins is shown, not hidden. Accounts with no sign-in for 90 days and disabled accounts still in privileged groups are flagged, ranked by the access they still hold.' },
+  { title: 'Does it help with RBI, CERT-In and ISO 27001 audits?', body: 'Yes. Tier 0 membership, stale admin accounts, password and Kerberos settings, every privileged change and every containment action are logged with their evidence, mapped to the access-control requirements auditors check.' },
 ];
 
 export default function AdSecurity() {

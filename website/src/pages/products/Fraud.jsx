@@ -116,13 +116,10 @@ function Explanation() {
 
 
 const FAQ = [
-  { title: 'Where does it sit in the banking journey?', body: 'From login to payment. The SDK in your mobile app and internet banking scores each session as it happens, and your channel applies the decision: allow, step-up or hold.' },
-  { title: 'Do you read what customers type?', body: 'No. The SDK measures how the device is used, such as timing, pressure and movement, never the characters typed.' },
-  { title: 'Will genuine customers feel it?', body: 'Less than today. Genuine customers see fewer OTPs; step-up and holds appear only where the risk is real.' },
+  { title: 'Where does it sit in the banking journey?', body: 'From login to payment. The SDK in your mobile app and internet banking scores each session as it happens, and your channel applies the decision: allow, step-up or hold. It can run in shadow mode first, alongside your current controls.' },
+  { title: 'Do you read what customers type?', body: 'No. The SDK measures how the device is used, such as timing, pressure and movement, plus device and session signals. Never the characters typed, so customer data stays minimal under the DPDP Act.' },
   { title: 'How are scams caught when the real customer is paying?', body: 'Scam signals look at what surrounds the payment: a call in progress, a pasted account number, hesitation, a new payee, an unusual amount, a remark like “KYC update”. Each adds points to a scam risk score, with the reason shown to the analyst.' },
-  { title: 'Can we try it before it affects customers?', body: 'Yes. Transaction intelligence can run in shadow mode, scoring payments alongside your current controls before any decision goes live.' },
   { title: 'How does it fit RBI’s 2025 authentication directions?', body: 'The directions allow risk-based checks on user behaviour, device attributes and transaction history, and accept software tokens as a factor. Behavioural and device signals and silent TOTP are built for exactly that, and every decision is explained and logged for audit.' },
-  { title: 'What data does the SDK collect?', body: 'How the device is used, such as timing, pressure and movement, plus device and session signals. Never the characters typed, so customer data stays minimal under the DPDP Act.' },
   { title: 'Is it phishing-resistant?', body: 'The silent TOTP is bound to the customer’s registered device and verified over an encrypted channel, so there is no code to phish, forward or intercept through a SIM swap.' },
 ];
 

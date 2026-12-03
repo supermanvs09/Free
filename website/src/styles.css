@@ -2406,3 +2406,48 @@ a.ind-field-card:hover .ind-field-img img { transform: scale(1.04); }
   .hero-under .trusted-row, .hero-under [class*='trusted'] { text-align: left; }
 }
 @media (max-width: 767px) { .max-lg\:text-center { text-align: left !important; } .max-lg\:text-center :is(h1, p) { margin-left: 0 !important; margin-right: 0 !important; } }
+
+/* ── Zenstra: the platform at a glance, as a datasheet ──
+   Hairline rules, lettered rows, numbered engines, one accent (the Zenstra
+   violet) used only for the control plane and the codes. Tokens only, so it
+   reads the same in the dark and light themes. */
+.zps-head { display: grid; gap: 20px 64px; align-items: end; }
+.zps-head .t-lead { max-width: 460px; }
+@media (min-width: 1024px) { .zps-head { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } .zps-head .t-lead { justify-self: end; } }
+.zps { border: 1px solid var(--color-line-2); border-radius: 20px; overflow: hidden; background: linear-gradient(180deg, color-mix(in oklab, var(--color-fg) 3%, transparent), color-mix(in oklab, var(--color-fg) 1%, transparent)); }
+.zps-row { display: grid; gap: 16px; padding: 28px 24px; border-bottom: 1px solid var(--color-line); }
+@media (min-width: 900px) { .zps-row { grid-template-columns: 180px minmax(0, 1fr); gap: 40px; padding: 32px 36px; } }
+.zps-lab { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--color-ink); letter-spacing: -.005em; align-self: start; padding-top: 4px; }
+.zps-lab span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--color-line-2); font: 600 11px/1 var(--font-mono, ui-monospace, monospace); color: var(--color-ink-3); }
+.zps-stack { display: flex; flex-wrap: wrap; gap: 8px; }
+.zps-stack li { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 13px; border-radius: 8px; border: 1px solid var(--color-line); background: color-mix(in oklab, var(--color-fg) 3%, transparent); font-size: 14px; color: var(--color-ink-2); }
+.zps-stack li svg { flex-shrink: 0; color: var(--color-ink-3); }
+.zps-stack li.more { border-style: dashed; color: var(--color-ink-3); }
+.zps-note { margin-top: 14px; max-width: 640px; font-size: 14px; line-height: 1.6; color: var(--color-ink-3); }
+.zps-plane { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 14px 18px; border-radius: 12px 12px 0 0; border: 1px solid color-mix(in oklab, var(--color-zen) 45%, transparent); background: color-mix(in oklab, var(--color-zen) 10%, transparent); }
+.zps-plane b { font-size: 15px; font-weight: 600; color: var(--color-ink); }
+.zps-plane span { font-size: 14px; color: var(--color-ink-3); }
+@media (min-width: 900px) { .zps-plane span { margin-left: auto; } }
+.zps-engines { display: grid; border: 1px solid var(--color-line); border-top: 0; border-radius: 0 0 12px 12px; overflow: hidden; }
+@media (min-width: 900px) { .zps-engines { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.zps-eng { padding: 24px 22px 22px; border-top: 1px solid var(--color-line); }
+@media (min-width: 900px) { .zps-eng { border-top: 0; } .zps-eng + .zps-eng { border-left: 1px solid var(--color-line); } }
+.zps-code { display: flex; align-items: center; justify-content: space-between; font: 600 12px/1 var(--font-mono, ui-monospace, monospace); color: var(--color-zen); letter-spacing: .02em; }
+.zps-code span { font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--color-ink-3); }
+.zps-eng h3 { margin-top: 18px; font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
+.zps-line { margin-top: 6px; min-height: 3em; font-size: 15px; line-height: 1.5; color: var(--color-ink-2); }
+.zps-eng ul { margin-top: 18px; border-top: 1px solid var(--color-line); }
+.zps-eng ul li { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--color-line); font-size: 14.5px; color: var(--color-ink); }
+.zps-eng ul li:last-child { border-bottom: 0; padding-bottom: 0; }
+.zps-eng ul li svg { flex-shrink: 0; color: var(--color-zen); }
+.zps-out { display: flex; flex-wrap: wrap; gap: 8px; align-self: center; }
+.zps-out li { display: inline-flex; align-items: center; gap: 9px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--color-line-2); font-size: 14px; font-weight: 500; color: var(--color-ink); }
+.zps-out li i { width: 7px; height: 7px; border-radius: 50%; background: var(--t); box-shadow: 0 0 0 3px color-mix(in oklab, var(--t) 22%, transparent); }
+.zps-spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: color-mix(in oklab, var(--color-fg) 2%, transparent); }
+@media (min-width: 900px) { .zps-spec { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.zps-spec > div { padding: 22px 24px; border-right: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); }
+@media (min-width: 900px) { .zps-spec > div { border-bottom: 0; } .zps-spec > div:last-child { border-right: 0; } }
+@media (max-width: 899px) { .zps-spec > div:nth-child(2n) { border-right: 0; } .zps-spec > div:last-child { grid-column: 1 / -1; border-bottom: 0; } }
+.zps-spec dt { font-size: 12px; font-weight: 600; color: var(--color-ink-3); }
+.zps-spec dd b { display: block; margin-top: 8px; font-size: 17px; font-weight: 600; letter-spacing: -.015em; color: var(--color-ink); }
+.zps-spec dd span { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.45; color: var(--color-ink-3); }
