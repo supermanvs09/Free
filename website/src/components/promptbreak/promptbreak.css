@@ -5,7 +5,7 @@
    and focus. The rich moment is Zenstra's decision trace under each reply;
    the signature is the decision line (dot, verdict, milliseconds) and the
    keycaps. No glows, no gradients, no looping motion except the checking
-   spinner. Follows the site theme. Unslop pass after heydamir/unslop. */
+   spinner. Follows the site theme. */
 
 .pb, .pbx-pop {
   --bg: #0b0d12; --deep: #08090d; --card: #11141b; --raise: #191d26; --raise-2: #222733;
