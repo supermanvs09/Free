@@ -29,12 +29,8 @@ function useReadProgress() {
   return p;
 }
 
-/* The reading bar and the TOC percentage own the scroll state, so scrolling
-   re-renders two small components, not the whole article. */
-function ReadBar({ h }) {
-  const progress = useReadProgress();
-  return <div aria-hidden="true" className="noprint fixed inset-x-0 top-[72px] z-40 h-[2px]"><div className="h-full origin-left" style={{ transform: `scaleX(${progress.toFixed(3)})`, background: `linear-gradient(90deg, hsl(${h} 100% 60%), hsl(${h} 100% 80%))` }} /></div>;
-}
+/* The TOC percentage owns the scroll state, so scrolling
+   re-renders one small component, not the whole article. */
 function ReadPct() {
   return <span className="num">{Math.round(useReadProgress() * 100)}%</span>;
 }
@@ -172,7 +168,6 @@ export default function Article() {
   return (
     <>
       <Seo title={post.title} description={post.excerpt} path={path} type="article" schema={schema} crumbs={[{ name: 'Blogs', path: '/blogs' }, { name: post.title, path }]} />
-      <ReadBar h={h} />
 
       <article>
         <header className="wrap pt-10 md:pt-14">
