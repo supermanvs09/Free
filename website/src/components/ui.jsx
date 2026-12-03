@@ -9,6 +9,7 @@ import {
   ArrowsClockwise, FlowArrow, Lock, ShieldWarning, Code, Laptop, ChatCircleText, Calendar, Check, Circle, Hourglass, Infinity as Loop,
   UserCircle, IdentificationCard, CreditCard, DeviceMobile, Bug, Cpu, WebhooksLogo, TreeView, Export, SealCheck, Barcode, CursorClick, ListChecks,
   Copy, TerminalWindow, Prohibit, ArrowsLeftRight, EyeSlash, ChartBar, Desktop, Sliders, Tag, Trash, Gift, Trophy, LockOpen, PaperPlaneTilt, Timer, Flag, ArrowUp, Sun, Moon,
+  ClockCounterClockwise, NotePencil, DotsThree, ArrowElbowDownLeft, CaretUp, SignOut, Lightbulb, Info,
 } from '@phosphor-icons/react/dist/ssr';
 import { cx, useIsoLayoutEffect } from '../lib/motion.js';
 import { BlurWords } from '../lib/nullmotion.jsx';
@@ -24,6 +25,7 @@ const ICONS = {
   ArrowsClockwise, FlowArrow, Lock, ShieldWarning, Code, Laptop, ChatCircleText, Calendar, Check, Circle, Hourglass, Loop,
   UserCircle, IdentificationCard, CreditCard, DeviceMobile, Bug, Cpu, WebhooksLogo, TreeView, Export, SealCheck, Barcode, CursorClick, ListChecks,
   Copy, TerminalWindow, Prohibit, ArrowsLeftRight, EyeSlash, ChartBar, Desktop, Sliders, Tag, Trash, Gift, Trophy, LockOpen, PaperPlaneTilt, Timer, Flag, ArrowUp, Sun, Moon,
+  ClockCounterClockwise, NotePencil, DotsThree, ArrowElbowDownLeft, CaretUp, SignOut, Lightbulb, Info,
 };
 export function Icon({ name, size = 20, weight = 'regular', className, style }) {
   const C = ICONS[name];

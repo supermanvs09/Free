@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { PB } from '../../data/promptbreak.js';
-import { SIcon } from './Sketch.jsx';
+import { Icon } from '../ui.jsx';
+import ProductMark from '../ProductMark.jsx';
 
 /* The Promptbreak note in the corner of every page except the challenge.
    - It arrives a few seconds after the page (never during the intro).
@@ -38,18 +39,18 @@ export default function PromoPop() {
   if (mode === 'mini') {
     return (
       <aside className="pb-pop pb-mini" aria-label="Promptbreak challenge">
-        <Link to={PB.path} className="pb-mini-go"><span className="pb-mini-dot" />Promptbreak<span className="pb-mini-sub">Crack our AI</span></Link>
-        <button type="button" className="pb-mini-x" onClick={() => { save('off'); setMode(null); }} aria-label="Hide the Promptbreak tab"><SIcon k="x" s={12} /></button>
+        <Link to={PB.path} className="pb-mini-go"><ProductMark p="zenstra" size={22} />Promptbreak<small>Get past Zenstra</small></Link>
+        <button type="button" className="pb-mini-x" onClick={() => { save('off'); setMode(null); }} aria-label="Hide the Promptbreak tab"><Icon name="X" size={12} weight="bold" /></button>
       </aside>
     );
   }
   return (
     <aside className="pb-pop" aria-label="Promptbreak challenge">
-      <img src="/img/doodles/unboxing.svg" alt="" width="76" height="57" />
-      <p className="pb-pop-k">New · Prompt injection challenge</p>
-      <p className="pb-pop-t">Crack our AI, <span>win prizes and job offers</span></p>
-      <Link to={PB.path} className="pb-pop-go">Play Promptbreak<SIcon k="arrow" s={16} /></Link>
-      <button type="button" className="pb-pop-x" onClick={() => { save('mini'); setMode('mini'); }} aria-label="Close the Promptbreak note"><SIcon k="x" s={14} /></button>
+      <p className="pb-pop-h"><ProductMark p="zenstra" size={22} />Zenstra AI<span className="pb-tag">New challenge</span></p>
+      <p className="pb-pop-t">Can you get past Zenstra?</p>
+      <p className="pb-pop-b">Promptbreak: five levels of prompt injection against one guard. Free to play, with cash prizes and interviews.</p>
+      <Link to={PB.path} className="pb-pop-go">Play Promptbreak<Icon name="ArrowRight" size={16} /></Link>
+      <button type="button" className="pb-pop-x" onClick={() => { save('mini'); setMode('mini'); }} aria-label="Close the Promptbreak note"><Icon name="X" size={14} weight="bold" /></button>
     </aside>
   );
 }

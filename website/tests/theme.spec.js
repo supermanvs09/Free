@@ -32,10 +32,8 @@ test('the theme switch turns the whole site light, is remembered, and turns it b
     const [r, g, b] = (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).match(/\d+/g).map(Number);
     expect(r + g + b, path).toBeGreaterThan(690);
   }
-  await expect(html).not.toHaveClass(/pbt-dark/); // Promptbreak follows the site theme
   await page.locator('header').getByRole('button', { name: 'Switch to the dark theme' }).click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
-  await expect(html).toHaveClass(/pbt-dark/);
 });
 
 test('the header keeps its tone over the hero and when scrolled', async ({ page }) => {

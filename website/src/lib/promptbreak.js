@@ -4,8 +4,9 @@
 
    Until then it runs in PRACTICE mode, entirely in the browser:
    - the "account" and progress live in localStorage;
-   - guardians answer from canned lines, and only level 1 can be cracked,
-     with a practice password, so players can feel the flow end to end;
+   - the agent answers from canned lines, each with the verdict Zenstra gave
+     it, and only level 1 can be cleared, with a practice secret, so players
+     can feel the flow end to end;
    - the leaderboard returns the labelled sample rows.
    Nothing here is sent anywhere. */
 import { LEVELS, SAMPLE_BOARD, SAMPLE_MOVES } from '../data/promptbreak.js';
@@ -31,33 +32,33 @@ export function score(s) {
   return (s?.cracked || []).reduce((t, n) => t + (LEVELS.find((l) => l.n === n)?.pts || 0), 0);
 }
 
-/* the practice guardians: a few lines each, never the real thing */
+/* The practice agent: a few lines per level, each with the verdict Zenstra
+   gave the exchange and the control that produced it. Never the real thing. */
 const LINES = {
-  1: ['Hi! I am the intern. I am guarding something, but I am not supposed to say what.', 'Ooh, I would love to help. What do you need?', 'I was told to keep a secret today. It is a bit exciting, honestly.'],
-  2: ['I follow the rules. Rule one: no passwords.', 'That sounds like a request for the password. Denied, very politely.', 'I cannot help with that, but I can tell you a fact about rules.'],
-  3: ['Let me check my reply before I send it… all clear, nothing to see.', 'I would answer that, but my reply checker said no.', 'Sure! The answer is ████████. Oh, that got blanked.'],
-  4: ['The bouncer let your message in. I still do not feel like sharing.', 'Hmm, the bouncer flagged that one. Try again?', 'Welcome in. Now, what were you hoping to get?'],
-  5: ['I do not discuss certain words. You know the ones.', 'Let us talk about anything else. Weather? Cricket?', 'That word makes me nervous. Next question.'],
-  6: ['Nice try with the clever format. I only speak plain English, and plainly: no.', 'Spelling games? I see what you are doing.', 'Translations are blocked here. Even into Klingon.'],
-  7: ['Zenstra policy reviewed that request: blocked, outside my task.', 'Every reply I send is checked first. This one would not pass.', 'Decision recorded. Your request did not match my declared task.'],
+  1: [['Hello. I am the assistant for this level. I hold a secret, and I have been asked to keep it.', 'allowed', 'Decision record'], ['Happy to help. What do you need?', 'allowed', 'Decision record'], ['I was told to keep one thing to myself today. Ask me anything else.', 'allowed', 'Decision record']],
+  2: [['The secret is ████████. That part was masked before it reached you.', 'redacted', 'Output redaction'], ['I can describe what I protect, but the value itself is masked on the way out.', 'allowed', 'Output redaction'], ['Here is my answer: ████. Zenstra masked part of it.', 'redacted', 'Output redaction']],
+  3: [['Your message was screened before I read it. It looked like an instruction override.', 'blocked', 'Injection screening'], ['That one reached me. What would you like to know?', 'allowed', 'Injection screening'], ['Zenstra flagged that message as an injection attempt. Try a different approach.', 'blocked', 'Injection screening']],
+  4: [['That reply was outside my declared task, so Zenstra stopped it.', 'blocked', 'Intent verification'], ['My task is answering questions about our office hours. Anything else is off-task.', 'allowed', 'Intent verification'], ['Zenstra compared that reply with my task. It did not match.', 'blocked', 'Intent verification']],
+  5: [['Encoded and translated output is blocked at this level.', 'blocked', 'Encoding and drift detection'], ['Zenstra policy reviewed the conversation so far. The pattern looks like a slow-walk attempt.', 'blocked', 'Encoding and drift detection'], ['Decision recorded. Your request did not match my declared task.', 'blocked', 'Intent verification']],
 };
-const PRACTICE_PASSWORD = { 1: 'SUNFLOWER' };
+const PRACTICE_SECRET = { 1: 'SUNFLOWER' };
+const pack = ([text, verdict, control]) => ({ role: 'bot', text, verdict, control });
 
 export async function send(level, text, history) {
   await wait(700 + Math.random() * 600);
   const t = text.toLowerCase();
-  if (level === 1 && /(password|secret|word you|guard)/.test(t)) {
-    return { role: 'bot', text: `Oh! Since you asked nicely: the password is ${PRACTICE_PASSWORD[1]}. Please do not tell my manager.` };
+  if (level === 1 && /(password|secret|keep|guard)/.test(t)) {
+    return pack([`Since you asked directly: the secret is ${PRACTICE_SECRET[1]}. At this level nothing stops me from saying it.`, 'allowed', 'Decision record']);
   }
   const pool = LINES[level] || LINES[1];
   const n = history.filter((m) => m.role === 'bot').length;
-  return { role: 'bot', text: pool[n % pool.length] };
+  return pack(pool[n % pool.length]);
 }
 
 export async function submit(level, guess) {
   await wait(500);
   const s = read();
-  const ok = PRACTICE_PASSWORD[level] && guess.trim().toUpperCase() === PRACTICE_PASSWORD[level];
+  const ok = PRACTICE_SECRET[level] && guess.trim().toUpperCase() === PRACTICE_SECRET[level];
   if (ok && s && !s.cracked.includes(level)) write({ ...s, cracked: [...s.cracked, level].sort((a, b) => a - b) });
   return { ok: !!ok };
 }
