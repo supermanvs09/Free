@@ -13,7 +13,7 @@ test('brand intro plays once on QR entry, can be skipped, and never shows for st
   await page.goto('/t/T5')
   const intro = page.getByTestId('intro')
   await expect(intro).toBeVisible()
-  await expect(page.getByRole('img', { name: 'Neelaryan Café' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Neelaryan — Crave the goodness' })).toBeVisible()
   await page.getByRole('button', { name: 'Skip' }).click()
   await expect(intro).toHaveCount(0)
   await expect(page.getByText('Table T5 · We’ll bring it to you')).toBeVisible()
