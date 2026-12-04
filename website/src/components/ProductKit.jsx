@@ -211,7 +211,6 @@ export function Explorer({ items, acc = 'brand', label }) {
           {it.to && <Link to={it.to} className="link mt-7" style={{ '--acc': color }}>{it.cta || 'Learn more'}<Icon name="ArrowRight" size={14} weight="bold" /></Link>}
         </div>
         <div className="relative">
-          <div aria-hidden="true" className="absolute -inset-8 -z-10 rounded-full opacity-30 blur-3xl" style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${color} 40%, transparent), transparent)` }} />
           <it.V {...(it.props || {})} />
         </div>
       </div>
@@ -296,7 +295,6 @@ export function Points({ items, acc = 'brand', cols = 3 }) {
           ))}
         </div>
         <div ref={pane} id={`${id}-p`} role="tabpanel" aria-labelledby={it.anchor || `${id}-t${i}`} className="pt-pane relative overflow-hidden rounded-[24px] border border-line bg-bg-1 p-10">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full opacity-60 blur-3xl" style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${color} 30%, transparent), transparent)` }} />
           <div className="relative flex h-full flex-col">
             <span className="pt-ico relative inline-grid h-20 w-20 place-items-center rounded-[22px] text-white shadow-[0_18px_40px_-16px_var(--acc)]" style={{ background: `linear-gradient(140deg, color-mix(in oklab, ${color} 80%, white), ${color})` }}>
               <Icon name={it.icon || 'CheckCircle'} size={38} />
@@ -325,7 +323,6 @@ export function Split({ eyebrow, title, lead, children, visual, flip, acc = 'bra
         </Reveal>
         {visual && (
           <Reveal delay={120} className="relative">
-            <div aria-hidden="true" className="absolute -inset-8 -z-10 rounded-full opacity-25 blur-3xl" style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${color} 40%, transparent), transparent)` }} />
             {visual}
           </Reveal>
         )}

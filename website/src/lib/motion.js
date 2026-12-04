@@ -63,31 +63,6 @@ export function useSteps(ref, durations, { loop = true, hold = 2600, speed = 1 }
   return k;
 }
 
-/* Gentle pointer tilt for a 3D stage (desktop pointers only). Writes --rx/--ry. */
-export function useTilt(ref, { base = [6, -14], range = [5, 7] } = {}) {
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const set = (x, y) => { el.style.setProperty('--rx', `${(base[0] - y * range[0]).toFixed(2)}deg`); el.style.setProperty('--ry', `${(base[1] + x * range[1]).toFixed(2)}deg`); };
-    set(0, 0);
-    if (!fine || reduce) return undefined;
-    let raf = 0;
-    const move = (e) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const r = el.getBoundingClientRect();
-        set(Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2)), Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2)));
-      });
-    };
-    const leave = () => set(0, 0);
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerleave', leave);
-    return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); cancelAnimationFrame(raf); };
-  }, [ref, base[0], base[1], range[0], range[1]]); // eslint-disable-line react-hooks/exhaustive-deps
-}
-
 /* Scroll progress (0 to 1) of a tall element through the viewport, for pinned scenes. */
 export function useScrollProgress(ref) {
   const [p, setP] = useState(0);

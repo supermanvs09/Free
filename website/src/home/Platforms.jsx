@@ -15,20 +15,20 @@ const P = [
     key: 'adapid', name: 'adapID AI', to: '/adapid-ai', cta: 'Explore adapID AI',
     short: 'Secure every human and machine identity.',
     long: 'Continuous risk scoring for people, service accounts and keys across your identity provider, cloud and SaaS, with step-up, hold and revoke in seconds.',
-    // base, main glow, second glow, corner glow
-    glow: [[6, 14, 120], [30, 60, 255], [255, 96, 24], [120, 40, 200]],
+    // base, main light, second light, corner light: brand blues only, one shade per product
+    glow: [[5, 12, 40], [30, 80, 230], [0, 140, 220], [16, 40, 130]],
   },
   {
     key: 'zenstra', name: 'Zenstra AI', to: '/agentic-ai/agentic-identity', cta: 'Explore Zenstra AI',
     short: 'Secure the agentic enterprise.',
     long: 'Find every AI agent, give it an owner and a scope, and check every tool call before it runs, from a gateway inside your VPC.',
-    glow: [[20, 6, 70], [90, 30, 220], [200, 40, 200], [40, 20, 160]],
+    glow: [[6, 10, 38], [52, 76, 228], [30, 104, 236], [22, 34, 130]],
   },
   {
     key: 'icms', name: 'ICMS', to: '/dpdpa-compliance', cta: 'Explore ICMS',
     short: 'Protect personal data, prove DPDPA.',
     long: 'Find PII wherever it lives, check every access against consent and purpose, and keep audit evidence ready for the 72-hour window.',
-    glow: [[4, 16, 130], [20, 70, 255], [240, 70, 60], [40, 110, 255]],
+    glow: [[4, 16, 36], [16, 104, 214], [0, 160, 196], [14, 60, 140]],
   },
 ];
 
@@ -212,18 +212,10 @@ export default function Platforms() {
     if (box.current && window.matchMedia('(prefers-reduced-motion: reduce)').matches) box.current.dispatchEvent(new Event('pk-jump'));
   }, [on]);
 
-  // a slight tilt toward the pointer, like a print held to the light
-  const tilt = (e) => {
-    const el = box.current; if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-    el.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-  };
-
   return (
     <section className="pk-sec" aria-labelledby="pk-h">
       <div className="wrap">
-        <div ref={box} className="pk" onPointerMove={tilt}>
+        <div ref={box} className="pk">
           <canvas ref={cv} className="pk-cv" aria-hidden="true" />
           <div className="pk-stage" aria-hidden="true">
             {P.map((p, i) => {

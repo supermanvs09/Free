@@ -5,11 +5,11 @@
      fold is hidden first, so the prerendered page never flashes, and nothing
      inside a <Reveal> (which animates itself) is touched.
    - Counters: sourced figures count up once, then settle on the exact text.
-   - Tilt: cards lean a few degrees towards the pointer (fine pointers only).
    - Parallax: hero photographs drift a little slower than the page.
 
    Off entirely for reduced motion. Touch devices get the reveals and the
-   counters, not the tilt or the parallax. Everything re-scans when a route
+   counters, not the parallax. Nothing blurs, tilts or grows from small
+   (docs/design-research/notes.md, section 9). Everything re-scans when a route
    renders, and every listener is passive. */
 
 const UP = [
@@ -18,7 +18,6 @@ const UP = [
   '.sc-copy',
 ];
 const MASK = ['.ent :is(.e-panel, .e-logos, .ind-cust)', '.sc-pic', '.ft', '.e-hero-wide'];
-const TILT = '.e-card, .who-card, .ind-news a, .ags';
 const PARALLAX = '.e-hero-ph img, .e-hero-inset img, .who-card img';
 
 let io, booted = false;
@@ -65,21 +64,6 @@ function scan() {
   });
 }
 
-function bootTilt() {
-  let cur = null;
-  const reset = (el) => { if (el) { el.style.transform = ''; el.style.transition = ''; } };
-  document.addEventListener('pointermove', (e) => {
-    const c = e.target.closest?.(TILT);
-    if (c !== cur) { reset(cur); cur = c; }
-    if (!c) return;
-    const r = c.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-    c.style.transition = 'transform .15s ease-out';
-    c.style.transform = `perspective(1000px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-3px)`;
-  }, { passive: true });
-  document.addEventListener('pointerleave', () => { reset(cur); cur = null; });
-}
-
 function bootScrollFx() {
   let raf = 0;
   const frame = () => {
@@ -110,6 +94,5 @@ export function bootPageMotion() {
   scan();
   // a new route has rendered (App fires da:route): scan again, twice, for lazy pages
   window.addEventListener('da:route', () => { setTimeout(scan, 150); setTimeout(scan, 900); });
-  if (fine()) bootTilt();
   bootScrollFx();
 }

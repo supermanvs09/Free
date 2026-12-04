@@ -59,7 +59,7 @@ test('promptbreak leaderboard: twenty sample rows, the top three on a podium, an
   await expect(page.locator('.pb-podium > li')).toHaveCount(3);
   await expect(page.getByText(/Sample data/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Five levels, one guard' })).toHaveCount(0);
-  for (const h of ['Cash prizes', 'Interviews and offers', 'How points work', 'The rules', 'Questions players ask']) {
+  for (const h of ['Cash prizes', 'Job offers', 'How points work', 'The rules', 'Questions players ask']) {
     await expect(page.getByRole('heading', { name: h })).toBeVisible();
   }
 });

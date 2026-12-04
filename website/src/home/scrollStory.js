@@ -3,9 +3,9 @@
    reader's scroll, eased, and finished before it gets in the way.
 
    1  hero words rise one by one when the intro lifts
-   2  section titles: words sharpen out of a blur and rise, in turn
+   2  section titles: words rise out of their line, in turn
    3  the white products panel grows from an inset card to the full width
-   4  the posture screen rises and scales up into place
+   4  the posture screen rises a little into place
    5  cards settle in one after another
    6  the certifications panel slides up over the dark page like a sheet
 
@@ -46,8 +46,8 @@ export async function startScrollStory(root) {
     // 2 titles
     root.querySelectorAll('.dx-h2, .ai-big').forEach((h) => {
       const w = words(h);
-      gsap.fromTo(w, { yPercent: 60, opacity: 0, filter: 'blur(10px)' }, {
-        yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 1, ease: 'power3.out', stagger: 0.05,
+      gsap.fromTo(w, { yPercent: 110 }, {
+        yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.04,
         scrollTrigger: { trigger: h, start: 'top 85%', once: true },
       });
     });
@@ -62,8 +62,8 @@ export async function startScrollStory(root) {
 
     // 4 the posture screen rises into place
     root.querySelectorAll('.gx').forEach((g) => {
-      gsap.fromTo(g, { y: 120, scale: 0.86, opacity: 0.2 }, {
-        y: 0, scale: 1, opacity: 1, ease: 'none',
+      gsap.fromTo(g, { y: 56 }, {
+        y: 0, ease: 'none',
         scrollTrigger: { trigger: g, start: 'top 100%', end: 'top 35%', scrub: 0.6 },
       });
     });
@@ -72,15 +72,15 @@ export async function startScrollStory(root) {
     root.querySelectorAll('.pr-grid, .in-grid, .rs-grid, .ce-grid, .dx-logos').forEach((grid) => {
       const kids = [...grid.children].filter((c) => !still(c));
       if (!kids.length) return;
-      gsap.fromTo(kids, { y: 48, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', stagger: 0.08,
+      gsap.fromTo(kids, { y: 24, opacity: 0 }, {
+        y: 0, opacity: 1, duration: 0.6, ease: 'expo.out', stagger: 0.07,
         scrollTrigger: { trigger: grid, start: 'top 88%', once: true },
       });
     });
     root.querySelectorAll('.pr-visual, .px-feature').forEach((m) => {
       if (phone) return;
-      gsap.fromTo(m, { y: 80, scale: 0.94, opacity: 0 }, {
-        y: 0, scale: 1, opacity: 1, ease: 'none',
+      gsap.fromTo(m, { y: 40 }, {
+        y: 0, ease: 'none',
         scrollTrigger: { trigger: m, start: 'top 98%', end: 'top 50%', scrub: 0.6 },
       });
     });
