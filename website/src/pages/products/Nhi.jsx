@@ -36,7 +36,7 @@ const TONE = { ok: 'c-ok', warn: 'c-warn', crit: 'c-crit' };
 
 function Table({ cols, rows, caption }) {
   return (
-    <div className="overflow-x-auto rounded-[20px] border border-line bg-bg-1" role="region" tabIndex={0} aria-label={caption}>
+    <div className="rt overflow-x-auto rounded-[20px] border border-line bg-bg-1" role="region" tabIndex={0} aria-label={caption}>
       <table className="w-full min-w-[640px] text-left text-[14px]">
         <caption className="sr-only">{caption}</caption>
         <thead><tr className="border-b border-line">{cols.map((c) => <th key={c} scope="col" className="px-5 py-4 text-[12px] font-semibold text-ink-3">{c}</th>)}</tr></thead>
@@ -59,7 +59,7 @@ const CODE = [
   ['12', '  region: ap-south-1'],
   ['13', '  bucket: payments-prod-settlements'],
   ['14', '  aws_access_key_id: AKIA••••••••7Q2F', true],
-  ['15', '  aws_secret_access_key: ••••••••••••••••', true],
+  ['15', '  aws_secret_access_key: ••••••••••••', true],
   ['16', '  timeout_ms: 3000'],
 ];
 function LeakedKey() {
@@ -75,17 +75,17 @@ function LeakedKey() {
           <span className="font-mono text-[#e6edf3]">acme/payments-api</span><span className="text-[#7d8590]">/</span><span className="font-mono text-[#e6edf3]">config.yml</span>
           <span className="ml-auto font-mono text-[12px] text-[#7d8590]">commit 9f2c41e · 2 days ago</span>
         </div>
-        <pre className="overflow-x-auto py-3 font-mono text-[13.5px] leading-[1.9]" aria-label="config.yml, lines 11 to 16; lines 14 and 15 hold an AWS access key and its secret">
+        <pre className="overflow-x-auto py-3 font-mono text-[13.5px] leading-[1.9] max-sm:whitespace-pre-wrap max-sm:break-all max-sm:text-[12.5px] max-sm:leading-[1.7]" aria-label="config.yml, lines 11 to 16; lines 14 and 15 hold an AWS access key and its secret">
           {CODE.map(([n, t, hot]) => (
-            <span key={n} className={cx('block px-5 transition-colors duration-700', hot && on && 'bg-[#e5484d]/18')} style={{ transitionDelay: hot ? '500ms' : undefined }}>
-              <span className="mr-5 inline-block w-6 select-none text-right text-[#8b949e]">{n}</span>{t}
+            <span key={n} className={cx('block px-5 transition-colors duration-700 max-sm:px-4 max-sm:pl-11 max-sm:-indent-7', hot && on && 'bg-[#e5484d]/18')} style={{ transitionDelay: hot ? '500ms' : undefined }}>
+              <span className="mr-5 inline-block w-6 select-none text-right text-[#8b949e] max-sm:mr-1 max-sm:indent-0">{n}</span>{t}
             </span>
           ))}
         </pre>
         {/* the verdict, inline under the lines it is about */}
         <div className={cx('mx-4 mb-4 overflow-hidden rounded-[12px] border-l-[3px] border-[#e5484d] bg-white text-[#0e1116] transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-500', on ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0')} style={{ transitionDelay: '900ms' }}>
           <div className="flex flex-wrap items-start gap-x-6 gap-y-2 p-4">
-            <span className="min-w-0 flex-1">
+            <span className="min-w-0 flex-[1_1_15rem]">
               <span className="flex items-center gap-2 text-[12px] font-semibold text-[#c4302b]"><span className="h-2 w-2 rounded-full bg-[#e5484d]" />adapID · Real secret, still active</span>
               <span className="mt-1.5 block text-[16px] font-semibold leading-snug">This key works, and reaches the bucket payments-prod-settlements.</span>
             </span>

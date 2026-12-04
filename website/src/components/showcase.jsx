@@ -200,7 +200,18 @@ export function ThreatResponses() {
 export function CirmOverview() {
   const src = [['entra', 'Entra ID'], ['okta', 'Okta'], ['google', 'Google'], ['aws', 'AWS'], ['github', 'GitHub'], ['microsoft', 'Microsoft 365']];
   return (
-    <Fit w={1240} h={640} className="sc-fit">
+    <>
+    <div className="sc-ovm" aria-hidden="true">
+      <img className="sc-ovm-photo" src="/img/photos/p-analyst.webp" alt="" />
+      <div className="sc-ovm-card">
+        <p className="sc-ovm-h"><img src="/brand/products/adapid.webp" alt="" /><b>Overview</b><span><I n="check" s={12} />Synced 1 h ago</span></p>
+        <div className="sc-ovm-inv">{[['People', '9,612'], ['Machine IDs', '2,868'], ['Admins', '152']].map(([t, v]) => <span key={t}><b>{v}</b>{t}</span>)}</div>
+        <p className="sc-ovm-k">Risk status</p>
+        <ul className="sc-ovm-risk">{[['finger', 'MFA', '64 of 120'], ['lock', 'Least privilege', '127 of 320'], ['shield', 'Password hygiene', '127 of 240'], ['cube', 'Machine identities', '127 of 240']].map(([n, t, v]) => <li key={t}><i><I n={n} s={18} c="#e11d48" /></i><b>{t}</b><em>{v}</em></li>)}</ul>
+        <div className="sc-ovm-mfa"><div className="sc-ov-d"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" stroke="#e5e7eb" strokeWidth="14" fill="none" /><circle cx="60" cy="60" r="46" stroke="#22c55e" strokeWidth="14" fill="none" pathLength="100" strokeDasharray="84 100" transform="rotate(-90 60 60)" /></svg><p><b>84%</b></p></div><span><b>MFA protection</b>51% on strong MFA, 6% unprotected</span></div>
+      </div>
+    </div>
+    <Fit w={1240} h={640} className="sc-fit sc-ov-fit">
       <div className="sc-ov">
         <img className="sc-ov-photo" src="/img/photos/p-analyst.webp" alt="" />
         <div className="sc-ov-dash">
@@ -231,12 +242,20 @@ export function CirmOverview() {
         </div>
       </div>
     </Fit>
+    </>
   );
 }
 
 /* ── AD: three questions, one picture each ── */
 function SprawlGraph() {
   return (
+    <>
+    <ol className="sc-sgm">
+      <li><span className="sc-sg-me"><I n="user" s={18} c="#fff" /></span><b>A. Sharma<em>Person</em></b></li>
+      <li><span className="sc-sg-n"><img src="/brand/mark.webp" alt="" /></span><b>a.sharma<em>corp.bank.local</em></b></li>
+      <li className="bad"><span className="sc-sg-n"><Brand k="entra" s={20} /></span><b>a.sharma<em>Entra ID</em></b><span className="sc-sgm-tag"><I n="crown" s={12} c="#e11d48" />Unused Global Admin</span></li>
+      <li className="bad"><span className="sc-sg-n"><Brand k="microsoft" s={20} /></span><b>a.sharma-adm<em>Domain Admins</em></b><span className="sc-sgm-tag"><I n="crown" s={12} c="#e11d48" />Hidden admin path</span></li>
+    </ol>
     <div className="sc-sg">
       <svg viewBox="0 0 560 420"><path d="M88 210 C120 210 120 90 175 90" /><path d="M88 230 C120 230 120 330 175 330" /><path d="M235 90 H330" /></svg>
       <span className="sc-sg-me" style={{ left: 22, top: 180 }}><I n="user" s={26} c="#fff" /></span><p className="sc-sg-l" style={{ left: 0, top: 254 }}>A. Sharma</p>
@@ -251,6 +270,7 @@ function SprawlGraph() {
       <span className="sc-sg-flag" style={{ left: 146, top: 276 }}><I n="warn" s={13} c="#64748b" /><I n="crown" s={13} c="#1a58d0" /></span>
       <span className="sc-sg-tip" style={{ left: 250, top: 296 }}><I n="crown" s={13} c="#64748b" />Hidden admin path</span>
     </div>
+    </>
   );
 }
 function MfaGap() {
@@ -282,7 +302,7 @@ export function AdminSprawl() {
     <section className="sc-row" aria-labelledby="sprawl-h">
       <div className="wrap sc-grid">
         <Reveal className="sc-pic">
-          <Fit w={720} h={680} className="sc-fit">
+          <Fit w={720} h={680} m={360} className="sc-fit">
             <div className="sc-soft"><div className="sc-card big"><p className="sc-cardh"><span className="sc-crown"><I n="crown" s={15} c="#e11d48" /></span>{AD_TABS[i][3]}</p><div key={i} className="sc-swap"><V /></div></div></div>
           </Fit>
         </Reveal>
@@ -432,7 +452,7 @@ export function IdentityGraph() {
     ['microsoft', 'RAO-A', 'Active Directory', 470, 'Kerberoastable SPN'],
   ];
   return (
-    <Panel w={720} h={660} label="Identity analysis">
+    <Panel w={720} h={660} m={380} label="Identity analysis">
       <div className="sc-card ig" style={{ left: 40, top: 92, width: 640, height: 520, padding: 0 }}>
         <svg className="ig-lines" viewBox="0 0 640 520">{acc.map(([, , , y]) => <path key={y} d={`M118 270 C 190 270 190 ${y} 262 ${y}`} />)}</svg>
         <span className="ig-me"><I n="user" s={30} c="#fff" /></span>
@@ -481,7 +501,7 @@ export function SignalsPipeline() {
   const src = [['Identity provider', 'okta', 110, 470], ['Email security', 'microsoft', 230, 560], ['Endpoint', 'paloaltonetworks', 360, 590], ['Directory', 'entra', 490, 560], ['Cloud logs', 'aws', 610, 470]];
   return (
     <Panel w={720} h={660} label="AI threat signals">
-      <svg className="sc-lines" viewBox="0 0 720 660">{src.map(([, , x, y]) => <path key={x} d={`M${x} ${y - 40} C ${x} ${y - 140} 360 ${y - 140} 360 300`} />)}</svg>
+      <svg className="sc-lines" viewBox="0 0 720 660">{src.map(([, , x, y]) => <path key={x} d={`M${x} ${y - 40} C ${x} ${y - 140} 360 ${y - 140} 360 322`} />)}</svg>
       <div className="sp-core"><span><img src="/brand/products/adapid.webp" alt="" /></span><p>adapID risk engine</p></div>
       {src.map(([t, k, x, y]) => (
         <div key={t} className="sp-src" style={{ left: x - 46, top: y - 46 }}><span><Brand k={k} s={28} /></span><p>{t}</p></div>

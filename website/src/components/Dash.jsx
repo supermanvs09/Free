@@ -141,6 +141,8 @@ export function Donut({ v, color = '#2563eb', label, sub, size = 132 }) {
 }
 
 /* a panel lifted out of a screen and shown close up, floating */
-export function Zoom({ children, w = 580, className = "" }) {
-  return <Fit w={w} className={`db-zoom ${className}`}>{children}</Fit>;
+/* On a phone the card lays itself out at m (about the phone's own width)
+   instead of shrinking, so it reads at its true size, like Okta's crops. */
+export function Zoom({ children, w = 580, m = 340, className = "" }) {
+  return <Fit w={w} m={m} className={`db-zoom ${className}`}>{children}</Fit>;
 }

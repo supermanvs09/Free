@@ -80,16 +80,31 @@
 /* on a phone the film reflows into a taller frame instead of scrolling
    sideways behind a hidden scrollbar: the whole window stays in view */
 @media (max-width: 760px) {
+  /* phones: the window stops being a scaled picture and becomes a short
+     stack at real size: Zenstra's notice, the prompt, the note under it */
   .dx-scroll { overflow: hidden; }
-  .dx-scroll > .dx-st { aspect-ratio: 4 / 5; --u: 46 !important; }
-  .dx-scroll .cl-win { inset: 3% 3% 9%; }
+  .dx-scroll > .dx-st { aspect-ratio: auto; --u: 27 !important; }
+  .dx-scroll > .dx-st > .dx-s { position: relative; inset: auto; padding: 14px 12px 40px; }
+  .dx-scroll .cl-win { position: relative; inset: auto; border-radius: 16px; }
+  .dx-scroll .cl-bar { height: 2.6em; }
+  .dx-scroll .cl-url { width: auto; flex: 1; max-width: 13em; }
   .dx-scroll .cl-rail { display: none; }
-  .dx-scroll .cl-main { left: 0; }
-  .dx-scroll .cl-toast { top: 5%; width: 90%; grid-template-columns: auto 1fr; }
+  .dx-scroll .cl-main { position: relative; inset: auto; display: flex; flex-direction: column; gap: 1em; padding: 1.1em .9em 3.4em; }
+  .dx-scroll .cl-hello { top: 2.2em; font-size: 1.7em; }
+  .dx-scroll .cl-toast { position: relative; left: auto; top: auto; width: auto; translate: none; grid-template-columns: auto 1fr; gap: .8em; padding: .9em 1em; }
+  .dx-scroll .cl-toast b { font-size: 1.12em; line-height: 1.3; }
+  .dx-scroll .cl-toast p { font-size: .95em; }
   .dx-scroll .cl-pol { display: none; }
-  .dx-scroll .cl-box { top: 36%; width: 90%; }
-  .dx-scroll .cl-env { white-space: normal; overflow-wrap: anywhere; }
-  .dx-scroll .dx-tag { right: 12px; bottom: 10px; font-size: 9px; }
+  .dx-scroll .cl-box { position: relative; left: auto; top: auto; width: auto; translate: none; padding: 1em; }
+  .dx-scroll .cl-q { font-size: 1em; min-height: 4.2em; }
+  .dx-scroll .cl-env { white-space: normal; overflow-wrap: anywhere; font-size: .86em; line-height: 1.45; gap: .35em; }
+  .dx-scroll .cl-env > div:nth-child(-n+2) { display: none; }
+  .dx-scroll .cl-lab { font-size: .95em; }
+  .dx-scroll .cl-sec .hl { display: none; }
+  .dx-scroll .cl-env:not(.blk) .cl-lab { display: inline-block; visibility: hidden; }
+  .dx-scroll .cl-env.blk .cl-sec .v { background: rgb(225 60 70 / .12); border-radius: .25em; box-shadow: 0 0 0 1px rgb(214 60 70 / .55); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 .1em; }
+  .dx-scroll .cl-note { left: .2em !important; bottom: -2.4em !important; font-size: .92em; }
+  .dx-scroll .dx-tag { right: 14px; bottom: 14px; font-size: 9.5px; }
 }
 .dx-tag { position: absolute; right: 16px; bottom: 14px; z-index: 3; font: 500 10.5px/1 'Geist Mono Variable', monospace; letter-spacing: .1em; text-transform: uppercase; color: rgb(170 185 210 / .55); }
 .dx-abs { position: absolute; }
@@ -622,6 +637,24 @@ html.intro-on header { visibility: hidden; }
   .pk-cards { flex-direction: column; gap: 12px; padding-top: 330px; }
   .pk-cards a { height: auto; padding: 22px 24px; } .pk-cards li .pk-long, .pk-cards li:not(.on) .pk-long { display: none; }
   .pk-cta { max-width: none; opacity: 1; } .pk-go { margin-top: 20px; }
+}
+/* phones: no shared stage behind the cards; each card shows its own
+   picture below its words, tilted and cropped by the card's edge */
+.pk-mini { display: none; }
+@media (max-width: 767px) {
+  .pk { padding: 32px 16px 16px; border-radius: 24px; }
+  .pk-stage { display: none; }
+  .pk-head { padding: 0 8px; }
+  .pk-cards { padding-top: 28px; gap: 14px; }
+  .pk-cards a, .pk-cards li.on a { position: relative; padding: 24px 22px 0; background: rgb(10 12 70 / .55); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18); }
+  .pk-cards h3 { font-size: 26px; }
+  .pk-go { margin-top: 18px; }
+  .pk-mini { display: block; position: relative; height: 220px; margin: 4px -22px 0; overflow: hidden; perspective: 2400px;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%); mask-image: linear-gradient(180deg, transparent, #000 14%); }
+  .pk-mini-stage { position: absolute; left: 50%; top: 50%; width: 1100px; height: 560px; translate: -50% -54%; scale: .58; perspective: 2400px; }
+  .pk-mini .pk-plane { transform: rotateX(54deg) rotateZ(-34deg); }
+  .pk-mini :is(.pk-chip, .pk-orb) { animation: none !important; }
+  .pk-mini .pk-orb { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pk-scene.on .pk-chip, .pk-scene.on .pk-orb { animation: none; }

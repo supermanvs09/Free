@@ -64,7 +64,7 @@ const NHI = [
   ['role/eks-observability', 'data-lake', 24, 88, 'Right-sized', 'ok'],
 ];
 export const NhiFixTable = () => (
-  <Card title="Fix first" meta="Checked against 90 days of CloudTrail">
+  <Card title="Fix first" meta="Checked against 90 days of CloudTrail" className="t-nhi">
     <table className="db-table">
       <thead><tr><th>Identity</th><th>Account</th><th>Granted</th><th>Used</th><th>Finding</th></tr></thead>
       <tbody>{NHI.map(([n, a, g, u, f, tone]) => (
@@ -102,7 +102,7 @@ const HOLDS = [
   ['TXN-88190', '₹ 18,500', 'Mule payee', ['Payee on mule list'], 81, 'crit'],
 ];
 export const FraudQueue = () => (
-  <Card title="Held for review" meta="Each with its reasons">
+  <Card title="Held for review" meta="Each with its reasons" className="t-fraud">
     <table className="db-table">
       <thead><tr><th>Payment</th><th>Type</th><th>Reasons</th><th>Score</th></tr></thead>
       <tbody>{HOLDS.map(([id, amt, ty, why, sc, tone]) => (

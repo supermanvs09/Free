@@ -95,7 +95,7 @@ export function NhiScene() {
 const Tok = ({ c = 'k', children }) => <span className={`ags-${c}`}>{children}</span>;
 function AgentStory({ label, bubbles, card, status, apps }) {
   return (
-    <Fit w={640} h={560}>
+    <Fit w={640} h={560} m={360}>
       <div className="ags" role="img" aria-label={label}>
         <div className="ags-chat">
           {bubbles.map(([who, text], i) => (

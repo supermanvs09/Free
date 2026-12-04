@@ -655,19 +655,26 @@ html.is-translated font { background: none !important; box-shadow: none !importa
 .kl-verdict.on { opacity: 1; }
 .kl-verdict b { color: #0e1116; }
 .kl-dot { width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: #e5484d; flex-shrink: 0; box-shadow: 0 0 0 4px rgb(229 72 77 / .15); }
-.kl-list { display: none; }
+.kl-m { display: none; }
 @media (max-width: 640px) {
   .kl-scroll { display: none; }
-  .kl-list { display: grid; gap: 0; margin: 0; padding: 16px 16px 6px; list-style: none; background: linear-gradient(180deg, #fff 40%, #f6f9fc); }
-  .kl-step { position: relative; display: grid; gap: 10px; padding: 0 0 18px 18px; border-left: 1.5px dashed #a78bfa; margin-left: 8px; opacity: .35; transition: opacity .5s; }
-  .kl-step:last-child { border-left-color: transparent; padding-bottom: 8px; }
-  .kl-step.on { opacity: 1; }
-  .kl-step .kl-col { justify-self: start; height: 30px; padding: 0 12px; margin-left: -30px; font-size: 13px; }
-  .kl-step-n { display: grid; gap: 8px; }
-  .kl-step .kl-node { position: static; transform: none; width: auto; flex-direction: row; align-items: center; gap: 12px; text-align: left; opacity: 1; }
-  .kl-step .kl-ic { width: 40px; height: 40px; border-radius: 11px; box-shadow: 0 3px 0 #12171f; flex: none; }
-  .kl-step .kl-node b { display: block; margin: 0; font-size: 14px; }
-  .kl-step .kl-node small { display: block; font-size: 12.5px; }
+  .kl-m { display: block; padding: 18px 16px 8px; background: linear-gradient(180deg, #fff 40%, #f6f9fc); color: #12171f; }
+  .kl-m-key { display: flex; align-items: center; gap: 12px; margin: 0; }
+  .kl-m-key .kl-ic { width: 44px; height: 44px; border-color: #2f55d4; box-shadow: 0 3px 0 #2f55d4; flex: none; }
+  .kl-m-key b { display: block; font-size: 17px; font-weight: 650; color: #2f55d4; }
+  .kl-m-key small { display: block; font-size: 13px; color: #626873; }
+  .kl-m ol { margin: 6px 0 0 21px; padding: 0; list-style: none; border-left: 1.5px dashed #a78bfa; }
+  .kl-m li { position: relative; padding: 14px 0 4px 18px; }
+  .kl-m li::before { content: ''; position: absolute; left: -5px; top: 20px; width: 8px; height: 8px; border-radius: 50%; background: #a78bfa; }
+  .kl-m-h { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #626873; }
+  .kl-m-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .kl-m-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px 6px 6px; border: 1.5px solid #12171f; border-radius: 10px; background: #fff; box-shadow: 0 2px 0 #12171f; }
+  .kl-m-chip b { display: block; font-size: 14px; font-weight: 600; line-height: 1.2; }
+  .kl-m-chip small { display: block; font-size: 12px; line-height: 1.2; color: #c4352a; }
+  .kl-m-chip.crit { border-color: #e5484d; box-shadow: 0 2px 0 #e5484d; } .kl-m-chip.crit b { color: #c4352a; }
+  .kl-m-ic { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #f3f4f8; color: #12171f; flex: none; }
+  .kl-m-chip.crit .kl-m-ic { background: #fde2e1; color: #c4352a; }
+  .kl .kl-verdict { opacity: 1; font-size: 14px; padding: 14px 16px; }
 }
 
 .po-ring { fill: none; stroke: rgb(255 255 255 / .12); stroke-dasharray: 3 7; }
@@ -1935,7 +1942,14 @@ html.is-translated font { background: none !important; box-shadow: none !importa
 @keyframes fp-pulse { 50% { box-shadow: 0 0 0 14px rgb(64 88 129 / .08); } }
 @keyframes fp-blink { 50% { opacity: .25; } }
 @media (max-width: 1100px) { .fp-card.c1 { left: 0; } .fp-card.c2 { right: 0; } }
-@media (max-width: 520px) { .fp { height: auto; padding: 10px 0 120px; } .fp-card.c1 { top: auto; bottom: 0; left: 0; width: 48%; } .fp-card.c2 { bottom: 0; right: 0; width: 48%; } }
+@media (max-width: 520px) {
+  /* phones: a shorter handset, its two evidence cards side by side under it */
+  .fp { height: auto; padding: 6px 0 96px; }
+  .fp-phone { width: 250px; height: 452px; border-radius: 42px; }
+  .fp-screen { padding-top: 42px; border-radius: 33px; }
+  .fp-card.c1 { top: auto; bottom: 0; left: 0; width: 48.5%; } .fp-card.c2 { top: auto; bottom: 0; right: 0; width: 48.5%; }
+  .fp-k { font-size: 11px; } .fp-m { font-size: 13.5px; }
+}
 @media (prefers-reduced-motion: reduce) { .fp *, .fp-card, .fp-screen { animation: none !important; } }
 
 /* ── Product screens: white, static, precise ──────────────────────── */
@@ -2540,3 +2554,117 @@ a.ind-field-card:hover .ind-field-img img { transform: scale(1.04); }
 .zps-spec dt { font-size: 12px; font-weight: 600; color: var(--color-ink-3); }
 .zps-spec dd b { display: block; margin-top: 8px; font-size: 17px; font-weight: 600; letter-spacing: -.015em; color: var(--color-ink); }
 .zps-spec dd span { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.45; color: var(--color-ink-3); }
+
+/* ── Phones: pictures the Okta way ─────────────────────────────────
+   One idea per picture, full width, words at their real size. A photo
+   with a product card stacks: the photo, then the card riding up over
+   its lower edge, laid out for the phone instead of shrunk. */
+@media (max-width: 767px) {
+  .pf { padding-bottom: 0; }
+  .pf-img { aspect-ratio: 5 / 4; border-radius: 20px; }
+  .pf-panel { position: relative; left: auto; bottom: auto; width: auto; margin: -64px 12px 0; }
+}
+.db-zoom .is-m { font-size: 14px; }
+.db-zoom .is-m .db-card { padding: 18px 18px 8px; border-radius: 16px; }
+.db-zoom .is-m .db-h { flex-wrap: wrap; row-gap: 2px; margin-bottom: 6px; }
+.db-zoom .is-m .db-h b { font-size: 16px; }
+.db-zoom .is-m .db-h span { font-size: 12.5px; }
+.db-zoom .is-m .db-pill { font-size: 12.5px; padding: 4px 10px; }
+.db-zoom .is-m .mono { font-size: 13px; }
+.db-zoom .is-m .db-table td em { font-size: 13px; }
+/* a table row becomes a two-line list item */
+.db-zoom .is-m .db-table, .db-zoom .is-m .db-table tbody { display: block; }
+.db-zoom .is-m .db-table thead { display: none; }
+.db-zoom .is-m .db-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 13px 0; border-bottom: 1px solid #f1f3f7; }
+.db-zoom .is-m .db-table tr:last-child { border-bottom: 0; }
+.db-zoom .is-m .db-table td { display: block; padding: 0; border: 0; }
+.db-zoom .is-m .db-table td:first-child { flex: 1 1 100%; min-width: 0; }
+/* fraud: payment and score on top, its type and main reason below */
+.db-zoom .is-m .t-fraud tr { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 8px; padding: 14px 0; }
+.db-zoom .is-m .t-fraud td:first-child { grid-column: 1 / 3; grid-row: 1; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.db-zoom .is-m .t-fraud td:first-child em { display: inline; }
+.db-zoom .is-m .t-fraud td:nth-child(4) { grid-column: 3; grid-row: 1; font-size: 18px; line-height: 1; }
+.db-zoom .is-m .t-fraud td:nth-child(2) { grid-column: 1; grid-row: 2; }
+.db-zoom .is-m .t-fraud td:nth-child(3) { grid-column: 2 / 4; grid-row: 2; min-width: 0; }
+.db-zoom .is-m .t-fraud .db-chips .db-pill:nth-child(n+2) { display: none; }
+/* nhi: the identity on top, how much of it is used and the finding below */
+.db-zoom .is-m .t-nhi td:is(:nth-child(2), :nth-child(3)) { display: none; }
+.db-zoom .is-m .t-nhi td:nth-child(4) { width: 104px; }
+.db-zoom .is-m .t-nhi .db-score b { width: 36px; }
+.db-zoom .is-m .t-nhi .db-bar { min-width: 0; }
+/* a feed drops its timestamps */
+.db-zoom .is-m .db-feed li { padding: 12px 0; }
+.db-zoom .is-m .db-feed time { display: none; }
+.db-zoom .is-m .db-feed li:nth-child(n+5) { display: none; }
+.db-zoom .is-m .db-rec { grid-template-columns: 82px 1fr; gap: 12px; padding-bottom: 10px; }
+.db-zoom .is-m .db-rec dd { flex-wrap: wrap; }
+
+/* identity graph on a phone: the person, then their accounts as a list on one line */
+.db-fit-in.is-m .ig { display: grid; grid-template-columns: 50px 1fr; align-items: center; column-gap: 12px; padding: 18px 18px 10px !important; }
+.db-fit-in.is-m .ig-lines { display: none; }
+.db-fit-in.is-m .ig-me { position: relative; left: auto; top: auto; width: 50px; height: 50px; box-shadow: 0 0 0 5px #e6f1fa; }
+.db-fit-in.is-m .ig-me-l { position: static; width: auto; text-align: left; font-size: 17px; } .db-fit-in.is-m .ig-me-l em { font-size: 14px; }
+.db-fit-in.is-m .ig-acc { grid-column: 1 / -1; position: relative; left: auto; top: auto !important; height: auto; flex-wrap: wrap; gap: 6px 12px; margin-left: 24px; padding: 10px 0 10px 22px; border-left: 2px solid #dbe3ee; }
+.db-fit-in.is-m .ig-acc:first-of-type { margin-top: 12px; }
+.db-fit-in.is-m .ig-ic { width: 42px; height: 42px; }
+.db-fit-in.is-m .ig-t b { font-size: 15px; } .db-fit-in.is-m .ig-t em { font-size: 13px; }
+.db-fit-in.is-m .ig-risk { margin-left: 54px; font-size: 13px; }
+/* signals hub when shrunk hard: bigger labels, two lines where needed */
+.db-fit-in.is-s .sp-src { width: 150px; margin-left: -29px; } .db-fit-in.is-s .sp-src p { font-size: 22px; line-height: 1.15; }
+.db-fit-in.is-s .sp-core { width: 320px; left: 200px; } .db-fit-in.is-s .sp-core p { font-size: 26px; white-space: nowrap; } .db-fit-in.is-s .sp-out { font-size: 23px; padding: 14px 22px; top: 60px; }
+
+/* a comparison table on a phone: each row a short list item */
+@media (max-width: 640px) {
+  .rt table { min-width: 0; }
+  .rt thead { display: none; }
+  .rt tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 14px 16px; }
+  .rt td { padding: 0 !important; }
+  .rt td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; padding-left: 44px !important; }
+  .rt td:nth-child(3) { display: none; }
+}
+
+/* adapID overview on a phone: the photo, then one readable card over its foot (Okta pattern) */
+.sc-ovm { display: none; }
+@media (max-width: 640px) {
+  .sc-ov-fit { display: none; }
+  .sc-ovm { display: block; }
+  .sc-ovm-photo { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; object-position: 30% 30%; border-radius: 20px; }
+  .sc-ovm-card { position: relative; margin: -64px 12px 0; padding: 18px 16px; border-radius: 16px; background: #fff; box-shadow: 0 24px 48px -24px rgb(15 23 42 / .35); font-size: 14px; color: #0f172a; }
+  .sc-ovm-h { display: flex; align-items: center; gap: 8px; } .sc-ovm-h img { width: 22px; } .sc-ovm-h b { font-size: 17px; font-weight: 500; }
+  .sc-ovm-h span { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-size: 12px; color: #15803d; }
+  .sc-ovm-inv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .sc-ovm-inv span { padding: 10px; border-radius: 10px; background: #f4f5f7; font-size: 12px; color: #475569; }
+  .sc-ovm-inv b { display: block; font-size: 18px; font-weight: 600; color: #0f172a; }
+  .sc-ovm-k { margin: 16px 0 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
+  .sc-ovm-risk li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #eceef2; }
+  .sc-ovm-risk i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: #ffe4e6; flex: none; }
+  .sc-ovm-risk b { flex: 1; font-weight: 500; } .sc-ovm-risk em { font-style: normal; font-size: 13px; color: #475569; }
+  .sc-ovm-mfa { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding-top: 12px; border-top: 1px solid #eceef2; }
+  .sc-ovm-mfa .sc-ov-d { float: none; width: 76px; margin: 0; flex: none; } .sc-ovm-mfa .sc-ov-d b { font-size: 16px; }
+  .sc-ovm-mfa > span { font-size: 13px; color: #475569; } .sc-ovm-mfa > span b { display: block; font-size: 14px; font-weight: 500; color: #0f172a; }
+}
+
+/* AD "three questions" picture on a phone: drawn at phone width, the graph read as a path */
+.sc-sgm { display: none; }
+.db-fit-in.is-m .sc-soft { height: auto; padding: 22px 14px; }
+.db-fit-in.is-m .sc-card.big { height: auto; padding: 20px 18px; }
+.db-fit-in.is-m .sc-cardh { font-size: 17px; gap: 10px; }
+.db-fit-in.is-m .sc-sg { display: none; }
+.db-fit-in.is-m .sc-sgm { display: grid; gap: 14px; margin-top: 18px; padding-left: 14px; border-left: 2px dashed #cbd5e1; }
+.db-fit-in.is-m .sc-sgm li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-left: -34px; }
+.db-fit-in.is-m .sc-sgm :is(.sc-sg-me, .sc-sg-n) { position: static; width: 40px; height: 40px; flex: none; }
+.db-fit-in.is-m .sc-sgm .sc-sg-n img { width: 20px; }
+.db-fit-in.is-m .sc-sgm li.bad .sc-sg-n { box-shadow: 0 0 0 2px #fca5a5; }
+.db-fit-in.is-m .sc-sgm b { font-size: 15px; font-weight: 500; } .db-fit-in.is-m .sc-sgm em { display: block; font-style: normal; font-weight: 400; font-size: 13px; color: #64748b; }
+.db-fit-in.is-m .sc-sgm-tag { display: inline-flex; align-items: center; gap: 6px; margin-left: 52px; padding: 5px 10px; border: 1.5px solid #f87171; border-radius: 999px; background: #fff; font-size: 13px; color: #be123c; }
+.db-fit-in.is-m .sc-mfa { flex-direction: column; align-items: stretch; gap: 18px; margin-top: 18px; } .db-fit-in.is-m .sc-ov-d.lg { width: 150px; margin: 0 auto; }
+.db-fit-in.is-m .sc-off { margin-top: 14px; } .db-fit-in.is-m .sc-off li { grid-template-columns: 36px 1fr; gap: 4px 12px; padding: 12px 0; } .db-fit-in.is-m .sc-off li > .sc-tag { grid-column: 2; justify-self: start; }
+.db-fit-in.is-m .sc-ov-d.lg span { font-size: 11.5px; }
+/* risk ring and adaptive response on a phone: bigger labels, bigger response cards */
+@media (max-width: 640px) {
+  .db-fit-in.is-s .sc-node-t { font-size: 25px; }
+  .db-fit-in.is-s .sc-core p { font-size: 26px; }
+  .db-fit-in.is-s .sc-pill { font-size: 30px; } .db-fit-in.is-s .sc-pill small { font-size: 21px !important; }
+  .db-fit-in.is-s .sc-tile { width: 170px; height: 140px; margin-left: -20px; margin-top: -16px; }
+  .db-fit-in.is-s .sc-tile > div { font-size: 22px; gap: 6px; }
+}

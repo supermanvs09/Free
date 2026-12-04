@@ -386,3 +386,16 @@ html.hdr-tucked { --hdr-on: 0px; }
 @media (min-width: 1200px) { .pb-intel { top: calc(var(--hdr-on, 72px) + 78px) !important; } }
 .sy-stick { top: var(--hdr-on) !important; }
 @media (min-width: 768px) { .jumpbar { top: var(--hdr-on, 72px) !important; transition: transform .3s cubic-bezier(.16, 1, .3, 1), opacity .25s, top .3s cubic-bezier(.16, 1, .3, 1) !important; } }
+
+/* phones: the story lays itself out at the phone's width and stacks,
+   chat, then Zenstra's check, then the apps and the outcome */
+.is-m .ags { height: auto; padding: 22px 18px 20px; border-radius: 22px; font-size: 15px; }
+.is-m .ags-b { padding: 12px 14px; max-width: 290px; }
+.is-m .ags-card { margin-top: 14px; padding: 14px 14px 16px; }
+.is-m .ags-h { font-size: 13.5px; margin-bottom: 10px; }
+.is-m .ags-code { font-size: 12.5px; gap: 4px; white-space: pre-wrap; }
+.is-m .ags-foot { position: static; margin-top: 16px; flex-wrap: wrap; gap: 10px; }
+.is-m .ags-wire { display: none; }
+.is-m .ags-apps { gap: 6px; padding: 6px; }
+.is-m .ags-apps span { width: 34px; height: 34px; border-radius: 8px; }
+.is-m .ags-pill { font-size: 13.5px; padding: 7px 13px; }

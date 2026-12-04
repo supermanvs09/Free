@@ -86,23 +86,26 @@ export function KeyLineage() {
           </div>
         </div>
       </div>
-      {/* phones: the same lineage, one column after another, so nothing
-          hides behind a sideways scroll */}
-      <ol aria-hidden="true" className="kl-list">
-        {LCOLS.map(([ic, name], c) => (
-          <li key={name} className={cx('kl-step', k >= Math.max(0, c - 0) && 'on')}>
-            <span className="kl-col"><I k={ic} s={14} />{name}</span>
-            <div className="kl-step-n">
-              {LNODES.filter((n) => n.c === c).map((n) => (
-                <div key={n.n} className={cx('kl-node', 'on', n.crit && 'crit', n.brand && 'brand')}>
-                  <span className="kl-ic">{n.logo ? <Logo k={n.logo} size="20px" /> : n.file ? <I k="storage" s={18} /> : <I k="person" s={18} />}</span>
-                  <span><b>{n.n}</b><small>{n.sub}</small></span>
-                </div>
-              ))}
-            </div>
-          </li>
-        ))}
-      </ol>
+      {/* phones: the key on top, then each step of its life as one row of
+          chips, so the whole lineage fits in about one screen */}
+      <div aria-hidden="true" className="kl-m">
+        <p className="kl-m-key"><span className="kl-ic"><Logo k="aws" size="22px" /></span><span><b>{LNODES[0].n}</b><small>{LNODES[0].sub}</small></span></p>
+        <ol>
+          {LCOLS.slice(1).map(([ic, name], j) => (
+            <li key={name}>
+              <span className="kl-m-h"><I k={ic} s={13} />{name}</span>
+              <span className="kl-m-row">
+                {LNODES.filter((n) => n.c === j + 1).map((n) => (
+                  <span key={n.n} className={cx('kl-m-chip', n.crit && 'crit')}>
+                    <span className="kl-m-ic">{n.logo ? <Logo k={n.logo} size="16px" /> : n.file ? <I k="storage" s={15} /> : <I k="person" s={15} />}</span>
+                    <span><b>{n.n}</b>{n.crit && <small>{n.sub}</small>}</span>
+                  </span>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
       <div className={cx('kl-verdict', k >= 5 && 'on')} aria-hidden="true">
         <span className="kl-dot" /><span><b>Orphaned key, reaching customer data.</b> Rotate it in Secrets Manager, remove it from config/notify.env and assign a new owner. The pipeline picks up the new key on its next run.</span>
       </div>

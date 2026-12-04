@@ -167,7 +167,7 @@ export function Accordion({ items, defaultOpen = 0 }) {
 export function Tabs({ items, value, onChange, className, acc, label = 'Views' }) {
   const id = useId();
   return (
-    <div role="tablist" aria-label={label} className={cx('no-scrollbar inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-fg/[.03] p-1', className)}>
+    <div role="tablist" aria-label={label} className={cx('no-scrollbar inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-fg/[.03] p-1 max-sm:flex-wrap max-sm:rounded-[24px]', className)}>
       {items.map((t, k) => (
         <button key={t} id={`${id}-${k}`} role="tab" type="button" aria-selected={value === k} onClick={() => onChange(k)}
           onKeyDown={(e) => { if (e.key === 'ArrowRight') onChange((value + 1) % items.length); if (e.key === 'ArrowLeft') onChange((value - 1 + items.length) % items.length); }}

@@ -205,6 +205,10 @@ export default function Platforms() {
                   <p className="pk-short">{p.short}</p>
                   <p className="pk-long">{p.long}</p>
                   <span className="pk-go"><span className="pk-cta">{p.cta}</span><span aria-hidden="true">→</span></span>
+                  {/* phones: the card carries its own picture, as Okta's product cards do */}
+                  <span className="pk-mini" aria-hidden="true">
+                    <span className="pk-mini-stage"><span className="pk-scene on"><span className="pk-plane">{(() => { const S = SCENES[p.key]; return <S />; })()}</span></span></span>
+                  </span>
                 </Link>
               </li>
             ))}
