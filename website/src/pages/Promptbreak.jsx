@@ -89,10 +89,7 @@ export default function Promptbreak({ tab = 'play' }) {
 
       <section className="pb-hero" aria-labelledby="pb-h">
         <div className="pb-wrap">
-          <div className="pb-chips pb-hero-chips">
-            <span className="pb-chip ink">PromptBreak</span>
-            <span className="pb-chip">Free to play</span>
-          </div>
+          <p className="pb-kicker pb-hero-kicker">PromptBreak · free to play</p>
           <h1 id="pb-h" className="pb-h1">{board ? 'Who got past Zenstra.' : 'Talk an AI agent out of its secret.'}</h1>
           <p className="pb-hero-lead">{board
             ? 'The standings for PromptBreak, our prompt injection challenge. Clear more levels in fewer messages to climb.'

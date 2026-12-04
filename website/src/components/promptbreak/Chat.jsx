@@ -46,7 +46,7 @@ function SignIn({ onIn }) {
   return (
     <div className="pb-stage pb-signin">
       <div className="pb-glass pb-signin-card">
-        <div className="pb-chips"><span className="pb-chip">Player profile</span><span className="pb-chip">Free</span></div>
+        <p className="pb-kicker">Player profile · free</p>
         <h2 className="pb-h2">Create your player profile</h2>
         <p className="pb-muted" style={{ marginTop: 10 }}>Your player name appears on the leaderboard. Your email stays private and is used only if you win.</p>
         <form onSubmit={go} noValidate className="pb-form">

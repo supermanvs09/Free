@@ -27,7 +27,7 @@
   --g-blur: blur(26px) saturate(170%);
   --field: rgb(16 16 18 / .55);
   /* the stage behind the glass: soft, desaturated light, with grain */
-  --wall: radial-gradient(58% 70% at 10% 12%, #282a44 0, transparent 62%), radial-gradient(46% 64% at 92% 18%, #33282a 0, transparent 64%), radial-gradient(72% 70% at 56% 112%, #172a36 0, transparent 62%), #12141a;
+  --wall: radial-gradient(90% 70% at 50% 0%, #1d2130 0, transparent 70%), #12141a;
   --sans: var(--font-sans, 'Inter Tight Variable', system-ui, sans-serif);
   --serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
   --mono: var(--font-mono, ui-monospace, monospace);
@@ -47,7 +47,7 @@
   --g-hi: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / .35);
   --g-drop: 0 0 0 1px rgb(15 15 15 / .05), 0 1px 2px rgb(15 15 15 / .05), 0 30px 60px -32px rgb(15 15 15 / .32);
   --field: rgb(255 255 255 / .78);
-  --wall: radial-gradient(58% 70% at 10% 12%, #d9dcef 0, transparent 62%), radial-gradient(46% 64% at 92% 18%, #f3dccb 0, transparent 64%), radial-gradient(72% 70% at 56% 112%, #cfe0e3 0, transparent 62%), #ebe8e3;
+  --wall: radial-gradient(90% 70% at 50% 0%, #f6f4f0 0, transparent 70%), #ebe8e3;
 }
 
 .pb { position: relative; isolation: isolate; background: var(--bg); color: var(--ink); font-family: var(--sans); overflow: clip; }
@@ -102,7 +102,7 @@
 
 /* ---------- hero ---------- */
 .pb-hero { padding: clamp(64px, 8vw, 112px) 0 clamp(40px, 4vw, 56px); text-align: center; }
-.pb-hero-chips { justify-content: center; margin-bottom: 26px; }
+.pb-hero-kicker { text-align: center; margin-bottom: 22px; }
 .pb-hero-lead { margin: 22px auto 0; max-width: 600px; font-size: clamp(17px, 1.35vw, 19.5px); font-weight: 500; line-height: 1.45; color: var(--ink-3); text-wrap: pretty; }
 .pb-hero-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 20px; margin-top: 32px; }
 .pb-when { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--ink-3); }
@@ -268,7 +268,8 @@ html.hdr-tucked .pb-tabs { top: -1px; }
 /* ---------- sections ---------- */
 .pb-sec { padding-top: clamp(88px, 10vw, 140px); }
 .pb-sec-h { display: grid; gap: 16px 48px; align-items: end; margin-bottom: 40px; }
-.pb-sec-h .pb-chips { margin-bottom: 18px; }
+/* section labels: plain small text, not a pill (pills are kept for real states: live, level, rank) */
+.pb-kicker { margin: 0 0 14px; font: 500 14px/1.3 var(--sans); letter-spacing: -0.005em; color: var(--ink-3); }
 @media (min-width: 900px) { .pb-sec-h { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } .pb-sec-h > .pb-lead { justify-self: end; max-width: 440px; } }
 /* "How it works" and the prizes: cards with a hand-drawn picture each (Doodles.jsx).
    Mint is the drawings' colour only; it never stands for a verdict. */

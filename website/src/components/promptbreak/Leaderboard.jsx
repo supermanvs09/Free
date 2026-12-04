@@ -93,12 +93,12 @@ export default function Leaderboard() {
       <section aria-labelledby="pb-score-h" className="pb-sec">
         <div className="pb-grid2">
           <article className="pb-frame">
-            <div className="pb-chips"><span className="pb-chip">Scoring</span></div>
+            <p className="pb-kicker">Scoring</p>
             <h2 id="pb-score-h">How points work</h2>
             <dl className="pb-dl">{SCORING.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
           </article>
           <article className="pb-frame">
-            <div className="pb-chips"><span className="pb-chip">Fair play</span></div>
+            <p className="pb-kicker">Fair play</p>
             <h2 id="rules" className="scroll-mt-28">The rules</h2>
             <ul className="pb-rules">{RULES.map((r) => <li key={r}><Icon name="Check" size={15} weight="bold" />{r}</li>)}</ul>
           </article>

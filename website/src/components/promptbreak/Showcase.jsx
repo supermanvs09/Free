@@ -12,7 +12,7 @@ export function Head({ id, chip, title, lead }) {
   return (
     <div className="pb-sec-h">
       <div>
-        <div className="pb-chips"><span className="pb-chip">{chip}</span></div>
+        <p className="pb-kicker">{chip}</p>
         <h2 id={id} className="pb-h2">{title}</h2>
       </div>
       {lead && <p className="pb-lead">{lead}</p>}
@@ -86,8 +86,8 @@ export function JobFeature() {
     <section className="pb-sec" aria-labelledby="pb-job-h">
       <div className="pb-job">
         <div className="pb-frame pb-job-t">
-          <div className="pb-chips"><span className="pb-chip">Hiring</span></div>
-          <h2 id="pb-job-h" className="pb-h2" style={{ marginTop: 18 }}>Get past Zenstra, then help us build it.</h2>
+          <p className="pb-kicker">Hiring</p>
+          <h2 id="pb-job-h" className="pb-h2">Get past Zenstra, then help us build it.</h2>
           <p className="pb-lead">The people who break our guard are the people we want making it stronger. Standout players are invited to interview for our AI red team and security engineering roles.</p>
           <ul>
             {['No CV needed to be noticed: your decision log speaks for you', 'Interviews for the top finishers, offers for the best'].map((t) => <li key={t}><Icon name="Check" size={16} weight="bold" />{t}</li>)}
@@ -115,7 +115,7 @@ export function PbFaq() {
     <section className="pb-sec" aria-labelledby="pb-faq-h">
       <div className="pb-faq">
         <div>
-          <div className="pb-chips" style={{ marginBottom: 18 }}><span className="pb-chip">FAQs</span></div>
+          <p className="pb-kicker">Questions</p>
           <h2 id="pb-faq-h" className="pb-h2">Questions players ask</h2>
           <p className="pb-muted" style={{ marginTop: 16 }}>Anything else? <Link to="/request-demo" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>Write to us</Link>.</p>
         </div>
