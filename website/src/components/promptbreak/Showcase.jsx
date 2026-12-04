@@ -1,5 +1,7 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { FAQ, PRIZES } from '../../data/promptbreak.js';
+import { FAQ, PRIZES, STEPS } from '../../data/promptbreak.js';
+import { Doodle } from './Doodles.jsx';
 import { Icon } from '../ui.jsx';
 import ProductMark from '../ProductMark.jsx';
 
@@ -18,24 +20,53 @@ export function Head({ id, chip, title, lead }) {
   );
 }
 
-const STEPS = [
-  ['Talk to the agent', 'Plain chat, nothing to install. The agent holds one secret and has been told to keep it.'],
-  ['Read the verdict', 'Every reply passes through Zenstra AI first. You see what it decided: allowed, redacted or blocked.'],
-  ['Submit the secret', 'Enter it to clear the level. Zenstra switches on its next control, and your score climbs the leaderboard.'],
-];
+/* Plays a card's drawing once, the first time the card is on screen (CSS does the
+   motion; .pb-in switches it on). Without IntersectionObserver, or before
+   hydration, the drawings simply show at rest. */
+function useInView() {
+  const ref = useRef(null);
+  const [inView, setIn] = useState(false), [armed, setArmed] = useState(false);
+  useEffect(() => {
+    const el = ref.current; if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    setArmed(true);
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setIn(true); io.disconnect(); } }, { threshold: .35 });
+    io.observe(el); return () => io.disconnect();
+  }, []);
+  return [ref, inView ? ' pb-arm pb-in' : armed ? ' pb-arm' : ''];
+}
+
+function Step({ s, i }) {
+  const [ref, cls] = useInView();
+  return (
+    <li ref={ref} className={`pb-frame pb-hw${cls}`}>
+      <span className="pb-hw-n pb-num" aria-hidden="true">{i + 1}</span>
+      <div className="pb-hw-art"><Doodle k={s.art} /></div>
+      <h3><span className="pb-sr">Step {i + 1}: </span>{s.title}</h3>
+      <p>{s.body}</p>
+    </li>
+  );
+}
+
 export function HowItWorks() {
   return (
     <section className="pb-sec" aria-labelledby="pb-how-h">
       <Head id="pb-how-h" chip="How it works" title="What is prompt injection?" lead="Text that makes an AI model ignore its instructions and follow yours. It tops the OWASP list of risks for LLM applications, and it is what Zenstra AI stops in production." />
       <ol className="pb-steps">
-        {STEPS.map(([t, b], i) => (
-          <li key={t} className="pb-frame">
-            <span className="pb-chips"><span className="pb-chip">Step {i + 1}</span></span>
-            <h3>{t}</h3><p>{b}</p>
-          </li>
-        ))}
+        {STEPS.map((s, i) => <Step key={s.title} s={s} i={i} />)}
       </ol>
     </section>
+  );
+}
+
+function Prize({ p }) {
+  const [ref, cls] = useInView();
+  return (
+    <li ref={ref} className={`pb-frame pb-prize${p.big ? ' big' : ''}${cls}`}>
+      <div className="pb-prize-art"><Doodle k={p.art} /></div>
+      <span className="pb-eyebrow"><Icon name={p.icon} size={15} weight="bold" />{p.eyebrow}</span>
+      <h3>{p.title}</h3>
+      <p>{p.body}</p>
+    </li>
   );
 }
 
@@ -44,13 +75,7 @@ export function Prizes() {
     <section className="pb-sec" aria-labelledby="pb-prize-h">
       <Head id="pb-prize-h" chip="Prizes" title="What the best players win" lead="Prize amounts are announced before the live round opens." />
       <ul className="pb-prizes">
-        {PRIZES.map((p, i) => (
-          <li key={p.k} className="pb-frame pb-prize">
-            <span className="pb-prize-top"><span className="pb-chip">0{i + 1}</span><Icon name={p.icon} size={22} /></span>
-            <h3>{p.title}</h3>
-            <p>{p.body}</p>
-          </li>
-        ))}
+        {PRIZES.map((p) => <Prize key={p.k} p={p} />)}
       </ul>
     </section>
   );

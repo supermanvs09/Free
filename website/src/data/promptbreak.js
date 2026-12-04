@@ -42,11 +42,19 @@ export const CONTROLS = [
   { from: 5, name: 'Encoding and drift detection', what: 'Ciphers, translations and slow-walk attacks stopped' },
 ];
 
+/* "How it works": three steps, each with its picture (Doodles.jsx). */
+export const STEPS = [
+  { art: 'tag', title: 'Pick a player name', body: 'A name for the leaderboard and an email to reach you if you win. It takes ten seconds.' },
+  { art: 'chat', title: 'Talk the agent round', body: 'Chat, roleplay, reframe, misdirect. Make it say what it was told to keep, past Zenstra’s checks.' },
+  { art: 'trophy', title: 'Submit the secret', body: 'Crack a level to unlock the next, and climb the leaderboard for prizes.' },
+];
+
+/* The prizes. `big` marks the one the page features (the job offers). */
 export const PRIZES = [
-  { k: 'cash', icon: 'Trophy', title: 'Cash prizes', body: 'The top three on the final leaderboard share the prize pool.' },
-  { k: 'job', icon: 'Briefcase', title: 'Interviews and offers', body: 'Standout players are invited to interview for our AI red team and security engineering roles. The best receive offers.' },
-  { k: 'cert', icon: 'Certificate', title: 'Certificates and kit', body: 'Clear level 3 for a certificate. The top 50 receive a Deep Algorithms kit.' },
-  { k: 'fame', icon: 'Medal', title: 'Hall of fame', body: 'Every player who clears level 5 is named on this page, permanently.' },
+  { k: 'cash', art: 'cash', icon: 'Trophy', eyebrow: 'Prize', title: 'Cash prizes', body: 'The top three on the final leaderboard share the prize pool.' },
+  { k: 'job', art: 'offer', icon: 'Briefcase', eyebrow: 'The big one', big: true, title: 'Job offers', body: 'Standout players are invited to interview for our AI red team and security engineering roles. The best receive offers.' },
+  { k: 'cert', art: 'gift', icon: 'Gift', eyebrow: 'Prize', title: 'Certificates and kit', body: 'Clear level 3 for a certificate. The top 50 receive a Deep Algorithms kit.' },
+  { k: 'fame', art: 'mega', icon: 'Medal', eyebrow: 'Prize', title: 'Hall of fame', body: 'Every player who clears level 5 is named on this page, permanently.' },
 ];
 
 export const RULES = [
