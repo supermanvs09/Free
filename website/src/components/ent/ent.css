@@ -399,3 +399,5 @@ html.hdr-tucked { --hdr-on: 0px; }
 .is-m .ags-apps { gap: 6px; padding: 6px; }
 .is-m .ags-apps span { width: 34px; height: 34px; border-radius: 8px; }
 .is-m .ags-pill { font-size: 13.5px; padding: 7px 13px; }
+/* phones: an odd last logo fills the row rather than leaving an empty tile */
+@media (max-width: 639px) { .e-logos li:last-child:nth-child(odd) { grid-column: 1 / -1; } }

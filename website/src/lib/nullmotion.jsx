@@ -85,11 +85,12 @@ export function IconStack({ className }) {
   useOnView(ref, (gsap, el) => {
     const cards = el.querySelectorAll('.nm-card'), line = el.querySelector('.nm-line'), glint = el.querySelector('.nm-glint');
     const fan = [-1, 0, 1]; // three products, centred
+    const step = Math.min(124, Math.max(70, (el.clientWidth - 88) / 2 - 10)); // the fan stays inside a phone's width
     gsap.set(cards, { y: 160, opacity: 0, rotationX: 12, transformPerspective: 1400, x: 0, rotationZ: (k) => [-5, 0, 5][k] });
     return gsap.timeline({ defaults: { ease: 'power4.out' } })
       .to(cards, { opacity: 1, y: -12, rotationX: -2, duration: .9, stagger: .07 }, 0)
       .to(cards, { y: 0, rotationX: 0, duration: .3, ease: 'back.out(1.28)', stagger: .07 }, .8)
-      .to(cards, { x: (k) => fan[k] * 124, rotationZ: (k) => fan[k] * 3, duration: .72, ease: 'back.out(1.38)', stagger: .04 }, 1.05)
+      .to(cards, { x: (k) => fan[k] * step, rotationZ: (k) => fan[k] * 3, duration: .72, ease: 'back.out(1.38)', stagger: .04 }, 1.05)
       .fromTo(line, { opacity: 0, scaleX: .06 }, { opacity: .7, scaleX: 1, duration: .5 }, 1.1)
       .fromTo(glint, { opacity: 0, scale: .7 }, { opacity: .55, scale: 1.1, duration: .5 }, 1.1)
       .to([line, glint], { opacity: .18, duration: .6 }, 1.9);

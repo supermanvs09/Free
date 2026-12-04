@@ -140,6 +140,18 @@ const FAQ = [
   { title: 'How does it handle the OWASP Top 10 risks for non-human identities?', body: 'The checks cover the main ones: improper offboarding, secret leakage, over-privileged identities, long-lived credentials, insecure cloud deployment configurations and identity reuse across environments.' },
 ];
 
+/* the AWS picture, drawn for a phone: the same three resources, at a size that reads */
+function AwsArt() {
+  const N = [['Users', 'IAM role'], ['Key', 'Access key'], ['Lightning', 'Lambda']];
+  return (
+    <div className="aws-art">
+      <p className="aws-art-tag"><b>AWS</b> · prod-payments · ap-south-1</p>
+      <div className="aws-art-row">{N.map(([ic, t], k) => <span key={t} className={k === 2 ? 'hot' : ''}><Icon name={ic} size={26} />{t}</span>)}</div>
+      <i className="aws-art-loop" />
+    </div>
+  );
+}
+
 export default function Nhi() {
   const genRef = useRef(null);
   useGridPop(genRef, 'tbody tr');
@@ -161,7 +173,7 @@ export default function Nhi() {
       <Feature id="scale-h" title="Every key, role and service account, in one inventory" lead="Every access key, role and service account across your AWS accounts, with its owner, its age and what it really uses, under one policy, without slowing a single deploy.">
         <NhiScale />
       </Feature>
-      <PhotoFeature id="pf-h" acc="adap" eyebrow="Where machine identities live" title="Every key, mapped to what it really uses." lead="90 days of CloudTrail decide what can go." img="/img/photos/p-aws.webp" panel={<Zoom w={680}><NhiFixTable /></Zoom>} points={[
+      <PhotoFeature id="pf-h" acc="adap" eyebrow="Where machine identities live" title="Every key, mapped to what it really uses." lead="90 days of CloudTrail decide what can go." img="/img/photos/p-aws.webp" phoneArt={<AwsArt />} panel={<Zoom w={680}><NhiFixTable /></Zoom>} points={[
           ['Key', 'Owner for every key', 'No orphaned access.'],
           ['ChartBar', 'Used vs granted', 'The safe fix, measured.'],
           ['ShieldCheck', 'Applied with approval', 'Nothing changes on its own.'],

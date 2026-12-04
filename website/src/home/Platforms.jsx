@@ -122,6 +122,48 @@ function IcmsScene() {
 
 const SCENES = { adapid: AdapScene, zenstra: ZenScene, icms: IcmsScene };
 
+/* ---------- phones: one key panel per card, flat and readable ---------- */
+function AdapMini() {
+  return (
+    <>
+      <span className="pk-p paper pk-m-panel">
+        <span className="pk-ph"><b>svc-payments</b><span className="pk-mut">Service account</span></span>
+        <span className="pk-big"><Risk v={91} /><span>Token used from a new country, 4 min after a key change</span></span>
+        <span className="pk-row"><span>Hold active sessions</span><i className="pk-tog on" /></span>
+        <span className="pk-row"><span>Rotate access key</span><i className="pk-tog on" /></span>
+      </span>
+      <span className="pk-chip glow pk-m-chip">Session held · 2.4 s</span>
+    </>
+  );
+}
+function ZenMini() {
+  return (
+    <>
+      <span className="pk-p dark pk-m-panel">
+        <span className="pk-ph"><b>Agent gateway</b><span className="pk-mut">Inside your VPC</span></span>
+        <span className="pk-call"><Brand k="claude" s={18} /><span>crm.read_contacts</span><em className="ok">Allowed</em></span>
+        <span className="pk-call bad"><Brand k="microsoft" s={18} /><span>email.send_bulk</span><em className="no">Blocked</em></span>
+        <span className="pk-call"><Brand k="n8n" s={18} /><span>sheets.update_row</span><em className="ok">Allowed</em></span>
+      </span>
+      <span className="pk-chip glow pk-m-chip">Outside its task · stopped</span>
+    </>
+  );
+}
+function IcmsMini() {
+  return (
+    <>
+      <span className="pk-p paper pk-m-panel">
+        <span className="pk-ph"><b>Personal data found</b><span className="pk-mut">DPDPA</span></span>
+        <span className="pk-pii"><Brand k="postgresql" s={18} /><span>Core banking</span><em>Aadhaar</em><em>PAN</em></span>
+        <span className="pk-pii"><Brand k="snowflake" s={18} /><span>Data lake</span><em>Mobile</em><em>Email</em></span>
+        <span className="pk-pii warn"><Brand k="googledrive" s={18} /><span>kyc_export.csv</span><em>Aadhaar</em></span>
+      </span>
+      <span className="pk-chip glow pk-m-chip">Masked for all but KYC team</span>
+    </>
+  );
+}
+const MINIS = { adapid: AdapMini, zenstra: ZenMini, icms: IcmsMini };
+
 export default function Platforms() {
   const [on, setOn] = useState(0);
   const cv = useRef(null), box = useRef(null), want = useRef(0);
@@ -207,7 +249,7 @@ export default function Platforms() {
                   <span className="pk-go"><span className="pk-cta">{p.cta}</span><span aria-hidden="true">→</span></span>
                   {/* phones: the card carries its own picture, as Okta's product cards do */}
                   <span className="pk-mini" aria-hidden="true">
-                    <span className="pk-mini-stage"><span className="pk-scene on"><span className="pk-plane">{(() => { const S = SCENES[p.key]; return <S />; })()}</span></span></span>
+                    {(() => { const M = MINIS[p.key]; return <M />; })()}
                   </span>
                 </Link>
               </li>

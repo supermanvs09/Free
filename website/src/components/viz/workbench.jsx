@@ -171,7 +171,7 @@ function Bench({ label, head, tabs, render, dwell = 5700 }) {
     else if (t === 1) at(tabRefs.current[tab], false);
   }, [t, tab, seen, held, reduce]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <figure ref={ref} className="vzw" aria-label={label}>
+    <figure ref={ref} className="vzw wb-bench" aria-label={label}>
       <div className="vz relative">
         <div className="vz-win">
           <div className="flex flex-wrap items-start gap-[.8em] px-[1.1em] pb-[.7em] pt-[1em]">

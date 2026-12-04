@@ -205,7 +205,7 @@ export function CirmOverview() {
       <img className="sc-ovm-photo" src="/img/photos/p-analyst.webp" alt="" />
       <div className="sc-ovm-card">
         <p className="sc-ovm-h"><img src="/brand/products/adapid.webp" alt="" /><b>Overview</b><span><I n="check" s={12} />Synced 1 h ago</span></p>
-        <div className="sc-ovm-inv">{[['People', '9,612'], ['Machine IDs', '2,868'], ['Admins', '152']].map(([t, v]) => <span key={t}><b>{v}</b>{t}</span>)}</div>
+        <div className="sc-ovm-inv">{[['People', '9,612'], ['Machines', '2,868'], ['Admins', '152']].map(([t, v]) => <span key={t}><b>{v}</b>{t}</span>)}</div>
         <p className="sc-ovm-k">Risk status</p>
         <ul className="sc-ovm-risk">{[['finger', 'MFA', '64 of 120'], ['lock', 'Least privilege', '127 of 320'], ['shield', 'Password hygiene', '127 of 240'], ['cube', 'Machine identities', '127 of 240']].map(([n, t, v]) => <li key={t}><i><I n={n} s={18} c="#e11d48" /></i><b>{t}</b><em>{v}</em></li>)}</ul>
         <div className="sc-ovm-mfa"><div className="sc-ov-d"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" stroke="#e5e7eb" strokeWidth="14" fill="none" /><circle cx="60" cy="60" r="46" stroke="#22c55e" strokeWidth="14" fill="none" pathLength="100" strokeDasharray="84 100" transform="rotate(-90 60 60)" /></svg><p><b>84%</b></p></div><span><b>MFA protection</b>51% on strong MFA, 6% unprotected</span></div>

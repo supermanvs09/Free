@@ -120,8 +120,8 @@ export function Faq({ items, title = 'Questions teams ask us' }) {
 export function Compare({ cols, rows, acc = 'brand', caption }) {
   const color = ACC[acc] || ACC.brand;
   return (
-    <div className="overflow-x-auto rounded-[22px] border border-line" role="region" tabIndex={0} aria-label={caption}>
-      <table className="w-full min-w-[640px] text-left">
+    <div className="cmp overflow-x-auto rounded-[22px] border border-line" role="region" tabIndex={0} aria-label={caption}>
+      <table className="w-full min-w-[640px] text-left max-sm:min-w-0">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b border-line">
@@ -134,7 +134,7 @@ export function Compare({ cols, rows, acc = 'brand', caption }) {
             <tr key={label} className="border-b border-line last:border-0">
               <th scope="row" className="p-5 text-[16px] font-medium text-ink">{label}</th>
               {vals.map((v, i) => (
-                <td key={i} className="p-5 align-top text-[14px] leading-snug text-ink-2" style={i === vals.length - 1 ? { background: `color-mix(in oklab, ${color} 7%, transparent)` } : undefined}>
+                <td key={i} data-col={cols[i]} className={cx('p-5 align-top text-[14px] leading-snug text-ink-2', i === vals.length - 1 && 'is-us')} style={i === vals.length - 1 ? { background: `color-mix(in oklab, ${color} 7%, transparent)` } : undefined}>
                   {v === true ? <Icon name="CheckCircle" size={20} weight="fill" style={{ color }} /> : v === false ? <span className="text-ink-3">—</span> : i === vals.length - 1 ? <span className="flex gap-2.5 font-medium text-ink"><Icon name="CheckCircle" size={18} weight="fill" className="mt-px shrink-0" style={{ color }} />{v}</span> : v}
                 </td>
               ))}
@@ -376,7 +376,7 @@ export function Rollout({ acc = 'brand', title = 'Live in weeks, not quarters.',
 /* A real photograph of where the product works, with one panel of the
    product's own screen floating over it, close up. Copy on the other side:
    a short title, one line, and three facts with icons. */
-export function PhotoFeature({ id, eyebrow, title, lead, points = [], img, pos = '50% 50%', panel, flip, acc = 'adap' }) {
+export function PhotoFeature({ id, eyebrow, title, lead, points = [], img, pos = '50% 50%', panel, flip, acc = 'adap', phoneArt }) {
   const color = ACC[acc] || ACC.brand;
   return (
     <section className="sec" aria-labelledby={id} style={{ '--acc': color }}>
@@ -395,7 +395,7 @@ export function PhotoFeature({ id, eyebrow, title, lead, points = [], img, pos =
           )}
         </div>
         <Reveal className="pf">
-          <div className="pf-img"><img src={img} alt="" width="1600" height="1000" loading="lazy" decoding="async" style={{ objectPosition: pos }} /></div>
+          <div className={cx('pf-img', phoneArt && 'has-art')}><img src={img} alt="" width="1600" height="1000" loading="lazy" decoding="async" style={{ objectPosition: pos }} />{phoneArt && <div className="pf-art" aria-hidden="true">{phoneArt}</div>}</div>
           {panel && <div className="pf-panel">{panel}</div>}
         </Reveal>
       </div>

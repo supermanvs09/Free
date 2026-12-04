@@ -75,7 +75,7 @@ const AGENTS = [
 ];
 export function ZenInventory({ k: fk } = {}) {
   return (
-    <Viz k={fk} steps={[400, 500, 500, 500, 700, 900]} hold={3800} label="Illustration: the Zenstra agent inventory lists agents from Copilot Studio, Cursor, n8n, Claude, Zapier and LangGraph with owners and risk; two have no owner.">
+    <Viz k={fk} className="zinv" steps={[400, 500, 500, 500, 700, 900]} hold={3800} label="Illustration: the Zenstra agent inventory lists agents from Copilot Studio, Cursor, n8n, Claude, Zapier and LangGraph with owners and risk; two have no owner.">
       {(k) => (
         <div className="relative" style={{ paddingBottom: '3em' }}>
           <Win title="Agent inventory" right={<span className="vz-m"><b className="text-white num">63</b> agents · 6 platforms</span>} glow="rgb(120 135 255 / .45)">

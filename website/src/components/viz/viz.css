@@ -338,3 +338,19 @@
 .vz-light .c-crit { color: #c0261b; background: rgb(229 72 77 / .08); border-color: rgb(229 72 77 / .3); }
 .vz-light .c-info { color: #1a58d0; background: rgb(26 88 208 / .07); border-color: rgb(26 88 208 / .25); }
 .vz-light .c-mute { color: #5b6678; background: #f1f4f8; border-color: #e3e8ef; }
+
+/* the analyst workbench on a phone: drawn at a readable size, the four views as a 2 × 2 set of tabs */
+@media (max-width: 640px) {
+  .wb-bench .vz { font-size: 13.5px; --vz-min: 11.5px; }
+  .wb-bench [role='tablist'] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .wb-bench [role='tab'] { padding: .65em .4em !important; }
+  .wb-bench .fadein .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* the agent inventory on a phone: agent, platform and risk only (the owner gap is told by the card beneath), at a size that reads */
+@media (max-width: 640px) {
+  .zinv .vz { font-size: 12.5px; --vz-min: 11px; }
+  .zinv .vz-rows > div { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) auto !important; }
+  .zinv .vz-rows > div > :nth-child(3) { display: none; }
+  .zinv .vz-pop { width: 86% !important; }
+}
