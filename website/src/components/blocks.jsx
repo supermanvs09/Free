@@ -19,7 +19,7 @@ export function LogoMarquee({ title = 'Trusted by banks, government and enterpri
       <div className="wrap">
         <div className="flex items-center justify-center gap-3">
           <p className="text-center text-[14px] text-ink-3">{title}</p>
-          <button type="button" onClick={() => setPaused(!paused)} className="inline-flex h-7 w-7 items-center justify-center rounded-full text-ink-3 hover:text-ink" aria-label={paused ? 'Play logo row' : 'Pause logo row'}>
+          <button type="button" onClick={() => setPaused(!paused)} className="mq-pause inline-flex h-7 w-7 items-center justify-center rounded-full text-ink-3 hover:text-ink" aria-label={paused ? 'Play logo row' : 'Pause logo row'}>
             <Icon name={paused ? 'Play' : 'Pause'} size={13} weight="fill" />
           </button>
         </div>
@@ -47,7 +47,7 @@ export function TrustedRow({ keys = CUSTOMERS.map(([k]) => k), label = 'Trusted 
         <p className="shrink-0 text-[14px] leading-snug text-ink-3 max-lg:text-center lg:w-[210px]">{label}</p>
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <LogoRoll keys={keys} paused={paused} className="min-w-0 flex-1" />
-          <button type="button" onClick={() => setPaused(!paused)} className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line-2 text-ink-3 transition-colors hover:text-ink" aria-label={paused ? 'Play customer logos' : 'Pause customer logos'}>
+          <button type="button" onClick={() => setPaused(!paused)} className="mq-pause inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line-2 text-ink-3 transition-colors hover:text-ink" aria-label={paused ? 'Play customer logos' : 'Pause customer logos'}>
             <Icon name={paused ? 'Play' : 'Pause'} size={12} weight="fill" />
           </button>
         </div>

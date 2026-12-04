@@ -24,6 +24,12 @@ const PARALLAX = '.e-hero-ph img, .e-hero-inset img, .who-card img';
 let io, booted = false;
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = () => window.matchMedia('(pointer: fine)').matches;
+/* Phones, as Okta's phone pages do: pictures are simply there as you scroll
+   (measured on 54 okta.com pages: no picture fades, rises or tilts into view).
+   Motion inside a picture is kept; text still rises. */
+const phone = () => window.matchMedia('(max-width: 767px)').matches;
+const PIC = 'img, video, canvas, figure, .vzw, .db-fit-in, .scn-frame';
+const isPic = (el) => el.matches(PIC) || !!el.querySelector(PIC);
 
 function count(el) {
   const text = el.textContent; const m = text.match(/^(\D*)(\d[\d,]*\.?\d*)(.*)$/s);
@@ -45,6 +51,7 @@ function scan() {
   const tag = (sel, kind) => document.querySelectorAll(sel).forEach((el) => {
     if (el.dataset.mo || el.closest('.reveal, .reveal-up, [role="dialog"]')) return;
     el.dataset.mo = kind;
+    if (phone() && isPic(el)) return; // pictures stand still on phones
     if (el.getBoundingClientRect().top < fold) return; // on screen already: leave it as rendered
     const sibs = el.parentElement ? [...el.parentElement.children] : [];
     el.style.setProperty('--mo-d', `${Math.min(5, sibs.indexOf(el)) * 70}ms`);

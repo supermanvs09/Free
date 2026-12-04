@@ -2726,3 +2726,27 @@ a.ind-field-card:hover .ind-field-img img { transform: scale(1.04); }
   .nm-node text { font-size: 14px; } .nm-hubt { font-size: 16px; } .nm-hubs { font-size: 12px; }
   .nm-hubwrap { margin-inline: -8px; }
 }
+
+/* ---------- phones: pictures as Okta's phone pages hold them ----------
+   Measured on 54 okta.com pages at phone width: no picture fades, rises,
+   scales or tilts into view as you scroll (0 on 53 pages); the only picture
+   motion is inside the picture (looping product videos, the open tab's video)
+   and the hero arriving on load. So on phones our pictures are simply there;
+   what moves inside them keeps moving, and the text still rises. */
+@media (max-width: 767px) {
+  .page :is(.sec, .sec-tight, .stage) :is(.vzw, .scn-frame, figure:not(.vzw figure):not(.sy-card), .rounded-\[20px\] > img, .rounded-\[24px\] > img),
+  .page :is(.grid, .m-rail) > :is(.card, li, article, a):has(img, video, canvas, figure),
+  :is(.sec, .sec-tight) :is(.grid, .m-rail) > :is(:has(img, video, canvas, figure, svg.mx-auto, svg.w-full, .h-\[176px\]), span.w-full:has(> svg)),
+  :is(.sec, .sec-tight) > .wrap > :is(figure, img, video, canvas, :has(figure, .vzw, img, video, canvas, .h-\[176px\])) { animation: none !important; }
+  .io :is(.reveal-up, .reveal:has(figure, img, video, canvas, svg.block, svg.mx-auto, .vzw, .db-fit-in, .scn-frame)) { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
+  .io .stage3d .pop { opacity: 1; transform: translateZ(var(--z, 70px)); transition: none; }
+  :is(.grid, .m-rail) > :is(img, video, canvas) { animation: none !important; }
+  /* customer logos: Okta's phone logo bar is a still grid, two to a row,
+     logos up to 144 x 44 and centred, about six to a bar. The rolling row
+     becomes that: the first eight, still, so the pause control goes too. */
+  .marquee-wrap:has(> .marquee:not(.roll-team)) { overflow: visible; -webkit-mask-image: none !important; mask-image: none !important; }
+  .marquee:not(.roll-team) { animation: none; width: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 16px; padding: 0; justify-items: center; align-items: center; }
+  .marquee:not(.roll-team) > li:is([aria-hidden="true"], :nth-child(n+9)) { display: none; }
+  .marquee:not(.roll-team) img { max-width: 144px; max-height: 40px; }
+  .mq-pause { display: none !important; }
+}

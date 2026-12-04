@@ -26,6 +26,10 @@ export async function startScrollStory(root) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
   gsap.registerPlugin(ScrollTrigger);
+  // phones, as on Okta's phone pages: pictures do not move into place as you scroll
+  const phone = window.matchMedia('(max-width: 767px)').matches;
+  const PIC = 'img, video, canvas, figure, svg.block';
+  const still = (el) => phone && (el.matches(PIC) || !!el.querySelector(PIC));
   const off = onSmoothScroll(() => ScrollTrigger.update());
   const ctx = gsap.context(() => {
     // 1 hero: after the intro (or at once when there is none)
@@ -66,12 +70,15 @@ export async function startScrollStory(root) {
 
     // 5 cards, in turn
     root.querySelectorAll('.pr-grid, .in-grid, .rs-grid, .ce-grid, .dx-logos').forEach((grid) => {
-      gsap.fromTo(grid.children, { y: 48, opacity: 0 }, {
+      const kids = [...grid.children].filter((c) => !still(c));
+      if (!kids.length) return;
+      gsap.fromTo(kids, { y: 48, opacity: 0 }, {
         y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', stagger: 0.08,
         scrollTrigger: { trigger: grid, start: 'top 88%', once: true },
       });
     });
     root.querySelectorAll('.pr-visual, .px-feature').forEach((m) => {
+      if (phone) return;
       gsap.fromTo(m, { y: 80, scale: 0.94, opacity: 0 }, {
         y: 0, scale: 1, opacity: 1, ease: 'none',
         scrollTrigger: { trigger: m, start: 'top 98%', end: 'top 50%', scrub: 0.6 },
