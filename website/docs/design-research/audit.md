@@ -52,3 +52,17 @@ No gradient text anywhere (good).
 - Pass B, look: replace the AI gradient with the brand navy, rebuild the product desk without glow or purple, remove blur blobs and offset shadows.
 - Pass C, PromptBreak: plain text labels instead of pill eyebrows, calm surfaces, keep the doodles.
 - Verify each pass with screenshots at both sizes and the end-to-end tests, and commit after each.
+
+## Result after passes A, B and C (same script, all 31 routes, desktop)
+
+| Measure | Before | After |
+|---|---|---|
+| Reveals out of a blur | 162 | 0 |
+| 3D tilt reveals | 10 | 0 |
+| Large blurred layers | 146 | 3 (frosted glass behind text on photos) |
+| Pill eyebrows | 13 | 0 |
+| Coloured glows | 59 | 27 (mostly soft dark drop shadows; the detector counts any shadow with a blue tint) |
+| Looping animations | 17 | 11 (marquees, a typing caret, live product demos) |
+| Doodle pop-ins on PromptBreak | 7 | 7 (kept: from the owner's own concept) |
+
+End-to-end tests: 155 passed, 10 skipped.
