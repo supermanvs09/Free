@@ -483,14 +483,20 @@
 .dx .dx-band.light .dx-k i { background: #fff; }
 .sheet-up { border-radius: 36px 36px 0 0; margin-top: -36px; z-index: 2; }
 
-/* the close: a horizon of blue light */
-.hz-cta { overflow: hidden; text-align: center; padding-bottom: clamp(72px, 7vw, 104px); }
-.hz-cta .dx-h2 { max-width: 24ch; margin: 0 auto; }
-.hz-cta .dx-lead { margin: 24px auto 0; max-width: 560px; }
-.hz-cta .dx-btn { margin-top: 36px; background: #2f6fec; border-color: #2f6fec; color: #fff; }
-.hz-cta .dx-wrap { position: relative; z-index: 1; }
-.cta-glow { position: absolute; left: 50%; bottom: -40%; width: 160%; aspect-ratio: 6; translate: -50% 0; border-radius: 50%; pointer-events: none;
-  display: none; }
+/* the close: statement left, reason and next step right, a hairline above */
+.hz-cta { padding: clamp(88px, 9vw, 136px) 0 clamp(88px, 9vw, 128px); }
+.hz-cta .dx-wrap::before { content: ''; display: block; height: 1px; background: var(--line-2, rgb(255 255 255 / .12)); margin-bottom: clamp(56px, 6vw, 88px); }
+.cta-grid { display: grid; gap: 32px; }
+@media (min-width: 900px) { .cta-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 64px; align-items: end; } }
+.hz-cta .dx-h2 { max-width: 16ch; font-size: clamp(36px, 4.4vw, 60px); }
+.hz-cta .dx-lead { max-width: 460px; }
+.cta-act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 32px; }
+.hz-cta .dx-btn { background: #2f6fec; border-color: #2f6fec; color: #fff; }
+.cta-link { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 500; color: inherit; text-decoration: underline; text-decoration-color: rgb(255 255 255 / .3); text-underline-offset: 6px; transition: text-decoration-color .2s; }
+.cta-link span { transition: translate .45s var(--ez, ease); }
+.cta-link:hover { text-decoration-color: currentColor; }
+.cta-link:hover span { translate: 4px 0; }
+.cta-proof { margin: 28px 0 0; font-size: 13px; line-height: 1.6; letter-spacing: .01em; color: var(--tx-2); }
 @media (prefers-reduced-motion: reduce) { .intro { display: none; } }
 
 /* before the app starts: the intro's light field, so nothing flashes */
@@ -530,7 +536,7 @@ html.intro-on header { visibility: hidden; }
 .pk-cv { position: absolute; inset: 0; z-index: -3; }
 .pk-head { display: grid; gap: 20px; grid-template-columns: 1fr; position: relative; z-index: 2; width: 100%; }
 @media (min-width: 900px) { .pk-head { grid-template-columns: 1.1fr 1fr; gap: 64px; } }
-.pk-head h2 { margin: 0; font-size: clamp(32px, 3.6vw, 52px); font-weight: 300; line-height: 1.08; letter-spacing: -0.03em; max-width: 16ch; }
+.pk-head h2 { margin: 0; font-size: clamp(32px, 3.6vw, 52px); font-weight: 400; line-height: 1.08; letter-spacing: -0.03em; max-width: 16ch; }
 .pk-head p { margin: 6px 0 0; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.45; color: rgb(235 242 255 / .9); max-width: 440px; }
 
 /* the stage: a fixed 1100 x 560 drawing, scaled with the card */
@@ -612,7 +618,7 @@ html.intro-on header { visibility: hidden; }
   background: rgb(6 12 40 / .5); backdrop-filter: blur(24px);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); transition: background .5s, box-shadow .5s; }
 .pk-cards li.on a { background: rgb(4 10 34 / .66); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22), 0 30px 60px -24px rgb(0 0 20 / .6); }
-.pk-cards h3 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: clamp(22px, 2vw, 30px); font-weight: 300; letter-spacing: -0.02em; white-space: nowrap; }
+.pk-cards h3 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: clamp(22px, 2vw, 30px); font-weight: 400; letter-spacing: -0.02em; white-space: nowrap; }
 .pk-short { margin: 12px 0 0; font-size: 16px; line-height: 1.45; color: rgb(235 242 255 / .82); }
 .pk-long { margin: 10px 0 0; max-width: 46ch; font-size: 16px; line-height: 1.5; color: rgb(240 245 255 / .95); opacity: 0; translate: 0 8px; transition: opacity .45s ease .2s, translate .6s cubic-bezier(.16, 1, .3, 1) .2s; }
 .pk-cards li:not(.on) .pk-long { position: absolute; visibility: hidden; transition: none; }

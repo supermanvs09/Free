@@ -411,3 +411,23 @@ html.hdr-tucked { --hdr-on: 0px; }
   .e-hero-vis > .e-hero-col .e-hero-inset { width: 100%; aspect-ratio: 1 / 1.08; border-radius: 18px; }
   .e-hero-vis > .e-hero-col .ind-stat.e-col-bl { left: 12px; right: 12px; bottom: 12px; width: auto; }
 }
+
+/* Round 3: the hero is no longer a box. Full bleed on the page's own canvas,
+   no glows; the product picture carries the colour (Okta, CrowdStrike,
+   spline). Headings at 400, not a faint 300. */
+.ent .e-hero { padding: clamp(24px, 3vw, 48px) 0 clamp(16px, 2vw, 32px); }
+.ent .e-hero-card, .ent .v-navy .e-hero-card, .ent .v-open .e-hero-card { background: transparent; border-radius: 0; overflow: visible; color: inherit; }
+.ent .e-hero-t, .ent .v-open .e-hero-t { padding-left: 0; padding-right: clamp(0px, 3vw, 48px); }
+.ent .e-hero-vis, .ent .e-hero-col { padding-right: 0; }
+.ent .e-hero-wide { padding-left: 0; padding-right: 0; padding-bottom: 0; }
+.ent .v-wide .e-hero-t { padding-right: 0; }
+.ent .v-navy .e-hero-card :is(.e-h1, .e-crumbs, .e-crumbs a) { color: var(--e-ink); }
+.ent .v-navy .e-hero-card .e-crumbs { color: var(--e-ink-2); }
+.ent .v-navy .e-hero-card .e-lead { color: var(--e-ink-2); }
+.ent .v-navy .e-btn.solid { background: var(--e-ink); color: var(--e-bg) !important; }
+.ent .v-navy .e-btn.line { color: var(--e-ink); box-shadow: inset 0 0 0 1.5px var(--e-line); }
+.ent .v-navy .e-btn.line:hover { background: var(--e-ink); color: var(--e-bg) !important; }
+.ent .v-navy .e-scene::before { opacity: .35; }
+.ent .e-h1, .ent .e-h2, .ent .e-quote blockquote { font-weight: 400; }
+.ent .e-h1 { letter-spacing: -0.04em; }
+@media (max-width: 959px) { .ent .e-hero-vis, .ent .e-hero-col, .ent .e-hero-vis:has(> .e-hero-col) { padding-left: 0; padding-right: 0; } .ent .e-hero-t { padding-right: 0; } }

@@ -47,12 +47,15 @@
 .theme-btn { cursor: pointer; background: transparent; }
 .mm-theme { display: inline-flex; align-items: center; gap: 10px; color: inherit; font: inherit; }
 
-/* the closing call stays a dark band with its blue horizon in both themes */
+/* the closing call stays a dark band in both themes */
 :root[data-theme='light'] [data-cta] .hz-cta, :root[data-theme='light'] .hz-cta {
   --color-ink: #f2f3f5; --color-ink-2: #c3c8d1; --color-ink-3: #8f97a5; color: #fff; color-scheme: dark; background: #070a12;
 }
 :root[data-theme='light'] .hz-cta :is(h2, .dx-h2) { color: #fff; }
 :root[data-theme='light'] .hz-cta .dx-lead { color: rgb(255 255 255 / .78); }
+:root[data-theme='light'] .hz-cta :is(.cta-link) { color: #fff; }
+:root[data-theme='light'] .hz-cta .cta-proof { color: rgb(255 255 255 / .55); }
+:root[data-theme='light'] .hz-cta .dx-wrap::before { background: rgb(255 255 255 / .12); }
 :root[data-theme='light'] .hz-cta .dx-btn { background: #2f6fec !important; color: #fff !important; }
 
 /* the shared text tones and the home page's own palette */

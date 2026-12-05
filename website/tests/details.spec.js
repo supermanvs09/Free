@@ -74,12 +74,12 @@ test('dpdpa: no auditor-questions table', async ({ page }) => {
   await expect(page.getByText('Five questions every auditor asks')).toHaveCount(0);
 });
 
-test('the closing call to action reads in two lines on a laptop', async ({ page, isMobile }) => {
+test('the closing call to action reads in at most three lines on a laptop', async ({ page, isMobile }) => {
   test.skip(isMobile, 'laptop width');
   await page.goto('/');
   const h = page.locator('#close-h');
   const lines = await h.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
-  expect(lines).toBe(2);
+  expect(lines).toBeLessThanOrEqual(3);
 });
 
 test('the pictures over photos keep their tables inside the card', async ({ page }) => {

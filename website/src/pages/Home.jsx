@@ -9,7 +9,6 @@ import CertSeal from '../components/CertSeal.jsx';
 import { PRODUCT_MENU } from '../data/nav.js';
 import FilmModal, { OVERVIEW, openFilm } from '../components/home/FilmModal.jsx';
 import { scrollToY } from '../lib/smooth.js';
-import { IconStack } from '../lib/nullmotion.jsx';
 import AgenticSecurity from '../components/AgenticSecurity.jsx';
 import { Feature, IdentityGraph, NhiInventory, PostureGlance, SignalsPipeline, Wide } from '../components/showcase.jsx';
 import Platforms from '../home/Platforms.jsx';
@@ -17,6 +16,7 @@ import Intro from '../home/Intro.jsx';
 import { startScrollStory } from '../home/scrollStory.js';
 import { ClaudeBlock } from '../home/Agents.jsx';
 import { Roll, ScrollWords } from '../components/ui.jsx';
+import { CtaBand } from '../components/blocks.jsx';
 
 /* Home (round 3). The order enterprise security leaders use, measured in
    docs/reference/home-ia.md: promise → proof → one signature platform
@@ -237,16 +237,7 @@ export default function Home() {
       </section>
 
       {/* 8 · THE CLOSE: one ask, over a horizon of light */}
-      <section className="dx-band ink hz-cta" aria-labelledby="close-h">
-        <div className="dx-wrap">
-          {/* the three product lines rise and fan out, as on every product page */}
-          <IconStack className="mb-10" />
-          <h2 id="close-h" className="dx-h2">Find your riskiest identity before attackers do.</h2>
-          <p className="dx-lead">A 30-minute session with a Deep Algorithms engineer, on your own environment, with your own questions.</p>
-          <Link to="/request-demo" className="dx-btn solid"><Roll>Book a demo</Roll></Link>
-        </div>
-        <div aria-hidden="true" className="cta-glow" />
-      </section>
+      <CtaBand id="close-h" />
       <FilmModal />
     </div>
   );

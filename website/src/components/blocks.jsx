@@ -1,5 +1,4 @@
 import { useReducedMotion } from '../lib/motion.js';
-import { IconStack } from '../lib/nullmotion.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { CUSTOMERS, CERTS } from '../data/site.js';
@@ -70,21 +69,24 @@ export function LogoRoll({ keys, className, paused }) {
   );
 }
 
-/* Closing call to action on a band of light. */
-/* The closing call on every page, the same as the home page's: the three
-   product marks rise and fan out, one line, one action, over a horizon of
-   blue light. Each page keeps its own words. */
-export function CtaBand({ title = 'Find your riskiest identity before attackers do.', body = 'A 30-minute session with a Deep Algorithms engineer, on your own environment, with your own questions.', primary = { label: 'Book a demo', to: '/request-demo' } }) {
+/* The closing call on every page: one statement on the left, the reason and
+   the next step on the right, on the page's own dark canvas with a hairline
+   above. No ornaments: the step is the point (Okta, Wiz, details.so cta). */
+export function CtaBand({ title = 'Find your riskiest identity before attackers do.', body = 'A 30-minute session with a Deep Algorithms engineer, on your own environment, with your own questions.', primary = { label: 'Book a demo', to: '/request-demo' }, secondary = { label: 'Why Deep Algorithms', to: '/why-deep-algorithms' }, id }) {
   return (
     <div className="dx noprint" data-cta>
-      <section className="dx-band ink hz-cta" aria-label={title}>
-        <div className="dx-wrap">
-          <IconStack className="mb-10" />
-          <h2 className="dx-h2">{title}</h2>
-          {body && <p className="dx-lead">{body}</p>}
-          <Link to={primary.to} className="dx-btn solid"><Roll>{primary.label}</Roll></Link>
-        </div>
-        <div aria-hidden="true" className="cta-glow" />
+      <section className="dx-band ink hz-cta" aria-labelledby={id || undefined} aria-label={id ? undefined : title}>
+        <div className="dx-wrap"><div className="cta-grid">
+          <h2 id={id} className="dx-h2">{title}</h2>
+          <div className="cta-side">
+            {body && <p className="dx-lead">{body}</p>}
+            <div className="cta-act">
+              <Link to={primary.to} className="dx-btn solid"><Roll>{primary.label}</Roll></Link>
+              {secondary && <Link to={secondary.to} className="cta-link">{secondary.label}<span aria-hidden="true">→</span></Link>}
+            </div>
+            <p className="cta-proof">{CERTS.map((c) => c.name).join('  ·  ')}</p>
+          </div>
+        </div></div>
       </section>
     </div>
   );
