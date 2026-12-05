@@ -101,7 +101,7 @@ function DecisionLog({ log: L }) {
     .from(el.querySelector('.dl-verdict'), { opacity: 0, scale: 0.6, duration: 0.55, ease: 'back.out(2.2)' }, '-=0.1')
     .to(el.querySelector('.dl-verdict'), { scaleX: 1.08, scaleY: 0.92, duration: 0.1, yoyo: true, repeat: 1 }));
   return (
-    <div ref={ref} className="rc-rec w-full max-w-[470px] overflow-hidden rounded-[18px] bg-white" role="img" aria-label={`${L.title}, ${L.obj}: ${L.rows.map((r) => r[1]).join('; ')}. ${L.verdict}.`}>
+    <div ref={ref} className="rc-rec w-full max-w-[470px] overflow-hidden rounded-[20px] bg-white" role="img" aria-label={`${L.title}, ${L.obj}: ${L.rows.map((r) => r[1]).join('; ')}. ${L.verdict}.`}>
       <div className="flex items-center justify-between gap-3 border-b border-[#0e1116]/[.07] bg-[#f8fafc] px-4 py-2.5">
         <span className="flex items-center gap-2 text-[12px] font-semibold text-[#5b6472]"><ProductMark p={L.product} size={18} />{L.title}</span>
         <span className="flex items-center gap-1.5 text-[12px] text-[#0c7546]"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1f9d63]" />Live</span>
@@ -130,7 +130,7 @@ export function StoryCard({ story: R, log }) {
   const alert = R.alert !== undefined && R.alert !== null && R.alert >= 0;
   const products = PRODUCT_MENU.filter((m) => (R.products || []).includes(m.key));
   return (
-    <div className={cx('rc-main grid overflow-hidden rounded-[22px]', log ? 'md:grid-cols-[.8fr_1.2fr]' : 'md:grid-cols-[1.05fr_.95fr]')}>
+    <div className={cx('rc-main grid overflow-hidden rounded-[20px]', log ? 'md:grid-cols-[.8fr_1.2fr]' : 'md:grid-cols-[1.05fr_.95fr]')}>
       <div className="flex flex-col p-7 md:p-9">
         {R.kicker && <p className="mb-4 text-[13px] font-semibold text-[var(--rc-ink2)]">{R.kicker}</p>}
         <h3 className="text-[clamp(22px,2vw,27px)] font-semibold leading-tight tracking-[-0.02em] text-[var(--rc-ink)]">{R.h}</h3>
@@ -155,7 +155,7 @@ export function StoryCard({ story: R, log }) {
           <img src={R.photo} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: R.pos || '50% 30%' }} loading="lazy" decoding="async" />
           <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-l from-[#06213f]/45 via-transparent to-transparent" />
         </>}
-        {log ? <div className="relative w-full max-w-[330px] md:origin-bottom-right md:scale-[.92] md:-mb-2 md:-mr-2"><DecisionLog log={log} /></div> : <div aria-hidden="true" className="rc-rec w-full max-w-[380px] overflow-hidden rounded-[18px] bg-white">
+        {log ? <div className="relative w-full max-w-[330px] md:origin-bottom-right md:scale-[.92] md:-mb-2 md:-mr-2"><DecisionLog log={log} /></div> : <div aria-hidden="true" className="rc-rec w-full max-w-[380px] overflow-hidden rounded-[20px] bg-white">
           <div className="relative h-[150px] md:h-[170px]">
             <img src={R.photo} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: R.pos || '50% 30%' }} loading="lazy" decoding="async" />
             <span className={cx('absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold shadow-sm', alert ? 'bg-[#fdecec] text-[#c4352a]' : 'bg-[#e8f6ef] text-[#0c7546]')}>
@@ -174,7 +174,7 @@ export function StoryCard({ story: R, log }) {
               <span className="text-[12px] font-semibold text-[#8a909b]">Access</span>
               <ul className="flex gap-2">
                 {R.apps.map(([k, ok], i) => (
-                  <li key={k} title={logoTitle(k)} className="rc-chip relative grid h-8 w-8 place-items-center rounded-[8px] border border-[#0e1116]/[.08] bg-white text-[#12171f]" style={{ animationDelay: `${500 + i * 90}ms` }}>
+                  <li key={k} title={logoTitle(k)} className="rc-chip relative grid h-8 w-8 place-items-center rounded-[12px] border border-[#0e1116]/[.08] bg-white text-[#12171f]" style={{ animationDelay: `${500 + i * 90}ms` }}>
                     <Logo k={k} size="55%" /><Tick on={ok} />
                   </li>
                 ))}
@@ -191,7 +191,7 @@ export function StoryCard({ story: R, log }) {
 export function StatCard({ items, className }) {
   const [a, ...rest] = items;
   return (
-    <div className={cx('rc-stat rounded-[22px] p-7', className)}>
+    <div className={cx('rc-stat rounded-[20px] p-7', className)}>
       <p className="rc-num font-semibold tracking-[-0.015em]" style={{ fontSize: 'clamp(40px, 3.6vw, 54px)', lineHeight: 1 }}><CountUp value={a.v} /></p>
       <p className="mt-3 text-[15px] leading-snug text-[var(--rc-ink)]">{a.l}</p>
       {a.s && <p className="mt-3 text-[12.5px] text-[var(--rc-ink2)]">Source: {a.s}</p>}

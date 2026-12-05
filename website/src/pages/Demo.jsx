@@ -53,7 +53,7 @@ export default function Demo() {
             {/* the 30 minutes, minute by minute */}
             <ol className="rise mt-8 grid gap-3 sm:grid-cols-3" style={{ '--d': '300ms' }} aria-label="The 30-minute agenda">
               {[['0–5 min', 'Your risks', 'What worries you most, in your words'], ['5–20 min', 'Live, on your stack', 'The product on identities like yours'], ['20–30 min', 'A plan', 'A first deployment, sized and scoped']].map(([t, h, p], i) => (
-                <li key={t} className="relative rounded-[16px] border border-line-2 bg-bg-2 p-4">
+                <li key={t} className="relative rounded-[20px] border border-line-2 bg-bg-2 p-4">
                   <span className="mono text-[12px] font-semibold text-[#6b9aff]">{t}</span>
                   <span className="mt-1.5 block text-[16px] font-semibold text-ink">{h}</span>
                   <span className="mt-1 block text-[14px] leading-snug text-ink-2">{p}</span>
@@ -62,7 +62,7 @@ export default function Demo() {
               ))}
             </ol>
           </div>
-          <Reveal className="tone-l glass relative self-start rounded-[26px] p-6 shadow-[0_40px_100px_-40px_rgba(0,0,0,.6)] md:p-10">
+          <Reveal className="tone-l glass relative self-start rounded-[28px] p-6 shadow-[0_40px_100px_-40px_rgba(0,0,0,.6)] md:p-10">
             {status === 'sent' ? <Sent title="Thank you" body="Your request is in. We will reply within one business day to confirm a time." /> : (
               <form noValidate onSubmit={onSubmit} className="space-y-5">
                 <Honeypot />

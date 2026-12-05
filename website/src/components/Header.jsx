@@ -28,7 +28,7 @@ const ADAPID_ICON = { '/adapid-ai': 'Gauge', '/adapid-ai/nhi-security': 'Cloud',
 /* Menus in the plain enterprise style: a group label, then a name and one
    grey line per item. Only Products and Solutions open a menu. */
 const GroupLabel = ({ children }) => <p className="mb-2 border-b border-line pb-3 text-[12px] font-semibold text-ink-3">{children}</p>;
-const Tile = ({ name }) => <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#1a58d0] text-white"><Icon name={name} size={17} /></span>;
+const Tile = ({ name }) => <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[12px] bg-[#1a58d0] text-white"><Icon name={name} size={17} /></span>;
 const Item = ({ to, name, desc, lead, onPeek, on }) => (
   <Link to={to} onMouseEnter={onPeek} onFocus={onPeek} className="group -mx-3 flex items-start gap-3 rounded-[12px] px-3 py-2.5 transition-colors hover:bg-fg/[.045] focus-visible:bg-fg/[.045]" data-on={on || undefined}>
     {lead}
@@ -218,7 +218,7 @@ function MegaPanel({ name, children }) {
     return () => ro.disconnect();
   }, []);
   return (
-    <div className="mega-panel overflow-hidden rounded-[18px] border border-line bg-bg-1 shadow-[0_32px_80px_-28px_rgba(6,25,55,.45)]" style={h ? { height: h } : undefined}>
+    <div className="mega-panel overflow-hidden rounded-[20px] border border-line bg-bg-1 shadow-[0_32px_80px_-28px_rgba(6,25,55,.45)]" style={h ? { height: h } : undefined}>
       <div ref={inner}><div key={name} className={cx('mega-c', dir && `from-${dir}`)}>{children}</div></div>
     </div>
   );

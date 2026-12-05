@@ -40,7 +40,7 @@ const isPunch = (b, prev) => b.type === 'p' && prev?.type === 'p' && b.text.leng
 function ProductCallout({ post }) {
   const h = hueOf(post.category);
   return (
-    <aside className="my-10 overflow-hidden rounded-[22px] border border-line p-7 md:p-8" style={{ background: `radial-gradient(90% 140% at 100% 0%, hsl(${h} 90% 50% / .14), transparent 60%), color-mix(in oklab, var(--color-fg) 3%, transparent)` }}>
+    <aside className="my-10 overflow-hidden rounded-[20px] border border-line p-7 md:p-8" style={{ background: `radial-gradient(90% 140% at 100% 0%, hsl(${h} 90% 50% / .14), transparent 60%), color-mix(in oklab, var(--color-fg) 3%, transparent)` }}>
       <p className="text-[12.5px] font-semibold" style={{ color: `hsl(${h} 100% var(--hl))` }}>Related product</p>
       <p className="mt-3 flex items-center gap-3 text-[24px] font-semibold tracking-[-0.02em]"><ProductMark p={post.product.name} size={40} />{post.product.name}</p>
       <p className="mt-1 text-[16px] text-ink-2">See how Deep Algorithms handles this in practice, on your own environment.</p>
@@ -70,7 +70,7 @@ function Body({ slug, post, onToc }) {
     if (summary && i > kt && i <= ktEnd) return null;
     if (summary && i === kt) {
       return (
-        <section key={i} id={slugify(b.text)} data-sec className="scroll-mt-28 rounded-[22px] border border-line p-7 md:p-9" style={{ background: `linear-gradient(180deg, hsl(${h} 80% 50% / .08), color-mix(in oklab, var(--color-fg) 2%, transparent))` }}>
+        <section key={i} id={slugify(b.text)} data-sec className="scroll-mt-28 rounded-[20px] border border-line p-7 md:p-9" style={{ background: `linear-gradient(180deg, hsl(${h} 80% 50% / .08), color-mix(in oklab, var(--color-fg) 2%, transparent))` }}>
           <h2 className="flex items-center gap-3 text-[22px] font-medium tracking-[-0.02em] md:text-[26px]"><Icon name="ListChecks" size={24} style={{ color: `hsl(${h} 100% var(--hl))` }} />{b.text}</h2>
           <ul className="mt-6 space-y-4">
             {blocks.slice(kt + 1, ktEnd + 1).map((x, k) => (
@@ -182,7 +182,7 @@ export default function Article() {
             </div>
             <p className="printonly mt-4 text-[14px]">{SITE.url.replace(/^https?:\/\//, '')}{path}</p>
           </div>
-          <Cover post={post} className="noprint rise mx-auto mt-12 aspect-[16/9] max-w-[1180px] rounded-[26px] border border-line md:aspect-[21/9]" style={{ '--d': '300ms' }} />
+          <Cover post={post} className="noprint rise mx-auto mt-12 aspect-[16/9] max-w-[1180px] rounded-[28px] border border-line md:aspect-[21/9]" style={{ '--d': '300ms' }} />
         </header>
 
         <div className="calm mt-14">
@@ -190,14 +190,14 @@ export default function Article() {
             <aside className="noprint hidden lg:block"><div className="sticky top-28"><Toc toc={toc} /></div></aside>
             <div className="min-w-0">
               {toc.length > 2 && (
-                <details className="noprint mb-10 rounded-[18px] border border-line bg-fg/[.03] p-5 lg:hidden">
+                <details className="noprint mb-10 rounded-[20px] border border-line bg-fg/[.03] p-5 lg:hidden">
                   <summary className="cursor-pointer text-[16px] font-semibold">In this report ({toc.length} sections)</summary>
                   <ol className="mt-4 space-y-2 text-[16px]">{toc.map((t, k) => <li key={t.id} className="flex gap-3"><span className="w-5 shrink-0 text-cyan-2 num">{k + 1}</span><a href={`#${t.id}`} className="text-ink-2 hover:text-ink">{t.text}</a></li>)}</ol>
                 </details>
               )}
               <Suspense fallback={<div className="min-h-[60vh]" />}><Body slug={slug} post={post} onToc={setToc} /></Suspense>
 
-              <div className="noprint mt-16 rounded-[22px] border border-line p-6 md:p-8">
+              <div className="noprint mt-16 rounded-[20px] border border-line p-6 md:p-8">
                 <div className="flex items-center gap-4">
                   <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white p-2.5"><img src="/brand/mark.webp" alt="" className="h-full w-full" /></span>
                   <div><p className="text-[19px] font-semibold">{authorOf(post)}</p><p className="text-[14px] text-ink-3">Field notes and analysis on identity, AI agents, fraud and the regulation that shapes them.</p></div>
@@ -212,7 +212,7 @@ export default function Article() {
             </div>
             <aside className="noprint hidden lg:block">
               <div className="sticky top-28 space-y-6">
-                <div className="rounded-[18px] border border-line p-5">
+                <div className="rounded-[20px] border border-line p-5">
                   <p className="text-[12px] font-semibold" style={{ color: `hsl(${h} 100% var(--hl))` }}>Related product</p>
                   <p className="mt-3 flex items-center gap-2.5 text-[17px] font-semibold leading-snug"><ProductMark p={post.product.name} size={30} />{post.product.name}</p>
                   <Link to={post.product.path} className="link mt-3 text-[14px]">See how it works<Icon name="ArrowRight" size={13} weight="bold" /></Link>

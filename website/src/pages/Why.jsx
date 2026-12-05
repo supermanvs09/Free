@@ -115,7 +115,7 @@ const YEARS = [
 
 function YearPhoto({ y }) {
   return y.photo ? <img src={img(y.photo)} alt={y.items[0][0]} className="yr-img h-full w-full object-cover" loading="lazy" decoding="async" />
-    : <div className="flex h-full items-center justify-center" style={{ background: 'linear-gradient(140deg, #1b2430, #0e1218)' }}><span className="flex h-24 w-24 items-center justify-center rounded-[26px] bg-white p-5"><img src="/brand/mark.webp" alt="" className="h-full w-full" /></span></div>;
+    : <div className="flex h-full items-center justify-center" style={{ background: 'linear-gradient(140deg, #1b2430, #0e1218)' }}><span className="flex h-24 w-24 items-center justify-center rounded-[28px] bg-white p-5"><img src="/brand/mark.webp" alt="" className="h-full w-full" /></span></div>;
 }
 
 function Years() {
@@ -234,7 +234,7 @@ function Leader({ p }) {
   return (
     <div className="card card-hover group relative flex h-full flex-col p-5">
       <div className="flex items-center gap-4">
-        <span className="block h-[84px] w-[84px] shrink-0 overflow-hidden rounded-[18px] bg-[#e3eef9] shadow-[0_10px_24px_-14px_rgb(10_94_163/.6)]">
+        <span className="block h-[84px] w-[84px] shrink-0 overflow-hidden rounded-[20px] bg-[#e3eef9] shadow-[0_10px_24px_-14px_rgb(10_94_163/.6)]">
           <img src={`/img/people/${p.img}.webp`} alt="" width="84" height="84" className="h-full w-full object-cover" loading="lazy" decoding="async" />
         </span>
         <span className="min-w-0 pr-8">
@@ -250,7 +250,7 @@ function Leader({ p }) {
 
 function Advisor({ p }) {
   return (
-    <a href={p.linkedin} target="_blank" rel="noreferrer" className="group flex h-full items-start gap-3.5 rounded-[16px] border border-line p-4 transition-colors hover:border-line-2 hover:bg-fg/[.025]" aria-label={`${p.name}, ${p.role}, on LinkedIn`}>
+    <a href={p.linkedin} target="_blank" rel="noreferrer" className="group flex h-full items-start gap-3.5 rounded-[20px] border border-line p-4 transition-colors hover:border-line-2 hover:bg-fg/[.025]" aria-label={`${p.name}, ${p.role}, on LinkedIn`}>
       <img src={`/img/people/${p.img}.webp`} alt="" width="48" height="48" className="h-12 w-12 shrink-0 rounded-full bg-[#0f1115] object-cover" loading="lazy" decoding="async" />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5 text-[16px] font-semibold leading-tight">{p.name}<Icon name="LinkedinLogo" size={14} className="text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" /></span>
@@ -274,7 +274,7 @@ function TeamRoll() {
         return (
           <li key={t.img + i} className="w-[316px] shrink-0 pr-4 md:w-[396px]" aria-hidden={copy || undefined}>
             <figure>
-              <img src={img(t.img)} alt={copy ? '' : t.title} className="aspect-[4/3] w-full rounded-[18px] border border-line object-cover" loading="lazy" decoding="async" />
+              <img src={img(t.img)} alt={copy ? '' : t.title} className="aspect-[4/3] w-full rounded-[20px] border border-line object-cover" loading="lazy" decoding="async" />
               <figcaption className="mt-2.5 text-[14px] text-ink-3">{t.title}</figcaption>
             </figure>
           </li>
@@ -334,7 +334,7 @@ function ProductPanel() {
   return (
     <div ref={ref} className="ps relative mx-auto grid w-full max-w-[560px] place-items-center py-6 text-center" style={{ '--pc': '#2a68e0' }}>
       {/* the backdrop: one light-blue field and a floor, the same for every product */}
-      <div aria-hidden="true" className="ps-field absolute inset-x-[-6%] top-0 h-[300px] rounded-[40px] max-sm:h-[240px]" />
+      <div aria-hidden="true" className="ps-field absolute inset-x-[-6%] top-0 h-[300px] rounded-[28px] max-sm:h-[240px]" />
 
       <div className="relative h-[240px] w-full max-sm:h-[190px]" role="group" aria-roledescription="carousel" aria-label="Deep Algorithms products">
         <div aria-hidden="true" className="ps-floor absolute bottom-[14px] left-1/2 h-[26px] w-[190px] -translate-x-1/2 rounded-[50%] max-sm:w-[150px]" />
@@ -510,7 +510,7 @@ export default function Why() {
             </div>
             <ul className="m-rail mt-12 grid gap-4 md:grid-cols-3">
               {TEAMS.map((t) => (
-                <li key={t.name} className="flex flex-col rounded-[18px] border border-line p-6">
+                <li key={t.name} className="flex flex-col rounded-[20px] border border-line p-6">
                   <Icon name={t.icon} size={24} className="text-cyan-2" />
                   <h3 className="mt-5 text-[19px] font-semibold tracking-[-0.015em]">{t.name}</h3>
                   <p className="mt-2 flex-1 text-[16px] leading-relaxed text-ink-2">{t.work}</p>

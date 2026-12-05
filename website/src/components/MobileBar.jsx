@@ -32,14 +32,14 @@ export default function MobileBar() {
   }, [pathname]);
 
   const onDemo = pathname === '/request-demo';
-  const btn = 'flex h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[12px] font-medium text-ink-2 active:bg-fg/[.06]';
+  const btn = 'flex h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-[12px] text-[12px] font-medium text-ink-2 active:bg-fg/[.06]';
   return (
     <nav aria-label="Quick actions" aria-hidden={menu || undefined} className={cx('mbar noprint md:hidden', menu && 'is-down')}>
       <button type="button" className={btn} onClick={() => window.dispatchEvent(new CustomEvent('da:menu'))}><Icon name="List" size={21} />Menu</button>
       <button type="button" className={btn} onClick={() => window.dispatchEvent(new CustomEvent('da:command', { detail: 'search' }))}><Icon name="MagnifyingGlass" size={21} />Search</button>
       <a href={SITE.phoneHref} className={btn}><Icon name="Phone" size={21} />Call</a>
       <Link to="/request-demo" aria-hidden={quiet || onDemo} tabIndex={quiet || onDemo ? -1 : undefined}
-        className={cx('mbar-cta inline-flex h-12 items-center justify-center rounded-[14px] bg-[#1a58d0] px-5 text-[15px] font-semibold text-white transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-300', (quiet || onDemo) && 'is-away')}>
+        className={cx('mbar-cta inline-flex h-12 items-center justify-center rounded-[12px] bg-[#1a58d0] px-5 text-[15px] font-semibold text-white transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-300', (quiet || onDemo) && 'is-away')}>
         Book a demo
       </Link>
     </nav>

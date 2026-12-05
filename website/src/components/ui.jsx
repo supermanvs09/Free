@@ -248,7 +248,7 @@ export function Tabs({ items, value, onChange, className, acc, label = 'Views' }
     return () => ro.disconnect();
   }, [value, items.length]);
   return (
-    <div ref={box} role="tablist" aria-label={label} className={cx('tabs no-scrollbar relative inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-fg/[.03] p-1 max-sm:flex-wrap max-sm:rounded-[24px]', className)}>
+    <div ref={box} role="tablist" aria-label={label} className={cx('tabs no-scrollbar relative inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-fg/[.03] p-1 max-sm:flex-wrap max-sm:rounded-[28px]', className)}>
       <span aria-hidden="true" className={cx('tabs-pill', !pill && 'opacity-0')} style={{ ...(pill ? { transform: `translate(${pill.x}px, ${pill.y}px)`, width: pill.w, height: pill.h } : null), ...(acc ? { background: acc } : null) }} />
       {items.map((t, k) => (
         <button key={t} id={`${id}-${k}`} role="tab" type="button" aria-selected={value === k} onClick={() => onChange(k)}

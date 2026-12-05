@@ -78,7 +78,7 @@ function Search({ onClose }) {
   let last = '';
   return (
     <div className="fixed inset-0 z-[80] flex items-start justify-center bg-black/55 px-4 pt-[10vh] fadein" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-label="Search the site" className="tone-l w-full max-w-[640px] overflow-hidden rounded-[18px] border border-line-2 bg-bg-1 text-ink shadow-[0_40px_120px_-30px_rgba(0,0,0,.7)]">
+      <div role="dialog" aria-modal="true" aria-label="Search the site" className="tone-l w-full max-w-[640px] overflow-hidden rounded-[20px] border border-line-2 bg-bg-1 text-ink shadow-[0_40px_120px_-30px_rgba(0,0,0,.7)]">
         <div className="flex items-center gap-3 border-b border-line px-5">
           <Icon name="MagnifyingGlass" size={19} className="shrink-0 text-ink-3" />
           <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={key} placeholder="Search products, solutions and blogs"
@@ -94,7 +94,7 @@ function Search({ onClose }) {
               <li key={h.path + i} role="presentation">
                 {head && <p className="px-3 pb-1.5 pt-3 text-[12px] font-semibold text-ink-3">{head}</p>}
                 <div id={`cmd-${i}`} data-i={i} role="option" aria-selected={i === at} onMouseMove={() => setAt(i)} onClick={() => open(h)}
-                  className={cx('flex cursor-pointer items-center gap-3 rounded-[11px] px-3 py-2.5', i === at && 'bg-bg-2')}>
+                  className={cx('flex cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2.5', i === at && 'bg-bg-2')}>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-medium">{h.title}</span>
                     {h.sub && <span className="block truncate text-[13px] text-ink-3">{h.sub}</span>}
@@ -206,7 +206,7 @@ function Terminal({ onClose }) {
   };
   return (
     <div className="fixed inset-0 z-[80] flex items-start justify-center bg-black/55 px-4 pt-[12vh] fadein" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-label="Deep Algorithms terminal" className="w-full max-w-[720px] overflow-hidden rounded-[14px] border border-white/15 bg-[#0c0d10] shadow-[0_40px_120px_-30px_rgba(0,0,0,.85)]">
+      <div role="dialog" aria-modal="true" aria-label="Deep Algorithms terminal" className="w-full max-w-[720px] overflow-hidden rounded-[12px] border border-white/15 bg-[#0c0d10] shadow-[0_40px_120px_-30px_rgba(0,0,0,.85)]">
         <div className="flex h-10 items-center gap-2 border-b border-white/10 bg-white/[.03] px-4">
           <button type="button" onClick={onClose} aria-label="Close the terminal" className="h-3 w-3 rounded-full bg-[#ff5f57]" />
           <span aria-hidden="true" className="h-3 w-3 rounded-full bg-[#febc2e]" /><span aria-hidden="true" className="h-3 w-3 rounded-full bg-[#28c840]" />

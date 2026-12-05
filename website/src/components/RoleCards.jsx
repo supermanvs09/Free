@@ -85,7 +85,7 @@ export default function RoleCards() {
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-[auto_1fr]">
           <StatCard items={[R.stat]} />
-          <div className="rc-proof rounded-[22px] p-7"><Proof kind={R.proof} /></div>
+          <div className="rc-proof rounded-[20px] p-7"><Proof kind={R.proof} /></div>
         </div>
       </div>
       <p className="mt-4 text-[12.5px] text-ink-3">People shown are models. Names, places and access are illustrations.</p>

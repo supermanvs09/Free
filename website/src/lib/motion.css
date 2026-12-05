@@ -52,7 +52,7 @@ html.mo .rd-hero h1 { animation: mo-rise var(--mo-hero) var(--mo-ease) both; }
 ::view-transition-new(root) { animation: vt-in .5s var(--mo-ease) both; }
 ::view-transition-group(vt-media), ::view-transition-group(vt-title) { animation-duration: .6s; animation-timing-function: var(--mo-ease); }
 ::view-transition-old(vt-media), ::view-transition-new(vt-media) { height: 100%; object-fit: cover; overflow: clip; }
-::view-transition-image-pair(vt-media) { border-radius: 22px; overflow: clip; }
+::view-transition-image-pair(vt-media) { border-radius: 20px; overflow: clip; }
 @keyframes vt-out { to { opacity: 0; transform: scale(.985); } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
 /* what a card grew into arrives already in place: its own entrance would fight the morph */

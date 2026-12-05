@@ -84,13 +84,13 @@ export default function AdSecurity() {
           <SectionHead id="fix-h" acc={A} eyebrow="Two ways to act" title="Fix what is exposed. Contain what is active." lead="One map for posture and detection. Every fix closes a real path." />
           <div className="mt-12 grid gap-5 md:grid-cols-2">
             <Reveal className="card p-7 md:p-9">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-[14px] bg-adap/12 text-adap"><Gl g="tree" className="h-6 w-6" /></span>
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-[12px] bg-adap/12 text-adap"><Gl g="tree" className="h-6 w-6" /></span>
               <h3 className="mt-6 text-[24px] font-semibold tracking-[-0.02em]">Fix at the source</h3>
               <p className="mt-2 text-[16px] text-ink-2">Paths ranked by how far they reach, with the one change that closes the most.</p>
               <ul className="mt-6 space-y-3"><Check3 acc={A}>Nested privilege and delegation</Check3><Check3 acc={A}>Stale and orphaned accounts</Check3><Check3 acc={A}>GPO and trust weaknesses</Check3></ul>
             </Reveal>
             <Reveal delay={100} className="card p-7 md:p-9">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-[14px] bg-ok/10 text-ok"><Gl g="shield" className="h-6 w-6" /></span>
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-[12px] bg-ok/10 text-ok"><Gl g="shield" className="h-6 w-6" /></span>
               <h3 className="mt-6 text-[24px] font-semibold tracking-[-0.02em]">Contain in seconds</h3>
               <p className="mt-2 text-[16px] text-ink-2">Each identity is profiled by when, where and against what. Abuse is stopped by policy.</p>
               <ul className="mt-6 space-y-3"><Check3 acc="var(--color-ok)">Passwords rotated, sessions revoked</Check3><Check3 acc="var(--color-ok)">Hosts isolated when a domain controller is targeted</Check3><Check3 acc="var(--color-ok)">Every action logged with its evidence</Check3></ul>

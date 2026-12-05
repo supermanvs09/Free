@@ -42,7 +42,7 @@ function Table({ cols, rows, caption }) {
         <thead><tr className="border-b border-line">{cols.map((c) => <th key={c} scope="col" className="px-5 py-4 text-[12px] font-semibold text-ink-3">{c}</th>)}</tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r[0]} className="border-b border-line last:border-0">
-            <td className="px-5 py-4 font-mono text-[13.5px] text-ink"><span className="flex items-center gap-3">{r[5] && <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-line bg-white text-[#12171f]"><Logo k={r[5]} size={18} /></span>}{r[0]}</span></td><td className="px-5 py-4 text-ink-2">{r[1]}</td><td className="px-5 py-4 text-ink-3">{r[2]}</td>
+            <td className="px-5 py-4 font-mono text-[13.5px] text-ink"><span className="flex items-center gap-3">{r[5] && <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[12px] border border-line bg-white text-[#12171f]"><Logo k={r[5]} size={18} /></span>}{r[0]}</span></td><td className="px-5 py-4 text-ink-2">{r[1]}</td><td className="px-5 py-4 text-ink-3">{r[2]}</td>
             <td className="px-5 py-4"><span className={cx('vz-chip', TONE[r[4]])} style={{ fontSize: 12.5 }}>{r[3]}</span></td>
           </tr>
         ))}</tbody>
@@ -93,7 +93,7 @@ function LeakedKey() {
           </div>
         </div>
       </div>
-      <ul className="divide-y divide-line overflow-hidden rounded-[16px] border border-line bg-bg-1" aria-label="Other findings from the same scan">
+      <ul className="divide-y divide-line overflow-hidden rounded-[20px] border border-line bg-bg-1" aria-label="Other findings from the same scan">
         {SECRETS.slice(1).map((r) => (
           <li key={r[0]} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3.5 text-[14px]">
             <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border border-line bg-white text-[#12171f]"><Logo k={r[5]} size={16} /></span>
@@ -119,7 +119,7 @@ function GrantBars() {
       {[['ecs-notify-svc', 214, 9, 'ecs'], ['lambda-kyc-sync', 88, 31, 'lambda'], ['glue-ledger-etl', 61, 44, 'glue']].map(([n, g, u, logo], i) => (
         <div key={n} className="border-b border-line py-5 first:pt-0 last:border-0 last:pb-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-3 font-mono text-[14px] text-ink"><span className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-line bg-white text-[#12171f]"><Logo k={logo} size={18} /></span>{n}</span>
+            <span className="flex items-center gap-3 font-mono text-[14px] text-ink"><span className="inline-flex h-8 w-8 items-center justify-center rounded-[12px] border border-line bg-white text-[#12171f]"><Logo k={logo} size={18} /></span>{n}</span>
             <span className="text-[14px] text-ink-3"><b className="text-ink num">{u}</b> used of <b className="text-ink num">{g}</b> granted · <b className="num" style={{ color: 'var(--color-crit)', opacity: done ? 1 : 0, transition: 'opacity .5s 1.2s' }}>{g - u} to remove</b></span>
           </div>
           <div className="relative mt-3 h-3 overflow-hidden rounded-full" style={{ background: 'repeating-linear-gradient(135deg, rgb(229 72 77 / .22) 0 6px, rgb(229 72 77 / .08) 6px 12px)' }}>

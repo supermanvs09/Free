@@ -105,7 +105,7 @@ export function FilmPlayer({ src = '/video/deep-algorithms-film', poster = '/vid
   const meta = <span className="inline-flex items-center gap-2 rounded-full bg-black/40 px-3 py-1.5 text-[14px] font-medium text-white/90 backdrop-blur"><Icon name="ClosedCaptioning" size={16} />Captions · {duration}</span>;
   return (
     <div>
-      <div className={cx('relative aspect-video w-full overflow-hidden rounded-[18px] border border-line-2 bg-black md:rounded-[28px]', compact ? 'shadow-[0_40px_80px_-40px_rgb(11_42_82/.45)] md:rounded-[22px]' : 'shadow-[0_60px_120px_-50px_rgba(0,0,0,.85)]')}>
+      <div className={cx('relative aspect-video w-full overflow-hidden rounded-[20px] border border-line-2 bg-black md:rounded-[28px]', compact ? 'shadow-[0_40px_80px_-40px_rgb(11_42_82/.45)] md:rounded-[20px]' : 'shadow-[0_60px_120px_-50px_rgba(0,0,0,.85)]')}>
         {play ? (
           <video ref={v} className="absolute inset-0 h-full w-full" poster={poster} controls autoPlay playsInline preload="auto">
             <source src={`${src}.webm`} type="video/webm" />
@@ -137,7 +137,7 @@ export function FilmPlayer({ src = '/video/deep-algorithms-film', poster = '/vid
 export function PostCard({ post, big }) {
   return (
     <Link to={`/blogs/${post.slug}`} className="group block">
-      <Cover post={post} className={cx('aspect-[16/10] rounded-[18px] border border-line transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-500 group-hover:border-line-2', big && 'md:aspect-[16/9]')} />
+      <Cover post={post} className={cx('aspect-[16/10] rounded-[20px] border border-line transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-500 group-hover:border-line-2', big && 'md:aspect-[16/9]')} />
       <p className="mt-5 text-[13px] font-semibold text-cyan-2">{post.category}</p>
       <h3 className={cx('mt-2 font-semibold tracking-[-0.02em] text-ink transition-colors group-hover:text-fg', big ? 'text-[26px] leading-[1.2] md:text-[32px]' : 'text-[19px] leading-snug')}>{post.title}</h3>
       <p className="mt-2 line-clamp-2 text-[16px] leading-relaxed text-ink-3">{post.excerpt}</p>
@@ -193,7 +193,7 @@ export function FormTrust({ reply = 'A reply within one business day' }) {
    bank, an event badge, three towns on a map. */
 const NEWS_ART = {
   Patent: (n) => (
-    <div className="relative mx-auto w-[78%] rounded-[10px] border border-[#c9a54a]/40 bg-[#fffdf6] p-4 shadow-[0_16px_30px_-18px_rgb(120_90_20/.5)]">
+    <div className="relative mx-auto w-[78%] rounded-[12px] border border-[#c9a54a]/40 bg-[#fffdf6] p-4 shadow-[0_16px_30px_-18px_rgb(120_90_20/.5)]">
       <p className="text-center text-[12px] text-[#8a6a1c]">Patent granted</p>
       <div className="mx-auto mt-2 h-px w-2/3 bg-[#c9a54a]/40" />
       <div className="mt-3 space-y-1.5">{[90, 76, 84, 60].map((w, i) => <div key={i} className="mx-auto h-1.5 rounded-full bg-[#e8dcb8]" style={{ width: `${w}%` }} />)}</div>
@@ -202,7 +202,7 @@ const NEWS_ART = {
     </div>
   ),
   Press: () => (
-    <div className="mx-auto w-[80%] rounded-[8px] bg-white p-4 shadow-[0_16px_30px_-18px_rgb(11_42_82/.4)]">
+    <div className="mx-auto w-[80%] rounded-[12px] bg-white p-4 shadow-[0_16px_30px_-18px_rgb(11_42_82/.4)]">
       <p className="border-b-2 border-[#0e1116] pb-1 text-[22px] font-bold leading-none tracking-[-0.02em] text-[#0e1116]">Mint</p>
       <p className="mt-2 text-[14px] font-semibold leading-snug text-[#0e1116]">Proving, not just promising</p>
       <div className="mt-2 grid grid-cols-2 gap-2">{[0, 1].map((c) => <div key={c} className="space-y-1">{[100, 92, 96, 70, 88].map((w, i) => <div key={i} className="h-1 rounded-full bg-[#dfe3e8]" style={{ width: `${w}%` }} />)}</div>)}</div>
@@ -210,26 +210,26 @@ const NEWS_ART = {
   ),
   Perspective: () => (
     <div className="mx-auto flex w-[86%] items-center justify-between gap-2">
-      <span className="grid h-14 w-14 place-items-center rounded-[14px] bg-white text-[#4050c8] shadow-[0_12px_24px_-12px_rgb(64_80_200/.6)]"><Icon name="Robot" size={28} /></span>
+      <span className="grid h-14 w-14 place-items-center rounded-[12px] bg-white text-[#4050c8] shadow-[0_12px_24px_-12px_rgb(64_80_200/.6)]"><Icon name="Robot" size={28} /></span>
       <span className="relative h-0.5 flex-1 bg-gradient-to-r from-[#4050c8] to-[#e5484d]"><span className="absolute left-1/2 top-1/2 grid h-7 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#e5484d] text-white ring-4 ring-white"><Icon name="Prohibit" size={14} weight="bold" /></span></span>
-      <span className="grid h-14 w-14 place-items-center rounded-[14px] bg-white text-[#1a58d0] shadow-[0_12px_24px_-12px_rgb(10_109_187/.6)]"><Icon name="Bank" size={28} /></span>
+      <span className="grid h-14 w-14 place-items-center rounded-[12px] bg-white text-[#1a58d0] shadow-[0_12px_24px_-12px_rgb(10_109_187/.6)]"><Icon name="Bank" size={28} /></span>
     </div>
   ),
   Event: (n) => (
-    <div className="mx-auto w-[64%] rounded-[14px] bg-white p-3 text-center shadow-[0_16px_30px_-16px_rgb(10_94_163/.5)]">
+    <div className="mx-auto w-[64%] rounded-[12px] bg-white p-3 text-center shadow-[0_16px_30px_-16px_rgb(10_94_163/.5)]">
       <span className="mx-auto block h-2 w-10 rounded-full bg-[#dbe6f3]" />
-      <span className="mt-2 block rounded-[10px] bg-gradient-to-br from-[#1a4cb4] to-[#2a68e0] px-2 py-3 text-white"><span className="block text-[12px] text-white/75">{n.kind === 'Event' && n.title.includes('Partner') ? 'Silver Partner' : 'Participant'}</span><span className="mt-1 block text-[14px] font-semibold leading-tight">{n.title.replace('Silver Partner, ', '')}</span></span>
+      <span className="mt-2 block rounded-[12px] bg-gradient-to-br from-[#1a4cb4] to-[#2a68e0] px-2 py-3 text-white"><span className="block text-[12px] text-white/75">{n.kind === 'Event' && n.title.includes('Partner') ? 'Silver Partner' : 'Participant'}</span><span className="mt-1 block text-[14px] font-semibold leading-tight">{n.title.replace('Silver Partner, ', '')}</span></span>
       <span className="mt-2 block text-[12px] font-medium text-[#5b6472]">{n.meta}</span>
     </div>
   ),
   Interview: (n) => (
-    <div className="mx-auto flex w-[82%] items-center gap-3 rounded-[14px] bg-white p-3.5 shadow-[0_16px_30px_-16px_rgb(10_94_163/.5)]">
+    <div className="mx-auto flex w-[82%] items-center gap-3 rounded-[12px] bg-white p-3.5 shadow-[0_16px_30px_-16px_rgb(10_94_163/.5)]">
       <img src="/img/people/jp-mishra.webp" alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" loading="lazy" decoding="async" />
       <span className="min-w-0"><span className="block text-[26px] font-bold leading-[.6] text-[#1a58d0]">“</span><span className="block text-[14px] font-semibold text-[#0e1116]">JP Mishra</span><span className="block text-[12px] text-[#5b6472]">Interview · {n.meta}</span></span>
     </div>
   ),
   Funding: () => (
-    <div className="mx-auto w-[78%] rounded-[14px] bg-white p-4 shadow-[0_16px_30px_-16px_rgb(10_94_163/.5)]">
+    <div className="mx-auto w-[78%] rounded-[12px] bg-white p-4 shadow-[0_16px_30px_-16px_rgb(10_94_163/.5)]">
       <div className="flex items-baseline justify-between"><span className="text-[12px] font-semibold text-[#5b6472]">Pre-Series A</span><span className="text-[20px] font-bold tracking-[-0.02em] text-[#1a58d0]">₹16 Cr</span></div>
       <div className="mt-3 flex h-12 items-end gap-1.5">{[22, 30, 28, 40, 46, 58, 72, 100].map((h, i) => <span key={i} className="flex-1 rounded-t-[3px]" style={{ height: `${h}%`, background: i === 7 ? 'linear-gradient(#2a68e0,#1a4cb4)' : '#dbe7f4' }} />)}</div>
       <p className="mt-2 text-[12px] text-[#5b6472]">Led by Unicorn India Ventures</p>

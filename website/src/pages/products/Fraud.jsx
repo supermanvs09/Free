@@ -35,7 +35,7 @@ function Versus() {
       <p className="chg-with hidden px-6 py-4 text-[13px] font-semibold md:block" style={{ '--acc': A, color: A, borderRadius: '18px 18px 0 0', boxShadow: 'none' }}>adapID AI</p>
       {VERSUS.map(([q, them, us, icon], i) => (
         <Reveal key={q} delay={i * 60} className="contents">
-          <p className="flex items-center gap-3 border-t border-line py-5 text-[16px] font-semibold text-ink max-md:pt-6 md:pr-4"><span className="ico grid h-9 w-9 shrink-0 place-items-center rounded-[11px]" style={{ '--acc': A }}><Icon name={icon} size={18} /></span>{q}</p>
+          <p className="flex items-center gap-3 border-t border-line py-5 text-[16px] font-semibold text-ink max-md:pt-6 md:pr-4"><span className="ico grid h-9 w-9 shrink-0 place-items-center rounded-[12px]" style={{ '--acc': A }}><Icon name={icon} size={18} /></span>{q}</p>
           <p className="flex items-start gap-2.5 border-t border-line px-6 py-5 text-[16px] leading-snug text-ink-3 md:bg-[color-mix(in_oklab,var(--color-crit)_4%,var(--color-bg-1))]"><Icon name="X" size={15} weight="bold" className="mt-[3px] shrink-0 text-crit" />{them}</p>
           <p className="flex items-start gap-2.5 border-t border-line px-6 py-5 text-[16px] font-medium leading-snug text-ink md:bg-[color-mix(in_oklab,var(--color-adap)_10%,var(--color-bg-1))]"><Icon name="CheckCircle" size={17} weight="fill" className="mt-[2px] shrink-0" style={{ color: A }} />{us}</p>
         </Reveal>
@@ -75,7 +75,7 @@ function MobileCaps() {
           <p className="mt-2 text-[21px] font-semibold leading-snug tracking-[-0.02em] md:text-[24px]">{m.gap}</p>
           <p className="mt-7 text-[13px] font-semibold text-ink-3">How we solve it</p>
           <ol className="mt-3 space-y-3">{m.how.map((h, k) => <li key={k} className="flex gap-3 text-[16px] leading-relaxed text-ink-2"><span className="num mt-[2px] grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line-2 text-[12px] font-semibold">{k + 1}</span>{h}</li>)}</ol>
-          <p className="mt-7 flex items-start gap-3 rounded-[16px] border border-line p-4 text-[16px] leading-relaxed"><Icon name="CheckCircle" size={20} className="mt-[2px] shrink-0 text-ok" /><span><span className="font-semibold">Result. </span><span className="text-ink-2">{m.result}</span></span></p>
+          <p className="mt-7 flex items-start gap-3 rounded-[20px] border border-line p-4 text-[16px] leading-relaxed"><Icon name="CheckCircle" size={20} className="mt-[2px] shrink-0 text-ok" /><span><span className="font-semibold">Result. </span><span className="text-ink-2">{m.result}</span></span></p>
         </div>
         <FraudPhone k={m.key} />
       </div>
@@ -99,7 +99,7 @@ const CASE = [['Alert', 'Held payment or risky login'], ['Case', 'Score and reas
 
 function Explanation() {
   return (
-    <div className="overflow-hidden rounded-[24px] border border-line bg-bg-1 p-7 shadow-[0_40px_80px_-60px_rgb(11_42_82/.4)] md:p-9">
+    <div className="overflow-hidden rounded-[28px] border border-line bg-bg-1 p-7 shadow-[0_40px_80px_-60px_rgb(11_42_82/.4)] md:p-9">
       <p className="text-[12.5px] font-semibold text-ink-3">One reason, as the analyst sees it</p>
       <div className="mt-6 flex items-start justify-between gap-6">
         <p className="text-[22px] font-medium leading-snug tracking-[-0.02em] text-ink md:text-[26px]">Phone call during the payment</p>

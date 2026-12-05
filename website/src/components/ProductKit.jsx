@@ -81,13 +81,13 @@ export function Stats({ items, acc = 'brand', title, story, proof, log }) {
             <StoryCard story={story} log={log} />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-[1fr_auto]">
               <StatCard items={items} />
-              {proof && <div className="rc-proof rounded-[22px] p-7"><Proof kind={proof} /></div>}
+              {proof && <div className="rc-proof rounded-[20px] p-7"><Proof kind={proof} /></div>}
             </div>
           </Reveal>
         ) : (
           <div className="rc grid gap-4 md:grid-cols-3">
             {items.map((x, i) => (
-              <Reveal key={x.l} delay={i * 80} className={cx('rounded-[22px] p-7 max-md:text-center md:p-8', ['rc-stat', 'rc-proof', 'rc-main'][i % 3])}>
+              <Reveal key={x.l} delay={i * 80} className={cx('rounded-[20px] p-7 max-md:text-center md:p-8', ['rc-stat', 'rc-proof', 'rc-main'][i % 3])}>
                 <p className="rc-num font-semibold tracking-[-0.015em]" style={{ fontSize: 'clamp(40px, 4vw, 56px)', lineHeight: 1 }}><CountUp value={x.v} /></p>
                 <p className="mt-4 max-w-[300px] text-[16px] leading-relaxed text-[var(--rc-ink)] max-md:mx-auto">{x.l}</p>
                 {x.s && <p className="mt-4 text-[14px] text-[var(--rc-ink2)]">Source: {x.s}</p>}
@@ -122,7 +122,7 @@ export function Compare({ cols, rows, acc = 'brand', caption }) {
   const ref = useRef(null);
   const seen = useSeen(ref);
   return (
-    <div ref={ref} className={cx('cmp overflow-x-auto rounded-[22px] border border-line', !seen && 'pre')} role="region" tabIndex={0} aria-label={caption}>
+    <div ref={ref} className={cx('cmp overflow-x-auto rounded-[20px] border border-line', !seen && 'pre')} role="region" tabIndex={0} aria-label={caption}>
       <table className="w-full min-w-[640px] text-left max-sm:min-w-0">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -296,9 +296,9 @@ export function Points({ items, acc = 'brand', cols = 3 }) {
             </button>
           ))}
         </div>
-        <div ref={pane} id={`${id}-p`} role="tabpanel" aria-labelledby={it.anchor || `${id}-t${i}`} className="pt-pane relative overflow-hidden rounded-[24px] border border-line bg-bg-1 p-10">
+        <div ref={pane} id={`${id}-p`} role="tabpanel" aria-labelledby={it.anchor || `${id}-t${i}`} className="pt-pane relative overflow-hidden rounded-[28px] border border-line bg-bg-1 p-10">
           <div className="relative flex h-full flex-col">
-            <span className="pt-ico relative inline-grid h-20 w-20 place-items-center rounded-[22px] text-white shadow-[0_18px_40px_-16px_var(--acc)]" style={{ background: `linear-gradient(140deg, color-mix(in oklab, ${color} 80%, white), ${color})` }}>
+            <span className="pt-ico relative inline-grid h-20 w-20 place-items-center rounded-[20px] text-white shadow-[0_18px_40px_-16px_var(--acc)]" style={{ background: `linear-gradient(140deg, color-mix(in oklab, ${color} 80%, white), ${color})` }}>
               <Icon name={it.icon || 'CheckCircle'} size={38} />
               <span aria-hidden="true" className="pt-ring absolute -inset-3 rounded-[28px] border" style={{ borderColor: `color-mix(in oklab, ${color} 30%, transparent)` }} />
             </span>

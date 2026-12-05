@@ -24,7 +24,7 @@ const DUTIES = [
 function Duties() {
   const [o, setO] = useState(0);
   return (
-    <div className="overflow-hidden rounded-[22px] border border-line">
+    <div className="overflow-hidden rounded-[20px] border border-line">
       {DUTIES.map((x, i) => (
         <div key={x.d} className={cx('border-b border-line last:border-0 transition-colors', o === i && 'bg-icms/[.06]')}>
           <button type="button" aria-expanded={o === i} onClick={() => setO(o === i ? -1 : i)} className="flex w-full items-center gap-5 px-5 py-5 text-left md:px-7">

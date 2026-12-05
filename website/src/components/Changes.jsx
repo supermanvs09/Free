@@ -26,7 +26,7 @@ export function ZenCompare() {
       </div>
       <ol className="px-3 pb-3 md:px-4 md:pb-4">
         {ZEN.map(([moment, off, onText], i) => (
-          <Reveal as="li" key={moment} delay={(on ? 300 : 0) + i * 90} className="flex gap-3.5 rounded-[14px] px-3 py-3.5 md:px-3.5">
+          <Reveal as="li" key={moment} delay={(on ? 300 : 0) + i * 90} className="flex gap-3.5 rounded-[12px] px-3 py-3.5 md:px-3.5">
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full" style={on ? { background: acc, color: '#fff' } : { background: 'color-mix(in oklab, var(--color-crit) 12%, transparent)', color: 'var(--color-crit)' }}>
               <Icon name={on ? 'Check' : 'X'} size={15} weight="bold" />
             </span>
@@ -117,7 +117,7 @@ export function AuditorQuestions() {
             <span className="flex items-center justify-between gap-3"><span className="text-[12px] font-semibold text-ink-3">Today</span><span className="rounded-full px-2 py-0.5 text-[12px] font-semibold" style={{ background: 'color-mix(in oklab, var(--color-crit) 12%, transparent)', color: 'var(--color-crit)' }}>{t1}</span></span>
             <span className="mt-1 block text-[15px] leading-snug text-ink-3">{today}</span>
           </p>
-          <p className="rounded-[14px] border-l-[3px] bg-bg-2 p-3.5 md:-my-2" style={{ borderColor: 'var(--color-icms)' }}>
+          <p className="rounded-[12px] border-l-[3px] bg-bg-2 p-3.5 md:-my-2" style={{ borderColor: 'var(--color-icms)' }}>
             <span className="flex items-center justify-between gap-3"><span className="text-[12px] font-semibold" style={{ color: 'var(--color-icms)' }}>With ICMS</span><span className="rounded-full px-2 py-0.5 text-[12px] font-semibold" style={{ background: 'color-mix(in oklab, var(--color-ok) 14%, transparent)', color: 'var(--color-ok)' }}>{t2}</span></span>
             <span className="mt-1 block text-[15px] font-medium leading-snug">{icms}</span>
           </p>

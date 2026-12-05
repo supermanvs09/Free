@@ -74,7 +74,7 @@ export default function Blog() {
                   <div className="flex flex-wrap gap-2 lg:flex-col lg:gap-0.5" role="group" aria-label={`Filter by ${key}`}>
                     {opts.map(([v, label, n]) => (
                       <button key={label} type="button" aria-pressed={cur === v} onClick={() => set(key, v)}
-                        className={cx('flex items-center justify-between gap-3 rounded-full border px-3.5 py-1.5 text-left text-[14px] transition-colors lg:rounded-[10px] lg:border-transparent lg:px-3 lg:py-2',
+                        className={cx('flex items-center justify-between gap-3 rounded-full border px-3.5 py-1.5 text-left text-[14px] transition-colors lg:rounded-[12px] lg:border-transparent lg:px-3 lg:py-2',
                           cur === v ? 'border-transparent bg-[#1a58d0] font-medium text-white lg:bg-[#e8f1fb] lg:text-[#1a4cb4]' : 'border-line-2 text-ink-2 hover:bg-[#f2f6fb] hover:text-ink')}>
                         <span className="flex items-center gap-2.5"><span aria-hidden="true" className={cx('hidden h-4 w-4 shrink-0 place-items-center rounded-[5px] border lg:grid', cur === v ? 'border-[#1a58d0] bg-[#1a58d0] text-white' : 'border-line-2 bg-[var(--e-card)]')}>{cur === v && <Icon name="Check" size={11} weight="bold" className="tick-pop" />}</span>{label}</span>
                         <span className="text-[12px] opacity-60 num">{n}</span>
@@ -89,7 +89,7 @@ export default function Blog() {
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
                 <h2 id="all-h" className="text-[22px] font-semibold tracking-[-0.02em]">{filtering ? `${list.length} ${list.length === 1 ? 'result' : 'results'}` : 'All blogs'}</h2>
                 <label className="flex items-center gap-2 text-[14px] text-ink-3">Sort by
-                  <select value={sort} onChange={(e) => set('sort', e.target.value === 'new' ? '' : e.target.value)} className="h-10 rounded-[10px] border border-line-2 bg-[var(--e-card)] px-3 text-[14px] text-ink">
+                  <select value={sort} onChange={(e) => set('sort', e.target.value === 'new' ? '' : e.target.value)} className="h-10 rounded-[12px] border border-line-2 bg-[var(--e-card)] px-3 text-[14px] text-ink">
                     <option value="new">Most recent</option><option value="old">Oldest first</option><option value="short">Quickest read</option>
                   </select>
                 </label>
@@ -100,7 +100,7 @@ export default function Blog() {
                   {(filtering || sort !== "new" ? list : list.filter((p) => p !== feat)).map((p) => <div key={p.slug} className="fadein"><PostCard post={p} /></div>)}
                 </div>
               ) : (
-                <div className="mt-10 rounded-[22px] border border-dashed border-line-2 p-12 text-center">
+                <div className="mt-10 rounded-[20px] border border-dashed border-line-2 p-12 text-center">
                   <p className="text-[20px] font-semibold">Nothing matches that yet.</p>
                   <p className="mt-2 text-ink-2">Try another word, or clear the filters to see all {POSTS.length} blogs.</p>
                 </div>
