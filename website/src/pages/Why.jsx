@@ -55,12 +55,12 @@ const LINEUP = [
    It rolls on by itself; click a neighbour to bring it forward. Positions are
    inline styles (the server render is already the finished layout) moved by CSS
    transitions; the centre pop and the words are GSAP, after Null Motion's
-   icon-stack-rise and blur-reveal templates. Reduced motion: no rolling. */
+   icon-stack-rise timing, without blur. Reduced motion: no rolling. */
 const HOLD = 3400;
-const SLOT = {           // offset from centre -> how far out, how big, how blurred
+const SLOT = {           // offset from centre -> how far out, how big, how faded (no blur)
   0: { x: 0, s: 1, b: 0, o: 1 },
-  1: { x: 132, s: 0.54, b: 3, o: 0.75 },
-  2: { x: 190, s: 0.34, b: 6, o: 0 },
+  1: { x: 132, s: 0.54, b: 0, o: 0.55 },
+  2: { x: 190, s: 0.34, b: 0, o: 0 },
 };
 const words = (t) => t.split(' ').map((w, i) => <span key={i} className="ps-w inline-block">{w}{'\u00a0'}</span>);
 
@@ -115,7 +115,7 @@ const YEARS = [
 
 function YearPhoto({ y }) {
   return y.photo ? <img src={img(y.photo)} alt={y.items[0][0]} className="yr-img h-full w-full object-cover" loading="lazy" decoding="async" />
-    : <div className="flex h-full items-center justify-center" style={{ background: 'linear-gradient(140deg, #1b2430, #0e1218)' }}><span className="flex h-24 w-24 items-center justify-center rounded-[28px] bg-white p-5"><img src="/brand/mark.webp" alt="" className="h-full w-full" /></span></div>;
+    : <div className="yr-found flex h-full flex-col justify-between p-[clamp(24px,3vw,40px)]"><img src="/brand/mark.webp" alt="" className="h-12 w-12 rounded-[12px] bg-white p-2" /><span><span className="block text-[clamp(56px,7vw,104px)] font-normal leading-none tracking-[-0.04em] text-ink">2022</span></span></div>;
 }
 
 function Years() {
@@ -322,9 +322,8 @@ function ProductPanel() {
     loadGsap().then((g) => {
       const root = ref.current;
       tl = g.timeline()
-        .fromTo(root.querySelector(`[data-k="${on}"] .ps-pop`), { scale: 0.86 }, { scale: 1, duration: 0.9, ease: 'back.out(2.4)' }, 0.18)
-        .fromTo(root.querySelector(`[data-k="${on}"] .ps-sheen`), { xPercent: -160, opacity: 0 }, { xPercent: 160, opacity: 1, duration: 0.9, ease: 'power2.inOut' }, 0.35)
-        .fromTo(copy.current.querySelectorAll('.ps-w'), { y: 14, opacity: 0, filter: 'blur(8px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.6, stagger: 0.03, ease: 'power3.out' }, 0.15);
+        .fromTo(root.querySelector(`[data-k="${on}"] .ps-pop`), { y: 10, opacity: 0.6 }, { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out' }, 0.18)
+        .fromTo(copy.current.querySelectorAll('.ps-w'), { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.03, ease: 'expo.out' }, 0.15);
     });
     return () => tl?.kill();
   }, [on, reduce]);
@@ -348,12 +347,11 @@ function ProductPanel() {
           return (
             <button key={L[0]} data-k={k} type="button" onClick={() => (centre ? null : pick(k))} tabIndex={centre ? -1 : 0} aria-label={centre ? undefined : `Show ${L[1]}`} aria-hidden={centre || undefined}
               className={cx('ps-item absolute left-1/2 top-[108px] grid h-[170px] w-[170px] place-items-center max-sm:top-[86px] max-sm:h-[130px] max-sm:w-[130px]', centre ? 'cursor-default' : 'cursor-pointer')}
-              style={{ transform: `translate(-50%, -50%) translateX(${sx * m.x}%) scale(${m.s})`, filter: m.b ? `blur(${m.b}px) saturate(.8)` : 'none', opacity: m.o, zIndex: 10 - Math.abs(d) }}>
+              style={{ transform: `translate(-50%, -50%) translateX(${sx * m.x}%) scale(${m.s})`, opacity: m.o, zIndex: 10 - Math.abs(d) }}>
               <span className="ps-pop relative grid place-items-center">
-                <span className={cx('grid place-items-center', centre && 'ps-bob')}>
-                  <ProductMark p={L[0]} size={136} className="max-sm:!h-[104px] max-sm:!w-[104px]" style={{ filter: centre ? 'drop-shadow(0 22px 34px rgb(30 136 216 / .45))' : 'none' }} />
+                <span className="grid place-items-center">
+                  <ProductMark p={L[0]} size={136} className="max-sm:!h-[104px] max-sm:!w-[104px]" />
                 </span>
-                {centre && <span aria-hidden="true" className="ps-sheen pointer-events-none absolute inset-0 opacity-0" />}
               </span>
             </button>
           );

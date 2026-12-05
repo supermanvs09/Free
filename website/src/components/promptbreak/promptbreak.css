@@ -118,8 +118,7 @@
 .pb-cap .pb-btn { margin-left: auto; }
 
 /* ---------- tabs ---------- */
-.pb-tabs { position: sticky; top: calc(var(--hdr, 72px) - 1px); z-index: 20; padding: 12px 0; scroll-margin-top: var(--hdr, 72px); transition: top .3s; }
-html.hdr-tucked .pb-tabs { top: -1px; }
+.pb-tabs { position: relative; z-index: 2; padding: 12px 0; scroll-margin-top: var(--hdr, 72px); } /* in the page flow: a floating switch sat over headings and cards */
 .pb-tabs .pb-wrap { display: flex; justify-content: center; }
 .pb-seg { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--g-bg); border: 1px solid var(--g-line); box-shadow: var(--g-hi), 0 16px 36px -22px rgb(0 0 0 / .45); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); }
 .pb-tab { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px; font-size: 14.5px; font-weight: 550; color: var(--ink-3); text-decoration: none; transition: background-color .2s, color .2s; }

@@ -169,12 +169,14 @@ export function AgentConsole() {
           <span className="flex items-center gap-3"><span className="ac-pill">142 agents · 9 owners</span><span className="ac-avatar">PS</span></span>
         </div>
         <div className="ac-hero">
-          <div className="ac-orb">
-            <span className="ac-halo" />
-            <span className="ac-core"><img src="/img/zenstra/agent.webp" alt="" width="520" height="520" loading="lazy" decoding="async" /></span>
-            <span className="ac-chip c1"><i />invoice-agent · owner: Finance</span>
-            <span className="ac-chip c2"><i className="g" />Scope: pay approved invoices</span>
-            <svg className="ac-spark" viewBox="0 0 24 24" width="22" height="22"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z" fill="#5b8ff5" /></svg>
+          <div className="ac-id">
+            <div className="ac-id-h"><img src="/img/zenstra/agent.webp" alt="" width="40" height="40" loading="lazy" decoding="async" /><span><b>invoice-agent</b><em>AI agent · LangChain</em></span><span className="ac-live"><i />Active</span></div>
+            <dl>
+              <div><dt>Owner</dt><dd>Finance · P. Shah</dd></div>
+              <div><dt>Scope</dt><dd>Pay approved invoices</dd></div>
+              <div><dt>Tools</dt><dd><code>erp.read</code> <code>pay.create</code></dd></div>
+              <div><dt>Last check</dt><dd className="ok">Allowed · 2 s ago</dd></div>
+            </dl>
           </div>
           <div className="ac-copy">
             <p className="ac-h">Every AI agent, with an identity and an owner.</p>

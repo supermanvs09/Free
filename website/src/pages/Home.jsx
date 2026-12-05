@@ -91,6 +91,7 @@ export default function Home() {
             <Link to="/request-demo" className="dx-btn solid"><Roll>Book a demo</Roll></Link>
             <a href="#agentic-ai" className="dx-btn ghost" onClick={(e) => { e.preventDefault(); const el = document.getElementById('agentic-ai'); if (el) { scrollToY(el.getBoundingClientRect().top + window.scrollY - 72); el.focus({ preventScroll: true }); } }}><Roll>Try agentic AI security</Roll><Arrow /></a>
           </div>
+          <p className="rd-certs rise" style={{ '--d': '280ms' }}>{CERTS.map((c) => c.name).join('  ·  ')}</p>
         </div>
       </section>
 
