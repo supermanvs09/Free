@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -27,7 +28,7 @@ func NewIdentityActivityHandler(service *IdentityActivityService) *IdentityActiv
 }
 
 // Query parameters of §5.3.
-var identityActivityAllowed = map[string]struct{}{"from": {}, "to": {}, "bucket": {}, "recent_limit": {}, "recent_cursor": {}}
+var identityActivityAllowed = map[string]struct{}{"from": {}, "to": {}, "bucket": {}, "page": {}, "limit": {}, "recent_limit": {}, "recent_cursor": {}}
 
 // Get handles GET /api/v1/identities/{source_type}/{identity_name}/activity.
 func (h *IdentityActivityHandler) Get(w http.ResponseWriter, r *http.Request) {
@@ -56,22 +57,68 @@ func (h *IdentityActivityHandler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	bucket := strings.ToLower(strings.TrimSpace(q.Get("bucket")))
-	switch bucket {
-	case "":
-		bucket = ActivityBucketDay
-	case ActivityBucketDay, ActivityBucketHour:
-	default:
-		summarycommon.WriteSummaryError(w, http.StatusBadRequest, summarycommon.MonitoringCodeValidation, "bucket must be day or hour", rid)
+	if err := validateActivitySelection(window, bucket); err != nil {
+		summarycommon.WriteSummaryError(w, http.StatusBadRequest, summarycommon.MonitoringCodeValidation, err.Error(), rid)
 		return
 	}
-	limit, err := summarycommon.ParseIdentityLimit(q, "recent_limit")
+	bucket = ActivityBucketDay
+
+	if q.Has("limit") && q.Has("recent_limit") {
+		summarycommon.WriteSummaryError(w, http.StatusBadRequest, summarycommon.MonitoringCodeValidation, "use limit or recent_limit, not both", rid)
+		return
+	}
+	limitParam := "recent_limit"
+	if q.Has("limit") {
+		limitParam = "limit"
+	}
+	limit, err := summarycommon.ParseIdentityLimit(q, limitParam)
 	if err != nil {
 		summarycommon.WriteSummaryError(w, http.StatusBadRequest, summarycommon.MonitoringCodeValidation, err.Error(), rid)
 		return
 	}
 
-	data, next, err := h.service.GetActivity(r.Context(), claims.UserID, claims.TenantID, claims.DBName, sourceType, identityName,
-		IdentityActivityParams{Window: window, Bucket: bucket, RecentLimit: limit, RecentCursor: strings.TrimSpace(q.Get("recent_cursor"))})
+	page := 1
+	if q.Has("page") {
+		page, err = strconv.Atoi(strings.TrimSpace(q.Get("page")))
+		if err != nil || page < 1 {
+			summarycommon.WriteSummaryError(
+				w,
+				http.StatusBadRequest,
+				summarycommon.MonitoringCodeValidation,
+				"page must be a positive integer",
+				rid,
+			)
+			return
+		}
+	}
+
+	cursor := strings.TrimSpace(q.Get("recent_cursor"))
+	if cursor != "" && q.Has("page") {
+		summarycommon.WriteSummaryError(
+			w,
+			http.StatusBadRequest,
+			summarycommon.MonitoringCodeValidation,
+			"page and recent_cursor cannot be used together",
+			rid,
+		)
+		return
+	}
+
+	data, next, err := h.service.GetActivity(
+		r.Context(),
+		claims.UserID,
+		claims.TenantID,
+		claims.DBName,
+		sourceType,
+		identityName,
+		IdentityActivityParams{
+			Window:       window,
+			Bucket:       bucket,
+			RecentLimit:  limit,
+			RecentCursor: cursor,
+			Page:         page,
+		},
+	)
 	if errors.Is(err, summarycommon.ErrInvalidCursor) {
 		summarycommon.WriteSummaryError(w, http.StatusBadRequest, summarycommon.MonitoringCodeValidation, "recent_cursor is invalid", rid)
 		return
@@ -84,4 +131,17 @@ func (h *IdentityActivityHandler) Get(w http.ResponseWriter, r *http.Request) {
 		Data: data,
 		Meta: summarycommon.MonitoringMeta{RequestID: rid, GeneratedAt: h.now(), NextCursor: next},
 	})
+}
+
+func validateActivitySelection(window summarycommon.TimeWindow, bucket string) error {
+	if !window.From.Before(window.To) {
+		return fmt.Errorf("from must be before to")
+	}
+	if window.To.Sub(window.From) > 30*24*time.Hour {
+		return fmt.Errorf("activity volume window must not exceed 30 days")
+	}
+	if bucket != "" && bucket != ActivityBucketDay {
+		return fmt.Errorf("bucket must be day")
+	}
+	return nil
 }

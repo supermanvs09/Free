@@ -52,9 +52,20 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, err.Error(), rid)
 		return
 	}
+	rawFrom, rawTo, err := common.ParseOptionalWindow(q)
+	if err != nil {
+		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, err.Error(), rid)
+		return
+	}
+	anomalyFrom, anomalyTo, err := common.NormalizeAnomalyWindow(rawFrom, rawTo, h.now())
+	if err != nil {
+		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, err.Error(), rid)
+		return
+	}
 
 	data, err := h.service.GetActivity(ctx, claims.UserID, claims.TenantID, claims.DBName, Params{
-		Window:     window,
+		Window:      window,
+		AnomalyFrom: anomalyFrom, AnomalyTo: anomalyTo,
 		SourceType: strings.ToUpper(strings.TrimSpace(q.Get("source_type"))),
 		AccountID:  strings.TrimSpace(q.Get("account_id")),
 		Region:     strings.TrimSpace(q.Get("region")),

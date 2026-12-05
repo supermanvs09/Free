@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	"nhi-backend-api/internal/modules/genome/common"
 	"nhi-backend-api/internal/modules/genome/summarycommon"
 	"nhi-backend-api/internal/platform/middleware"
 )
@@ -53,8 +54,18 @@ func (h *IdentitySummaryHandler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	rawFrom, rawTo, err := common.ParseOptionalWindow(q)
+	if err != nil {
+		summarycommon.WriteSummaryError(w, http.StatusBadRequest, summarycommon.MonitoringCodeValidation, err.Error(), rid)
+		return
+	}
+	anomalyFrom, anomalyTo, err := common.NormalizeAnomalyWindow(rawFrom, rawTo, h.now())
+	if err != nil {
+		summarycommon.WriteSummaryError(w, http.StatusBadRequest, summarycommon.MonitoringCodeValidation, err.Error(), rid)
+		return
+	}
 	data, err := h.service.GetIdentity(r.Context(), claims.UserID, claims.TenantID, claims.DBName, sourceType, identityName,
-		IdentitySummaryParams{Window: window})
+		IdentitySummaryParams{Window: window, AnomalyFrom: anomalyFrom, AnomalyTo: anomalyTo})
 	if err != nil {
 		summarycommon.WriteIdentityServiceError(r.Context(), w, "identity summary", rid, err)
 		return

@@ -1053,3 +1053,116 @@ func (e *MonitoringEvents) WorkloadFacts(ctx context.Context, accounts []string,
 	}
 	return out, nil
 }
+
+func (e *MonitoringEvents) AlertRiskEventsForAccount(
+	ctx context.Context,
+	accountID string,
+	eventIDs []string,
+) (map[string]AlertRiskEvent, error) {
+	out := make(
+		map[string]AlertRiskEvent,
+		len(eventIDs),
+	)
+
+	if len(eventIDs) == 0 {
+		return out, nil
+	}
+
+	if !e.Enabled() {
+		return out, nil
+	}
+
+	queryCtx, cancel := e.queryContext(ctx)
+	defer cancel()
+
+	query := `
+		SELECT
+			event_id,
+			tupleElement(latest, 1) AS risk_status,
+			tupleElement(latest, 2) AS event_risk_severity,
+			tupleElement(latest, 3) AS region
+		FROM
+		(
+			SELECT
+				toString(event_id) AS event_id,
+
+				argMax(
+					tuple(
+						ifNull(risk_status, ''),
+						ifNull(event_risk_severity, ''),
+						ifNull(region, '')
+					),
+					tuple(
+						ingested_at,
+						event_time
+					)
+				) AS latest
+
+			FROM ` + e.tbl(queryCtx) + `
+
+			WHERE has(
+				{event_ids:Array(String)},
+				toString(event_id)
+			)
+
+			AND account_id = {account_id:String}
+
+			GROUP BY
+				event_id
+		)
+	`
+
+	rows, err := e.client.Conn().Query(
+		queryCtx,
+		query,
+		ch.Named("event_ids", eventIDs), ch.Named("account_id", accountID),
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var event AlertRiskEvent
+
+		if err := rows.Scan(
+			&event.EventID,
+			&event.RiskStatus,
+			&event.EventRiskSeverity,
+			&event.Region,
+		); err != nil {
+			return nil, err
+		}
+
+		event.EventID =
+			strings.TrimSpace(event.EventID)
+
+		event.RiskStatus =
+			strings.TrimSpace(event.RiskStatus)
+
+		event.EventRiskSeverity =
+			strings.TrimSpace(
+				event.EventRiskSeverity,
+			)
+
+		event.Region =
+			strings.TrimSpace(event.Region)
+
+		if event.EventID == "" {
+			continue
+		}
+
+		out[event.EventID] = event
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return out, nil
+}
+
+// EventsByID reads the latest version (FINAL on the event_id key) of every
+// requested event in ONE query and returns them keyed by event_id; events
+// that are not in the table are simply absent. It is how the anomaly
+// endpoints join alerts to log_events without a ClickHouse query per alert.

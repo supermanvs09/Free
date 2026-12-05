@@ -2,7 +2,9 @@ package dashboardactivity
 
 import (
 	"context"
+	"sort"
 	"strings"
+	"time"
 
 	"nhi-backend-api/internal/modules/genome/common"
 	"nhi-backend-api/internal/modules/genome/workloadtypes"
@@ -37,10 +39,11 @@ func NewService(lookup *common.MonitoredIdentityLookup, repo *Repository, events
 
 // Params are the parsed query parameters.
 type Params struct {
-	Window     common.TimeWindow // [From, To); default last 14 days
-	SourceType string            // optional compact family (EC2, ECS, LAMBDA, ...)
-	AccountID  string            // optional exact account id
-	Region     string            // optional exact region
+	AnomalyFrom, AnomalyTo time.Time
+	Window                 common.TimeWindow // [From, To); default last 14 days
+	SourceType             string            // optional compact family (EC2, ECS, LAMBDA, ...)
+	AccountID              string            // optional exact account id
+	Region                 string            // optional exact region
 }
 
 // GetActivity builds the response.
@@ -56,10 +59,19 @@ func (s *Service) GetActivity(ctx context.Context, userID, tenantID, dbName stri
 	}
 
 	if keys := s.alertKeys(ctx, sc, p); len(keys) > 0 {
-		if days, err := s.repo.AnomaliesByDay(ctx, sc, keys, p.Window.From, p.Window.To); common.ReadOK("dashboard activity anomalies", err) {
-			for _, d := range days {
-				out.Anomalies = append(out.Anomalies, AnomalyPoint{Bucket: d.Day.Format("2006-01-02"), Count: d.Count})
+		from, to := p.AnomalyFrom, p.AnomalyTo
+		if from.IsZero() || to.IsZero() {
+			from, to, _ = common.NormalizeAnomalyWindow(nil, nil, time.Now())
+		}
+		if stats, err := common.GroupedAnomalyStats(ctx, sc, keys, from, to); common.ReadOK("dashboard activity anomaly groups", err) {
+			days := map[string]int{}
+			for _, g := range stats {
+				days[g.LatestDay.Format("2006-01-02")] += g.Count
 			}
+			for d, n := range days {
+				out.Anomalies = append(out.Anomalies, AnomalyPoint{Bucket: d, Count: n})
+			}
+			sort.Slice(out.Anomalies, func(i, j int) bool { return out.Anomalies[i].Bucket < out.Anomalies[j].Bucket })
 		}
 	}
 
@@ -77,7 +89,7 @@ func (s *Service) GetActivity(ctx context.Context, userID, tenantID, dbName stri
 
 // alertKeys are the alert keys of the baselines in scope that match the
 // filters (nil when baselines cannot be read).
-func (s *Service) alertKeys(ctx context.Context, sc *scope.DataScope, p Params) []common.MonitoringKey {
+func (s *Service) alertKeys(ctx context.Context, sc *scope.DataScope, p Params) []common.ScopedMonitoringKey {
 	var families []string
 	if enabled, all := workloadtypes.Enabled(); !all {
 		families = enabled
@@ -90,7 +102,11 @@ func (s *Service) alertKeys(ctx context.Context, sc *scope.DataScope, p Params) 
 	for _, r := range sc.Regions {
 		regions[strings.ToLower(r)] = true
 	}
-	var keys [][]common.MonitoringKey
+	type accountKeys struct {
+		account string
+		keys    []common.MonitoringKey
+	}
+	var keys []accountKeys
 	var eventKeys []common.MonitoringKey
 	for _, row := range rows {
 		if workloadtypes.IsGhostECSBaseline(row.Key.SourceType, row.Key.IdentityName, row.BuiltDays) {
@@ -110,7 +126,7 @@ func (s *Service) alertKeys(ctx context.Context, sc *scope.DataScope, p Params) 
 			continue
 		}
 		group := common.BaselineEventKeys(row.Key, "")
-		keys = append(keys, group)
+		keys = append(keys, accountKeys{row.AccountID, group})
 		eventKeys = append(eventKeys, group...)
 	}
 	if len(keys) == 0 {
@@ -125,13 +141,14 @@ func (s *Service) alertKeys(ctx context.Context, sc *scope.DataScope, p Params) 
 	if !common.EventsReadOK("dashboard activity workload facts", err) {
 		facts = nil
 	}
-	seen := map[common.MonitoringKey]struct{}{}
-	var out []common.MonitoringKey
+	seen := map[common.ScopedMonitoringKey]struct{}{}
+	var out []common.ScopedMonitoringKey
 	for _, group := range keys {
-		for _, k := range common.BaselineAlertKeys(group, facts) {
-			if _, dup := seen[k]; !dup {
-				seen[k] = struct{}{}
-				out = append(out, k)
+		for _, k := range common.BaselineAlertKeys(group.keys, facts) {
+			scoped := common.ScopedMonitoringKey{AccountID: group.account, SourceType: k.SourceType, IdentityName: k.IdentityName}
+			if _, ok := seen[scoped]; !ok {
+				seen[scoped] = struct{}{}
+				out = append(out, scoped)
 			}
 		}
 	}

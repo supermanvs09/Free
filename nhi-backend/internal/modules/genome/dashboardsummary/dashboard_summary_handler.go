@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"nhi-backend-api/internal/modules/genome/common"
 	"nhi-backend-api/internal/modules/genome/summarycommon"
 	"nhi-backend-api/internal/platform/logging"
 	"nhi-backend-api/internal/platform/middleware"
@@ -33,13 +34,6 @@ func NewDashboardSummaryHandler(service *DashboardSummaryService) *DashboardSumm
 var dashboardSummaryAllowed = map[string]struct{}{
 	"from": {}, "to": {}, "source_type": {}, "account_id": {}, "region": {},
 }
-
-// §4.1 defaults when from/to are omitted: 14 days for charts/panels, 24 hours
-// for the open-anomaly cards.
-const (
-	summaryDefaultCharts = 14 * 24 * time.Hour
-	summaryDefaultCards  = 24 * time.Hour
-)
 
 // Get handles GET /api/v1/dashboard/summary.
 func (h *DashboardSummaryHandler) Get(w http.ResponseWriter, r *http.Request) {
@@ -87,30 +81,16 @@ func (h *DashboardSummaryHandler) Get(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// parseSummaryWindows applies §4.1: with from/to (inclusive/exclusive ISO-8601,
-// §2) both the charts and the cards use that window; when both are omitted
-// the charts cover the last 14 days and the cards the last 24 hours.
+// All dashboard anomaly counts use the same bounded window.
 func parseSummaryWindows(q url.Values, now time.Time) (charts, cards summarycommon.TimeWindow, err error) {
-	fromS, toS := strings.TrimSpace(q.Get("from")), strings.TrimSpace(q.Get("to"))
-	if fromS == "" && toS == "" {
-		charts = summarycommon.TimeWindow{From: now.Add(-summaryDefaultCharts), To: now}
-		cards = summarycommon.TimeWindow{From: now.Add(-summaryDefaultCards), To: now}
-		return charts, cards, nil
+	from, to, err := common.ParseOptionalWindow(q)
+	if err != nil {
+		return charts, cards, err
 	}
-	win := summarycommon.TimeWindow{To: now}
-	if toS != "" {
-		if win.To, err = summarycommon.ParseSummaryTime(toS); err != nil {
-			return charts, cards, fmt.Errorf("to: %w", err)
-		}
+	f, t, err := common.NormalizeAnomalyWindow(from, to, now)
+	if err != nil {
+		return charts, cards, err
 	}
-	win.From = win.To.Add(-summaryDefaultCharts)
-	if fromS != "" {
-		if win.From, err = summarycommon.ParseSummaryTime(fromS); err != nil {
-			return charts, cards, fmt.Errorf("from: %w", err)
-		}
-	}
-	if !win.From.Before(win.To) {
-		return charts, cards, fmt.Errorf("from must be before to")
-	}
-	return win, win, nil
+	w := summarycommon.TimeWindow{From: f, To: t}
+	return w, w, nil
 }

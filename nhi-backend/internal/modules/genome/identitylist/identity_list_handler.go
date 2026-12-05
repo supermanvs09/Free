@@ -26,7 +26,7 @@ func NewHandler(service *Service) *Handler {
 // Query parameters.
 var allowed = map[string]struct{}{
 	"source_type": {}, "search": {}, "account_id": {}, "region": {}, "status": {},
-	"baseline_status": {}, "mapping": {}, "sort": {}, "limit": {}, "cursor": {},
+	"baseline_status": {}, "mapping": {}, "sort": {}, "limit": {}, "cursor": {}, "from": {}, "to": {},
 }
 
 // Get handles GET /api/v1/genome/identities.
@@ -72,6 +72,17 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	rawFrom, rawTo, err := common.ParseOptionalWindow(q)
+	if err != nil {
+		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, err.Error(), rid)
+		return
+	}
+	anomalyFrom, anomalyTo, err := common.NormalizeAnomalyWindow(rawFrom, rawTo, h.now())
+	if err != nil {
+		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, err.Error(), rid)
+		return
+	}
+
 	data, next, err := h.service.List(ctx, claims.UserID, claims.TenantID, claims.DBName, Params{
 		SourceType:     strings.ToUpper(strings.TrimSpace(q.Get("source_type"))),
 		Search:         strings.TrimSpace(q.Get("search")),
@@ -83,6 +94,7 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 		Sort:           sortBy,
 		Limit:          limit,
 		Cursor:         strings.TrimSpace(q.Get("cursor")),
+		AnomalyFrom:    anomalyFrom, AnomalyTo: anomalyTo,
 	})
 	if errors.Is(err, common.ErrInvalidCursor) {
 		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, "cursor is invalid", rid)

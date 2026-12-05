@@ -3,32 +3,22 @@ package identityactivity
 import (
 	"context"
 	"encoding/base64"
-	"strconv"
+	"encoding/json"
 	"strings"
 	"time"
 
 	"nhi-backend-api/internal/modules/genome/summarycommon"
 )
 
-// IdentityActivityService implements
-// GET /api/v1/identities/{source_type}/{identity_name}/activity
-// (backend_api_contract.md §5.3 / §10.3) — the Activity tab:
-//
-//   - volume        uniqExact(event_id) per day/hour bucket  (ClickHouse log_events)
-//   - recent_calls  newest events of the window, keyset-paged (ClickHouse log_events, FINAL)
-//   - total_calls   uniqExact(event_id) over the window        (ClickHouse log_events)
-//
-// The identity is resolved first (summarycommon.MonitoredIdentityLookup:
-// a baselines key, else a discovery key; unknown → ErrIdentityNotFound). A
-// baseline key selects its events by log_events.workload_key. Nothing is invented: while the monitoring
-// ClickHouse is not configured or cannot be read the lists are empty and
-// total_calls is null (logged server-side).
+// IdentityActivityService reads daily call volume for the requested (at most
+// 30 day) window and a separately anchored, rolling 24-hour recent-calls page.
+// Both paths keep the existing pre-canonical identity lookup and ClickHouse keys.
 type IdentityActivityService struct {
 	lookup *summarycommon.MonitoredIdentityLookup
 	events *summarycommon.MonitoringEvents // nil when no monitoring ClickHouse is configured
 }
 
-// NewIdentityActivityService wires the service.
+// NewIdentityActivityService retains production identity resolution unchanged.
 func NewIdentityActivityService(lookup *summarycommon.MonitoredIdentityLookup, events *summarycommon.MonitoringEvents) *IdentityActivityService {
 	return &IdentityActivityService{lookup: lookup, events: events}
 }
@@ -41,66 +31,101 @@ const (
 
 // IdentityActivityParams are the parsed §5.3 query parameters.
 type IdentityActivityParams struct {
-	Window       summarycommon.TimeWindow // §2 from (inclusive) / to (exclusive)
-	Bucket       string                   // ActivityBucketDay | ActivityBucketHour
+	Window       summarycommon.TimeWindow // selected volume range [from,to)
+	Bucket       string                   // daily volume only
 	RecentLimit  int                      // recent_limit (page size of recent_calls, §2: default 25, max 100)
 	RecentCursor string                   // recent_cursor (opaque, from a previous meta.next_cursor); "" for the first page
+	Page         int
 }
 
 // GetActivity builds the §5.3 response and the meta.next_cursor of the
 // recent-calls page (nil when the page is the last one).
 func (s *IdentityActivityService) GetActivity(ctx context.Context, userID, tenantID, dbName, sourceType, identityName string, p IdentityActivityParams) (*IdentityActivityResponse, *string, error) {
-	before, err := decodeRecentCursor(p.RecentCursor)
+	if p.Page < 1 {
+		p.Page = 1
+	}
+	if p.RecentLimit < 1 {
+		p.RecentLimit = 25
+	}
+	if p.RecentLimit > 100 {
+		p.RecentLimit = 100
+	}
+	before, cursorAnchor, err := decodeRecentCursor(p.RecentCursor)
 	if err != nil {
 		return nil, nil, err
 	}
+	if before != nil && p.Page != 1 {
+		return nil, nil, summarycommon.ErrInvalidCursor
+	}
+	if uint64(p.Page-1) > ^uint64(0)/uint64(p.RecentLimit) {
+		return nil, nil, summarycommon.ErrInvalidCursor
+	}
+
 	res, err := s.lookup.Resolve(ctx, userID, tenantID, dbName, sourceType, identityName)
 	if err != nil {
 		return nil, nil, err
 	}
-	key := res.Identity.Key
-	eventName := res.EventName(ctx, s.events)
+	key, eventName := res.Identity.Key, res.EventName(ctx, s.events)
+	out := &IdentityActivityResponse{Volume: []IdentityVolumePoint{}, RecentCalls: []IdentityRecentCall{}, Page: p.Page, Limit: p.RecentLimit}
 
-	out := &IdentityActivityResponse{
-		Volume:      []IdentityVolumePoint{},
-		RecentCalls: []IdentityRecentCall{},
-	}
-
-	bucket := summarycommon.VolumeBucketDay
-	if p.Bucket == ActivityBucketHour {
-		bucket = summarycommon.VolumeBucketHour
-	}
-	if points, err := s.events.Volume(ctx, res.Accounts(), key.SourceType, eventName, p.Window.From, p.Window.To, bucket); summarycommon.EventsReadOK(ctx, "identity activity volume", err) {
+	// The volume range is separate from recent calls and always daily.
+	if points, err := s.events.DailyActivityVolume(ctx, res.Accounts(), key.SourceType, eventName, p.Window.From, p.Window.To); summarycommon.EventsReadOK(ctx, "identity activity volume", err) {
 		for _, pt := range points {
-			out.Volume = append(out.Volume, IdentityVolumePoint{Bucket: formatVolumeBucket(pt.Bucket, bucket), Calls: pt.Calls})
+			out.Volume = append(out.Volume, IdentityVolumePoint{Bucket: formatVolumeBucket(pt.Bucket, summarycommon.VolumeBucketDay), Calls: pt.Calls})
 		}
 	}
 
+	anchor := cursorAnchor
+	if anchor == nil {
+		last, err := s.events.LatestActivityTime(ctx, res.Accounts(), key.SourceType, eventName, time.Now().UTC())
+		if !summarycommon.EventsReadOK(ctx, "identity latest activity", err) {
+			return out, nil, nil
+		}
+		anchor = last
+	}
+	if anchor == nil {
+		// Successful lookup with no matching event: the recent set is empty.
+		zero := uint64(0)
+		out.TotalCalls = &zero
+		out.TotalCount = &zero
+		out.PageCount = &zero
+		return out, nil, nil
+	}
+	from, to := recentActivityWindow(*anchor)
+	// Stable for cursor pages even if a newer call arrives in between requests.
+	if before != nil && (before.EventTime.Before(from) || !before.EventTime.Before(to)) {
+		return nil, nil, summarycommon.ErrInvalidCursor
+	}
+	if total, err := s.events.RecentCallCount(ctx, res.Accounts(), key.SourceType, eventName, from, to); summarycommon.EventsReadOK(ctx, "identity recent calls count", err) {
+		out.TotalCalls = &total
+		out.TotalCount = &total
+		pages := total / uint64(p.RecentLimit)
+		if total%uint64(p.RecentLimit) != 0 {
+			pages++
+		}
+		out.PageCount = &pages
+	}
+	offset := uint64(p.Page-1) * uint64(p.RecentLimit)
 	var next *string
-	if rows, err := s.events.RecentCalls(ctx, res.Accounts(), key.SourceType, eventName, p.Window.From, p.Window.To, before, p.RecentLimit+1); summarycommon.EventsReadOK(ctx, "identity recent calls", err) {
-		if len(rows) > p.RecentLimit { // one extra row was requested to detect a next page
+	if rows, err := s.events.RecentCallsPage(ctx, res.Accounts(), key.SourceType, eventName, from, to, before, offset, p.RecentLimit+1); summarycommon.EventsReadOK(ctx, "identity recent calls", err) {
+		if len(rows) > p.RecentLimit {
 			rows = rows[:p.RecentLimit]
 			last := rows[len(rows)-1]
-			next = encodeRecentCursor(summarycommon.RecentCallsCursor{EventTime: last.EventTime, EventID: last.EventID})
+			next = encodeRecentCursor(summarycommon.RecentCallsCursor{EventTime: last.EventTime, EventID: last.EventID}, *anchor)
 		}
 		for _, r := range rows {
-			out.RecentCalls = append(out.RecentCalls, IdentityRecentCall{
-				EventID:    r.EventID,
-				EventTime:  r.EventTime,
-				APICall:    summarycommon.ApiOperation(r.EventSource, r.EventName),
-				Resource:   firstResourceARN(r.ResourceARNs),
-				SourceIP:   r.SourceIP,
-				Region:     r.Region,
-				RiskStatus: r.RiskStatus,
-				RiskScore:  r.EventRiskScore,
-			})
+			out.RecentCalls = append(out.RecentCalls, IdentityRecentCall{EventID: r.EventID, EventTime: r.EventTime, APICall: summarycommon.ApiOperation(r.EventSource, r.EventName), Resource: firstResourceARN(r.ResourceARNs), SourceIP: r.SourceIP, Region: r.Region, RiskStatus: r.RiskStatus, RiskScore: r.EventRiskScore})
 		}
 	}
-
-	if total, err := s.events.TotalCalls(ctx, res.Accounts(), key.SourceType, eventName, p.Window.From, p.Window.To); summarycommon.EventsReadOK(ctx, "identity total calls", err) {
-		out.TotalCalls = &total
-	}
 	return out, next, nil
+}
+
+// log_events.event_time has millisecond precision. Translate the 24-hour
+// rolling interval (latest-24h, latest] to a half-open SQL range so that the
+// latest event is included and the interval is exactly 24 hours wide.
+func recentActivityWindow(anchor time.Time) (time.Time, time.Time) {
+	to := anchor.UTC().Truncate(time.Millisecond).Add(time.Millisecond)
+	return to.Add(-24 * time.Hour), to
 }
 
 // formatVolumeBucket renders a bucket as the contract shows it: the date
@@ -133,32 +158,44 @@ func firstResourceARN(joined string) string {
 	return ""
 }
 
-// ---- opaque keyset cursor of recent_calls -----------------------------------
-//
-// The cursor is the (event_time, event_id) of the last row of the page,
-// encoded as base64url("<unix milliseconds>|<event_id>"). It carries no
-// tenant data and is validated on the way back in.
-
-func encodeRecentCursor(c summarycommon.RecentCallsCursor) *string {
-	s := base64.RawURLEncoding.EncodeToString([]byte(strconv.FormatInt(c.EventTime.UTC().UnixMilli(), 10) + "|" + c.EventID))
-	return &s
+// A cursor carries both the last row and the window anchor so subsequent
+// pages continue in the same 24-hour window. Old unanchored cursors are
+// rejected; clients must restart at page 1 after upgrading.
+type recentCursorPayload struct {
+	Version  int    `json:"v"`
+	AnchorMS int64  `json:"a"`
+	EventMS  int64  `json:"t"`
+	EventID  string `json:"i"`
 }
 
-func decodeRecentCursor(s string) (*summarycommon.RecentCallsCursor, error) {
+func encodeRecentCursor(c summarycommon.RecentCallsCursor, anchor time.Time) *string {
+	raw, err := json.Marshal(recentCursorPayload{Version: 1, AnchorMS: anchor.UTC().UnixMilli(), EventMS: c.EventTime.UTC().UnixMilli(), EventID: c.EventID})
+	if err != nil {
+		return nil
+	}
+	value := base64.RawURLEncoding.EncodeToString(raw)
+	return &value
+}
+func decodeRecentCursor(s string) (*summarycommon.RecentCallsCursor, *time.Time, error) {
 	if s == "" {
-		return nil, nil
+		return nil, nil, nil
+	}
+	if len(s) > 2048 {
+		return nil, nil, summarycommon.ErrInvalidCursor
 	}
 	raw, err := base64.RawURLEncoding.DecodeString(s)
 	if err != nil {
-		return nil, summarycommon.ErrInvalidCursor
+		return nil, nil, summarycommon.ErrInvalidCursor
 	}
-	millis, id, ok := strings.Cut(string(raw), "|")
-	if !ok || id == "" {
-		return nil, summarycommon.ErrInvalidCursor
+	var p recentCursorPayload
+	if json.Unmarshal(raw, &p) != nil || p.Version != 1 || p.AnchorMS <= 0 || p.EventMS <= 0 || strings.TrimSpace(p.EventID) == "" || len(p.EventID) > 1024 {
+		return nil, nil, summarycommon.ErrInvalidCursor
 	}
-	ms, err := strconv.ParseInt(millis, 10, 64)
-	if err != nil {
-		return nil, summarycommon.ErrInvalidCursor
+	anchor := time.UnixMilli(p.AnchorMS).UTC()
+	last := time.UnixMilli(p.EventMS).UTC()
+	from, to := recentActivityWindow(anchor)
+	if last.Before(from) || !last.Before(to) {
+		return nil, nil, summarycommon.ErrInvalidCursor
 	}
-	return &summarycommon.RecentCallsCursor{EventTime: time.UnixMilli(ms).UTC(), EventID: id}, nil
+	return &summarycommon.RecentCallsCursor{EventTime: last, EventID: p.EventID}, &anchor, nil
 }
