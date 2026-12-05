@@ -129,3 +129,26 @@ band in long dark pages for rhythm. (Okta, Wiz, mobbin.)
 **UX.** One message per section, one action per screen, real proof near every
 claim (numbers with sources, customer logos, certificates), the next step always
 visible, motion only to explain (60fps rule). (All.)
+
+## 5. What changed in this round
+
+| # | Fix | Measured after |
+|---|---|---|
+| W1 | One calm closing band on all pages: statement left; reason, one button, a text link and the four certifications right; hairline above; no icons, no glow | — |
+| W2 | Product and solution heroes are full bleed on the page canvas; no box, no radial glows | — |
+| W3 | Hero and section headings at 400, not 300 | h1 400 on every page |
+| W5 | One section h2 size (`--h2-size`), plus a deliberate smaller tier on compact sections | home: 53 only (was 43/53/60/72) |
+| W6 | Radii snap to 12 / 20 / 28 (6 for small marks) | home 13 → 7 values; solutions 2–3 |
+| W7 | 12px floor everywhere, product pictures included (`--vz-min: 12px`) | text < 12px: NHI 56 → 0, AD 10 → 0 |
+| Bug | The site-wide scroll rise moved table cells inside product pictures, so cells sat below their row | fixed |
+| Home | No hero glow; certifications under the actions; three equal product cards with flat product panels (no tilted scene, no moving light); who-we-protect photo on top, words below; flat navy AI-SPM band | — |
+| Zenstra | The glowing orb became an agent identity record | — |
+| Why | Showcase without blur, sheen, bob, spinning ring or glow; 2022 is a calm year tile | — |
+| Article | Reading surface on the site canvas (the `.calm` layer was navy) | — |
+| PromptBreak | The Challenge / Leaderboard switch no longer floats over content | — |
+
+Still open: a light band for rhythm on long dark pages (W4), wider product
+frames in feature rows (W8), a new adapID hero photo (it reuses the home one),
+and the home sub-line copy (kept as supplied; a suggested rewrite is "Find
+every identity your enterprise runs on, see which ones put you at risk, and
+stop AI-driven attacks before they reach your data.").
