@@ -104,7 +104,7 @@ function DecisionLog({ log: L }) {
     <div ref={ref} className="rc-rec w-full max-w-[470px] overflow-hidden rounded-[18px] bg-white" role="img" aria-label={`${L.title}, ${L.obj}: ${L.rows.map((r) => r[1]).join('; ')}. ${L.verdict}.`}>
       <div className="flex items-center justify-between gap-3 border-b border-[#0e1116]/[.07] bg-[#f8fafc] px-4 py-2.5">
         <span className="flex items-center gap-2 text-[12px] font-semibold text-[#5b6472]"><ProductMark p={L.product} size={18} />{L.title}</span>
-        <span className="flex items-center gap-1.5 text-[11.5px] text-[#0c7546]"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1f9d63]" />Live</span>
+        <span className="flex items-center gap-1.5 text-[12px] text-[#0c7546]"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1f9d63]" />Live</span>
       </div>
       <div className="px-4 pt-3.5">
         <p className="mono text-[15px] font-semibold text-[#0e1116]">{L.obj}</p>
@@ -113,9 +113,9 @@ function DecisionLog({ log: L }) {
       <ol className="mt-3 px-4">
         {L.rows.map(([k, t, tone], i) => (
           <li key={i} className="dl-row grid grid-cols-[66px_1fr_auto] items-start gap-3 border-t border-[#0e1116]/[.06] py-2.5 text-[13px]">
-            <span className="mono pt-px text-[11.5px] text-[#8a909b]">{k}</span>
+            <span className="mono pt-px text-[12px] text-[#8a909b]">{k}</span>
             <span className={cx('min-w-0 break-words leading-snug', tone === 2 ? 'font-medium text-[#c4352a]' : 'text-[#2b313b]')}>{t}</span>
-            <span className={cx('rounded-full px-2 py-0.5 text-[10.5px] font-semibold', TONE[tone][0])}>{TONE[tone][1]}</span>
+            <span className={cx('rounded-full px-2 py-0.5 text-[12px] font-semibold', TONE[tone][0])}>{TONE[tone][1]}</span>
           </li>
         ))}
       </ol>
@@ -171,7 +171,7 @@ export function StoryCard({ story: R, log }) {
           </ul>
           {R.apps?.length > 0 && (
             <div className="flex items-center justify-between gap-3 border-t border-[#0e1116]/[.07] bg-[#f8fafc] px-4 py-3">
-              <span className="text-[11.5px] font-semibold text-[#8a909b]">Access</span>
+              <span className="text-[12px] font-semibold text-[#8a909b]">Access</span>
               <ul className="flex gap-2">
                 {R.apps.map(([k, ok], i) => (
                   <li key={k} title={logoTitle(k)} className="rc-chip relative grid h-8 w-8 place-items-center rounded-[8px] border border-[#0e1116]/[.08] bg-white text-[#12171f]" style={{ animationDelay: `${500 + i * 90}ms` }}>

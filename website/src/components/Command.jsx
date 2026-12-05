@@ -92,7 +92,7 @@ function Search({ onClose }) {
             const head = h.group !== last ? (last = h.group) : null;
             return (
               <li key={h.path + i} role="presentation">
-                {head && <p className="px-3 pb-1.5 pt-3 text-[11.5px] font-semibold text-ink-3">{head}</p>}
+                {head && <p className="px-3 pb-1.5 pt-3 text-[12px] font-semibold text-ink-3">{head}</p>}
                 <div id={`cmd-${i}`} data-i={i} role="option" aria-selected={i === at} onMouseMove={() => setAt(i)} onClick={() => open(h)}
                   className={cx('flex cursor-pointer items-center gap-3 rounded-[11px] px-3 py-2.5', i === at && 'bg-bg-2')}>
                   <span className="min-w-0 flex-1">

@@ -194,7 +194,7 @@ export function FormTrust({ reply = 'A reply within one business day' }) {
 const NEWS_ART = {
   Patent: (n) => (
     <div className="relative mx-auto w-[78%] rounded-[10px] border border-[#c9a54a]/40 bg-[#fffdf6] p-4 shadow-[0_16px_30px_-18px_rgb(120_90_20/.5)]">
-      <p className="text-center text-[11px] text-[#8a6a1c]">Patent granted</p>
+      <p className="text-center text-[12px] text-[#8a6a1c]">Patent granted</p>
       <div className="mx-auto mt-2 h-px w-2/3 bg-[#c9a54a]/40" />
       <div className="mt-3 space-y-1.5">{[90, 76, 84, 60].map((w, i) => <div key={i} className="mx-auto h-1.5 rounded-full bg-[#e8dcb8]" style={{ width: `${w}%` }} />)}</div>
       <p className="mono mt-3 text-center text-[12px] font-semibold text-[#5c4510]">{n.meta}</p>
@@ -218,21 +218,21 @@ const NEWS_ART = {
   Event: (n) => (
     <div className="mx-auto w-[64%] rounded-[14px] bg-white p-3 text-center shadow-[0_16px_30px_-16px_rgb(10_94_163/.5)]">
       <span className="mx-auto block h-2 w-10 rounded-full bg-[#dbe6f3]" />
-      <span className="mt-2 block rounded-[10px] bg-gradient-to-br from-[#1a4cb4] to-[#2a68e0] px-2 py-3 text-white"><span className="block text-[10.5px] text-white/75">{n.kind === 'Event' && n.title.includes('Partner') ? 'Silver Partner' : 'Participant'}</span><span className="mt-1 block text-[14px] font-semibold leading-tight">{n.title.replace('Silver Partner, ', '')}</span></span>
-      <span className="mt-2 block text-[11.5px] font-medium text-[#5b6472]">{n.meta}</span>
+      <span className="mt-2 block rounded-[10px] bg-gradient-to-br from-[#1a4cb4] to-[#2a68e0] px-2 py-3 text-white"><span className="block text-[12px] text-white/75">{n.kind === 'Event' && n.title.includes('Partner') ? 'Silver Partner' : 'Participant'}</span><span className="mt-1 block text-[14px] font-semibold leading-tight">{n.title.replace('Silver Partner, ', '')}</span></span>
+      <span className="mt-2 block text-[12px] font-medium text-[#5b6472]">{n.meta}</span>
     </div>
   ),
   Interview: (n) => (
     <div className="mx-auto flex w-[82%] items-center gap-3 rounded-[14px] bg-white p-3.5 shadow-[0_16px_30px_-16px_rgb(10_94_163/.5)]">
       <img src="/img/people/jp-mishra.webp" alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" loading="lazy" decoding="async" />
-      <span className="min-w-0"><span className="block text-[26px] font-bold leading-[.6] text-[#1a58d0]">“</span><span className="block text-[14px] font-semibold text-[#0e1116]">JP Mishra</span><span className="block text-[11.5px] text-[#5b6472]">Interview · {n.meta}</span></span>
+      <span className="min-w-0"><span className="block text-[26px] font-bold leading-[.6] text-[#1a58d0]">“</span><span className="block text-[14px] font-semibold text-[#0e1116]">JP Mishra</span><span className="block text-[12px] text-[#5b6472]">Interview · {n.meta}</span></span>
     </div>
   ),
   Funding: () => (
     <div className="mx-auto w-[78%] rounded-[14px] bg-white p-4 shadow-[0_16px_30px_-16px_rgb(10_94_163/.5)]">
-      <div className="flex items-baseline justify-between"><span className="text-[11px] font-semibold text-[#5b6472]">Pre-Series A</span><span className="text-[20px] font-bold tracking-[-0.02em] text-[#1a58d0]">₹16 Cr</span></div>
+      <div className="flex items-baseline justify-between"><span className="text-[12px] font-semibold text-[#5b6472]">Pre-Series A</span><span className="text-[20px] font-bold tracking-[-0.02em] text-[#1a58d0]">₹16 Cr</span></div>
       <div className="mt-3 flex h-12 items-end gap-1.5">{[22, 30, 28, 40, 46, 58, 72, 100].map((h, i) => <span key={i} className="flex-1 rounded-t-[3px]" style={{ height: `${h}%`, background: i === 7 ? 'linear-gradient(#2a68e0,#1a4cb4)' : '#dbe7f4' }} />)}</div>
-      <p className="mt-2 text-[11px] text-[#5b6472]">Led by Unicorn India Ventures</p>
+      <p className="mt-2 text-[12px] text-[#5b6472]">Led by Unicorn India Ventures</p>
     </div>
   ),
   Field: () => (

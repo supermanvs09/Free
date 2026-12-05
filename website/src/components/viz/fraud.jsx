@@ -397,22 +397,22 @@ export function MuleCheck() {
       <div className="mc-pay flex items-center gap-3 border-b border-[#0e1116]/[.07] bg-[#f6f9fd] px-5 py-3.5">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#e6f0fb] text-[#1a58d0]"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8M12 10v8M19 10v8M3 20h18" /></svg></span>
         <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-semibold text-[#0e1116]">Paying ₹48,000 to a new payee</span><span className="block truncate text-[12.5px] text-[#5b6472]">“KYC Update Desk” · a/c ••4410</span></span>
-        <span className="flex items-center gap-1.5 rounded-full bg-[#1a58d0]/10 px-2.5 py-1 text-[11.5px] font-semibold text-[#1a58d0]"><ProductMark p="adapid" size={14} />Checking payee</span>
+        <span className="flex items-center gap-1.5 rounded-full bg-[#1a58d0]/10 px-2.5 py-1 text-[12px] font-semibold text-[#1a58d0]"><ProductMark p="adapid" size={14} />Checking payee</span>
       </div>
       {/* where the money comes from and goes: labelled, small */}
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-5">
         <div className="flex flex-col items-end gap-1">
-          <span className="mb-1 text-[11px] font-semibold text-[#8a909b]">In today</span>
+          <span className="mb-1 text-[12px] font-semibold text-[#8a909b]">In today</span>
           <div className="flex flex-wrap justify-end gap-1">{Array.from({ length: 13 }, (_, i) => <span key={i} className="mc-in h-3.5 w-3.5 rounded-full bg-[#f3c27a]" />)}</div>
           <span className="text-[12px] text-[#5b6472]">13 senders</span>
         </div>
         <div className="mc-acct grid place-items-center">
           <span className="grid h-14 w-14 place-items-center rounded-full bg-[#fdecec] text-[#c4352a] ring-4 ring-[#fdecec]/60"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8M12 10v8M19 10v8M3 20h18" /></svg></span>
-          <span className="mono mt-1.5 text-[11.5px] text-[#c4352a]">••4410</span>
+          <span className="mono mt-1.5 text-[12px] text-[#c4352a]">••4410</span>
         </div>
         <div className="flex flex-col items-start gap-1">
-          <span className="mb-1 text-[11px] font-semibold text-[#8a909b]">Out in 6 min</span>
-          {['a/c ••2291', 'a/c ••0318', 'Wallet', 'ATM cash'].map((t) => <span key={t} className="mc-out rounded-full bg-[#fdecec] px-2 py-0.5 text-[11.5px] font-medium text-[#c4352a]">→ {t}</span>)}
+          <span className="mb-1 text-[12px] font-semibold text-[#8a909b]">Out in 6 min</span>
+          {['a/c ••2291', 'a/c ••0318', 'Wallet', 'ATM cash'].map((t) => <span key={t} className="mc-out rounded-full bg-[#fdecec] px-2 py-0.5 text-[12px] font-medium text-[#c4352a]">→ {t}</span>)}
         </div>
       </div>
       {/* the evidence, then the score */}
@@ -420,7 +420,7 @@ export function MuleCheck() {
         {MULE.map(([t, tag]) => (
           <li key={t} className="mc-row flex items-center gap-3 border-b border-[#0e1116]/[.06] py-2.5 text-[13.5px] text-[#2b313b] last:border-0">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#e5484d]" /><span className="min-w-0 flex-1">{t}</span>
-            <span className="rounded-full bg-[#fdecec] px-2 py-0.5 text-[10.5px] font-semibold text-[#c4352a]">{tag}</span>
+            <span className="rounded-full bg-[#fdecec] px-2 py-0.5 text-[12px] font-semibold text-[#c4352a]">{tag}</span>
           </li>
         ))}
       </ol>

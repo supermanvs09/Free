@@ -33,7 +33,7 @@ export function ZenDecideFirst() {
       <div aria-hidden="true" className="relative" style={{ aspectRatio: '1.55 / 1' }}>
         {/* Zenstra's line */}
         <div className="absolute bottom-[4%] top-[2%] w-px" style={{ left: `${LINE}%`, background: 'linear-gradient(180deg, transparent, rgb(64 80 200 / .7) 12%, rgb(64 80 200 / .7) 88%, transparent)' }} />
-        <span className="absolute -translate-x-1/2 whitespace-nowrap font-mono text-[10.5px] tracking-[.12em] text-[#4050c8]" style={{ left: `${LINE}%`, top: '-2%' }}>✦ ZENSTRA DECIDES FIRST</span>
+        <span className="absolute -translate-x-1/2 whitespace-nowrap font-mono text-[12px] tracking-[.12em] text-[#4050c8]" style={{ left: `${LINE}%`, top: '-2%' }}>✦ ZENSTRA DECIDES FIRST</span>
         {ROWS.map((r, i) => {
           const y = 18 + i * 32;
           const where = at(i);
@@ -44,25 +44,25 @@ export function ZenDecideFirst() {
             <div key={r.agent}>
               <div className="absolute flex -translate-y-1/2 flex-col items-center" style={{ left: '2%', top: `${y}%`, width: '15%' }}>
                 <span className="grid h-9 w-9 place-items-center rounded-full border border-[#4050c8]/40 bg-white text-[#4050c8]">✦</span>
-                <span className="mt-1 whitespace-nowrap font-mono text-[10.5px] text-[#434852]">{r.agent}</span>
+                <span className="mt-1 whitespace-nowrap font-mono text-[12px] text-[#434852]">{r.agent}</span>
               </div>
               <div className="absolute h-px" style={{ left: '15%', right: '13%', top: `${y}%`, backgroundImage: 'linear-gradient(90deg, rgb(64 80 200 / .3) 50%, transparent 0)', backgroundSize: '6px 1px' }} />
-              <span className="absolute -translate-y-1/2 whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11px] transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-700"
+              <span className="absolute -translate-y-1/2 whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[12px] transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-700"
                 style={{ left: `${left}%`, top: `${y}%`, opacity: where === 'wait' ? 0 : 1, background: '#fff', borderColor: d ? r.tone : 'rgb(14 17 22 / .25)', color: d ? r.tone : '#0e1116' }}>{r.act}</span>
               <span className="absolute grid h-3 w-3 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border transition-colors duration-300" style={{ left: `${LINE}%`, top: `${y}%`, background: d ? r.tone : '#fff', borderColor: d ? r.tone : '#4050c8' }} />
-              <span className={cx('absolute -translate-y-1/2 whitespace-nowrap font-mono text-[10px] font-semibold tracking-[.06em] transition-opacity duration-300', d ? 'opacity-100' : 'opacity-0')} style={{ left: `${LINE + 2}%`, top: `${y - 9}%`, color: r.tone }}>{r.verdict}</span>
+              <span className={cx('absolute -translate-y-1/2 whitespace-nowrap font-mono text-[12px] font-semibold tracking-[.06em] transition-opacity duration-300', d ? 'opacity-100' : 'opacity-0')} style={{ left: `${LINE + 2}%`, top: `${y - 9}%`, color: r.tone }}>{r.verdict}</span>
               <div className="absolute flex -translate-y-1/2 flex-col items-center" style={{ right: '0%', top: `${y}%`, width: '14%' }}>
                 <span className="grid h-9 w-11 place-items-center rounded-[9px] border transition-colors duration-500" style={{ borderColor: d && r.verdict === 'BLOCKED' ? '#c4352a' : 'rgb(14 17 22 / .18)', background: '#fff' }}>
                   <span className="block h-[2px] w-5 rounded bg-[#9aa3b0] shadow-[0_5px_0_#9aa3b0,0_-5px_0_#9aa3b0]" />
                 </span>
-                <span className="mt-1 whitespace-nowrap font-mono text-[10px] text-[#434852]">{r.sys}</span>
+                <span className="mt-1 whitespace-nowrap font-mono text-[12px] text-[#434852]">{r.sys}</span>
               </div>
             </div>
           );
         })}
       </div>
       {/* the record */}
-      <div className="mt-3 border-t border-[rgb(14_17_22/.1)] pt-3 font-mono text-[11px]">
+      <div className="mt-3 border-t border-[rgb(14_17_22/.1)] pt-3 font-mono text-[12px]">
         <p className="mb-1.5 tracking-[.1em] text-[#626873]">DECISION RECORD</p>
         {ROWS.map((r, i) => (
           <p key={r.agent} className={cx('grid grid-cols-[1.1fr_1.4fr_1fr] items-center gap-3 py-0.5 transition-opacity duration-500', decided(i) ? 'opacity-100' : 'opacity-0')}>

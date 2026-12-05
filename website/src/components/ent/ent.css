@@ -218,26 +218,26 @@
 .e-win-h span { font-size: 12px; color: #767b87; }
 .e-win-t { padding: 0 12px 12px; }
 .e-win-th, .e-win-tr { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 10px; padding: 10px 10px; }
-.e-win-th { background: #f1f2f5; border-radius: 8px; font-size: 11.5px; font-weight: 600; color: #565b67; padding-block: 8px; }
+.e-win-th { background: #f1f2f5; border-radius: 8px; font-size: 12px; font-weight: 600; color: #565b67; padding-block: 8px; }
 .e-win-tr { border-bottom: 1px solid rgb(17 19 24 / .06); }
 .e-win-tr:last-child { border-bottom: 0; }
 .e-nm b { display: block; font-family: var(--font-mono, ui-monospace, monospace); font-size: 12.5px; font-weight: 500; color: #1e3fbf; }
-.e-nm small { display: block; margin-top: 2px; font-size: 11.5px; color: #80858f; }
-.e-st { justify-self: start; padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600; }
+.e-nm small { display: block; margin-top: 2px; font-size: 12px; color: #80858f; }
+.e-st { justify-self: start; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
 .e-st.ok { background: #e3f3ea; color: #157a46; } .e-st.warn { background: #fbefd9; color: #9a5b00; } .e-st.crit { background: #fbe3e3; color: #b42323; }
 .e-own { display: inline-flex; align-items: center; gap: 7px; color: #3d424d; }
 .e-dot { width: 7px; height: 7px; border-radius: 50%; background: #3b6cff; display: inline-block; }
-.e-how { justify-self: start; padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600; background: #eef1f7; color: #3d424d; }
+.e-how { justify-self: start; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; background: #eef1f7; color: #3d424d; }
 .e-how.k { background: #fbe3e3; color: #b42323; } .e-how.t { background: #fbefd9; color: #9a5b00; }
-.e-use { display: grid; gap: 5px; font-size: 11.5px; color: #565b67; }
+.e-use { display: grid; gap: 5px; font-size: 12px; color: #565b67; }
 .e-use i { display: block; height: 5px; border-radius: 3px; background: linear-gradient(90deg, #d94141 var(--u), #eceef2 var(--u)); }
 .e-use.ok i { background: linear-gradient(90deg, #1f9d5c var(--u), #eceef2 var(--u)); }
 .e-chip { position: absolute; z-index: 2; line-height: 1.3; background: #fff; color: #111318; border-radius: 12px; padding: 12px 14px; font-size: 13px; font-weight: 600; box-shadow: 0 0 0 1px rgb(17 19 24 / .07), 0 18px 36px -18px rgb(10 20 50 / .5); display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .e-chip.code, .e-chip.logos { display: block; }
-.e-chip-k { font-size: 11.5px; font-weight: 600; color: #565b67; margin: 0 0 8px; }
-.e-chip-s { font-size: 11.5px; font-weight: 500; color: #767b87; margin: 8px 0 0; }
+.e-chip-k { font-size: 12px; font-weight: 600; color: #565b67; margin: 0 0 8px; }
+.e-chip-s { font-size: 12px; font-weight: 500; color: #767b87; margin: 8px 0 0; }
 .e-tags { display: flex; flex-wrap: wrap; gap: 5px; max-width: 220px; }
-.e-tags code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; font-weight: 500; padding: 3px 6px; border-radius: 5px; background: #eef1f7; color: #1e3fbf; }
+.e-tags code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; font-weight: 500; padding: 3px 6px; border-radius: 5px; background: #eef1f7; color: #1e3fbf; }
 .e-chip-ic { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: #fff; }
 .e-chip-ic.warn { background: #e08a00; } .e-chip-ic.crit { background: #d94141; }
 .e-chip.solid { background: #2b59ff; color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / .14) inset, 0 16px 30px -16px rgb(10 20 50 / .6); padding: 9px 14px; }
@@ -275,7 +275,7 @@
 
 /* picture cards: lifted off the panel with a thin cobalt edge, like the hero scenes */
 :is(.sc-panel, .e-panel) .sc-card { box-shadow: 0 0 0 1px rgb(17 19 24 / .07), 0 30px 56px -30px rgb(10 20 50 / .5); }
-.sc-svc-n { flex: 1; min-width: 0; font: 500 11px var(--font-mono, ui-monospace, monospace); color: #1e3fbf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-svc-n { flex: 1; min-width: 0; font: 500 12px var(--font-mono, ui-monospace, monospace); color: #1e3fbf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* numbered steps */
 .e-steps { list-style: none; margin: 56px 0 0; padding: 0; display: grid; gap: 0 56px; }
