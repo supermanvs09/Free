@@ -2875,3 +2875,7 @@ input.hint-in:focus + .s-hint { display: none; }
 :root[data-theme='light'] .ps .ps-field { background: #ebe7e0; box-shadow: none; }
 .yr-found { background: #0f1524; box-shadow: inset 0 0 0 1px rgb(150 180 240 / .1); }
 :root[data-theme='light'] .yr-found { background: #ebe7e0; box-shadow: none; }
+
+/* Round 3: one section heading size everywhere (was 37, 48, 53, 60 and 72 px
+   on the same page). The hero h1 is the only display size. */
+:root :is(.e-h2, .dx-h2, .t-h2, .sc-title, .pk-head h2, .hz-cta .dx-h2) { font-size: var(--h2-size); line-height: 1.08; letter-spacing: -0.03em; }
