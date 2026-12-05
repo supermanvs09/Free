@@ -16,6 +16,7 @@ import Platforms from '../home/Platforms.jsx';
 import Intro from '../home/Intro.jsx';
 import { startScrollStory } from '../home/scrollStory.js';
 import { ClaudeBlock } from '../home/Agents.jsx';
+import { Roll, ScrollWords } from '../components/ui.jsx';
 
 /* Home (round 3). The order enterprise security leaders use, measured in
    docs/reference/home-ia.md: promise → proof → one signature platform
@@ -87,8 +88,8 @@ export default function Home() {
           <h1 id="hero-h" className="rise" style={{ '--d': '40ms' }}>Discover every human, machine and AI&nbsp;agent identity.</h1>
           <p className="rd-sub2 rise" style={{ '--d': '120ms' }}>Securing your Identities and Digital Ecosystem from AI&#8209;driven threats.</p>
           <div className="dx-hero-cta rise" style={{ '--d': '200ms' }}>
-            <Link to="/request-demo" className="dx-btn solid">Book a demo</Link>
-            <a href="#agentic-ai" className="dx-btn ghost" onClick={(e) => { e.preventDefault(); const el = document.getElementById('agentic-ai'); if (el) { scrollToY(el.getBoundingClientRect().top + window.scrollY - 72); el.focus({ preventScroll: true }); } }}>Try agentic AI security<Arrow /></a>
+            <Link to="/request-demo" className="dx-btn solid"><Roll>Book a demo</Roll></Link>
+            <a href="#agentic-ai" className="dx-btn ghost" onClick={(e) => { e.preventDefault(); const el = document.getElementById('agentic-ai'); if (el) { scrollToY(el.getBoundingClientRect().top + window.scrollY - 72); el.focus({ preventScroll: true }); } }}><Roll>Try agentic AI security</Roll><Arrow /></a>
           </div>
         </div>
       </section>
@@ -122,7 +123,7 @@ export default function Home() {
         <div className="wrap sc-intro">
           <p className="sc-eyebrow">Identity security posture</p>
           <h2 className="sc-title">Every human and machine identity, hardened against AI-driven attacks.</h2>
-          <p className="sc-lead">Attackers now use AI to write the perfect phishing mail, hijack sessions and try leaked keys at machine speed. We keep each identity's posture strong and act the moment one is used against you.</p>
+          <ScrollWords className="sc-lead sws-big" text="Attackers now use AI to write the perfect phishing mail, hijack sessions and try leaked keys at machine speed. We keep each identity's posture strong and act the moment one is used against you." />
         </div>
         <Wide id="sp-ov" eyebrow="How exposed are we?" title="Your identity posture in one view, and what moves it" lead="Open issues ranked by severity, MFA coverage and every connected source, for people and machines alike.">
           <PostureGlance />
@@ -242,7 +243,7 @@ export default function Home() {
           <IconStack className="mb-10" />
           <h2 id="close-h" className="dx-h2">Find your riskiest identity before attackers do.</h2>
           <p className="dx-lead">A 30-minute session with a Deep Algorithms engineer, on your own environment, with your own questions.</p>
-          <Link to="/request-demo" className="dx-btn solid">Book a demo</Link>
+          <Link to="/request-demo" className="dx-btn solid"><Roll>Book a demo</Roll></Link>
         </div>
         <div aria-hidden="true" className="cta-glow" />
       </section>

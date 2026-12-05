@@ -1,6 +1,6 @@
 import { Seo } from '../lib/head.jsx';
 import ProductMark from '../components/ProductMark.jsx';
-import { Breadcrumb, Icon, Reveal } from '../components/ui.jsx';
+import { Breadcrumb, Icon, Reveal, TickList } from '../components/ui.jsx';
 import { FormTrust, LogoMarquee } from '../components/blocks.jsx';
 import { Field, Honeypot, SubmitRow, Sent, useLeadForm, EMAIL_RE } from '../components/Form.jsx';
 
@@ -48,7 +48,7 @@ export default function Demo() {
                   <span className="mt-0.5 block text-[16px] text-ink-3">{pick[1]}</span>
                 </span>
               </div>
-              <ul className="mt-5 space-y-3">{pick[2].map((t) => <li key={t} className="flex gap-3 text-[16px] text-ink"><Icon name="CheckCircle" size={20} weight="fill" className="mt-[2px] shrink-0 text-cyan-2" />{t}</li>)}</ul>
+              <TickList key={pick[0]} items={pick[2]} delay={values.product ? 0 : 500} className="mt-5 space-y-3" />
             </div>
             {/* the 30 minutes, minute by minute */}
             <ol className="rise mt-8 grid gap-3 sm:grid-cols-3" style={{ '--d': '300ms' }} aria-label="The 30-minute agenda">

@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { Seo } from '../lib/head.jsx';
 import { LEVELS, PB } from '../data/promptbreak.js';
-import { Icon } from '../components/ui.jsx';
+import { Icon, Roll } from '../components/ui.jsx';
 import ProductMark from '../components/ProductMark.jsx';
 import { BotMsg, MeMsg } from '../components/promptbreak/parts.jsx';
 
@@ -73,7 +73,7 @@ function Specimen({ round }) {
       <figcaption className="pb-cap">
         <span className="pb-cap-mark"><ProductMark p="zenstra" size={24} alt loading="eager" /></span>
         <span><b>Zenstra AI</b><small>One guard · {LEVELS.length} levels of runtime policy · {MAX_PTS.toLocaleString('en-IN')} points</small></span>
-        <Link to={PB.boardPath} className="pb-btn pb-btn-soft pb-btn-sm">View leaderboard</Link>
+        <Link to={PB.boardPath} className="pb-btn pb-btn-soft pb-btn-sm"><Roll>View leaderboard</Roll></Link>
       </figcaption>
     </figure>
   );
@@ -96,8 +96,8 @@ export default function Promptbreak({ tab = 'play' }) {
             : 'A free prompt injection challenge in five levels. Zenstra AI guards the agent, and its policy gets stricter every level.'}</p>
           <div className="pb-hero-row">
             {board
-              ? <Link to={PB.path} className="pb-btn pb-btn-cta">Start the challenge<Icon name="CaretRight" size={15} weight="bold" className="go" /></Link>
-              : <a href="#pb-play" className="pb-btn pb-btn-cta">Start the challenge<Icon name="CaretRight" size={15} weight="bold" className="go" /></a>}
+              ? <Link to={PB.path} className="pb-btn pb-btn-cta"><Roll>Start the challenge</Roll><Icon name="CaretRight" size={15} weight="bold" className="go" /></Link>
+              : <a href="#pb-play" className="pb-btn pb-btn-cta"><Roll>Start the challenge</Roll><Icon name="CaretRight" size={15} weight="bold" className="go" /></a>}
             {round.state !== 'closed'
               ? <span className="pb-when"><Icon name="Clock" size={17} />{round.label}<b>{span(round.c)}</b></span>
               : <span className="pb-when">{round.label}</span>}

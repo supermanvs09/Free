@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { LEVELS, PB, RULES, SCORING } from '../../data/promptbreak.js';
 import { MODE, getSession, leaderboard, score } from '../../lib/promptbreak.js';
-import { Icon } from '../ui.jsx';
+import { Icon, Roll } from '../ui.jsx';
 import { Head, JobFeature, PbFaq, Prizes } from './Showcase.jsx';
 
 const LAST = LEVELS.length;
@@ -87,7 +87,7 @@ export default function Leaderboard() {
             </div>
           </div>
         </div>
-        {!me && <p className="pb-center"><Link to={PB.path} className="pb-btn pb-btn-cta">Climb the leaderboard<Icon name="CaretRight" size={15} weight="bold" className="go" /></Link></p>}
+        {!me && <p className="pb-center"><Link to={PB.path} className="pb-btn pb-btn-cta"><Roll>Climb the leaderboard</Roll><Icon name="CaretRight" size={15} weight="bold" className="go" /></Link></p>}
       </section>
 
       <section aria-labelledby="pb-score-h" className="pb-sec">

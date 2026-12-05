@@ -200,6 +200,30 @@ function MobileMenu({ onNav }) {
   );
 }
 
+/* details.so navigation (manychat, zenarate, pools): one panel. Moving from
+   Products to Solutions does not close and reopen it: the same panel changes
+   height and the new menu slides in a few pixels from the side you moved to. */
+const ORDER = ['Products', 'Solutions'];
+function MegaPanel({ name, children }) {
+  const inner = useRef(null);
+  const prev = useRef(null);
+  const [h, setH] = useState(null);
+  const dir = prev.current && prev.current !== name ? (ORDER.indexOf(name) > ORDER.indexOf(prev.current) ? 'r' : 'l') : '';
+  useEffect(() => { prev.current = name; }, [name]);
+  useEffect(() => {
+    const el = inner.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(() => setH(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div className="mega-panel overflow-hidden rounded-[18px] border border-line bg-bg-1 shadow-[0_32px_80px_-28px_rgba(6,25,55,.45)]" style={h ? { height: h } : undefined}>
+      <div ref={inner}><div key={name} className={cx('mega-c', dir && `from-${dir}`)}>{children}</div></div>
+    </div>
+  );
+}
+
 export default function Header() {
   const [open, setOpen] = useState(null);
   const [mobile, setMobile] = useState(false);
@@ -299,7 +323,7 @@ export default function Header() {
           <div aria-hidden="true" className="mega-scrim fixed inset-0 -z-20 hidden bg-[#0b0e13]/30 lg:block" onMouseEnter={leave} onClick={() => setOpen(null)} />
           <div id="mega" onMouseEnter={() => clearTimeout(timer.current)} className="mega absolute inset-x-0 top-full hidden lg:block">
             <div className="wrap pt-2">
-              <div key={open} className="fadein overflow-hidden rounded-[18px] border border-line bg-bg-1 shadow-[0_32px_80px_-28px_rgba(6,25,55,.45)]"><Menu /></div>
+              <MegaPanel name={open}><Menu /></MegaPanel>
             </div>
           </div>
         </>

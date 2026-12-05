@@ -199,7 +199,7 @@ export function StatCard({ items, className }) {
         <ul className="mt-5 space-y-4 border-t border-[#151b24]/10 pt-5">
           {rest.map((x) => (
             <li key={x.l}>
-              <p className="text-[15px] leading-snug text-[var(--rc-ink)]"><span className="mr-1.5 text-[22px] font-semibold tracking-[-0.02em]">{x.v}</span>{x.l}</p>
+              <p className="text-[15px] leading-snug text-[var(--rc-ink)]"><span className="mr-1.5 text-[22px] font-semibold tracking-[-0.02em]"><CountUp value={x.v} /></span>{x.l}</p>
               {x.s && <p className="mt-1 text-[12px] text-[var(--rc-ink2)]">Source: {x.s}</p>}
             </li>
           ))}

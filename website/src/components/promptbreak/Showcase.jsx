@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { FAQ, PRIZES, STEPS } from '../../data/promptbreak.js';
 import { Doodle } from './Doodles.jsx';
-import { Icon } from '../ui.jsx';
+import { Icon, Roll } from '../ui.jsx';
 import ProductMark from '../ProductMark.jsx';
 
 /* The sections around the console, in the details.so manner: a small chip,
@@ -92,7 +92,7 @@ export function JobFeature() {
           <ul>
             {['No CV needed to be noticed: your decision log speaks for you', 'Interviews for the top finishers, offers for the best'].map((t) => <li key={t}><Icon name="Check" size={16} weight="bold" />{t}</li>)}
           </ul>
-          <Link to="/agentic-ai/agentic-identity" className="pb-btn pb-btn-soft">Meet Zenstra AI<Icon name="CaretRight" size={15} weight="bold" className="go" /></Link>
+          <Link to="/agentic-ai/agentic-identity" className="pb-btn pb-btn-soft"><Roll>Meet Zenstra AI</Roll><Icon name="CaretRight" size={15} weight="bold" className="go" /></Link>
         </div>
         <div className="pb-stage" aria-hidden="true">
           <div className="pb-glass pb-offer">

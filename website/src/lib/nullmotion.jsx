@@ -42,12 +42,12 @@ export function KineticPill({ words, lead, tail, className, style }) {
     const cycle = () => {
       if (stop || !pill.current) return;
       tl = gs.timeline({ onComplete: () => { if (stop) return; setI((n) => (n + 1) % words.length); requestAnimationFrame(() => requestAnimationFrame(enter)); } });
-      tl.to(pill.current, { y: -14, opacity: 0, filter: 'blur(6px)', scaleX: .94, duration: .32, ease: 'power3.in' }, 2.2);
+      tl.to(pill.current, { y: -14, opacity: 0 , scaleX: .94, duration: .32, ease: 'power3.in' }, 2.2);
     };
     const enter = () => {
       if (stop || !pill.current) return;
       gs.timeline({ onComplete: cycle })
-        .fromTo(pill.current, { scaleX: .93, scaleY: 1.06, y: 12, opacity: 0, filter: 'blur(6px)' }, { scaleX: 1.08, scaleY: .95, y: -4, opacity: 1, filter: 'blur(0px)', duration: .43, ease: 'power3.out' })
+        .fromTo(pill.current, { scaleX: .93, scaleY: 1.06, y: 12, opacity: 0 }, { scaleX: 1.08, scaleY: .95, y: -4, opacity: 1, duration: .43, ease: 'power3.out' })
         .to(pill.current, { scaleX: 1, scaleY: 1, y: 0, duration: .34, ease: 'back.out(1.55)' })
         .fromTo(sheen.current, { left: '-40%', opacity: 0 }, { left: '118%', opacity: .85, duration: .76, ease: 'power3.inOut' }, '-=.2')
         .to(sheen.current, { opacity: 0, duration: .18 });
@@ -63,19 +63,20 @@ export function KineticPill({ words, lead, tail, className, style }) {
   );
 }
 
-/* 12-blur-reveal + 22's word entrance: a heading's words sharpen into place */
-export function BlurWords({ text, as: As = 'span', className, id }) {
+/* Section heads: words lift out of a clipped line, once (reactdrops, details.so
+   text reveal). Kept under the old name too, for older imports. */
+export function MaskWords({ text, as: As = 'span', className, id }) {
   const ref = useRef(null);
-  useOnView(ref, (gsap, el) => gsap.fromTo(el.querySelectorAll('.nm-w'),
-    { opacity: 0, y: 18, filter: 'blur(8px)' },
-    { opacity: 1, y: 0, filter: 'blur(0px)', duration: .7, ease: 'power4.out', stagger: .045 }), { threshold: .4 });
+  useOnView(ref, (gsap, el) => gsap.fromTo(el.querySelectorAll('.mw-i'),
+    { yPercent: 108 }, { yPercent: 0, duration: .9, ease: 'expo.out', stagger: .035 }), { threshold: .4 });
   const words = String(text).split(' ');
   return (
     <As ref={ref} className={className} id={id}>
-      {words.map((w, k) => <span key={k} className="nm-w">{w}{k < words.length - 1 ? ' ' : ''}</span>)}
+      {words.flatMap((w, k) => [<span key={k} className="mw"><span className="mw-i">{w}</span></span>, k < words.length - 1 ? ' ' : null])}
     </As>
   );
 }
+export const BlurWords = MaskWords;
 
 /* 27-icon-stack-rise: the product marks rise as a 3D stack, settle with a
    back ease and fan out, with a guide line and a glint */

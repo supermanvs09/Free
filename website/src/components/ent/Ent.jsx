@@ -1,4 +1,6 @@
 import { Link } from 'react-router';
+import { useRef } from 'react';
+import { CountUp, Roll, cx, useSeen } from '../ui.jsx';
 
 /* Building blocks for the light enterprise pages (see ent.css). Each takes
    our words and our pictures; none carries copy of its own. */
@@ -56,10 +58,10 @@ export function Hero({ variant = 'photo', crumbs = [], title, lead, primary = { 
             <h1 id="e-hero-h" className="e-h1">{typeof title === 'string' ? title.split(' ').map((w, i, all) => <span key={i} className="w"><span style={{ '--i': i }}>{w}{i < all.length - 1 ? '\u00a0' : ''}</span></span>) : title}</h1>
             {lead && <p className="e-lead">{lead}</p>}
             <div className="e-btns">
-              <Link to={primary.to} className="e-btn solid">{primary.label}</Link>
+              <Link to={primary.to} className="e-btn solid"><Roll>{primary.label}</Roll></Link>
               {secondary && (secondary.to?.startsWith('#')
-                ? <a href={secondary.to} className="e-btn line">{secondary.label}</a>
-                : <Link to={secondary.to} className="e-btn line">{secondary.label}</Link>)}
+                ? <a href={secondary.to} className="e-btn line"><Roll>{secondary.label}</Roll></a>
+                : <Link to={secondary.to} className="e-btn line"><Roll>{secondary.label}</Roll></Link>)}
             </div>
           </div>
           {media}
@@ -77,7 +79,7 @@ export function Stats({ title, items }) {
         <h2 className="e-h2" style={{ fontSize: 'clamp(28px, 2.6vw, 38px)' }}>{title}</h2>
         {items.map((s) => (
           <div key={s.v} className="e-stat">
-            <b>{s.v}</b>
+            <b><CountUp value={s.v} /></b>
             <p>{s.l}</p>
             {s.s && <small>Source: {s.s}</small>}
           </div>
@@ -122,13 +124,15 @@ export function Benefits({ id, title, lead, items }) {
 
 /* Numbered steps: how we help, in the buyer's order of concern. */
 export function Steps({ id, title, lead, items }) {
+  const ref = useRef(null);
+  const seen = useSeen(ref);
   return (
     <section className="e-sec" aria-labelledby={id}>
       <div className="e-wrap">
         <h2 id={id} className="e-h2" style={{ maxWidth: '20ch' }}>{title}</h2>
         {lead && <p className="e-lead" style={{ marginTop: 20, maxWidth: 680 }}>{lead}</p>}
-        <ol className="e-steps">
-          {items.map((h, i) => <li key={h.title}><span className="e-step-n">{String(i + 1).padStart(2, '0')}</span><h3 className="e-h3">{h.title}</h3><p className="e-body">{h.body}</p></li>)}
+        <ol ref={ref} className={cx('e-steps', !seen && 'pre')}>
+          {items.map((h, i) => <li key={h.title} style={{ '--i': i }}><span className="e-step-n">{String(i + 1).padStart(2, '0')}</span><h3 className="e-h3">{h.title}</h3><p className="e-body">{h.body}</p></li>)}
         </ol>
       </div>
     </section>

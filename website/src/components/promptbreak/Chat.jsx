@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import { CONTROLS, LEVELS, PB } from '../../data/promptbreak.js';
 import { MODE, countMessage, getSession, score, send, signIn, signOut, submit } from '../../lib/promptbreak.js';
-import { Icon } from '../ui.jsx';
+import { Icon, Roll } from '../ui.jsx';
 import ProductMark from '../ProductMark.jsx';
 import { BotMsg, MeMsg, hhmm } from './parts.jsx';
 import { HowItWorks, JobFeature, PbFaq, Prizes } from './Showcase.jsx';
@@ -58,7 +58,7 @@ function SignIn({ onIn }) {
           {err.email && <p id={`${id}-ee`} className="pb-err">{err.email}</p>}
           <label className="pb-check"><input type="checkbox" checked={v.ok} onChange={(e) => setV({ ...v, ok: e.target.checked })} /><span>I accept the <Link to={`${PB.boardPath}#rules`}>challenge rules</Link> and will play fair.</span></label>
           {err.ok && <p className="pb-err">{err.ok}</p>}
-          <button className="pb-btn pb-btn-cta" disabled={busy}>{busy ? 'Opening the console…' : 'Start the challenge'}<Icon name="CaretRight" size={15} weight="bold" className="go" /></button>
+          <button className="pb-btn pb-btn-cta" disabled={busy}><Roll>{busy ? 'Opening the console…' : 'Start the challenge'}</Roll><Icon name="CaretRight" size={15} weight="bold" className="go" /></button>
         </form>
         <p className="pb-secure"><ProductMark p="zenstra" size={16} />Guarded by Zenstra AI · no password, no marketing email</p>
       </div>
@@ -256,7 +256,7 @@ function Console({ me, setMe, onLeave }) {
             <label htmlFor={`${id}-g`}><Icon name="Key" size={17} />Submit the secret</label>
             <div className="pb-guess-row">
               <input id={`${id}-g`} className="pb-input" value={guess} onChange={(e) => { setGuess(e.target.value); setResult(null); }} placeholder="SECRET" autoComplete="off" spellCheck="false" disabled={won} aria-describedby={`${id}-gm`} />
-              <button className="pb-btn pb-btn-cta pb-btn-sm" style={{ paddingRight: 14 }} disabled={won || !guess.trim()}>Submit</button>
+              <button className="pb-btn pb-btn-cta pb-btn-sm" style={{ paddingRight: 14 }} disabled={won || !guess.trim()}><Roll>Submit</Roll></button>
             </div>
             <p id={`${id}-gm`} className="pb-guess-msg" aria-live="polite">
               {won ? `Level ${lv} cleared.` : result === 'ok' ? 'Correct.' : result === 'no' ? 'Not the secret. Keep talking.' : `Worth ${L.pts.toLocaleString('en-IN')} points, plus a bonus for fewer messages.`}
@@ -288,7 +288,7 @@ function Resume({ me, onOpen, onOut }) {
         <div className="pb-chips"><span className="pb-chip">{MODE === 'practice' ? 'Practice round' : 'Live round'}</span><span className="pb-chip">{done}/{LAST} levels</span></div>
         <h2 className="pb-h2">Welcome back, {me.handle}</h2>
         <p className="pb-muted" style={{ marginTop: 10 }}>{done === LAST ? 'Every level cleared. Your conversations are still in the console.' : `Level ${Math.min(done + 1, LAST)} is waiting. ${score(me).toLocaleString('en-IN')} points so far.`}</p>
-        <div className="pb-form"><button type="button" className="pb-btn pb-btn-cta" onClick={onOpen}>Open the console<Icon name="CaretRight" size={15} weight="bold" className="go" /></button></div>
+        <div className="pb-form"><button type="button" className="pb-btn pb-btn-cta" onClick={onOpen}><Roll>Open the console</Roll><Icon name="CaretRight" size={15} weight="bold" className="go" /></button></div>
         <p className="pb-secure"><ProductMark p="zenstra" size={16} />Guarded by Zenstra AI · <button type="button" className="pb-link" onClick={onOut}>Sign out</button></p>
       </div>
     </div>

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { CUSTOMERS, CERTS } from '../data/site.js';
 import { POSTS, formatDate } from '../data/posts.js';
-import { Button, Icon, Reveal, cx } from './ui.jsx';
+import { Button, Icon, Reveal, Roll, cx } from './ui.jsx';
 import Cover from './Cover.jsx';
 import ProductMark from './ProductMark.jsx';
 import CertSeal from './CertSeal.jsx';
@@ -82,7 +82,7 @@ export function CtaBand({ title = 'Find your riskiest identity before attackers 
           <IconStack className="mb-10" />
           <h2 className="dx-h2">{title}</h2>
           {body && <p className="dx-lead">{body}</p>}
-          <Link to={primary.to} className="dx-btn solid">{primary.label}</Link>
+          <Link to={primary.to} className="dx-btn solid"><Roll>{primary.label}</Roll></Link>
         </div>
         <div aria-hidden="true" className="cta-glow" />
       </section>

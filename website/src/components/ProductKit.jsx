@@ -6,7 +6,7 @@ import { useInView, useReducedMotion } from '../lib/motion.js';
 import { loadGsap } from '../lib/nullmotion.jsx';
 import { scrollToY } from '../lib/smooth.js';
 import { Link } from 'react-router';
-import { Accordion, Button, CountUp, Icon, Reveal, SectionHead, cx } from './ui.jsx';
+import { Accordion, Button, CountUp, Icon, Reveal, SectionHead, cx, useSeen } from './ui.jsx';
 import { TrustedRow } from './blocks.jsx';
 import ProductMark from './ProductMark.jsx';
 import { Proof, StatCard, StoryCard } from './Story.jsx';
@@ -119,8 +119,10 @@ export function Faq({ items, title = 'Questions teams ask us' }) {
 /* A comparison table: rows of claims, columns of approaches; the last column is ours. */
 export function Compare({ cols, rows, acc = 'brand', caption }) {
   const color = ACC[acc] || ACC.brand;
+  const ref = useRef(null);
+  const seen = useSeen(ref);
   return (
-    <div className="cmp overflow-x-auto rounded-[22px] border border-line" role="region" tabIndex={0} aria-label={caption}>
+    <div ref={ref} className={cx('cmp overflow-x-auto rounded-[22px] border border-line', !seen && 'pre')} role="region" tabIndex={0} aria-label={caption}>
       <table className="w-full min-w-[640px] text-left max-sm:min-w-0">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -130,8 +132,8 @@ export function Compare({ cols, rows, acc = 'brand', caption }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map(([label, ...vals]) => (
-            <tr key={label} className="border-b border-line last:border-0">
+          {rows.map(([label, ...vals], r) => (
+            <tr key={label} className="border-b border-line last:border-0" style={{ '--r': r }}>
               <th scope="row" className="p-5 text-[16px] font-medium text-ink">{label}</th>
               {vals.map((v, i) => (
                 <td key={i} data-col={cols[i]} className={cx('p-5 align-top text-[14px] leading-snug text-ink-2', i === vals.length - 1 && 'is-us')} style={i === vals.length - 1 ? { background: `color-mix(in oklab, ${color} 7%, transparent)` } : undefined}>

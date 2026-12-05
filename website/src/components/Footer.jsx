@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PROMPTBREAK } from '../lib/flags.js';
 import { Link } from 'react-router';
 import { SITE, SOLUTIONS, CERTS } from '../data/site.js';
@@ -23,6 +23,20 @@ function Col({ title, children }) {
   );
 }
 const L = ({ to, children }) => <li><Link to={to} className="text-ink-2 transition-colors hover:text-ink">{children}</Link></li>;
+
+/* details.so footer (vs-goods): one live object. The time in Hyderabad, where
+   the engineers who answer your demo request sit. Rendered only in the browser. */
+function HydClock() {
+  const [t, setT] = useState('');
+  useEffect(() => {
+    const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    const tick = () => setT(f.format(new Date()));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+  return <p className="foot-clock inline-flex items-center text-[14px] text-ink-2"><i aria-hidden="true" />Hyderabad<span className="ml-2 text-ink" aria-label={t ? `local time ${t.slice(0, 5)}` : undefined}>{t ? `${t} IST` : 'IST'}</span></p>;
+}
 
 export default function Footer() {
   return (
@@ -66,8 +80,12 @@ export default function Footer() {
             </Col>
           </div>
         </div>
-        <div className="mt-16 flex flex-col gap-4 border-t border-line pt-7 text-[14px] text-ink-3 lg:flex-row lg:items-center lg:justify-between">
-          <p>© {new Date().getFullYear()} {SITE.legalName} · Gachibowli, Hyderabad 500032, India</p>
+        <svg className="foot-mark" viewBox="0 0 1000 132" aria-hidden="true" focusable="false">
+          <defs><linearGradient id="fm-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="currentColor" stopOpacity=".16" /><stop offset="1" stopColor="currentColor" stopOpacity=".02" /></linearGradient></defs>
+          <text x="0" y="112" textLength="1000" lengthAdjust="spacingAndGlyphs" fontSize="142" fill="url(#fm-g)">Deep Algorithms</text>
+        </svg>
+        <div className="mt-6 flex flex-col gap-4 border-t border-line pt-7 text-[14px] text-ink-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-8"><p>© {new Date().getFullYear()} {SITE.legalName} · Gachibowli, Hyderabad 500032, India</p><HydClock /></div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {[['Terms of use', '/terms-of-use'], ['Privacy policy', '/privacy-policy'], ['Cookie policy', '/cookie-policy'], ['Accessibility', '/accessibility']].map(([t, to]) => <li key={to}><Link to={to} className="hover:text-ink">{t}</Link></li>)}
           </ul>

@@ -13,7 +13,7 @@
    renders, and every listener is passive. */
 
 const UP = [
-  '.ent :is(.e-h2, .e-sec > .e-wrap > .e-lead, .e-stat, .e-benefit, .e-card, .e-faq details, .e-steps li, .e-row > div:first-child, .ind-news > li, .ind-audit li, .e-quote)',
+  '.ent :is(.e-h2, .e-sec > .e-wrap > .e-lead, .e-stat, .e-benefit, .e-card, .e-faq details, .e-row > div:first-child, .ind-news > li, .ind-audit li, .e-quote)',
   '.dx :is(.dx-h2, .dx-head-s .dx-lead, .ce-grid li, .who > li)',
   '.sc-copy',
 ];
@@ -59,7 +59,7 @@ function scan() {
   });
   UP.forEach((s) => tag(s, 'up'));
   MASK.forEach((s) => tag(s, 'mask'));
-  document.querySelectorAll('.e-stat b, .who-t em strong').forEach((el) => {
+  document.querySelectorAll('.who-t em strong').forEach((el) => {
     if (el.dataset.moCount) return; el.dataset.moCount = '1'; io.observe(el);
   });
 }

@@ -67,7 +67,7 @@ export function SubmitRow({ status, label }) {
         </p>
       )}
       <Button type="submit" size="lg" className="w-full" disabled={status === 'sending'} aria-busy={status === 'sending'}>
-        {status === 'sending' ? 'Sending…' : label}
+        {status === 'sending' ? <><span className="spin" aria-hidden="true" />Sending…</> : label}
       </Button>
     </>
   );
@@ -75,8 +75,8 @@ export function SubmitRow({ status, label }) {
 
 export function Sent({ title, body }) {
   return (
-    <div role="status" className="flex min-h-[420px] flex-col items-center justify-center text-center">
-      <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-ok/15 text-ok"><Icon name="CheckCircle" size={34} weight="fill" /></span>
+    <div role="status" className="sent-in flex min-h-[420px] flex-col items-center justify-center text-center">
+      <svg className="okmark" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" /><circle className="ok-fill" cx="32" cy="32" r="28" /><path d="M21 33l7.5 7.5L44 25" /></svg>
       <h2 className="mt-6 text-[30px] font-medium tracking-[-0.015em] text-ink">{title}</h2>
       <p className="mt-3 max-w-[380px] text-ink-2">{body}</p>
     </div>
