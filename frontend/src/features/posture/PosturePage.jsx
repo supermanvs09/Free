@@ -969,7 +969,7 @@ function QuickWins({ overview, active, onPick, pillarNames }) {
       {wins.length === 0 ? (
         <p className="mt-4 text-[12.5px] text-ink-3">No check stands out: nothing fails widely enough to be a quick win.</p>
       ) : (
-        <ul className="mt-3 flex flex-col gap-1.5">
+        <ul className="card-scroll mt-3 flex flex-col gap-1.5 pr-1">
           {wins.map((win) => (
             <li key={win.rule_id}>
               <button
@@ -1071,8 +1071,11 @@ function Breakdowns({ overview, window, facets, onCategory, onAccount }) {
   return (
     <Panel prominence="quiet" className="animate-rise" data-stagger="" style={{ '--stagger': 2 }}>
       <PanelHeader prominence="quiet" title="By category and account" subtitle={`Mean score, and its change over ${windowPhrase(window)}.`} />
-      <BreakdownList title="Category" items={categories} />
-      <BreakdownList title="Account" items={accounts} limit={BREAKDOWN_ROWS_SHOWN} />
+      {/* One scroll area for both lists, so the card keeps one height however many accounts there are. */}
+      <div className="card-scroll pr-1">
+        <BreakdownList title="Category" items={categories} />
+        <BreakdownList title="Account" items={accounts} limit={BREAKDOWN_ROWS_SHOWN} />
+      </div>
     </Panel>
   );
 }
@@ -1086,7 +1089,7 @@ function BreakdownList({ title, items: all, limit }) {
       {items.length === 0 ? (
         <p className="mt-1.5 text-[12px] text-ink-3">Nothing scored.</p>
       ) : (
-        <ul className="card-scroll mt-1.5 flex flex-col pr-1">
+        <ul className="mt-1.5 flex flex-col">
           {items.map((item) => {
             const Element = item.onPick ? 'button' : 'div';
             return (
