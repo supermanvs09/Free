@@ -108,7 +108,7 @@ func TestNestedResponseAndPagination(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := string(encoded)
-	for _, part := range []string{`"dimensions"`, `"groups"`, `"total_count":4`, `"total_identities":2`, `"count":100`} {
+	for _, part := range []string{`"dimensions"`, `"groups"`, `"total_count":4`, `"total_identities":2`, `"count":"99+"`} {
 		if !strings.Contains(text, part) {
 			t.Fatalf("missing %s: %s", part, text)
 		}
@@ -228,8 +228,16 @@ func TestGroupJSONDoesNotExposeCountDisplay(t *testing.T) {
 	if _, ok := fields["count_display"]; ok {
 		t.Fatalf("unexpected count_display: %s", raw)
 	}
-	if fields["count"] != float64(100) {
-		t.Fatalf("expected numeric capped count: %s", raw)
+	// The cap renders as the literal "99+"; counts below it stay numbers.
+	if fields["count"] != "99+" {
+		t.Fatalf("expected capped count rendered as \"99+\": %s", raw)
+	}
+	raw, err = json.Marshal(Group{Count: 99})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"count":99,`) {
+		t.Fatalf("expected numeric count below the cap: %s", raw)
 	}
 }
 

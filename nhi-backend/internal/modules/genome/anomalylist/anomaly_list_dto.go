@@ -45,6 +45,23 @@ type Group struct {
 	LatestDetectedAt time.Time       `json:"latest_detected_at"`
 }
 
+// MarshalJSON keeps the numeric cap for grouping internally, while the API
+// renders any capped count as the literal string "99+" in the count field.
+// Counts below 100 remain JSON numbers; no count_display field is emitted.
+func (g Group) MarshalJSON() ([]byte, error) {
+	var count any = g.Count
+	if g.Count >= 100 {
+		count = "99+"
+	}
+	return json.Marshal(struct {
+		ObservedValue    json.RawMessage `json:"observed_value"`
+		State            string          `json:"state"`
+		Severity         *string         `json:"severity"`
+		Count            any             `json:"count"`
+		LatestDetectedAt time.Time       `json:"latest_detected_at"`
+	}{g.ObservedValue, g.State, g.Severity, count, g.LatestDetectedAt})
+}
+
 // Item remains the production flat-row shape for the separate identity-anomalies endpoint.
 type Item struct {
 	ID          int64                     `json:"id"`
