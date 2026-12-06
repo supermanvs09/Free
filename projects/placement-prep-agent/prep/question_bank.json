@@ -1,0 +1,455 @@
+[
+ {
+  "id": 1,
+  "skill": "Python",
+  "difficulty": "easy",
+  "question": "What is the difference between a list and a tuple in Python?",
+  "key_points": [
+   "Lists are mutable, tuples are immutable",
+   "Tuples can be dict keys if their items are hashable",
+   "Tuples are slightly faster and use less memory"
+  ]
+ },
+ {
+  "id": 2,
+  "skill": "Python",
+  "difficulty": "medium",
+  "question": "How do Python generators work and when would you use one?",
+  "key_points": [
+   "yield pauses the function and keeps its state",
+   "Values are produced lazily, one at a time",
+   "Saves memory on large or infinite sequences"
+  ]
+ },
+ {
+  "id": 3,
+  "skill": "Python",
+  "difficulty": "medium",
+  "question": "What are decorators in Python? Give an example.",
+  "key_points": [
+   "A function that takes a function and returns a wrapped one",
+   "Used for logging, timing, caching, auth checks",
+   "@functools.wraps keeps the original name and docstring"
+  ]
+ },
+ {
+  "id": 4,
+  "skill": "Python",
+  "difficulty": "hard",
+  "question": "Explain the GIL and how it affects multithreading in Python.",
+  "key_points": [
+   "Only one thread runs Python bytecode at a time in CPython",
+   "Threads still help for I/O-bound work",
+   "Use multiprocessing or native extensions for CPU-bound work"
+  ]
+ },
+ {
+  "id": 5,
+  "skill": "SQL",
+  "difficulty": "easy",
+  "question": "What is the difference between WHERE and HAVING?",
+  "key_points": [
+   "WHERE filters rows before grouping",
+   "HAVING filters groups after GROUP BY",
+   "HAVING can use aggregate functions"
+  ]
+ },
+ {
+  "id": 6,
+  "skill": "SQL",
+  "difficulty": "medium",
+  "question": "Write a query to find the second highest salary from an Employee table.",
+  "key_points": [
+   "SELECT MAX(salary) FROM Employee WHERE salary < (SELECT MAX(salary) FROM Employee)",
+   "Or DENSE_RANK() over salary DESC and pick rank 2",
+   "Handle the case with fewer than two distinct salaries"
+  ]
+ },
+ {
+  "id": 7,
+  "skill": "SQL",
+  "difficulty": "medium",
+  "question": "Explain INNER, LEFT and FULL OUTER joins.",
+  "key_points": [
+   "INNER keeps only matching rows",
+   "LEFT keeps all left rows, NULLs where no match",
+   "FULL OUTER keeps all rows from both sides"
+  ]
+ },
+ {
+  "id": 8,
+  "skill": "DBMS",
+  "difficulty": "medium",
+  "question": "What is normalization? Explain 1NF, 2NF and 3NF.",
+  "key_points": [
+   "1NF: atomic values, no repeating groups",
+   "2NF: no partial dependency on part of a composite key",
+   "3NF: no transitive dependency on non-key columns"
+  ]
+ },
+ {
+  "id": 9,
+  "skill": "DBMS",
+  "difficulty": "medium",
+  "question": "What are the ACID properties of a transaction?",
+  "key_points": [
+   "Atomicity: all or nothing",
+   "Consistency: valid state to valid state",
+   "Isolation: concurrent transactions do not interfere",
+   "Durability: committed data survives crashes"
+  ]
+ },
+ {
+  "id": 10,
+  "skill": "DBMS",
+  "difficulty": "hard",
+  "question": "How does a database index speed up queries, and what does it cost?",
+  "key_points": [
+   "Usually a B+ tree giving O(log n) lookups",
+   "Speeds reads and sorting on indexed columns",
+   "Costs extra storage and slower inserts and updates"
+  ]
+ },
+ {
+  "id": 11,
+  "skill": "Operating Systems",
+  "difficulty": "medium",
+  "question": "What is the difference between a process and a thread?",
+  "key_points": [
+   "A process has its own address space",
+   "Threads share memory within a process",
+   "Thread switches are cheaper, but shared memory needs synchronisation"
+  ]
+ },
+ {
+  "id": 12,
+  "skill": "Operating Systems",
+  "difficulty": "medium",
+  "question": "What is a deadlock and what conditions cause it?",
+  "key_points": [
+   "Mutual exclusion, hold and wait, no preemption, circular wait",
+   "Prevent by breaking one condition, e.g. lock ordering",
+   "Detection and recovery, or avoidance with the Banker's algorithm"
+  ]
+ },
+ {
+  "id": 13,
+  "skill": "Computer Networks",
+  "difficulty": "easy",
+  "question": "What happens when you type a URL into a browser and press Enter?",
+  "key_points": [
+   "DNS resolves the domain to an IP",
+   "TCP connection and TLS handshake",
+   "HTTP request, server response, browser renders HTML, CSS and JS"
+  ]
+ },
+ {
+  "id": 14,
+  "skill": "Computer Networks",
+  "difficulty": "medium",
+  "question": "What is the difference between TCP and UDP?",
+  "key_points": [
+   "TCP is connection-oriented, reliable and ordered",
+   "UDP is connectionless and faster with no delivery guarantee",
+   "UDP suits video calls and games, TCP suits web and file transfer"
+  ]
+ },
+ {
+  "id": 15,
+  "skill": "Data Structures & Algorithms",
+  "difficulty": "easy",
+  "question": "How would you detect a cycle in a linked list?",
+  "key_points": [
+   "Floyd's slow and fast pointers",
+   "If they meet there is a cycle",
+   "O(n) time, O(1) space"
+  ]
+ },
+ {
+  "id": 16,
+  "skill": "Data Structures & Algorithms",
+  "difficulty": "medium",
+  "question": "Explain how a hash map works and how collisions are handled.",
+  "key_points": [
+   "Hash function maps keys to buckets",
+   "Collisions via chaining or open addressing",
+   "Average O(1) lookups; resize when the load factor grows"
+  ]
+ },
+ {
+  "id": 17,
+  "skill": "Data Structures & Algorithms",
+  "difficulty": "medium",
+  "question": "When would you use BFS instead of DFS?",
+  "key_points": [
+   "BFS finds shortest paths in unweighted graphs",
+   "DFS uses less memory on wide graphs and suits backtracking",
+   "BFS uses a queue, DFS a stack or recursion"
+  ]
+ },
+ {
+  "id": 18,
+  "skill": "Data Structures & Algorithms",
+  "difficulty": "hard",
+  "question": "Explain dynamic programming using an example.",
+  "key_points": [
+   "Overlapping subproblems and optimal substructure",
+   "Memoization (top-down) or tabulation (bottom-up)",
+   "Example: longest common subsequence or 0/1 knapsack"
+  ]
+ },
+ {
+  "id": 19,
+  "skill": "OOP",
+  "difficulty": "easy",
+  "question": "What are the four pillars of object-oriented programming?",
+  "key_points": [
+   "Encapsulation",
+   "Abstraction",
+   "Inheritance",
+   "Polymorphism"
+  ]
+ },
+ {
+  "id": 20,
+  "skill": "OOP",
+  "difficulty": "medium",
+  "question": "What is the difference between method overloading and overriding?",
+  "key_points": [
+   "Overloading: same name, different parameters, resolved at compile time",
+   "Overriding: subclass redefines a parent method, resolved at runtime",
+   "Overriding enables runtime polymorphism"
+  ]
+ },
+ {
+  "id": 21,
+  "skill": "JavaScript",
+  "difficulty": "medium",
+  "question": "Explain closures in JavaScript.",
+  "key_points": [
+   "A function remembers variables from its outer scope",
+   "Used for data privacy and function factories",
+   "Classic loop bug with var vs. let"
+  ]
+ },
+ {
+  "id": 22,
+  "skill": "JavaScript",
+  "difficulty": "medium",
+  "question": "How does the JavaScript event loop work?",
+  "key_points": [
+   "Single-threaded call stack",
+   "Callbacks wait in task and microtask queues",
+   "Promises (microtasks) run before setTimeout callbacks"
+  ]
+ },
+ {
+  "id": 23,
+  "skill": "React",
+  "difficulty": "medium",
+  "question": "What is the virtual DOM and why does React use it?",
+  "key_points": [
+   "In-memory representation of the UI",
+   "React diffs old and new trees",
+   "Applies minimal real DOM updates"
+  ]
+ },
+ {
+  "id": 24,
+  "skill": "React",
+  "difficulty": "medium",
+  "question": "Explain useState and useEffect with an example.",
+  "key_points": [
+   "useState stores component state and triggers re-render",
+   "useEffect runs side effects after render",
+   "The dependency array controls when the effect re-runs; return a cleanup"
+  ]
+ },
+ {
+  "id": 25,
+  "skill": "Node.js",
+  "difficulty": "medium",
+  "question": "How does Node.js handle many concurrent requests on a single thread?",
+  "key_points": [
+   "Non-blocking I/O with an event loop",
+   "libuv thread pool for file and crypto work",
+   "CPU-heavy work blocks the loop; use worker threads"
+  ]
+ },
+ {
+  "id": 26,
+  "skill": "REST APIs",
+  "difficulty": "easy",
+  "question": "What makes an API RESTful? Explain the common HTTP methods.",
+  "key_points": [
+   "Resources identified by URLs, stateless requests",
+   "GET read, POST create, PUT/PATCH update, DELETE remove",
+   "Correct status codes: 200, 201, 400, 401, 404, 500"
+  ]
+ },
+ {
+  "id": 27,
+  "skill": "REST APIs",
+  "difficulty": "medium",
+  "question": "How does JWT authentication work?",
+  "key_points": [
+   "Server signs a token containing user claims after login",
+   "Client sends it in the Authorization header",
+   "Server verifies the signature, no session storage; keep expiry short"
+  ]
+ },
+ {
+  "id": 28,
+  "skill": "MongoDB",
+  "difficulty": "medium",
+  "question": "When would you choose MongoDB over a relational database?",
+  "key_points": [
+   "Flexible, evolving schemas and nested documents",
+   "Horizontal scaling",
+   "Relational databases are better for complex joins and strict transactions"
+  ]
+ },
+ {
+  "id": 29,
+  "skill": "Git",
+  "difficulty": "easy",
+  "question": "What is the difference between git merge and git rebase?",
+  "key_points": [
+   "Merge keeps history and adds a merge commit",
+   "Rebase replays commits for a linear history",
+   "Never rebase shared public branches"
+  ]
+ },
+ {
+  "id": 30,
+  "skill": "Machine Learning",
+  "difficulty": "easy",
+  "question": "What is overfitting and how do you prevent it?",
+  "key_points": [
+   "Model fits noise in training data, generalises poorly",
+   "Detect with a validation set or cross-validation",
+   "Fix with more data, regularisation, simpler models, early stopping"
+  ]
+ },
+ {
+  "id": 31,
+  "skill": "Machine Learning",
+  "difficulty": "medium",
+  "question": "Explain precision, recall and F1. When does accuracy mislead?",
+  "key_points": [
+   "Precision: of predicted positives, how many are right",
+   "Recall: of actual positives, how many were found",
+   "Accuracy misleads on imbalanced data, e.g. spam detection"
+  ]
+ },
+ {
+  "id": 32,
+  "skill": "Machine Learning",
+  "difficulty": "medium",
+  "question": "What is the bias-variance tradeoff?",
+  "key_points": [
+   "High bias underfits, high variance overfits",
+   "Total error = bias\u00b2 + variance + noise",
+   "Tune model complexity with validation"
+  ]
+ },
+ {
+  "id": 33,
+  "skill": "NLP",
+  "difficulty": "medium",
+  "question": "What is TF-IDF and what are its limitations?",
+  "key_points": [
+   "Term frequency weighted by inverse document frequency",
+   "Highlights words distinctive to a document",
+   "Ignores word order and meaning; embeddings fix this"
+  ]
+ },
+ {
+  "id": 34,
+  "skill": "NLP",
+  "difficulty": "medium",
+  "question": "How do word embeddings differ from bag-of-words?",
+  "key_points": [
+   "Dense vectors that capture meaning",
+   "Similar words are close in vector space",
+   "Contextual embeddings from transformers depend on surrounding words"
+  ]
+ },
+ {
+  "id": 35,
+  "skill": "LLMs",
+  "difficulty": "medium",
+  "question": "How does a transformer's self-attention work, at a high level?",
+  "key_points": [
+   "Each token builds query, key and value vectors",
+   "Attention weights from query-key similarity",
+   "Lets every token look at every other token in parallel"
+  ]
+ },
+ {
+  "id": 36,
+  "skill": "LLMs",
+  "difficulty": "medium",
+  "question": "What are hallucinations in LLMs and how can you reduce them?",
+  "key_points": [
+   "Confident but false outputs",
+   "Ground answers with retrieval (RAG) and citations",
+   "Lower temperature, clear instructions, let the model say it does not know"
+  ]
+ },
+ {
+  "id": 37,
+  "skill": "RAG",
+  "difficulty": "medium",
+  "question": "Explain how a Retrieval-Augmented Generation pipeline works.",
+  "key_points": [
+   "Load and chunk documents, embed them, store in a vector database",
+   "Embed the query and retrieve top-k similar chunks",
+   "Put chunks in the prompt so the LLM answers from them"
+  ]
+ },
+ {
+  "id": 38,
+  "skill": "RAG",
+  "difficulty": "hard",
+  "question": "How would you improve retrieval quality in a RAG system?",
+  "key_points": [
+   "Tune chunk size and overlap",
+   "Hybrid search (BM25 + vectors) and re-ranking",
+   "Metadata filters, evaluate with a labelled question set"
+  ]
+ },
+ {
+  "id": 39,
+  "skill": "Prompt Engineering",
+  "difficulty": "easy",
+  "question": "What techniques make prompts more reliable?",
+  "key_points": [
+   "Clear role and task, explicit output format",
+   "Few-shot examples",
+   "Ask for step-by-step reasoning; give constraints and fallback answers"
+  ]
+ },
+ {
+  "id": 40,
+  "skill": "Behavioral",
+  "difficulty": "easy",
+  "question": "Tell me about a project you built that real users rely on.",
+  "key_points": [
+   "Use STAR: situation, task, action, result",
+   "Name the users and the problem",
+   "Give a measurable result and what you learned"
+  ]
+ },
+ {
+  "id": 41,
+  "skill": "Behavioral",
+  "difficulty": "medium",
+  "question": "Describe a time something you built failed. What did you do?",
+  "key_points": [
+   "Own the failure honestly",
+   "Explain how you found the cause",
+   "The fix and what you changed to prevent it"
+  ]
+ }
+]
