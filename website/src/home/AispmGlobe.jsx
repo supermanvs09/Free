@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Gl } from '../components/viz/kit.jsx';
 import LAND from '../components/scenes/land.json';
 import { loadGsap } from '../lib/nullmotion.jsx';
+import { reducedMotion } from '../lib/reduced.js';
 
 /* Continuous AI-SPM as one security-posture screen, laid out from the
    reference (Dribbble 'Cyntra', measured at 949 x 693): a dotted globe with a
@@ -249,7 +250,7 @@ export default function AispmGlobe() {
   const root = useRef(null), canvas = useRef(null), pill = useRef(null), score = useRef(null), labels = useRef(null);
   useEffect(() => {
     const el = root.current; if (!el) return undefined;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = reducedMotion();
     // below the fold: hold the text back now, so nothing flashes before the entrance plays
     if (!still && el.getBoundingClientRect().top > window.innerHeight * 0.9) el.classList.add('nm-pre');
     // each blocked attack makes the traffic pill glow once

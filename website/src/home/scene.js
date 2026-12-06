@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { reducedMotion } from '../lib/reduced.js';
 
 /* One looping anime.js timeline per picture. anime.js loads in the browser
    only, the first time a picture comes on screen; the timeline pauses when it
@@ -12,7 +13,7 @@ export function useScene(ref, build, { threshold = 0.3 } = {}) {
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof window === 'undefined') return undefined;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (reducedMotion()) return undefined;
     let tl, cancelled = false, started = false;
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) {

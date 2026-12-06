@@ -6,6 +6,7 @@ import { Icon, SearchHint, cx } from '../components/ui.jsx';
 import { Page } from '../components/ent/Ent.jsx';
 import { PostCard, CtaBand, NewsCards } from '../components/blocks.jsx';
 import { NEWS } from '../data/company.js';
+import { ThreatWatch } from '../components/PostRail.jsx';
 import Cover, { TOPIC } from '../components/Cover.jsx';
 import { topicSlug } from '../components/Header.jsx';
 
@@ -109,6 +110,8 @@ export default function Blog() {
           </div>
         </div>
       </section>
+
+      {!filtering && <ThreatWatch />}
 
       <section className="sec-tight" aria-labelledby="news-h">
         <div className="wrap">

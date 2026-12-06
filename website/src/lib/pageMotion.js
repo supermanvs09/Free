@@ -1,3 +1,4 @@
+import { reducedMotion } from './reduced.js';
 /* The site's motion layer, one language for every page (see motion.css).
 
    - Reveals: sections, cards and steps rise into place as they enter the
@@ -21,7 +22,7 @@ const MASK = ['.ent :is(.e-panel, .e-logos, .ind-cust)', '.sc-pic', '.ft', '.e-h
 const PARALLAX = '.e-hero-ph img, .e-hero-inset img, .who-card img';
 
 let io, booted = false;
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => reducedMotion();
 const fine = () => window.matchMedia('(pointer: fine)').matches;
 /* Phones, as Okta's phone pages do: pictures are simply there as you scroll
    (measured on 54 okta.com pages: no picture fades, rises or tilts into view).

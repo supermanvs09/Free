@@ -9,15 +9,16 @@ import { CtaBand, ResearchRow } from '../components/blocks.jsx';
 import { LINKS } from '../components/ProductKit.jsx';
 import { KeyLineage } from '../components/viz/refs.jsx';
 import ProductMark from '../components/ProductMark.jsx';
-import { Page, Hero, Stats, Steps, Related } from '../components/ent/Ent.jsx';
+import DecisionSteps from '../components/Decision.jsx';
+import { Page, Hero, Stats, Steps, ProductTabs } from '../components/ent/Ent.jsx';
 import NotFound from './NotFound.jsx';
 
 /* One template for the four industry pages, on the enterprise layout:
    a navy hero with a photograph of the people it protects and the number
    that matters most, sourced numbers, how we help, the products, then proof
    (customers, audits, the events we were at) and the systems it works with. */
-const SCENE = { 'digital-platforms': KeyLineage };
-const SEE = { 'digital-platforms': 'One leaked key, traced from commit to customer data.' };
+const SCENE = { 'digital-platforms': KeyLineage, bfsi: DecisionSteps };
+const SEE = { 'digital-platforms': 'One leaked key, traced from commit to customer data.', bfsi: 'One mule payment, stopped before the money moves.' };
 const TEAM = { bfsi: 'banks and fintechs', healthcare: 'hospitals and health platforms', government: 'public-sector teams', 'digital-platforms': 'digital platforms' };
 const KEY = { fraud: 'fraud', nhi: 'nhi', zenstra: 'zenstra', icms: 'icms', adapid: 'cirm', ad: 'ad' };
 
@@ -62,14 +63,14 @@ export default function Solution() {
         <section className="e-sec" aria-labelledby="see-h">
           <div className="e-wrap">
             <h2 id="see-h" className="e-h2" style={{ maxWidth: '20ch' }}>{SEE[slug]}</h2>
-            <div className="e-panel blue" style={{ marginTop: 48 }}><div className="e-panel-in"><V /></div></div>
+            {V === DecisionSteps ? <div style={{ marginTop: 48 }}><V /></div> : <div className="e-panel blue" style={{ marginTop: 48 }}><div className="e-panel-in"><V /></div></div>}
           </div>
         </section>
       )}
 
       <Steps id="help-h" title={s.helpTitle} items={s.help} />
 
-      <Related title={`The products ${TEAM[slug] || 'teams'} run with us`} items={products} id="prod-h" />
+      <ProductTabs title={`The products ${TEAM[slug] || 'teams'} run with us`} items={products} id="prod-h" />
 
       {/* proof: who already runs it, what we are audited against */}
       {pr.customers && (

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { reducedMotion } from '../lib/reduced.js';
 
 /* The opening is the end of our film, on the page's own black: the light
    stroke slides in, the D sweeps round it, a sheen crosses the mark, the mark
@@ -18,7 +19,7 @@ function shouldPlay() {
   let seen = false;
   try { seen = sessionStorage.getItem(SEEN) === '1'; } catch { /* private mode */ }
   const forced = new URLSearchParams(window.location.search).has('intro');
-  decision = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && (forced || (!seen && !navigator.webdriver));
+  decision = !reducedMotion() && (forced || (!seen && !navigator.webdriver));
   try { sessionStorage.setItem(SEEN, '1'); } catch { /* private mode */ }
   return decision;
 }

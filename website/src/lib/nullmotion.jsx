@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ProductMark from '../components/ProductMark.jsx';
 import { cx } from './motion.js';
+import { reducedMotion } from './reduced.js';
 
 /* Motion graphics ported from Null Motion's templates (github.com/blixvip/NullMotion,
    MIT), driven by GSAP the same way: one timeline per element, eases and timings
@@ -11,7 +12,7 @@ import { cx } from './motion.js';
 
 let gsapP;
 export const loadGsap = () => (gsapP ||= import('gsap').then((m) => m.gsap || m.default));
-const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => typeof window !== 'undefined' && reducedMotion();
 
 /* run `play(gsap, el)` once, the first time `el` is well inside the viewport */
 export function useOnView(ref, play, { threshold = 0.25, rootMargin = '0px 0px -8% 0px' } = {}) {

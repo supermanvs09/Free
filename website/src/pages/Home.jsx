@@ -16,7 +16,9 @@ import Intro from '../home/Intro.jsx';
 import { startScrollStory } from '../home/scrollStory.js';
 import { ClaudeBlock } from '../home/Agents.jsx';
 import { Roll, ScrollWords } from '../components/ui.jsx';
-import { CtaBand } from '../components/blocks.jsx';
+import { CtaBand, LogoGrid } from '../components/blocks.jsx';
+import { PostRail } from '../components/PostRail.jsx';
+import { reducedMotion } from '../lib/reduced.js';
 
 /* Home (round 3). The order enterprise security leaders use, measured in
    docs/reference/home-ia.md: promise → proof → one signature platform
@@ -44,7 +46,7 @@ function FilmTeaser() {
   const [paused, setPaused] = useState(false);
   useEffect(() => {
     const v = vid.current; if (!v) return undefined;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setPaused(true); return undefined; }
+    if (reducedMotion()) { setPaused(true); return undefined; }
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !v.dataset.user) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.25 });
     io.observe(box.current);
     return () => io.disconnect();
@@ -76,7 +78,6 @@ export default function Home() {
   const root = useRef(null);
   useEffect(() => { let stop = () => {}; let gone = false; startScrollStory(root.current).then((f) => { if (gone) f(); else stop = f; }); return () => { gone = true; stop(); }; }, []);
   const menu = Object.fromEntries(PRODUCT_MENU.map((l) => [l.key, l]));
-  const names = Object.fromEntries(CUSTOMERS);
   return (
     <div ref={root} className="dx">
       <Intro />
@@ -99,9 +100,7 @@ export default function Home() {
       <section className="dx-proof" aria-labelledby="proof-h">
         <div className="dx-wrap">
           <h2 id="proof-h" className="dx-proof-h">Trusted by banks, government and enterprises across India</h2>
-          <ul className="dx-logos">
-            {LOGOS.map((k) => <li key={k}><img src={`/img/logos/${k}-white.webp`} alt={names[k]} loading="lazy" decoding="async" /></li>)}
-          </ul>
+          <LogoGrid className="dx-logos" keys={[...LOGOS, ...CUSTOMERS.map(([k]) => k).filter((k) => !LOGOS.includes(k))]} />
           <ul className="dx-certs" aria-label="Certifications">
             {CERTS.map((c) => <li key={c.code}>{c.name}</li>)}
           </ul>
@@ -126,16 +125,16 @@ export default function Home() {
           <h2 className="sc-title">Every human and machine identity, hardened against AI-driven attacks.</h2>
           <ScrollWords className="sc-lead sws-big" text="Attackers now use AI to write the perfect phishing mail, hijack sessions and try leaked keys at machine speed. We keep each identity's posture strong and act the moment one is used against you." />
         </div>
-        <Wide id="sp-ov" eyebrow="How exposed are we?" title="Your identity posture in one view, and what moves it" lead="Open issues ranked by severity, MFA coverage and every connected source, for people and machines alike.">
+        <Wide id="sp-ov" say="Issues are ranked by severity, so your team knows which identity to fix first." eyebrow="How exposed are we?" title="Your identity posture in one view, and what moves it" lead="Open issues ranked by severity, MFA coverage and every connected source, for people and machines alike.">
           <PostureGlance />
         </Wide>
-        <Feature id="sp-graph" eyebrow="Who can reach what?" title="See every account a person really holds" lead="One person, five systems, three risks nobody had joined up. adapID links each identity to every account behind it, so an unused cloud admin or a missing MFA is found before an attacker finds it.">
+        <Feature id="sp-graph" say="One person holds five accounts, with three risks nobody had linked to her until now." eyebrow="Who can reach what?" title="See every account a person really holds" lead="One person, five systems, three risks nobody had joined up. adapID links each identity to every account behind it, so an unused cloud admin or a missing MFA is found before an attacker finds it.">
           <IdentityGraph />
         </Feature>
-        <Feature id="sp-nhi" flip eyebrow="What about machines?" title="Bring every machine identity to light" lead="Roles, keys, service accounts and workload identities in one inventory, each with an owner, a privilege and when it was last used, so dormant keys are rotated or removed.">
+        <Feature id="sp-nhi" say="Two of these machine keys have not been used for months, so they can be rotated or removed safely. Select a row to see why." flip eyebrow="What about machines?" title="Bring every machine identity to light" lead="Roles, keys, service accounts and workload identities in one inventory, each with an owner, a privilege and when it was last used, so dormant keys are rotated or removed.">
           <NhiInventory />
         </Feature>
-        <Feature id="sp-sig" eyebrow="Who is attacking?" title="Catch AI-driven attacks with signals from your whole stack" lead="Your identity provider, email, endpoint, device and cloud logs feed one risk engine, so an AI-written phish, a replayed session or a bot trying leaked keys is seen for what it is.">
+        <Feature id="sp-sig" say="Five tools each see a small part of an attack; together they show a replayed session, which is held." eyebrow="Who is attacking?" title="Catch AI-driven attacks with signals from your whole stack" lead="Your identity provider, email, endpoint, device and cloud logs feed one risk engine, so an AI-written phish, a replayed session or a bot trying leaked keys is seen for what it is.">
           <SignalsPipeline />
         </Feature>
       </div>
@@ -188,7 +187,11 @@ export default function Home() {
               return (
                 <li key={slug}>
                   <Link to={`/solutions/${slug}`} className="who-card">
-                    <img src={`/img/photos/${img}.webp`} alt="" loading="lazy" decoding="async" style={{ objectPosition: pos }} />
+                    <span className="who-pic">
+                      <img src={`/img/photos/${img}.webp`} alt="" loading="lazy" decoding="async" style={{ objectPosition: pos }} />
+                      {/* safds: the detail rises over the photo when the pointer rests on the card */}
+                      <span className="who-more" aria-hidden="true"><small>How we help</small>{sp.help.slice(0, 3).map((h) => <span key={h.title}><Tick />{h.title}</span>)}</span>
+                    </span>
                     <span className="who-t"><b>{name}</b><span>{line}</span><em><strong className="num">{sp.stats[0].v}</strong> {sp.stats[0].l}</em><i>Explore<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></i></span>
                   </Link>
                 </li>
@@ -214,28 +217,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 7 · RESEARCH */}
-      <section className="dx-band ink" aria-labelledby="res-h">
-        <div className="dx-wrap">
-          <div className="rs-head">
-            <div>
-              <p className="dx-k">Research</p>
-              <h2 id="res-h" className="dx-h2">How identities get attacked, and how to stop it.</h2>
-            </div>
-            <Link to="/blogs" className="dx-link">All research <Arrow /></Link>
-          </div>
-          <div className="rs-grid">
-            {POSTS.slice(0, 3).map((p) => (
-              <Link key={p.slug} to={`/blogs/${p.slug}`} className="rs-card">
-                <span className="rs-cat">{p.category}</span>
-                <span className="rs-t">{p.title}</span>
-                <span className="rs-x">{p.excerpt}</span>
-                <span className="rs-m">{formatDate(p)} · {p.read} min read</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 7 · RESEARCH: every post in a row you move with two arrows */}
+      <PostRail dark posts={POSTS} id="res-h" eyebrow="Research" title="How identities get attacked, and how to stop it." className="dx-band ink pr-dx" allLabel="All research"
+          card={(p) => (
+            <Link to={`/blogs/${p.slug}`} className="rs-card">
+              <span className="rs-cat">{p.category}</span>
+              <span className="rs-t">{p.title}</span>
+              <span className="rs-x">{p.excerpt}</span>
+              <span className="rs-m">{formatDate(p)} · {p.read} min read</span>
+            </Link>
+          )} />
 
       {/* 8 · THE CLOSE: one ask, over a horizon of light */}
       <CtaBand id="close-h" />

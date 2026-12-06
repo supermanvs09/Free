@@ -104,17 +104,36 @@ function PageEffects() {
   // anything that scrolls sideways (the swipe rails on a phone, wide code) can
   // be reached and scrolled with the keyboard too
   useEffect(() => {
-    const mark = () => document.querySelectorAll('main .m-rail, main pre, main .overflow-x-auto, main .vz-exact').forEach((el) => {
+    const mark = () => document.querySelectorAll('main .m-rail, main .rail-x, main pre, main .overflow-x-auto, main .vz-exact').forEach((el) => {
       const scrolls = el.scrollWidth > el.clientWidth + 1;
       if (scrolls && el.classList.contains('vz-exact') && !el.dataset.kb) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; // wide diagrams open on their centre
       if (scrolls && !el.hasAttribute('tabindex')) { el.tabIndex = 0; el.dataset.kb = '1'; if (!el.getAttribute('aria-label')) { if (!/^(UL|OL)$/.test(el.tagName) && !el.getAttribute('role')) el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Scrolls sideways'); } }
       else if (!scrolls && el.dataset.kb) { el.removeAttribute('tabindex'); delete el.dataset.kb; }
+      // swipe rails show where you are in a thin bar under the cards (deltacafes)
+      if (el.classList.contains('m-rail') || el.classList.contains('rail-x')) railBar(el, scrolls);
     });
     const t = setTimeout(mark, 900);
     window.addEventListener('resize', mark);
     return () => { clearTimeout(t); window.removeEventListener('resize', mark); };
   }, [pathname]);
   return null;
+}
+
+/* The rail's position bar: two custom properties on the rail itself, drawn as
+   its background (styles.css, .has-bar), so no element is added to the page. */
+function railBar(el, scrolls) {
+  el.classList.toggle('has-bar', scrolls);
+  if (!scrolls || el.dataset.bar) return;
+  el.dataset.bar = '1';
+  let raf = 0;
+  const set = () => {
+    raf = 0;
+    const max = el.scrollWidth - el.clientWidth;
+    el.style.setProperty('--rw', (el.clientWidth / el.scrollWidth).toFixed(3));
+    el.style.setProperty('--rp', max > 0 ? (el.scrollLeft / max).toFixed(3) : '0');
+  };
+  el.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(set); }, { passive: true });
+  set();
 }
 
 /* Each page is keyed by its path, so a new page fades up once; the first

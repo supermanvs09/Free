@@ -14,6 +14,7 @@ import { Zoom } from '../../components/Dash.jsx';
 import { PhotoFeature, Integrations, LINKS, ACC } from '../../components/ProductKit.jsx';
 import { NhiWorkbench } from '../../components/viz/workbench.jsx';
 import { Logo } from '../../components/viz/kit.jsx';
+import { VTabs } from '../../components/VTabs.jsx';
 
 const p = PRODUCTS.nhi;
 const A = ACC.adap;
@@ -170,10 +171,10 @@ export default function Nhi() {
 
 
 
-      <Feature id="scale-h" title="Every key, role and service account, in one inventory" lead="Every access key, role and service account across your AWS accounts, with its owner, its age and what it really uses, under one policy, without slowing a single deploy.">
+      <Feature id="scale-h" say="Every machine identity has an owner, an age and a last-used date, so the unused ones are easy to find." title="Every key, role and service account, in one inventory" lead="Every access key, role and service account across your AWS accounts, with its owner, its age and what it really uses, under one policy, without slowing a single deploy.">
         <NhiScale />
       </Feature>
-      <PhotoFeature id="pf-h" acc="adap" eyebrow="Where machine identities live" title="Every key, mapped to what it really uses." lead="90 days of CloudTrail decide what can go." img="/img/photos/p-aws.webp" phoneArt={<AwsArt />} panel={<Zoom w={680}><NhiFixTable /></Zoom>} points={[
+      <PhotoFeature id="pf-h" say="Most machine identities hold permissions they never use, so the fix list removes access nobody will miss." acc="adap" eyebrow="Where machine identities live" title="Every key, mapped to what it really uses." lead="90 days of CloudTrail decide what can go." img="/img/photos/p-aws.webp" phoneArt={<AwsArt />} panel={<Zoom w={680}><NhiFixTable /></Zoom>} points={[
           ['Key', 'Owner for every key', 'No orphaned access.'],
           ['ChartBar', 'Used vs granted', 'The safe fix, measured.'],
           ['ShieldCheck', 'Applied with approval', 'Nothing changes on its own.'],
@@ -205,26 +206,17 @@ export default function Nhi() {
         </div>
       </section>
 
-      <section className="stage sec" aria-labelledby="gen-h">
-        <div className="wrap grid gap-12 lg:grid-cols-[.75fr_1.25fr] lg:gap-16">
-          <Reveal>
-            <p className="eyebrow" style={{ '--acc': A }}>NHI Genome</p>
-            <h2 id="gen-h" className="t-h2 mt-6">Every workload has a normal. We notice when it changes.</h2>
-            <p className="t-lead mt-5">Each workload identity learns its normal calls, resources and schedule. Departures are graded, explained and sent for review.</p>
-          </Reveal>
-          <Reveal delay={100}><div ref={genRef}><Table caption="Workload identities and their departures from baseline" cols={['Identity', 'Departure from baseline', 'Baseline', 'Verdict']} rows={GENOME} /></div></Reveal>
-        </div>
-      </section>
-
-      <section className="sec" aria-labelledby="sec-h">
-        <div className="wrap grid gap-12 lg:grid-cols-[.75fr_1.25fr] lg:gap-16">
-          <Reveal>
-            <p className="eyebrow" style={{ '--acc': A }}>Exposed secrets</p>
-            <h2 id="sec-h" className="t-h2 mt-6">Keys leaked into code, found and ranked by real risk.</h2>
-            <p className="t-lead mt-5">Secrets found in GitHub and AWS CodeCommit are sorted by models, so analysts see real exposures before false alarms.</p>
-            <p className="mt-6 flex items-center gap-2 text-[16px] text-ink-2"><Icon name="Code" size={18} className="text-adap" />Full-history deep scans on demand</p>
-          </Reveal>
-          <Reveal delay={100}><LeakedKey /></Reveal>
+      {/* vonder, vault: two watches in one place, vertical tabs beside the picture */}
+      <section className="stage sec" aria-labelledby="watch-h">
+        <div className="wrap">
+          <p className="eyebrow" style={{ '--acc': A }}>After the inventory</p>
+          <h2 id="watch-h" className="t-h2 mt-6" style={{ maxWidth: '22ch' }}>What changed, and what leaked.</h2>
+          <div className="mt-12">
+            <VTabs label="What adapID watches" acc={A} items={[
+              { tab: 'NHI Genome', icon: 'Pulse', p: 'Each workload identity learns its normal calls, resources and schedule. Departures are graded, explained and sent for review.', node: <div ref={genRef}><Table caption="Workload identities and their departures from baseline" cols={['Identity', 'Departure from baseline', 'Baseline', 'Verdict']} rows={GENOME} /></div>, say: 'Most workloads stay inside their normal. One read a new bucket at 2:14 am, so it is marked malicious.' },
+              { tab: 'Exposed secrets', icon: 'Code', p: 'Secrets found in GitHub and AWS CodeCommit are sorted by models, so analysts see real exposures before false alarms. Full-history deep scans on demand.', node: <LeakedKey />, say: 'Two keys found in code are real and live. The example key in the docs is harmless, so nobody is paged for it.' },
+            ]} />
+          </div>
         </div>
       </section>
       <EBenefits id="ben-h" title="Secure machine identities without slowing delivery" lead="Read-only to connect, with fixes applied only when you approve them." items={[

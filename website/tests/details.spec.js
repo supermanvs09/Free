@@ -163,7 +163,7 @@ test('brand marks stay visible on white pictures (GitHub and MCP on the Zenstra 
 test('each industry page has products, real proof (customers, certifications), our own field photos and the systems it works with', async ({ page }) => {
   for (const s of ['bfsi', 'healthcare', 'government', 'digital-platforms']) {
     await page.goto(`/solutions/${s}`);
-    await expect(page.locator('section[aria-labelledby="prod-h"] .e-card'), s).toHaveCount(4);
+    await expect(page.locator('section[aria-labelledby="prod-h"] [role="tab"]'), s).toHaveCount(4);
     expect(await page.locator('.ind-cust img.lg-l').count(), s).toBeGreaterThanOrEqual(2);
     await expect(page.locator('.ind-audit li'), s).toHaveCount(4);
     await expect(page.locator('.ind-news li'), s).toHaveCount(3);

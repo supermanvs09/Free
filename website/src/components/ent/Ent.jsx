@@ -1,5 +1,8 @@
 import { Link } from 'react-router';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { useReducedMotion } from '../../lib/motion.js';
+import { MENU_DETAIL } from '../../data/nav.js';
+import ProductPic from '../ProductPic.jsx';
 import { CountUp, Roll, cx, useSeen } from '../ui.jsx';
 
 /* Building blocks for the light enterprise pages (see ent.css). Each takes
@@ -151,7 +154,7 @@ export function Rows({ id, title, lead, children }) {
     </section>
   );
 }
-export function Row({ title, lead, bullets, children, tone = 'blue', label, flip, link }) {
+export function Row({ title, lead, bullets, children, tone = 'blue', label, flip, link, say }) {
   return (
     <div className={`e-row${flip ? ' flip' : ''}`}>
       <div>
@@ -164,6 +167,7 @@ export function Row({ title, lead, bullets, children, tone = 'blue', label, flip
         <div className="e-panel-in">
           {label && <p className="e-panel-label">{label}</p>}
           {children}
+          {say && <p className="vz-say">{say}</p>}
         </div>
       </div>
     </div>
@@ -221,6 +225,54 @@ export function Related({ title = 'Works alongside', items, id = 'e-rel-h' }) {
             </Link>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* The products a sector runs, as tabs that move on by themselves (titan,
+   healthapp): a line under the open tab fills over 7 s, then the next opens.
+   Pointing at or focusing the tabs holds it; choosing a tab stops it for good;
+   it never moves for reduced motion or "Pause motion". */
+export function ProductTabs({ title, items, id = 'prod-h' }) {
+  const [on, setOn] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const [held, setHeld] = useState(false);
+  const still = useReducedMotion();
+  const run = auto && !still && items.length > 1;
+  const pick = (i) => { setAuto(false); setOn(i); };
+  const key = (e) => {
+    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const n = (on + d + items.length) % items.length;
+    pick(n); document.getElementById(`${id}-t${n}`)?.focus();
+  };
+  const x = items[on];
+  const caps = MENU_DETAIL[x.to]?.caps || [];
+  return (
+    <section className="e-sec tight" aria-labelledby={id}>
+      <div className="e-wrap">
+        <h2 id={id} className="e-h2" style={{ fontSize: 'clamp(28px, 2.6vw, 38px)' }}>{title}</h2>
+        <div className="pt" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
+          <div role="tablist" aria-orientation="vertical" aria-label={title} className="pt-list" onKeyDown={key}>
+            {items.map((t, i) => (
+              <button key={t.to} id={`${id}-t${i}`} type="button" role="tab" aria-selected={i === on} aria-controls={`${id}-p`} tabIndex={i === on ? 0 : -1} onClick={() => pick(i)} className="pt-tab">
+                <small>{t.line}</small><b>{t.name}</b>
+                <span className="pt-line" aria-hidden="true">{i === on && run && <i key={on} className={held ? 'held' : ''} onAnimationEnd={() => setOn((on + 1) % items.length)} />}</span>
+              </button>
+            ))}
+          </div>
+          <div id={`${id}-p`} role="tabpanel" aria-labelledby={`${id}-t${on}`} className="pt-panel" key={x.to}>
+            <ProductPic to={x.to} className="pt-pic" />
+            <div className="pt-body">
+              <p className="e-body">{x.body}</p>
+              {caps.length > 0 && <ul className="pt-caps">{caps.slice(0, 4).map((c) => <li key={c}>{c}</li>)}</ul>}
+              <Link to={x.to} className="e-link">Explore {x.name}<Arrow /></Link>
+            </div>
+          </div>
+        </div>
+        {auto && !still && <p className="pt-hint">Moves on every few seconds. Point at it to hold, or choose a tab.</p>}
       </div>
     </section>
   );

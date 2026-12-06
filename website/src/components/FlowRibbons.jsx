@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { cx } from '../lib/motion.js';
+import { reducedMotion } from '../lib/reduced.js';
 
 /* Glowing fibre ribbons, after the light strands in the reference film:
    hundreds of fine strands gather into one bright knot and fan out again.
@@ -185,7 +186,7 @@ export default function FlowRibbons({ preset = 'hero', mobilePreset, accent = 'b
     const el = host.current, c = cv.current;
     if (!el || !c) return undefined;
     const ctx = c.getContext('2d');
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reducedMotion();
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     let W = 0, H = 0, scene = null, raf = 0, visible = true, last = 0, t = 0;
     const pointer = [0, 0], target = [0, 0];

@@ -17,7 +17,8 @@ test('product menu: the four platforms, the four adapID products and the tools t
   // pointing at a product shows what that product works with, and its capabilities
   await mega.getByRole('link', { name: /Zenstra AI/ }).first().hover();
   await expect(mega.getByText('Capabilities')).toBeVisible();
-  await expect(mega.getByText('Intent verification')).toBeVisible();
+  await expect(mega.getByText('Runtime enforcement')).toBeVisible();
+  await expect(mega.getByText('Each tool call checked before it runs')).toBeVisible(); // every item has its one line
   await page.keyboard.press('Escape');
   await expect(mega).toBeHidden();
 });

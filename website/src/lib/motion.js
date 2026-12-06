@@ -7,10 +7,11 @@ export function useReducedMotion() {
   const [r, setR] = useState(false);
   useEffect(() => {
     const m = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const on = () => setR(m.matches);
+    const on = () => setR(m.matches || document.documentElement.classList.contains('motion-off'));
     on();
     m.addEventListener('change', on);
-    return () => m.removeEventListener('change', on);
+    window.addEventListener('da:motion', on);
+    return () => { m.removeEventListener('change', on); window.removeEventListener('da:motion', on); };
   }, []);
   return r;
 }

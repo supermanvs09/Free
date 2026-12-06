@@ -1,4 +1,4 @@
-import { Page, Hero as EHero, Stats as EStats, Benefits as EBenefits, Faq as EFaq, Related } from '../../components/ent/Ent.jsx';
+import { Page, Hero as EHero, Stats as EStats, Faq as EFaq, Related } from '../../components/ent/Ent.jsx';
 import { ZenScene } from '../../components/ent/scenes.jsx';
 
 import AgenticSecurity from '../../components/AgenticSecurity.jsx';
@@ -7,7 +7,10 @@ import { AgentConsole, AgentAccess } from '../../components/viz/refs.jsx';
 import { Seo } from '../../lib/head.jsx';
 import ProductMark from '../../components/ProductMark.jsx';
 import { PRODUCTS } from '../../data/products.js';
-import { Icon, Reveal, SectionHead } from '../../components/ui.jsx';
+import { Icon, Reveal, SectionHead, Tabs } from '../../components/ui.jsx';
+import { useState } from 'react';
+import { PinnedStory } from '../../components/Pinned.jsx';
+import { ControlCards } from '../../components/ControlCards.jsx';
 import { CtaBand, ResearchRow } from '../../components/blocks.jsx';
 import { Integrations, Compare, Explorer, LINKS } from '../../components/ProductKit.jsx';
 import { ZenGateway, ZenInventory, ZenGrant, ZenMcp, ZenDetect, ZenRecord } from '../../components/viz/zenstra.jsx';
@@ -125,6 +128,57 @@ function PlatformSheet() {
   );
 }
 
+/* The agent console as one big screen driven by tabs (pools, todesktop): each
+   tab lights the part of the screen it is about, with one line saying why. */
+const VIEWS = [
+  ['Identity', 'id', 'Each agent gets an identity of its own, never a shared login.'],
+  ['Owner', 'owner', 'A named person answers for every agent, from creation to retirement.'],
+  ['Scope', 'scope', 'Access narrowed to one task, and only the tools that task needs.'],
+  ['Checks', 'check', 'Every action checked against the task before it runs. The last result shows here.'],
+  ['Capabilities', 'caps', 'Discovery, scoped access, action checks, lifecycle and audit, on one screen.'],
+];
+function ConsoleTabs() {
+  const [v, setV] = useState(0);
+  return (
+    <div className="mx-auto mt-12 max-w-[1080px]">
+      <div className="flex justify-center"><Tabs items={VIEWS.map((x) => x[0])} value={v} onChange={setV} acc="var(--color-zen)" label="Parts of the agent console" /></div>
+      <div className="ct-screen mt-8" role="tabpanel" aria-label={VIEWS[v][0]}>
+        <AgentConsole focus={VIEWS[v][1]} />
+        <p className="ct-say" aria-live="polite" key={v}>{VIEWS[v][2]}</p>
+      </div>
+    </div>
+  );
+}
+
+/* One agent action, checked: the laptop stays while the checks around it
+   light up step by step (pragenhatlen). */
+const ZEN_STEPS = [
+  { h: 'The agent asks to act', p: 'invoice-agent wants to send an email to 4,812 customers.' },
+  { h: 'Zenstra knows who it is', p: 'Its identity and its owner are checked: invoice-agent, owned by P. Shah in Finance.' },
+  { h: 'The action is compared with its task', p: 'Its task is paying approved invoices. A bulk email is not part of that task.' },
+  { h: 'Policy decides before it runs', p: 'The call is blocked in 18 ms, and the owner is told why.' },
+  { h: 'The decision is recorded', p: 'Agent, task, policy and outcome go on one signed line, ready for the auditor.' },
+];
+function ZenDevice({ k }) {
+  const st = k >= 4 ? ['ok', 'Blocked and recorded'] : k >= 3 ? ['no', 'Blocked before it ran'] : k >= 2 ? ['', 'Checking against its task…'] : k >= 1 ? ['', 'Checking identity…'] : ['', 'Waiting for a decision'];
+  return (
+    <div className="zd" style={{ '--pn-acc': 'var(--color-zen)' }}>
+      <div className="zd-lap">
+        <div className="zd-scr">
+          <div className="zd-top"><img src="/img/zenstra/agent.webp" alt="" /><b>invoice-agent</b><em>LangChain · Finance</em></div>
+          <div className={k >= 2 ? 'zd-call bad' : 'zd-call'}><small>Tool call</small>email.send_bulk(to: customers_all, n: 4812)</div>
+          <span className={`zd-st ${st[0]}`}>{st[1]}</span>
+        </div>
+      </div>
+      <span className={k >= 1 ? 'zd-chip ok on' : 'zd-chip'} style={{ left: 0, top: 0 }}><small>Identity</small><b>invoice-agent ✓</b></span>
+      <span className={k >= 1 ? 'zd-chip ok on' : 'zd-chip'} style={{ right: 0, top: 0 }}><small>Owner</small><b>Finance · P. Shah</b></span>
+      <span className={k >= 2 ? 'zd-chip on' : 'zd-chip'} style={{ left: 0, bottom: 34 }}><small>Its task</small><b>Pay approved invoices</b></span>
+      <span className={k >= 2 ? 'zd-chip bad on' : 'zd-chip bad'} style={{ right: 0, bottom: 34 }}><small>This action</small><b>Email 4,812 customers</b></span>
+      <span className={k >= 4 ? 'zd-chip ok on' : 'zd-chip'} style={{ left: '50%', bottom: -8, marginLeft: -90, width: 180 }}><small>Record</small><b>Signed · #a91f…</b></span>
+    </div>
+  );
+}
+
 export default function Zenstra() {
   return (
     <Page>
@@ -152,6 +206,10 @@ export default function Zenstra() {
         </div>
       </section>
 
+      <div style={{ '--pn-acc': 'var(--color-zen)' }}>
+        <PinnedStory id="act-h" eyebrow="One action, checked" title="Watch Zenstra check an agent before it acts." lead="The device stays still; the checks around it light up as you scroll." steps={ZEN_STEPS} render={(k) => <ZenDevice k={k} />} />
+      </div>
+
       <AgenticSecurity head={false} />
       <Integrations title="Finds agents built on" items={[['microsoft', 'Copilot Studio'], ['claude', 'Claude'], ['chatgpt', 'ChatGPT'], ['githubcopilot', 'GitHub Copilot'], ['cursor', 'Cursor'], ['n8n', 'n8n'], ['langchain', 'LangGraph']]} />
 
@@ -160,14 +218,14 @@ export default function Zenstra() {
       <section className="sec pt-0" aria-labelledby="con-h">
         <div className="wrap">
           <SectionHead id="con-h" acc="var(--color-zen)" eyebrow="The agent console" title="Treat every AI agent like the employee it acts as." lead="Identity, owner, scope and record, from creation to retirement." />
-          <Reveal up className="mx-auto mt-14 max-w-[1080px]"><AgentConsole /></Reveal>
+          <ConsoleTabs />
         </div>
       </section>
 
       <section className="stage sec" aria-labelledby="caps-h">
         <div className="wrap">
           <SectionHead align="left" id="caps-h" acc="var(--color-zen)" eyebrow="What Zenstra does" title="From the first agent to the last audit." lead="Six capabilities that work on their own and get stronger together. Pick one to see it work." />
-          <div className="mt-12"><Explorer items={CAPS} acc="zen" label="Zenstra capabilities" /></div>
+          <div className="mt-12"><Explorer rows items={CAPS} acc="zen" label="Zenstra capabilities" /></div>
         </div>
       </section>
 
@@ -207,11 +265,10 @@ export default function Zenstra() {
           </Reveal>
         </div>
       </section>
-      <EBenefits id="ben-h" title="Let AI agents act, safely" lead="What changes when every agent has an owner, a scope and a record." items={[
-          ['eye', 'Every agent, accounted for', 'Built, bought and shadow agents in one inventory, each tied to the person it acts for.'],
-          ['act', 'Checked before it runs', 'Every tool call compared with the agent’s task and your policy, and held or blocked before it executes.'],
-          ['join', 'Evidence on demand', 'A tamper-evident record of every decision, ready for SOC 2, ISO/IEC 42001 and DPDPA reviews.'],
-        ]} />
+      <ControlCards id="ben-h" title="Let AI agents act, safely" lead="Try the controls: each card shows what Zenstra would do."
+        toggle={{ h: 'Checked before it runs', p: 'Every tool call compared with the agent’s task and your policy, before it executes.', label: 'Hold bulk actions for approval', on: 'invoice-agent → email.send_bulk to 4,812 customers: held for P. Shah to approve.', off: 'invoice-agent → email.send_bulk: sent to 4,812 customers. Found in the logs next week.' }}
+        slider={{ h: 'Access narrowed to the task', p: 'A limit per call, so a valid agent cannot quietly pull everything.', label: 'Records per call, at most', min: 50, max: 2000, step: 50, init: 250, read: (v) => (v >= 180 ? `Calls reading more than ${v.toLocaleString('en-IN')} records are held. support-agent’s busiest normal call reads 180, so its work is never interrupted.` : `Calls reading more than ${v} records are held. support-agent’s busiest normal call reads 180, so some normal work would be held too.`) }}
+        alert={{ h: 'Evidence on demand', p: 'A tamper-evident record of every decision, for SOC 2, ISO/IEC 42001 and DPDPA.', who: 'invoice-agent · blocked', what: 'Tried email.send_bulk, which is outside its task.', actions: [['Keep blocked', 'Kept blocked. The signed record is ready for the auditor.'], ['Allow once', 'Allowed once by P. Shah, with her reason recorded.'], ['Export record', 'Exported: agent, task, policy and outcome on one line.']] }} />
       <EFaq items={FAQ} />
       <ResearchRow slugs={p.research} title="Blogs on AI agent security" />
       <Related title="Other Deep Algorithms products" items={[LINKS.cirm, LINKS.nhi, LINKS.icms]} />

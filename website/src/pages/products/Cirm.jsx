@@ -1,5 +1,5 @@
 import { CirmOverview, PostureGlance, RiskEngine, ThreatResponses } from '../../components/showcase.jsx';
-import { Page, Hero, Stats, Benefits, Rows, Row, Quote, Faq, Related } from '../../components/ent/Ent.jsx';
+import { Page, Hero, Stats, Rows, Row, Quote, Faq, Related } from '../../components/ent/Ent.jsx';
 import { Brand } from '../../components/Dash.jsx';
 import { FOUNDER_QUOTE } from '../../data/company.js';
 import { useState } from 'react';
@@ -8,6 +8,8 @@ import { PRODUCTS } from '../../data/products.js';
 import { CtaBand, ResearchRow } from '../../components/blocks.jsx';
 import { Compare, LINKS } from '../../components/ProductKit.jsx';
 import { IdentityTimelines } from '../../components/Changes.jsx';
+import { VTabs } from '../../components/VTabs.jsx';
+import { ControlCards } from '../../components/ControlCards.jsx';
 
 const p = PRODUCTS.adapid;
 
@@ -18,6 +20,41 @@ const SIGNALS = [
   { icon: 'DeviceMobile', h: 'Device and location', p: 'First-seen devices, impossible travel and sessions that change hands.' },
   { icon: 'IdentificationCard', h: 'HR and lifecycle', p: 'Context from your HR systems, such as joiners, movers and leavers, so access is read against role.' },
 ];
+
+/* One small product picture per signal, for the vertical tabs (vonder). */
+const HOURS = [2, 1, 1, 0, 0, 1, 6, 30, 70, 88, 92, 84, 60, 80, 90, 86, 70, 40, 18, 8, 4, 2, 1, 1];
+const SIG_PIC = {
+  'Behaviour baseline': (
+    <div className="sg-card"><div className="sg-h"><b>Rahul M. · when he works</b><span>last 90 days</span></div>
+      <div className="sg-bars">{HOURS.map((h, i) => <i key={i} className={i === 2 ? 'x' : ''} style={{ height: `${i === 2 ? 64 : Math.max(3, h)}%` }} />)}</div>
+      <div className="sg-ax"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+      <div className="sg-row"><span>Bulk export at 02:14<small>Outside his usual hours, 40 times his usual volume</small></span><em className="bad">+38 risk</em></div>
+    </div>),
+  'Access and privilege': (
+    <div className="sg-card"><div className="sg-h"><b>svc-reporting · access</b><span>held vs used</span></div>
+      {[['Salesforce: read reports', 92, 'ok', 'Used daily'], ['AWS: s3:* on 41 buckets', 4, 'warn', 'Used on 2 buckets'], ['Entra: Global Admin', 0, 'bad', 'Never used, gained 3 days ago']].map(([h, u, t, n]) => (
+        <div key={h} className="sg-row"><span>{h}<small>{n}</small></span><span className="sg-use" style={{ width: 120 }}><span><i style={{ width: `${Math.max(2, u)}%` }} /></span><em className={t}>{u}%</em></span></div>
+      ))}
+    </div>),
+  'Device and location': (
+    <div className="sg-card"><div className="sg-h"><b>Priya S. · sessions today</b><span>3 devices</span></div>
+      {[['MacBook Pro · Hyderabad', 'Usual laptop, 09:12', 'ok', 'Known'], ['iPhone 15 · Hyderabad', 'Usual phone, 10:40', 'ok', 'Known'], ['Windows PC · Lagos', 'First seen, 11:02, 52 min after Hyderabad', 'bad', 'Impossible travel']].map(([h, n, t, l]) => (
+        <div key={h} className="sg-row"><span>{h}<small>{n}</small></span><em className={t}>{l}</em></div>
+      ))}
+    </div>),
+  'HR and lifecycle': (
+    <div className="sg-card"><div className="sg-h"><b>Lifecycle events this week</b><span>from your HR system</span></div>
+      {[['Anil K. · leaver, last day Friday', 'Still downloading from SharePoint', 'bad', 'Watch closely'], ['Meera J. · moved to Marketing', 'Kept Finance approvals', 'warn', 'Remove old access'], ['Dev R. · joined Monday', 'Access matches his role', 'ok', 'In policy']].map(([h, n, t, l]) => (
+        <div key={h} className="sg-row"><span>{h}<small>{n}</small></span><em className={t}>{l}</em></div>
+      ))}
+    </div>),
+};
+const SIG_SAY = {
+  'Behaviour baseline': 'Rahul normally works from 8 am to 8 pm; an export at 2 am is new, so his risk rises.',
+  'Access and privilege': 'This account holds far more than it uses, and a new admin right it never uses is the biggest risk.',
+  'Device and location': 'Priya cannot be in Hyderabad and Lagos within an hour, so the third session is treated as someone else.',
+  'HR and lifecycle': 'Access is read against each person’s role, so a leaver still downloading files stands out.',
+};
 
 const ZONES = [
   { to: 40, label: 'Allow', tone: 'var(--color-ok)', act: 'Normal work continues. Nothing is interrupted.' },
@@ -74,20 +111,27 @@ export default function Cirm() {
 
       <Stats title="Most breaches now begin with a login that looks valid." items={[p.stats[0], p.stats[1]]} />
 
-      <Benefits id="ben-h" title="What changes when every identity is scored all session long" items={[
-        ['watch', 'Risk read all session, not only at sign-in', 'Behaviour, device and context are scored for as long as the session lives, so a replayed token or a quiet insider is caught after a clean login.'],
-        ['act', 'A response sized to the risk', 'Your policy decides: ask for proof, hold the session or revoke every token, in seconds and through the identity provider you already run.'],
-        ['join', 'One score from every signal', 'Your IdP, HR system, EDR, email security and cloud logs feed one score, with the reason for every point written in plain language.'],
-      ]} />
+      <ControlCards id="ben-h" title="What changes when every identity is scored all session long" lead="Try the controls: each card shows what adapID would do."
+        toggle={{ h: 'Risk read all session, not only at sign-in', p: 'Behaviour, device and context are scored for as long as the session lives.', label: 'Re-score after sign-in', on: 'A token replayed at 11:02 from a new device: caught in one second, session held.', off: 'A token replayed at 11:02 from a new device: accepted. The attacker stays in.' }}
+        slider={{ h: 'A response sized to the risk', p: 'Your policy decides where a stronger check starts.', label: 'Ask for proof above a risk of', min: 30, max: 95, init: 70, read: (v) => `${Math.round(12400 * Math.exp(-v / 14)).toLocaleString('en-IN')} of today’s 12,400 sign-ins would be asked for a stronger check. The rest pass unnoticed.` }}
+        alert={{ h: 'One score from every signal', p: 'Your IdP, HR system, EDR, email and cloud logs feed one score, with its reasons.', who: 'svc-payments · risk 91', what: 'Token used from a new country, 4 minutes after a key change.', actions: [['Hold sessions', 'Sessions held. The owner and the SOC are notified, with the reasons.'], ['Revoke tokens', 'Every token revoked. A case opened with the evidence attached.'], ['Dismiss', 'Dismissed with a reason, and recorded for audit.']] }} />
+
+      <section className="e-sec" aria-labelledby="sig-h">
+        <div className="e-wrap">
+          <h2 id="sig-h" className="e-h2" style={{ maxWidth: '20ch' }}>Four signals behind every score</h2>
+          <p className="e-lead" style={{ marginTop: 20, marginBottom: 48, maxWidth: 680 }}>Choose a signal to see what adapID reads, and what it noticed.</p>
+          <VTabs label="Signals adapID reads" items={SIGNALS.map((x) => ({ tab: x.h, p: x.p, icon: x.icon, node: <div className="sg">{SIG_PIC[x.h]}</div>, say: SIG_SAY[x.h] }))} />
+        </div>
+      </section>
 
       <Rows id="how-h" title="How adapID decides, from first signal to contained session">
-        <Row label="Continuous risk detection" title="Every session, re-scored as it happens" lead="A good login is where account takeover starts, not where it ends. adapID keeps reading behaviour, device health and context, and re-scores the identity the moment any of them changes." bullets={['Baseline per person and per service account', 'Impossible travel, new devices and replayed sessions', 'Transfer learning, so scoring starts on day one']}>
+        <Row label="Continuous risk detection" say="The login was good, but what happened after it was not, so the risk score rose mid-session." title="Every session, re-scored as it happens" lead="A good login is where account takeover starts, not where it ends. adapID keeps reading behaviour, device health and context, and re-scores the identity the moment any of them changes." bullets={['Baseline per person and per service account', 'Impossible travel, new devices and replayed sessions', 'Transfer learning, so scoring starts on day one']}>
           <RiskEngine />
         </Row>
-        <Row flip tone="stone" label="Identity posture" title="Every identity risk, ranked in one view" lead="People, admins, service accounts and machine identities from every source, scored and ranked, with the fixes that remove the most risk first.">
+        <Row flip tone="stone" label="Identity posture" say="Every identity is ranked by risk, so your team fixes the few that matter first." title="Every identity risk, ranked in one view" lead="People, admins, service accounts and machine identities from every source, scored and ranked, with the fixes that remove the most risk first.">
           <CirmOverview />
         </Row>
-        <Row label="Adaptive response" title="Act in seconds, through the controls you already run" lead="When the score crosses your line, adapID acts on the session itself, and every step is logged for the SOC and the auditor." bullets={['Step-up MFA in Okta, Entra ID or your own IdP', 'Hold or end the session in every connected app', 'Open a case with the timeline and evidence attached']}>
+        <Row label="Adaptive response" say="When the score crosses your line, the session is held through the tools you already run." title="Act in seconds, through the controls you already run" lead="When the score crosses your line, adapID acts on the session itself, and every step is logged for the SOC and the auditor." bullets={['Step-up MFA in Okta, Entra ID or your own IdP', 'Hold or end the session in every connected app', 'Open a case with the timeline and evidence attached']}>
           <ThreatResponses />
         </Row>
       </Rows>

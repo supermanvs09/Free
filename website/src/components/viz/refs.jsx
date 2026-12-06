@@ -160,9 +160,9 @@ const AGENT_CAPS = [
   ['Lifecycle', 'Created, reviewed, retired on schedule', '#e8efff', '#3346c8', 'M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4'],
   ['Audit record', 'A tamper-evident trail for every decision', '#f2ecff', '#6d28d9', 'M7 3h7l4 4v14H7zM14 3v4h4M9.5 12h5M9.5 16h5'],
 ];
-export function AgentConsole() {
+export function AgentConsole({ focus }) {
   return (
-    <figure className="ac" aria-label="Illustration: the Zenstra AI agent console. Every AI agent gets an identity, an owner and a scope. Five capabilities: discovery, scoped access, action checks, lifecycle and audit record.">
+    <figure className="ac" data-focus={focus || undefined} aria-label="Illustration: the Zenstra AI agent console. Every AI agent gets an identity, an owner and a scope. Five capabilities: discovery, scoped access, action checks, lifecycle and audit record.">
       <div aria-hidden="true">
         <div className="ac-bar">
           <span className="flex items-center gap-2"><ProductMark p="zenstra" size={18} /><b>Zenstra AI</b><span className="text-[#8a909b]">· Agents</span></span>
@@ -170,12 +170,12 @@ export function AgentConsole() {
         </div>
         <div className="ac-hero">
           <div className="ac-id">
-            <div className="ac-id-h"><img src="/img/zenstra/agent.webp" alt="" width="40" height="40" loading="lazy" decoding="async" /><span><b>invoice-agent</b><em>AI agent · LangChain</em></span><span className="ac-live"><i />Active</span></div>
+            <div className="ac-id-h f-id"><img src="/img/zenstra/agent.webp" alt="" width="40" height="40" loading="lazy" decoding="async" /><span><b>invoice-agent</b><em>AI agent · LangChain</em></span><span className="ac-live"><i />Active</span></div>
             <dl>
-              <div><dt>Owner</dt><dd>Finance · P. Shah</dd></div>
-              <div><dt>Scope</dt><dd>Pay approved invoices</dd></div>
-              <div><dt>Tools</dt><dd><code>erp.read</code> <code>pay.create</code></dd></div>
-              <div><dt>Last check</dt><dd className="ok">Allowed · 2 s ago</dd></div>
+              <div className="f-owner"><dt>Owner</dt><dd>Finance · P. Shah</dd></div>
+              <div className="f-scope"><dt>Scope</dt><dd>Pay approved invoices</dd></div>
+              <div className="f-scope"><dt>Tools</dt><dd><code>erp.read</code> <code>pay.create</code></dd></div>
+              <div className="f-check"><dt>Last check</dt><dd className="ok">Allowed · 2 s ago</dd></div>
             </dl>
           </div>
           <div className="ac-copy">
@@ -184,7 +184,7 @@ export function AgentConsole() {
             <span className="ac-btn">Register an agent<svg viewBox="0 0 24 24" width="13" height="13"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
           </div>
         </div>
-        <ul className="ac-caps">
+        <ul className="ac-caps f-caps">
           {AGENT_CAPS.map(([h, p, bg, fg, d]) => (
             <li key={h}>
               <span className="ac-ic" style={{ background: bg, color: fg }}><svg viewBox="0 0 24 24" width="16" height="16"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span>

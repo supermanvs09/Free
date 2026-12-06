@@ -2,10 +2,12 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { PROMPTBREAK } from '../lib/flags.js';
 import { Link, useLocation } from 'react-router';
 import { SITE, SOLUTIONS } from '../data/site.js';
-import { PRODUCT_MENU, CHALLENGES, MENU_DETAIL } from '../data/nav.js';
+import { PRODUCT_MENU, CHALLENGES, MENU_DETAIL, ROLES } from '../data/nav.js';
+import ProductPic from './ProductPic.jsx';
 import { REGIONS, getRegion, regionLabel, setRegion } from '../lib/translate.js';
 import { getTheme, setTheme } from '../lib/theme.js';
-import { Button, Icon, cx } from './ui.jsx';
+import { reducedMotion } from '../lib/reduced.js';
+import { Button, Icon, MotionToggle, cx } from './ui.jsx';
 import ProductMark from './ProductMark.jsx';
 
 /* `dual` stacks the dark-on-light lockup over the white one; CSS shows the
@@ -56,23 +58,24 @@ function ProductsMenu() {
           </div>
         </div>
         <GroupLabel>Platforms</GroupLabel>
-        <div className="grid grid-cols-2 gap-x-8">
+        <div className="mega-list grid grid-cols-2 gap-x-8">
           {PRODUCT_MENU.map((l) => <Item key={l.key} to={l.path} name={l.name} desc={l.blurb.replace(/, in one platform$/, '')} lead={<ProductMark p={l.key} size={32} className="shrink-0" />} onPeek={() => setPeek(l.key === 'adapid' ? 'adapid' : l.path)} on={peek === (l.key === 'adapid' ? 'adapid' : l.path)} />)}
         </div>
         <div className="mt-6"><GroupLabel>adapID AI products</GroupLabel></div>
-        <div className="grid grid-cols-2 gap-x-8">
+        <div className="mega-list grid grid-cols-2 gap-x-8">
           {adapid.items.map((m) => <Item key={m.path} to={m.path} name={m.name} desc={m.desc} lead={<Tile name={ADAPID_ICON[m.path] || 'ShieldCheck'} />} onPeek={() => setPeek(m.path)} on={peek === m.path} />)}
         </div>
       </div>
       <div className="border-l border-line bg-fg/[.02] p-8" aria-live="polite">
         {d ? (
           <div key={cur.to} className="fadein">
+            <ProductPic to={cur.to} />
             <p className="flex items-center gap-2.5 text-[17px] font-semibold text-ink"><ProductMark p={cur.mark} size={24} />{cur.name}</p>
             <p className="mt-5 text-[12px] font-semibold text-ink-3">Works with</p>
             <Suspense fallback={<div className="mt-5 h-[120px]" />}><WorksWith keys={d.works} /></Suspense>
             <p className="mt-6 text-[12px] font-semibold text-ink-3">Capabilities</p>
             <ul className="mt-3 space-y-2">
-              {d.caps.map((c) => <li key={c} className="flex items-start gap-2 text-[14px] leading-snug text-ink-2"><Icon name="CheckCircle" size={16} weight="fill" className="mt-px shrink-0 text-[#1a58d0]" />{c}</li>)}
+              {(PRODUCT_MENU.find((l) => l.path === cur.to && l.kind === 'platform')?.items.map((m) => [m.name, m.desc]) || d.caps.map((c) => [c])).slice(0, 4).map(([c, sub]) => <li key={c} className="flex items-start gap-2 text-[14px] leading-snug text-ink-2"><Icon name="CheckCircle" size={16} weight="fill" className="mt-px shrink-0 text-[#1a58d0]" /><span>{c}{sub && <span className="block text-[13px] text-ink-3">{sub}</span>}</span></li>)}
             </ul>
           </div>
         ) : (
@@ -89,14 +92,18 @@ function ProductsMenu() {
 
 function SolutionsMenu() {
   return (
-    <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+    <div className="mega-list grid grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)_minmax(0,1fr)]">
       <div className="p-8">
+        <GroupLabel>By industry</GroupLabel>
+        {SOLUTIONS.map((x) => <Item key={x.slug} to={`/solutions/${x.slug}`} name={x.name} desc={x.desc} lead={<Tile name={x.icon} />} />)}
+      </div>
+      <div className="border-l border-line p-8">
         <GroupLabel>By use case</GroupLabel>
         <div className="grid grid-cols-2 gap-x-8">{CHALLENGES.map((c) => <Item key={c.name} to={c.path} name={c.name} desc={c.desc} lead={<Tile name={c.icon} />} />)}</div>
       </div>
-      <div className="border-l border-line p-8">
-        <GroupLabel>By industry</GroupLabel>
-        {SOLUTIONS.map((x) => <Item key={x.slug} to={`/solutions/${x.slug}`} name={x.name} desc={x.desc} lead={<Tile name={x.icon} />} />)}
+      <div className="border-l border-line bg-fg/[.02] p-8">
+        <GroupLabel>By role</GroupLabel>
+        {ROLES.map((r) => <Item key={r.name} to={r.path} name={r.name} desc={r.desc} lead={<Tile name={r.icon} />} />)}
       </div>
     </div>
   );
@@ -163,13 +170,15 @@ const NAV = [
 /* Phones and tablets: a sheet that rises from the bottom, products first as
    large tiles, then everything else one tap away, contact at the end. */
 function MobileMenu({ onNav }) {
-  // as enterprise sites do it on a phone: a short list, each group opens in place
-  const [g, setG] = useState(null);
+  // as enterprise sites do it on a phone: a short list, each group opens in place;
+  // the group holding the page you are on starts open, with that page marked (thunder)
+  const { pathname } = useLocation();
   const row = 'mm-row';
   const groups = [
     ['Products', [...PRODUCT_MENU.map((l) => [l.name, l.path, l.key]), ['NHI Security for AWS', '/adapid-ai/nhi-security'], ['Identity Fraud Prevention', '/adapid-ai/fraud-prevention'], ['Active Directory Security', '/ad-security']]],
     ['Solutions', SOLUTIONS.map((x) => [x.name, `/solutions/${x.slug}`])],
   ];
+  const [g, setG] = useState(() => groups.find(([, items]) => items.some(([, to]) => to === pathname))?.[0] || null);
   return (
     <nav aria-label="Mobile" className="mm">
       <ul className="mm-list">
@@ -178,13 +187,13 @@ function MobileMenu({ onNav }) {
             <button type="button" className={row} aria-expanded={g === t} onClick={() => setG(g === t ? null : t)}>{t}<Icon name="CaretRight" size={16} className={cx('mm-car', g === t && 'on')} /></button>
             {g === t && (
               <ul className="mm-sub">
-                {items.map(([n, to, mark]) => <li key={to}><Link to={to} onClick={onNav}>{mark && <ProductMark p={mark} size={22} />}{n}</Link></li>)}
+                {items.map(([n, to, mark]) => <li key={to}><Link to={to} onClick={onNav} aria-current={to === pathname ? 'page' : undefined}>{mark && <ProductMark p={mark} size={22} />}{n}{to === pathname && <span className="mm-here">You are here</span>}</Link></li>)}
               </ul>
             )}
           </li>
         ))}
         {[['Blogs', '/blogs'], ['Why Deep Algorithms', '/why-deep-algorithms'], ...(PROMPTBREAK ? [['PromptBreak challenge', '/promptbreak']] : [])].map(([n, to]) => (
-          <li key={to}><Link to={to} onClick={onNav} className={row}>{n}<Icon name="CaretRight" size={16} className="mm-car" /></Link></li>
+          <li key={to}><Link to={to} onClick={onNav} className={row} aria-current={pathname.startsWith(to) ? 'page' : undefined}>{n}{pathname.startsWith(to) ? <span className="mm-here">You are here</span> : <Icon name="CaretRight" size={16} className="mm-car" />}</Link></li>
         ))}
       </ul>
       <div className="mm-ctas">
@@ -196,6 +205,7 @@ function MobileMenu({ onNav }) {
         <ThemeToggle label className="mm-theme" />
         <LanguageMenu up />
       </div>
+      <div className="mm-motion"><MotionToggle /></div>
     </nav>
   );
 }
@@ -208,8 +218,19 @@ function MegaPanel({ name, children }) {
   const inner = useRef(null);
   const prev = useRef(null);
   const [h, setH] = useState(null);
-  const dir = prev.current && prev.current !== name ? (ORDER.indexOf(name) > ORDER.indexOf(prev.current) ? 'r' : 'l') : '';
-  useEffect(() => { prev.current = name; }, [name]);
+  // moving to the other menu: the current one fades out first (120 ms), then the
+  // panel takes the new height while the new menu slides in (ttm, thunder)
+  const [shown, setShown] = useState({ name, children });
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (name === shown.name) { setShown({ name, children }); return undefined; }
+    if (reducedMotion()) { setShown({ name, children }); return undefined; }
+    setLeaving(true);
+    const t = setTimeout(() => { setShown({ name, children }); setLeaving(false); }, 120);
+    return () => clearTimeout(t);
+  }, [name]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dir = prev.current && prev.current !== shown.name ? (ORDER.indexOf(shown.name) > ORDER.indexOf(prev.current) ? 'r' : 'l') : '';
+  useEffect(() => { prev.current = shown.name; }, [shown.name]);
   useEffect(() => {
     const el = inner.current;
     if (!el) return undefined;
@@ -219,7 +240,7 @@ function MegaPanel({ name, children }) {
   }, []);
   return (
     <div className="mega-panel overflow-hidden rounded-[20px] border border-line bg-bg-1 shadow-[0_32px_80px_-28px_rgba(6,25,55,.45)]" style={h ? { height: h } : undefined}>
-      <div ref={inner}><div key={name} className={cx('mega-c', dir && `from-${dir}`)}>{children}</div></div>
+      <div ref={inner}><div key={shown.name} className={cx('mega-c', dir && `from-${dir}`, leaving && 'out')}>{shown.children}</div></div>
     </div>
   );
 }

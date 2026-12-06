@@ -32,7 +32,7 @@ test.describe('phone layout', () => {
   test('card grids become rails you swipe, and the footer folds', async ({ page }) => {
     await page.goto('/adapid-ai');
     await hydrated(page);
-    const rail = page.locator('.m-rail').first();
+    const rail = page.locator('.m-rail, .rail-x').first();
     await rail.scrollIntoViewIfNeeded();
     expect(await rail.evaluate((el) => el.scrollWidth > el.clientWidth + 40)).toBe(true);
     const foot = page.locator('footer');

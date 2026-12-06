@@ -1,4 +1,5 @@
 import { useReducedMotion } from '../lib/motion.js';
+import { reducedMotion as reducedMotionNow } from '../lib/reduced.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { CUSTOMERS, CERTS } from '../data/site.js';
@@ -7,6 +8,45 @@ import { Button, Icon, Reveal, Roll, cx } from './ui.jsx';
 import Cover from './Cover.jsx';
 import ProductMark from './ProductMark.jsx';
 import CertSeal from './CertSeal.jsx';
+import { PostRail } from './PostRail.jsx';
+
+/* Customer logos as a still grid where one cell at a time swaps to another
+   customer (pensatori): every customer is seen, nothing scrolls past. Stops on
+   hover, off screen, for reduced motion and with "Pause motion". */
+const SWAP_ORDER = [3, 7, 1, 9, 5, 0, 8, 2, 6, 4, 11, 10];
+export function LogoGrid({ keys = CUSTOMERS.map(([k]) => k), show = 10, tone = 'dark', className, every = 2400, label = 'Customers' }) {
+  const names = Object.fromEntries(CUSTOMERS);
+  const [cells, setCells] = useState(() => keys.slice(0, show));
+  const ref = useRef(null), held = useRef(false), seen = useRef(false), tick = useRef(0);
+  useEffect(() => {
+    if (keys.length <= show) return undefined;
+    const io = new IntersectionObserver(([e]) => { seen.current = e.isIntersecting; }, { threshold: 0.3 });
+    io.observe(ref.current);
+    const id = setInterval(() => {
+      if (!seen.current || held.current || document.hidden || reducedMotionNow()) return;
+      const t = tick.current++;
+      setCells((c) => {
+        const spare = keys.filter((k) => !c.includes(k));
+        const slot = SWAP_ORDER.filter((n) => n < show)[t % Math.min(show, SWAP_ORDER.length)] ?? t % show;
+        const n = [...c]; n[slot] = spare[t % spare.length]; return n;
+      });
+    }, every);
+    return () => { clearInterval(id); io.disconnect(); };
+  }, [keys, show, every]);
+  return (
+    <ul ref={ref} className={cx('lg-grid', className)} aria-label={label} onMouseEnter={() => { held.current = true; }} onMouseLeave={() => { held.current = false; }}>
+      {cells.map((k, i) => (
+        <li key={i}>
+          <span key={k} className="lg-cell">
+            {tone === 'dark'
+              ? <img src={`/img/logos/${k}-white.webp`} alt={names[k] || k} loading="lazy" decoding="async" />
+              : <><img className="lg-l" src={`/img/logos/${k}.webp`} alt={names[k] || k} loading="lazy" decoding="async" /><img className="lg-d" src={`/img/logos/${k}-white.webp`} alt="" loading="lazy" decoding="async" /></>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /* Customer logos on a slow marquee that pauses on hover/focus: white on dark,
    one quiet ink tone on a light sheet (.logo-mono). */
@@ -146,20 +186,13 @@ export function PostCard({ post, big }) {
   );
 }
 
+/* Related posts on product, solution and article pages: the chosen posts
+   first, then the newest others, in a row with arrows (PostRail.jsx). */
 export function ResearchRow({ slugs, title = 'Related blogs' }) {
-  const posts = slugs.map((s) => POSTS.find((p) => p.slug === s)).filter(Boolean);
-  if (!posts.length) return null;
-  return (
-    <section data-rr className="sec">
-      <div className="wrap">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <Reveal><p className="eyebrow mb-5">Blogs</p><h2 className="t-h2">{title}</h2></Reveal>
-          <Link to="/blogs" className="link">All blogs<Icon name="ArrowRight" size={14} weight="bold" /></Link>
-        </div>
-        <div className="m-rail mt-12 grid gap-10 md:grid-cols-3">{posts.map((p, i) => <Reveal key={p.slug} delay={i * 80}><PostCard post={p} /></Reveal>)}</div>
-      </div>
-    </section>
-  );
+  const first = slugs.map((s) => POSTS.find((p) => p.slug === s)).filter(Boolean);
+  if (!first.length) return null;
+  const posts = [...first, ...POSTS.filter((p) => !first.includes(p))].slice(0, 7);
+  return <PostRail posts={posts} title={title} id="rr-h" />;
 }
 
 export function CertStrip({ className }) {

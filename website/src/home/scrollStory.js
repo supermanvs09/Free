@@ -12,6 +12,7 @@
    GSAP and ScrollTrigger load after first paint; reduced motion gets the
    finished page. Smooth scrolling (Lenis) drives ScrollTrigger directly. */
 import { onSmoothScroll } from '../lib/smooth.js';
+import { reducedMotion } from '../lib/reduced.js';
 
 const words = (el) => {
   if (el.dataset.split) return el.querySelectorAll('.sw > span');
@@ -23,7 +24,7 @@ const words = (el) => {
 };
 
 export async function startScrollStory(root) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  if (reducedMotion()) return () => {};
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
   gsap.registerPlugin(ScrollTrigger);
   // phones, as on Okta's phone pages: pictures do not move into place as you scroll

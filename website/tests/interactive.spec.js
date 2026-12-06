@@ -82,7 +82,9 @@ test('home: products, certifications and research each lead somewhere real', asy
   await expect(certs.locator('img')).toHaveCount(0);
   await expect(certs).not.toContainText('Patent');
   const res = page.locator('section[aria-labelledby="res-h"]');
-  await expect(res.locator('a[href^="/blogs/"]')).toHaveCount(3);
+  // every post, in a row moved with two arrows
+  expect(await res.locator('a[href^="/blogs/"]').count()).toBeGreaterThanOrEqual(6);
+  await expect(res.getByRole('button', { name: 'Next posts' })).toBeVisible();
   await expect(res.getByRole('link', { name: /All research/ })).toHaveAttribute('href', '/blogs');
 });
 

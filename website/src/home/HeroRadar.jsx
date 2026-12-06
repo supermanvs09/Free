@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ICONS, ITEMS } from './radarData.js';
+import { reducedMotion } from '../lib/reduced.js';
 
 /* The home hero picture: a shallow horizon of three arcs (people, machine
    identities, AI agents) with our mark on the horizon line. One beam scans
@@ -34,7 +35,7 @@ export default function HeroRadar() {
   }, []);
 
   useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reducedMotion();
     const els = nodes.current;
     if (reduce) { setStill(true); els.forEach((e) => e?.classList.add('seen')); if (count.current) count.current.textContent = fmt(TOTAL); return undefined; }
     const found = new Array(ITEMS.length).fill(false);

@@ -3,7 +3,7 @@ import { PROMPTBREAK } from '../lib/flags.js';
 import { Link } from 'react-router';
 import { SITE, SOLUTIONS, CERTS } from '../data/site.js';
 import { PRODUCT_MENU } from '../data/nav.js';
-import { Icon, cx } from './ui.jsx';
+import { Icon, MotionToggle, cx } from './ui.jsx';
 import { Logo } from './Header.jsx';
 import ProductMark from './ProductMark.jsx';
 import CertSeal from './CertSeal.jsx';
@@ -85,7 +85,7 @@ export default function Footer() {
           <text x="0" y="112" textLength="1000" lengthAdjust="spacingAndGlyphs" fontSize="142" fill="url(#fm-g)">Deep Algorithms</text>
         </svg>
         <div className="mt-6 flex flex-col gap-4 border-t border-line pt-7 text-[14px] text-ink-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-8"><p>© {new Date().getFullYear()} {SITE.legalName} · Gachibowli, Hyderabad 500032, India</p><HydClock /></div>
+          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-8"><p>© {new Date().getFullYear()} {SITE.legalName} · Gachibowli, Hyderabad 500032, India</p><HydClock /><MotionToggle className="self-start lg:self-auto" /></div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {[['Terms of use', '/terms-of-use'], ['Privacy policy', '/privacy-policy'], ['Cookie policy', '/cookie-policy'], ['Accessibility', '/accessibility']].map(([t, to]) => <li key={to}><Link to={to} className="hover:text-ink">{t}</Link></li>)}
           </ul>

@@ -78,7 +78,7 @@ export default function Icms() {
         </div>
       </section>
 
-      <PhotoFeature id="pf-h" acc="icms" eyebrow="Personal data, protected where it lives" title="Sensitive data, masked for everyone who does not need it." lead="Aadhaar, PAN and health records, classified and masked in place." img="/img/photos/p-records.webp" panel={<Zoom><IcmsRecord /></Zoom>} points={[
+      <PhotoFeature id="pf-h" say="Aadhaar and PAN numbers are masked for anyone who does not need them, and every view is checked against consent." acc="icms" eyebrow="Personal data, protected where it lives" title="Sensitive data, masked for everyone who does not need it." lead="Aadhaar, PAN and health records, classified and masked in place." img="/img/photos/p-records.webp" panel={<Zoom><IcmsRecord /></Zoom>} points={[
           ['MagnifyingGlass', 'Found everywhere', 'Databases, buckets, shared drives.'],
           ['EyeSlash', 'Masked by default', 'Shown only for a lawful purpose.'],
           ['CheckCircle', 'Consent checked', 'On every access.'],
@@ -101,13 +101,13 @@ export default function Icms() {
         </div>
       </section>
 
-      <Feature id="discover" eyebrow="PII discovery and classification" title="Find every piece of PII, even where it should not be." lead="Aadhaar, PAN, account numbers and health records, found and classified in every store.">
+      <Feature id="discover" say="Personal data is found wherever it sits, including copies in places it should not be." eyebrow="PII discovery and classification" title="Find every piece of PII, even where it should not be." lead="Aadhaar, PAN, account numbers and health records, found and classified in every store.">
         <PiiDiscovery />
       </Feature>
-      <Feature id="consent" flip eyebrow="Purpose and consent" title="Who touched what, and why." lead="Every access checked against purpose and consent, the moment it happens.">
+      <Feature id="consent" flip say="Each access to a record is checked against the purpose it was collected for, and anything else is flagged." eyebrow="Purpose and consent" title="Who touched what, and why." lead="Every access checked against purpose and consent, the moment it happens.">
         <ConsentCheck />
       </Feature>
-      <Feature id="breach" eyebrow="Breach response" title="Inside the 72 hours, with evidence in hand." lead="Affected records scoped and the report drafted from evidence already held.">
+      <Feature id="breach" say="The affected records and the draft notice are ready well inside the 72 hours the law allows." eyebrow="Breach response" title="Inside the 72 hours, with evidence in hand." lead="Affected records scoped and the report drafted from evidence already held.">
         <BreachWindow />
       </Feature>
 

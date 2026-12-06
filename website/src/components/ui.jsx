@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import { cx, useIsoLayoutEffect } from '../lib/motion.js';
 import { MaskWords } from '../lib/nullmotion.jsx';
+import { reducedMotion, setMotionOff } from '../lib/reduced.js';
 
 export { cx };
 
@@ -72,7 +73,7 @@ export function Roll({ children }) {
 export function SearchHint({ words, every = 2400 }) {
   const [i, setI] = useState(-1);
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (reducedMotion()) return undefined;
     setI(0);
     const id = setInterval(() => setI((n) => (n + 1) % words.length), every);
     return () => clearInterval(id);
@@ -86,7 +87,7 @@ export function useSeen(ref, margin = '0px 0px -12% 0px') {
   const [seen, setSeen] = useState(true); // the server HTML shows the finished state
   useIsoLayoutEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches || el.getBoundingClientRect().top < window.innerHeight * 0.88) return undefined;
+    if (!el || reducedMotion() || el.getBoundingClientRect().top < window.innerHeight * 0.88) return undefined;
     setSeen(false);
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { rootMargin: margin });
     io.observe(el);
@@ -107,7 +108,7 @@ export function CountUp({ value, className, style }) {
   const m = /^([^\dA-Za-z]*)([\d,]*\.?\d+)(.*)$/.exec(value);
   useIsoLayoutEffect(() => {
     const el = ref.current;
-    if (!m || !el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!m || !el || reducedMotion()) return undefined;
     if (el.getBoundingClientRect().top < window.innerHeight * 0.9 && el.getBoundingClientRect().bottom > 0) { setState('pre'); requestAnimationFrame(() => requestAnimationFrame(() => setState('go'))); return undefined; }
     setState('pre');
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); setState('go'); } }, { threshold: 0.6 });
@@ -136,7 +137,7 @@ export function ScrollWords({ text, as: As = 'p', className, id }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!el || reducedMotion()) return undefined;
     let raf = 0;
     const set = () => {
       raf = 0;
@@ -268,7 +269,7 @@ export function TickList({ items, className, color, delay = 0 }) {
   const ref = useRef(null);
   const seen = useSeen(ref);
   const [go, setGo] = useState(true);
-  useIsoLayoutEffect(() => { if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setGo(false); }, []);
+  useIsoLayoutEffect(() => { if (!reducedMotion()) setGo(false); }, []);
   useEffect(() => { if (!seen || go) return undefined; const t = setTimeout(() => setGo(true), 120); return () => clearTimeout(t); }, [seen, go]);
   return (
     <ul ref={ref} className={cx('tickl', go && 'go', className)}>
@@ -292,5 +293,22 @@ export function Check3({ children, acc }) {
       </span>
       <span>{children}</span>
     </li>
+  );
+}
+
+/* "Pause motion" (WCAG 2.2.2): stops every moving picture, rolling row and
+   self-advancing tab on the site, for this browser. Shown in the footer and the
+   phone menu. The system setting (reduced motion) does the same without it. */
+export function MotionToggle({ className }) {
+  const [off, setOff] = useState(false);
+  useEffect(() => {
+    const on = () => setOff(document.documentElement.classList.contains('motion-off'));
+    on(); window.addEventListener('da:motion', on);
+    return () => window.removeEventListener('da:motion', on);
+  }, []);
+  return (
+    <button type="button" className={cx('mo-tog', className)} aria-pressed={off} onClick={() => setMotionOff(!off)}>
+      <Icon name={off ? 'Play' : 'Pause'} size={13} weight="fill" />{off ? 'Play motion' : 'Pause motion'}
+    </button>
   );
 }

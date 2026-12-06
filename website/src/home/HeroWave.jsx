@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { reducedMotion } from '../lib/reduced.js';
 
 /* The hero background, after the cisco.com hero film: a landscape of silk.
    Hundreds of light fibres lie in rows, back to front, over a slowly moving
@@ -163,7 +164,7 @@ export default function HeroWave({ paused, soft = false }) {
     if (!cv) return undefined;
     const gl = cv.getContext('webgl', { alpha: false, antialias: true, premultipliedAlpha: false, powerPreference: 'high-performance' });
     if (!gl) return undefined;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reducedMotion();
     const r = rng(11);
 
     const prog = (vs, fs) => {

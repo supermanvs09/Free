@@ -55,7 +55,7 @@ export default function AdSecurity() {
         </div>
       </section>
 
-      <PhotoFeature id="pf-h" acc="adap" eyebrow="Tier 0, protected" title="Your domain controllers, watched while attacks run." lead="Kerberos, NTLM and LDAP baselined for every identity." img="/img/photos/p-servers.webp" panel={<Zoom><AdDetections /></Zoom>} points={[
+      <PhotoFeature id="pf-h" say="Attacks such as DCSync and Kerberoasting are caught while they run, and contained without waiting for a person." acc="adap" eyebrow="Tier 0, protected" title="Your domain controllers, watched while attacks run." lead="Kerberos, NTLM and LDAP baselined for every identity." img="/img/photos/p-servers.webp" panel={<Zoom><AdDetections /></Zoom>} points={[
           ['Graph', 'Attack paths ranked', 'The fix that closes the most.'],
           ['Lightning', 'Live containment', 'DCSync, Kerberoasting, pass-the-hash.'],
           ['FileText', 'Evidence kept', 'Every action logged.'],

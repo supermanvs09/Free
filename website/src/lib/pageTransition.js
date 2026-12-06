@@ -1,4 +1,5 @@
 import { scrollToY } from './smooth.js';
+import { reducedMotion } from './reduced.js';
 
 /* Page transitions with the View Transitions API.
 
@@ -21,7 +22,7 @@ export function bootPageTransitions(navigate) {
   if (typeof document === 'undefined' || !document.startViewTransition) return () => {};
   const onClick = (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (reducedMotion()) return;
     const a = e.target.closest?.('a[href]');
     if (!a || a.target === '_blank' || a.hasAttribute('download') || a.dataset.vt === 'off') return;
     const url = new URL(a.href, location.href);

@@ -47,7 +47,7 @@ export function Panel({ w = 700, h = 660, m, children, label, className = '' }) 
 }
 
 /* one row: copy on one side, the picture on the other */
-export function Feature({ id, eyebrow, title, lead, bullets, children, flip }) {
+export function Feature({ id, eyebrow, title, lead, bullets, children, flip, say }) {
   return (
     <section className={`sc-row${flip ? ' flip' : ''}`} aria-labelledby={id}>
       <div className="wrap sc-grid">
@@ -57,7 +57,7 @@ export function Feature({ id, eyebrow, title, lead, bullets, children, flip }) {
           {lead && <p className="sc-lead">{lead}</p>}
           {bullets && <ul className="sc-bullets">{bullets.map((b) => <li key={b}>{b}</li>)}</ul>}
         </Reveal>
-        <Reveal className="sc-pic">{children}</Reveal>
+        <Reveal className="sc-pic">{children}{say && <p className="vz-say">{say}</p>}</Reveal>
       </div>
     </section>
   );
@@ -368,7 +368,7 @@ export function Benefits({ title, lead, items }) {
 }
 
 /* a centred heading over a wide picture */
-export function Wide({ id, eyebrow, title, lead, children }) {
+export function Wide({ id, eyebrow, title, lead, children, say }) {
   return (
     <section className="sc-row" aria-labelledby={id}>
       <div className="wrap">
@@ -377,7 +377,7 @@ export function Wide({ id, eyebrow, title, lead, children }) {
           <h2 id={id} className="sc-title">{title}</h2>
           {lead && <p className="sc-lead">{lead}</p>}
         </Reveal>
-        <Reveal className="mt-14">{children}</Reveal>
+        <Reveal className="mt-14">{children}{say && <p className="vz-say">{say}</p>}</Reveal>
       </div>
     </section>
   );
@@ -471,27 +471,47 @@ export function IdentityGraph() {
 
 /* ── Every machine identity, in one inventory ── */
 export function NhiInventory() {
+  // each row opens its detail (antimetal): who owns it, what it may do against
+  // what it really uses, and the fix we would make
   const rows = [
-    ['aws', 'role/ci-deploy-prod', 'IAM role', 'Admin-like', '2 h ago', 'ok'],
-    ['github', 'deploy-bot', 'GitHub app', 'Repo write', '1 day ago', 'ok'],
-    ['aws', 'user/legacy-backup', 'Access key', 'S3 full', '214 days', 'bad'],
-    ['kubernetes', 'sa/payments-api', 'Workload', 'Secrets read', '5 min ago', 'ok'],
-    ['google', 'svc-reports@bank', 'Service account', 'Owner', 'Never', 'bad'],
+    ['aws', 'role/ci-deploy-prod', 'IAM role', 'Admin-like', '2 h ago', 'ok', { owner: 'platform-team', used: [14, 212], note: 'Used by the deploy pipeline only.', fix: 'Trim to the 14 permissions it uses' }],
+    ['github', 'deploy-bot', 'GitHub app', 'Repo write', '1 day ago', 'ok', { owner: 'dev-tools', used: [6, 38], note: 'Writes to 6 of the 38 repositories it can reach.', fix: 'Scope it to 6 repositories' }],
+    ['aws', 'user/legacy-backup', 'Access key', 'S3 full', '214 days', 'bad', { owner: 'No owner', used: [0, 41], note: 'Full access to 41 buckets, idle for 214 days.', fix: 'Rotate, then disable the key' }],
+    ['kubernetes', 'sa/payments-api', 'Workload', 'Secrets read', '5 min ago', 'ok', { owner: 'payments', used: [3, 9], note: 'Reads 3 of the 9 secrets it is allowed. In baseline.', fix: 'No change needed' }],
+    ['google', 'svc-reports@bank', 'Service account', 'Owner', 'Never', 'bad', { owner: 'No owner', used: [0, 1], note: 'Project owner, and never used since it was made.', fix: 'Remove the account' }],
   ];
+  const [sel, setSel] = useState(null);
+  const d = sel == null ? null : rows[sel];
   return (
     <Panel w={720} h={660} m={400}>
       <div className="sc-card fade" style={{ left: 36, top: 70, width: 648, padding: '22px 22px 6px' }}>
         <p className="sc-th"><span className="nv-ic"><I n="key" s={18} c="#1a58d0" /></span><b>Machine identities</b><span className="sc-th-n">2,318</span></p>
-        <table className="nv">
+        <table className="nv nv-pick">
+          <caption className="nv-cap">Select a row to see its detail</caption>
           <thead><tr><th>Identity</th><th>Type</th><th>Privilege</th><th>Last used</th></tr></thead>
-          <tbody>{rows.map(([k, n, t, p, u, tone]) => (
-            <tr key={n}><td><span className="nv-n"><Brand k={k} s={15} /><b>{n}</b></span></td><td>{t}</td><td>{p}</td><td className={tone === 'bad' ? 'bad' : ''}>{u}</td></tr>
+          <tbody>{rows.map(([k, n, t, p, u, tone], i) => (
+            <tr key={n} data-on={sel === i || undefined} onClick={() => setSel(sel === i ? null : i)}>
+              <td><button type="button" className="nv-n" aria-expanded={sel === i} aria-controls="nv-detail" onClick={(e) => { e.stopPropagation(); setSel(sel === i ? null : i); }}><Brand k={k} s={15} /><b>{n}</b></button></td><td>{t}</td><td>{p}</td><td className={tone === 'bad' ? 'bad' : ''}>{u}</td>
+            </tr>
           ))}</tbody>
         </table>
       </div>
-      <div className="nv-chip" style={{ left: 420, top: 452 }}><I n="warn" s={15} c="#dc2626" />2 dormant keys found</div>
-      <div className="nv-chip" style={{ left: 300, top: 512 }}><I n="user" s={15} c="#1a58d0" />Owner assigned: platform-team</div>
-      <div className="nv-chip solid" style={{ left: 440, top: 572 }}><I n="sync" s={15} c="#fff" />Rotate key</div>
+      {d ? (
+        <div id="nv-detail" key={d[1]} className="nv-detail" style={{ left: 36, top: 430, width: 648 }} aria-live="polite">
+          <div className="nv-d-h"><Brand k={d[0]} s={18} /><b>{d[1]}</b><span className={d[5] === 'bad' ? 'bad' : 'ok'}>{d[5] === 'bad' ? 'At risk' : 'Healthy'}</span><button type="button" onClick={() => setSel(null)} aria-label="Close detail">×</button></div>
+          <dl>
+            <div><dt>Owner</dt><dd className={d[6].owner === 'No owner' ? 'bad' : ''}>{d[6].owner}</dd></div>
+            <div><dt>Permissions used</dt><dd><span className="nv-use"><i style={{ width: `${Math.max(3, (d[6].used[0] / d[6].used[1]) * 100)}%` }} /></span>{d[6].used[0]} of {d[6].used[1]}</dd></div>
+            <div><dt>Last used</dt><dd>{d[4]}</dd></div>
+          </dl>
+          <p className="nv-d-note">{d[6].note}</p>
+          <p className="nv-d-fix"><I n={d[5] === 'bad' ? 'sync' : 'check'} s={14} c="#fff" />{d[6].fix}</p>
+        </div>
+      ) : (<>
+        <div className="nv-chip" style={{ left: 420, top: 452 }}><I n="warn" s={15} c="#dc2626" />2 dormant keys found</div>
+        <div className="nv-chip" style={{ left: 300, top: 512 }}><I n="user" s={15} c="#1a58d0" />Owner assigned: platform-team</div>
+        <div className="nv-chip solid" style={{ left: 440, top: 572 }}><I n="sync" s={15} c="#fff" />Rotate key</div>
+      </>)}
     </Panel>
   );
 }

@@ -1,3 +1,4 @@
+import { reducedMotion } from './reduced.js';
 /* Smooth, eased wheel scrolling (Lenis), the way award-winning sites feel.
    Desktop pointers only: touch keeps its native momentum. Off for reduced
    motion. Stands aside whenever a dialog has locked the page (html or body
@@ -10,14 +11,14 @@ const listeners = new Set();
 export function onSmoothScroll(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
 export function scrollToY(top, { instant = false } = {}) {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = reducedMotion();
   if (lenis) lenis.scrollTo(top, { immediate: instant || reduce, duration: 1.1 });
   else window.scrollTo({ top, left: 0, behavior: instant || reduce ? 'instant' : 'smooth' });
 }
 
 export async function bootSmooth() {
   if (lenis || typeof window === 'undefined') return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (reducedMotion()) return;
   if (!window.matchMedia('(pointer: fine)').matches) return;
   const { default: Lenis } = await import('lenis');
   const locked = () => document.documentElement.style.overflow === 'hidden' || document.body.style.overflow === 'hidden';
@@ -37,7 +38,7 @@ export async function bootSmooth() {
    and settles back when it leaves. Desktop pointers only; off for reduced motion. */
 export function bootMagnet() {
   if (typeof window === 'undefined') return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(pointer: fine)').matches) return;
+  if (reducedMotion() || !window.matchMedia('(pointer: fine)').matches) return;
   let cur = null;
   const settle = (el) => { if (el) el.style.translate = ''; };
   document.addEventListener('pointermove', (e) => {

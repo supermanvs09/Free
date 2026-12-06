@@ -8,7 +8,7 @@ import { SITE } from '../data/site.js';
 import { Page, Hero as EHero } from '../components/ent/Ent.jsx';
 import { LEADERS, ADVISORS, RECOGNITION, TEAM_PHOTOS, BELIEFS, NEWS, FOUNDER_QUOTE } from '../data/company.js';
 import { Button, Icon, Reveal, SectionHead, cx } from '../components/ui.jsx';
-import { CertStrip, CtaBand, LogoMarquee, NewsCards } from '../components/blocks.jsx';
+import { CertStrip, CtaBand, LogoGrid, NewsCards } from '../components/blocks.jsx';
 import { Compare } from '../components/ProductKit.jsx';
 
 /* Why Deep Algorithms: the company and the case for it, on one page.
@@ -536,7 +536,12 @@ export default function Why() {
         </div>
       </section>
 
-      <LogoMarquee />
+      <section className="e-sec tight" aria-labelledby="cust-h">
+        <div className="e-wrap">
+          <h2 id="cust-h" className="e-h2" style={{ fontSize: 'clamp(28px, 2.6vw, 38px)' }}>Trusted by banks, government and enterprises across India</h2>
+          <LogoGrid tone="auto" show={12} className="lg-grid-6" />
+        </div>
+      </section>
       <CtaBand title="See the difference on your own identities." />
     </Page>
   );

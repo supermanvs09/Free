@@ -20,12 +20,12 @@ export const PRODUCT_MENU = [
     kind: 'platform',
     covers: 'For copilots, cloud agents, workflow automations, coding agents and MCP servers.',
     items: [
-      { name: 'Agent discovery', path: '/agentic-ai/agentic-identity#cap-discover' },
-      { name: 'Agent identity and access', path: '/agentic-ai/agentic-identity#cap-scope' },
-      { name: 'Runtime enforcement', path: '/agentic-ai/agentic-identity#cap-enforce' },
-      { name: 'MCP security', path: '/agentic-ai/agentic-identity#cap-mcp' },
-      { name: 'Detection and response', path: '/agentic-ai/agentic-identity#cap-detect' },
-      { name: 'Decision record', path: '/agentic-ai/agentic-identity#cap-prove' },
+      { name: 'Agent discovery', desc: 'Every copilot, agent and MCP server, sanctioned or not', path: '/agentic-ai/agentic-identity#cap-discover' },
+      { name: 'Agent identity and access', desc: 'An owner and a task-sized scope for each agent', path: '/agentic-ai/agentic-identity#cap-scope' },
+      { name: 'Runtime enforcement', desc: 'Each tool call checked before it runs', path: '/agentic-ai/agentic-identity#cap-enforce' },
+      { name: 'MCP security', desc: 'Servers verified, tools pinned, poisoning caught', path: '/agentic-ai/agentic-identity#cap-mcp' },
+      { name: 'Detection and response', desc: 'Agents that drift from their task, stopped', path: '/agentic-ai/agentic-identity#cap-detect' },
+      { name: 'Decision record', desc: 'A signed record of every action, for audit', path: '/agentic-ai/agentic-identity#cap-prove' },
     ],
   },
 
@@ -35,10 +35,10 @@ export const PRODUCT_MENU = [
     kind: 'platform',
     covers: 'For customer data, patient records and employee data.',
     items: [
-      { name: 'Personal data discovery', path: '/dpdpa-compliance#discover' },
-      { name: 'Purpose and consent checks', path: '/dpdpa-compliance#consent' },
-      { name: 'Breach response in 72 hours', path: '/dpdpa-compliance#breach' },
-      { name: 'Audit evidence for DPDPA, RBI and SEBI', path: '/dpdpa-compliance#evidence' },
+      { name: 'Personal data discovery', desc: 'Aadhaar, PAN and health data, found where it lives', path: '/dpdpa-compliance#discover' },
+      { name: 'Purpose and consent checks', desc: 'Each access matched to a purpose and a consent', path: '/dpdpa-compliance#consent' },
+      { name: 'Breach response in 72 hours', desc: 'Who was affected, and the notices, drafted', path: '/dpdpa-compliance#breach' },
+      { name: 'Audit evidence for DPDPA, RBI and SEBI', desc: 'An evidence pack in minutes, not weeks', path: '/dpdpa-compliance#evidence' },
     ],
   },
 ];
@@ -51,6 +51,14 @@ export const CHALLENGES = [
   { name: 'Secure cloud identities', desc: 'Unused access and leaked keys in AWS', path: '/adapid-ai/nhi-security', icon: 'Cloud' },
   { name: 'Protect Active Directory', desc: 'Close the paths to Domain Admins', path: '/ad-security', icon: 'TreeStructure' },
   { name: 'Protect PII for DPDPA', desc: 'Find, mask and prove every access', path: '/dpdpa-compliance', icon: 'Scales' },
+];
+
+/* Solutions by role: the three people who buy from us, each sent to the page
+   that answers their first question. */
+export const ROLES = [
+  { name: 'CISO', desc: 'One view of identity risk, and evidence the board can read', path: '/why-deep-algorithms', icon: 'ShieldCheck' },
+  { name: 'Head of fraud', desc: 'Account takeover and mule accounts, stopped at payment', path: '/adapid-ai/fraud-prevention', icon: 'Wallet' },
+  { name: 'Compliance and DPO', desc: 'DPDPA evidence made as data is used', path: '/dpdpa-compliance', icon: 'Scales' },
 ];
 
 /* What each product connects to and what it does, shown in the Products menu

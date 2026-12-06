@@ -10,6 +10,7 @@ import { Accordion, Button, CountUp, Icon, Reveal, SectionHead, cx, useSeen } fr
 import { TrustedRow } from './blocks.jsx';
 import ProductMark from './ProductMark.jsx';
 import { Proof, StatCard, StoryCard } from './Story.jsx';
+import { reducedMotion } from '../lib/reduced.js';
 
 /* Accents are tokens, so the same accent reads well on a dark band and a light sheet. */
 export const ACC = { zen: 'var(--color-zen)', adap: 'var(--color-adap)', icms: 'var(--color-icms)', brand: 'var(--color-sky)' };
@@ -23,7 +24,7 @@ export function Explore({ label = 'See how it works', target, size = 'lg', varia
   const go = (e) => {
     const el = target ? document.querySelector(target) : e.currentTarget.closest('section')?.nextElementSibling;
     if (!el) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reducedMotion();
     scrollToY(el.getBoundingClientRect().top + window.scrollY - 96, { instant: reduce });
   };
   return <Button type="button" size={size} variant={variant} onClick={go}>{label}<Icon name="ArrowDown" size={16} weight="bold" className="transition-transform duration-300 group-hover:translate-y-0.5" /></Button>;
@@ -172,7 +173,7 @@ export function Related({ items, title = 'Works alongside' }) {
 }
 
 /* Horizontal explorer: tabs on top, the picture and its copy below. */
-export function Explorer({ items, acc = 'brand', label }) {
+export function Explorer({ items, acc = 'brand', label, rows }) {
   const [i, setI] = useState(0);
   // a link such as #cap-mcp opens that tab
   useEffect(() => {
@@ -189,6 +190,46 @@ export function Explorer({ items, acc = 'brand', label }) {
   const id = useId();
   const color = ACC[acc] || ACC.brand;
   const it = items[i];
+  /* rows: the same tabs as an accordion (virugroup). The open row fills with
+     the product colour and holds its words and its picture; the tab list is
+     display: contents so each panel sits right under its own tab. */
+  if (rows) {
+    const key = (e) => {
+      const d = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const n = (i + d + items.length) % items.length;
+      setI(n); document.getElementById(items[n].anchor || `${id}-t${n}`)?.focus();
+    };
+    return (
+      <div className="xr" style={{ '--acc': color }}>
+        <div role="tablist" aria-label={label} aria-orientation="vertical" className="xr-tabs" onKeyDown={key}>
+          {items.map((x, k) => (
+            <button key={x.tab} id={x.anchor || `${id}-t${k}`} role="tab" type="button" aria-selected={k === i} aria-controls={`${id}-p`} tabIndex={k === i ? 0 : -1} onClick={() => setI(k)} className="xr-tab" style={{ order: k * 2 }}>
+              <span className="xr-n num" aria-hidden="true">{String(k + 1).padStart(2, '0')}</span>
+              <span className="xr-l">{x.icon && <Icon name={x.icon} size={16} />}{x.tab}</span>
+              <span className="xr-h" aria-hidden="true">{x.h}</span>
+              <span className="xr-plus" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+        <div id={`${id}-p`} role="tabpanel" aria-labelledby={it.anchor || `${id}-t${i}`} key={i} className="xr-panel" style={{ order: i * 2 + 1 }}>
+          <div>
+            <h3 className="sr-only">{it.h}</h3>
+            <p className="text-[17px] leading-relaxed text-ink-2">{it.p}</p>
+            {it.points && <ul className="mt-6 space-y-3">{it.points.map((t) => <li key={t} className="flex gap-3 text-[16px] text-ink-2"><Icon name="Check" size={18} weight="bold" className="mt-[3px] shrink-0" style={{ color }} />{t}</li>)}</ul>}
+            {it.steps && (
+              <ol className="mt-8 flex flex-col gap-4 border-t border-line pt-6" aria-label="How it works">
+                {it.steps.map(([h, t], k) => <li key={h} className="flex gap-2"><span className="w-[28px] shrink-0 pt-[2px] text-[14px] font-semibold tabular-nums" style={{ color }}>{String(k + 1).padStart(2, '0')}</span><span className="text-[15.5px] leading-relaxed text-ink-2"><b className="font-semibold text-ink">{h}.</b> {t}</span></li>)}
+              </ol>
+            )}
+            {it.to && <Link to={it.to} className="link mt-7" style={{ '--acc': color }}>{it.cta || 'Learn more'}<Icon name="ArrowRight" size={14} weight="bold" /></Link>}
+          </div>
+          <div className="relative"><it.V {...(it.props || {})} /></div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div>
       <div role="tablist" aria-label={label} className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:px-0">
@@ -375,7 +416,7 @@ export function Rollout({ acc = 'brand', title = 'Live in weeks, not quarters.',
 /* A real photograph of where the product works, with one panel of the
    product's own screen floating over it, close up. Copy on the other side:
    a short title, one line, and three facts with icons. */
-export function PhotoFeature({ id, eyebrow, title, lead, points = [], img, pos = '50% 50%', panel, flip, acc = 'adap', phoneArt }) {
+export function PhotoFeature({ id, eyebrow, title, lead, points = [], img, pos = '50% 50%', panel, flip, acc = 'adap', phoneArt, say }) {
   const color = ACC[acc] || ACC.brand;
   return (
     <section className="sec" aria-labelledby={id} style={{ '--acc': color }}>
@@ -396,6 +437,7 @@ export function PhotoFeature({ id, eyebrow, title, lead, points = [], img, pos =
         <Reveal className="pf">
           <div className={cx('pf-img', phoneArt && 'has-art')}><img src={img} alt="" width="1600" height="1000" loading="lazy" decoding="async" style={{ objectPosition: pos }} />{phoneArt && <div className="pf-art" aria-hidden="true">{phoneArt}</div>}</div>
           {panel && <div className="pf-panel">{panel}</div>}
+          {say && <p className="vz-say">{say}</p>}
         </Reveal>
       </div>
     </section>

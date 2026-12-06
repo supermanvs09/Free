@@ -1,11 +1,12 @@
 import { Page, Hero as EHero, Stats as EStats, Benefits as EBenefits, Faq as EFaq, Related } from '../../components/ent/Ent.jsx';
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { Seo } from '../../lib/head.jsx';
 import { PRODUCTS } from '../../data/products.js';
-import { Icon, Reveal, SectionHead, Tabs } from '../../components/ui.jsx';
+import { Icon, Reveal, SectionHead } from '../../components/ui.jsx';
 import { CtaBand, ResearchRow } from '../../components/blocks.jsx';
 import FraudPhone from './FraudPhone.jsx';
+import { PinnedStory } from '../../components/Pinned.jsx';
+import DecisionSteps from '../../components/Decision.jsx';
 import { FraudQueue } from '../../components/dashboards.jsx';
 import { Zoom } from '../../components/Dash.jsx';
 import { PhotoFeature, Points, LINKS, ACC } from '../../components/ProductKit.jsx';
@@ -63,22 +64,20 @@ const MOBILE = [
     result: 'The money stays until the customer is safe.' },
 ];
 
-function MobileCaps() {
-  const [i, setI] = useState(0);
-  const m = MOBILE[i];
+/* The phone stays pinned while the five layers stack up beside it
+   (harvesthall); at the face check, three ticked callouts show what was
+   verified (oriorai). */
+const FACE_CALLS = [['Liveness', 'A real person, on camera now'], ['Document match', '98% against the KYC photo'], ['Deepfake score', '0.02, low']];
+function PhoneMoment({ k }) {
+  const m = MOBILE[k];
   return (
-    <div>
-      <Tabs items={MOBILE.map((x) => x.tab)} value={i} onChange={setI} acc={A} label="Mobile banking capabilities" />
-      <div className="mt-10 grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
-        <div key={m.key} className="fadein">
-          <p className="text-[13px] font-semibold text-adap">The gap</p>
-          <p className="mt-2 text-[21px] font-semibold leading-snug tracking-[-0.02em] md:text-[24px]">{m.gap}</p>
-          <p className="mt-7 text-[13px] font-semibold text-ink-3">How we solve it</p>
-          <ol className="mt-3 space-y-3">{m.how.map((h, k) => <li key={k} className="flex gap-3 text-[16px] leading-relaxed text-ink-2"><span className="num mt-[2px] grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line-2 text-[12px] font-semibold">{k + 1}</span>{h}</li>)}</ol>
-          <p className="mt-7 flex items-start gap-3 rounded-[20px] border border-line p-4 text-[16px] leading-relaxed"><Icon name="CheckCircle" size={20} className="mt-[2px] shrink-0 text-ok" /><span><span className="font-semibold">Result. </span><span className="text-ink-2">{m.result}</span></span></p>
-        </div>
-        <FraudPhone k={m.key} />
-      </div>
+    <div className="ph-mo">
+      <FraudPhone k={m.key} />
+      {m.key === 'face' && (
+        <ul className="ph-calls" aria-label="What the face check verified">
+          {FACE_CALLS.map(([h, t], i) => <li key={h} style={{ animationDelay: `${300 + i * 220}ms` }}><span className="ph-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="3.2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg></span><span><b>{h}</b><small>{t}</small></span></li>)}
+        </ul>
+      )}
     </div>
   );
 }
@@ -145,19 +144,24 @@ export default function Fraud() {
         </div>
       </section>
 
-      <PhotoFeature id="pf-h" acc="adap" eyebrow="At the moment of payment" title="The customer pays. adapID checks who is really paying." lead="Behaviour, device and payee, judged together." img="/img/photos/phone-hands.webp" pos="50% 50%" panel={<Zoom><FraudQueue /></Zoom>} points={[
+      <PhotoFeature id="pf-h" say="Payments that do not fit the customer are held in about 63 ms, each with reasons an analyst can read." acc="adap" eyebrow="At the moment of payment" title="The customer pays. adapID checks who is really paying." lead="Behaviour, device and payee, judged together." img="/img/photos/phone-hands.webp" pos="50% 50%" panel={<Zoom><FraudQueue /></Zoom>} points={[
           ['Fingerprint', 'Behaviour, not passwords', 'Typing and touch, never content.'],
           ['Phone', 'Scam signals', 'A live call, a pasted account.'],
           ['Bank', 'Mule payees', 'Flagged before money lands.'],
         ]} />
 
 
-      <section className="stage sec" aria-labelledby="mob-h">
+      <section className="sec" aria-labelledby="dec-h">
         <div className="wrap">
-          <SectionHead align="left" id="mob-h" acc={A} eyebrow="Mobile banking" title="Five layers of protection in one mobile SDK." lead="More protection. Less friction for genuine customers." />
-          <div className="mt-12"><MobileCaps /></div>
+          <SectionHead align="left" id="dec-h" acc={A} eyebrow="One payment, decided" title="Five checks, one decision, in 63 milliseconds." lead="What adapID reads before a payment leaves the account." />
+          <div className="mt-12"><DecisionSteps /></div>
         </div>
       </section>
+
+      <div style={{ '--pn-acc': A, '--acc': A }}>
+        <PinnedStory id="mob-h" stack eyebrow="Mobile banking" title="Five layers of protection in one mobile SDK." lead="More protection. Less friction for genuine customers. Scroll through the layers; the phone shows each one at work."
+          steps={MOBILE.map((m) => ({ h: m.tab, p: `${m.gap} ${m.how[0]} ${m.result}` }))} render={(k) => <PhoneMoment k={k} />} />
+      </div>
 
       <section className="sec" aria-labelledby="web-h">
         <div className="wrap">

@@ -6,6 +6,14 @@ import { Brand } from '../components/Dash.jsx';
    then the name, one line, what it does and the link. No tilted scene, no
    moving light: the product is the picture. */
 
+/* What each product does the moment something goes wrong: shown when the
+   pointer rests on a card (latentelight), so the card shows the product at work. */
+const ALERT = {
+  adapid: ['Sessions held', 'svc-payments, in 0.4 s. Owner notified.'],
+  zenstra: ['Action blocked', 'email.send_bulk is outside the agent\'s task.'],
+  icms: ['File masked', 'kyc_export.csv. DPO notified.'],
+};
+
 const P = [
   {
     key: 'adapid', name: 'adapID AI', to: '/adapid-ai', cta: 'Explore adapID AI',
@@ -37,7 +45,7 @@ function AdapPanel() {
       <div className="pk-big"><Risk v={91} /><span>Token used from a new country, 4 min after a key change</span></div>
       <div className="pk-row"><span>Hold active sessions</span><i className="pk-tog on" /></div>
       <div className="pk-row"><span>Rotate access key</span><i className="pk-tog on" /></div>
-      <div className="pk-row"><span>Notify owner</span><i className="pk-tog" /></div>
+      <div className="pk-row"><span>Notify owner</span><i className="pk-tog hv" /></div>
     </div>
   );
 }
@@ -61,7 +69,7 @@ function IcmsPanel() {
     </div>
   );
 }
-const PANELS = { adapid: AdapPanel, zenstra: ZenPanel, icms: IcmsPanel };
+export const PANELS = { adapid: AdapPanel, zenstra: ZenPanel, icms: IcmsPanel };
 
 export default function Platforms() {
   return (
@@ -77,7 +85,7 @@ export default function Platforms() {
             return (
               <li key={p.key}>
                 <Link to={p.to} className="pk-card">
-                  <span className="pk-pic" aria-hidden="true"><Panel /></span>
+                  <span className="pk-pic" aria-hidden="true"><Panel /><span className="pk-alert"><i /><b>{ALERT[p.key][0]}</b><span>{ALERT[p.key][1]}</span></span></span>
                   <span className="pk-body">
                     <h3><img src={`/brand/products/${p.key}.webp`} alt="" width="24" height="24" />{p.name}</h3>
                     <span className="pk-short">{p.short}</span>
