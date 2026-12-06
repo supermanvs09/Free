@@ -586,7 +586,7 @@ function AttentionBanner({ accounts, onOpen }) {
   const broken = accounts.filter((account) => account.status === 'action_needed');
   if (broken.length === 0) return null;
   return (
-    <div role="status" className="animate-rise flex flex-col gap-2 rounded-[var(--radius-panel)] border border-medium/40 bg-medium-soft px-4 py-3">
+    <div role="status" className="card-scroll animate-rise flex flex-col gap-2 rounded-[var(--radius-panel)] border border-medium/40 bg-medium-soft px-4 py-3">
       {broken.map((account) => {
         const failing = account.checks.find((check) => check.state === 'fail' || check.state === 'error');
         return (

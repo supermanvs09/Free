@@ -156,7 +156,7 @@ function History({ planId, revision }) {
   return (
     <Panel>
       <PanelHeader title="History" />
-      <ol className="mt-3 flex flex-col gap-2.5">
+      <ol className="card-scroll mt-3 flex flex-col gap-2.5 pr-1">
         {items.map((e, i) => (
           <li key={e.audit_id ?? i} className="flex gap-2.5 text-[12.5px]">
             <span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand" />

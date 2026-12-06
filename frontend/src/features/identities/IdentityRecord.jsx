@@ -257,7 +257,7 @@ function OverviewPanel({ identityId, query, active, compact }) {
         {credentials.length === 0 ? (
           <p className="mt-2 text-[12.5px] text-ink-3">No credential is linked to this identity.</p>
         ) : (
-          <ul className="mt-2 flex flex-col gap-2">
+          <ul className="card-scroll mt-2 flex flex-col gap-2 pr-1">
             {credentials.map((credential) => (
               <li
                 key={credential.credential_id}
@@ -434,7 +434,7 @@ function PermissionsPanel({ identityId }) {
         {breakdown.length === 0 ? (
           <p className="mt-2 text-[12.5px] text-ink-3">No permission policy is recorded on this identity&apos;s credentials.</p>
         ) : (
-          <ul className="mt-2 flex flex-col gap-2.5">
+          <ul className="card-scroll mt-2 flex flex-col gap-2.5 pr-1">
             {breakdown.map((policy) => (
               <li key={`${policy.policy_name}-${policy.policy_type}`} className="grid items-center gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,1fr)_14rem]">
                 <span className="min-w-0">
@@ -632,7 +632,7 @@ function BoundaryLine({ boundaries }) {
             <p className="text-ink-3">
               A permissions boundary caps what a credential can do: an action the boundary does not allow is refused even when a policy below allows it.
             </p>
-            <ul className="mt-1 flex flex-col gap-0.5">
+            <ul className="card-scroll mt-1 flex flex-col gap-0.5 pr-1">
               {boundaries.map((b) => (
                 <li key={`${b.credential_arn}-${b.boundary_arn}`}>
                   <span className="font-mono text-ink" title={b.boundary_arn}>
@@ -1127,7 +1127,7 @@ function RelName({ row, to, inline = false }) {
 /** Related items as rows: name and plain type first, then how, then when. */
 function RelList({ rows, linkFor, showCalls = false, when = 'Last seen' }) {
   return (
-    <ul className="mt-2 divide-y divide-line rounded-[var(--radius-control)] border border-line bg-surface-2">
+    <ul className="card-scroll mt-2 divide-y divide-line rounded-[var(--radius-control)] border border-line bg-surface-2">
       {rows.map((row) => (
         <li key={row.key} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3.5 py-2.5">
           <span className="min-w-0 flex-[1_1_14rem]">
@@ -1181,7 +1181,7 @@ export function TagList({ tags, empty = 'No tags on this resource.' }) {
   const entries = tags && typeof tags === 'object' ? Object.entries(tags) : [];
   if (entries.length === 0) return <p className="mt-2 text-[12.5px] text-ink-3">{empty}</p>;
   return (
-    <ul className="mt-2 flex flex-wrap gap-1.5">
+    <ul className="card-scroll mt-2 flex flex-wrap gap-1.5 pr-1">
       {entries.map(([key, value]) => (
         <li key={key} className="max-w-full">
           <Code title={`${key}=${value}`}>

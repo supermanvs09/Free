@@ -419,7 +419,7 @@ export default function AccessDetailPage() {
           />
         ) : (
           <div className="mt-3 grid gap-4 @min-[44rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <ul className="flex flex-col gap-2.5">
+            <ul className="card-scroll flex flex-col gap-2.5 pr-1">
               {byService.map((entry) => (
                 <li key={entry.service}>
                   <div className="flex items-baseline justify-between gap-2 text-[12.5px]">
@@ -464,7 +464,7 @@ export default function AccessDetailPage() {
               {(permissions.data.policy_breakdown ?? []).length > 0 && (
                 <>
                   <SectionLabel className="mt-3">By permission policy (used / allowed)</SectionLabel>
-                  <ul className="mt-1.5 flex flex-col gap-1 text-[12px]">
+                  <ul className="card-scroll mt-1.5 flex flex-col gap-1 pr-1 text-[12px]">
                     {permissions.data.policy_breakdown.map((policy) => (
                       <li key={`${policy.policy_name}-${policy.policy_type}`} className="flex justify-between gap-2">
                         <span className="min-w-0 truncate text-ink-2">
@@ -554,7 +554,7 @@ export default function AccessDetailPage() {
                     : 'Nothing it did reached another AWS account.'}
                 </p>
               ) : (
-                <ul className="mt-2 flex flex-col">
+                <ul className="card-scroll mt-2 flex flex-col pr-1">
                   {crossRows.map((row) => (
                     <li key={`${row.target_account_id}-${row.target_resource_arn}`} className="border-b border-line py-2 last:border-0">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -580,7 +580,7 @@ export default function AccessDetailPage() {
                   {relationships.data ? 'None of its relationships reach another AWS account.' : 'Loading.'}
                 </p>
               ) : (
-                <ul className="mt-2 flex flex-col">
+                <ul className="card-scroll mt-2 flex flex-col pr-1">
                   {crossEdges.map((edge) => {
                     const out = edge.source === identity.arn;
                     const other = out ? edge.target : edge.source;
@@ -614,7 +614,7 @@ export default function AccessDetailPage() {
                   No trust policy on its credentials names anyone, so nothing else can use them.
                 </p>
               ) : (
-                <ul className="mt-2 flex flex-col">
+                <ul className="card-scroll mt-2 flex flex-col pr-1">
                   {trustPrincipals.map((principal) => (
                     <li key={principal.key} className="border-b border-line py-2 last:border-0">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -807,7 +807,7 @@ function RouteList({ title, subtitle, rows, empty }) {
       {rows.length === 0 ? (
         <p className="mt-2 text-[12px] text-ink-3">{empty}</p>
       ) : (
-        <ul className="mt-2 flex flex-col">
+        <ul className="card-scroll mt-2 flex flex-col pr-1">
           {rows.map((row) => (
             <li key={row.key} className="border-b border-line py-2 last:border-0">
               <div className="flex flex-wrap items-center gap-1.5">

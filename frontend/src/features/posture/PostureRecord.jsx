@@ -457,7 +457,7 @@ function OverviewView({ ctx, postureQuery, failedQuery, score, band }) {
             <p className="mt-3 text-[12.5px] text-ink-3">At {formatScore(score)}, nothing left costs points.</p>
           ) : (
             <>
-              <ul className="mt-3 flex flex-col gap-2">
+              <ul className="card-scroll mt-3 flex flex-col gap-2 pr-1">
                 {impact.map((item) => (
                   <li key={item.rule_id} className="flex items-center gap-3">
                     <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-2" title={item.fix}>
@@ -487,7 +487,7 @@ function OverviewView({ ctx, postureQuery, failedQuery, score, band }) {
           {credentials.length === 0 ? (
             <p className="mt-3 text-[12.5px] text-ink-3">No credentials are bound to it.</p>
           ) : (
-            <ul className="mt-3 divide-y divide-line">
+            <ul className="card-scroll mt-3 divide-y divide-line pr-1">
               {credentials.map((cred) => (
                 <li key={`${cred.type}-${cred.id}`} className="flex items-center gap-3 py-2">
                   <span className="min-w-0 flex-1">
@@ -1025,7 +1025,7 @@ function RoleList({ icon, title, subtitle, items, empty }) {
       {items.length === 0 ? (
         <p className="px-4 py-4 text-[12.5px] text-ink-3 sm:px-5">{empty}</p>
       ) : (
-        <ul className="mt-3 divide-y divide-line border-t border-line">
+        <ul className="card-scroll mt-3 divide-y divide-line border-t border-line">
           {items.map((item) => (
             <li key={item.role_arn} className="flex items-center gap-3 px-4 py-2.5 sm:px-5">
               <span className="min-w-0 flex-1">

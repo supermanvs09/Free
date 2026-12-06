@@ -1086,7 +1086,7 @@ function BreakdownList({ title, items: all, limit }) {
       {items.length === 0 ? (
         <p className="mt-1.5 text-[12px] text-ink-3">Nothing scored.</p>
       ) : (
-        <ul className="mt-1.5 flex flex-col">
+        <ul className="card-scroll mt-1.5 flex flex-col pr-1">
           {items.map((item) => {
             const Element = item.onPick ? 'button' : 'div';
             return (

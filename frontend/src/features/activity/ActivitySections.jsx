@@ -805,7 +805,7 @@ function SessionLanes({ sessions }) {
   return (
     <div className="mb-5 rounded-[var(--radius-control)] border border-line bg-surface-2/50 p-3.5">
       <p className="text-[11px] font-semibold tracking-[0.08em] text-ink-3 uppercase">Session timeline</p>
-      <div className="mt-3 flex flex-col gap-2">
+      <div className="card-scroll mt-3 flex flex-col gap-2 pr-1 [scrollbar-gutter:stable]">
         {view.lanes.map(([lane, items], index) => (
           <div key={lane} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-center gap-3">
             <span className="truncate font-mono text-[11.5px] text-ink-2" title={lane}>
@@ -830,7 +830,8 @@ function SessionLanes({ sessions }) {
           </div>
         ))}
       </div>
-      <div className="mt-1.5 grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-3">
+      {/* Same gutter and padding as the lanes, so the axis lines up with them when they scroll. */}
+      <div className="mt-1.5 grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-3 overflow-hidden pr-1 [scrollbar-gutter:stable]">
         <span />
         <div className="flex justify-between text-[10.5px] text-ink-3">
           {view.ticks.map((tick) => (

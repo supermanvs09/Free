@@ -468,7 +468,7 @@ function GenomeTab({ sourceType, identityName, window, summary, timeline }) {
             <p className="mt-3 text-[12.5px] text-ink-3">No API calls in this window.</p>
           ) : (
             <ApiShareList
-              className="mt-3"
+              className="card-scroll mt-3 pr-1"
               actions={typicalActions.map((action) => ({
                 api: action.api_operation,
                 share: Number(action.share_percent) || 0,
@@ -483,7 +483,7 @@ function GenomeTab({ sourceType, identityName, window, summary, timeline }) {
           {typicalResources.length === 0 ? (
             <p className="mt-3 text-[12.5px] text-ink-3">No resource ARNs were recorded on this identity's calls.</p>
           ) : (
-            <ul className="mt-3 flex flex-col">
+            <ul className="card-scroll mt-3 flex flex-col pr-1">
               {(showAllResources ? typicalResources : typicalResources.slice(0, RESOURCES_SHOWN)).map((resource) => (
                 <li key={resource.resource} className="border-b border-line py-2 last:border-0">
                   <div className="flex items-baseline justify-between gap-3">

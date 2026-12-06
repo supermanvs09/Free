@@ -230,6 +230,15 @@
   }
 }
 
+/* A card's growing list: the list scrolls inside a fixed height, so more
+   items never stretch the card (or the card beside it in a grid row).
+   ~8 rows; overscroll-contain keeps the page from scrolling at the ends. */
+@utility card-scroll {
+  max-height: 22rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 @utility animate-rise {
   animation: dna-fade-rise 0.42s var(--ease-out-quint) both;
 }
