@@ -67,7 +67,7 @@ function Fact({ label, children, wide = false }) {
   return (
     <div className={cn('min-w-0', wide && 'sm:col-span-2')}>
       <dt className="text-[10.5px] font-semibold tracking-[0.1em] text-ink-3 uppercase">{label}</dt>
-      <dd className="mt-1 min-w-0 text-[13px] leading-snug text-ink">{children}</dd>
+      <dd className="mt-1 min-w-0 text-[13px] leading-snug text-ink break-words">{children}</dd>
     </div>
   );
 }

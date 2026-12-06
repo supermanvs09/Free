@@ -133,14 +133,14 @@ export function StepList({ steps, checked, onCheck }) {
               <span className="relative z-[1] grid size-7 shrink-0 place-items-center rounded-full border border-brand/30 bg-info-soft text-[12px] font-bold text-brand">{i + 1}</span>
             )}
             <div className={cn('min-w-0 flex-1 pt-0.5', done && 'opacity-60')}>
-              <p className={cn('text-[13.5px] font-semibold text-ink', only && 'font-medium text-ink-2')}>
+              <p className={cn('text-[13.5px] font-semibold text-ink break-words', only && 'font-medium text-ink-2')}>
                 <Placeholders text={step.title} />
               </p>
               {!only && (
                 <div className="mt-2 flex flex-col gap-2">
                   {step.console && (
                     <StepLine icon={MousePointerClick} label="AWS console">
-                      <p className="pt-0.5 text-[12.5px] text-ink-2">
+                      <p className="pt-0.5 text-[12.5px] text-ink-2 break-words">
                         <Placeholders text={step.console} />
                       </p>
                     </StepLine>
