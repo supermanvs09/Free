@@ -30,7 +30,6 @@ var allowed = map[string]struct{}{
 	"state":         {},
 	"source_type":   {},
 	"identity_name": {},
-	"account_id":    {},
 	"search":        {},
 	"from":          {},
 	"to":            {},
@@ -72,7 +71,6 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 
 	params := Params{
 		Dimension:    strings.TrimSpace(q.Get("dimension")),
-		AccountID:    strings.TrimSpace(q.Get("account_id")),
 		State:        strings.TrimSpace(q.Get("state")),
 		SourceType:   strings.ToUpper(strings.TrimSpace(q.Get("source_type"))),
 		IdentityName: strings.TrimSpace(q.Get("identity_name")),
@@ -99,18 +97,13 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 		}
 		params.Page = page
 	}
-	if params.Cursor != "" {
-		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, "cursor is not supported for grouped anomalies; use page", rid)
+	if params.Cursor != "" && strings.TrimSpace(q.Get("page")) != "" {
+		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, "page and cursor cannot be used together", rid)
 		return
 	}
 
 	var err error
 	params.From, params.To, err = common.ParseOptionalWindow(q)
-	if err != nil {
-		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, err.Error(), rid)
-		return
-	}
-	params.From, params.To, err = boundedWindow(params.From, params.To, h.now())
 	if err != nil {
 		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, err.Error(), rid)
 		return

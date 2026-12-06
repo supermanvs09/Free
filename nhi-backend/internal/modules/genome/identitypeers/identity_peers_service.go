@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"sort"
 	"strings"
-	"time"
 
 	"nhi-backend-api/internal/modules/genome/common"
 )
@@ -39,10 +38,9 @@ func NewService(lookup *common.MonitoredIdentityLookup, repo *Repository, events
 
 // Params are the parsed query parameters.
 type Params struct {
-	AnomalyFrom, AnomalyTo time.Time
-	Window                 common.TimeWindow // from/to of recent_call_count
-	Limit                  int               // page size: default 25, max 100
-	Cursor                 string            // opaque, from a previous meta.next_cursor; "" for the first page
+	Window common.TimeWindow // from/to of recent_call_count
+	Limit  int               // page size: default 25, max 100
+	Cursor string            // opaque, from a previous meta.next_cursor; "" for the first page
 }
 
 // GetPeers builds the page and the meta.next_cursor (nil on the last
@@ -98,18 +96,9 @@ func (s *Service) GetPeers(ctx context.Context, userID, tenantID, dbName, source
 	}
 
 	// The remaining facts are read for the page only, one grouped query each.
-	scopedKeys := []common.ScopedMonitoringKey{}
-	for _, pe := range peers {
-		for _, k := range pe.id.AllKeys() {
-			scopedKeys = append(scopedKeys, common.ScopedMonitoringKey{AccountID: pe.id.AccountID, SourceType: k.SourceType, IdentityName: k.IdentityName})
-		}
-	}
-	from, to := p.AnomalyFrom, p.AnomalyTo
-	if from.IsZero() || to.IsZero() {
-		from, to, _ = common.NormalizeAnomalyWindow(nil, nil, time.Now())
-	}
-	dimensionCounts, err := common.GroupedAnomalyStats(ctx, sc, scopedKeys, from, to)
-	alertsOK := common.ReadOK("identity peers open anomaly groups", err)
+	keys := peerKeys(peers)
+	dimensionCounts, err := s.repo.OpenAlertsByIdentityDimension(ctx, sc, keys)
+	alertsOK := common.ReadOK("identity peers open alerts", err)
 	identityKeys := make([]common.MonitoringKey, 0, len(peers))
 	for _, pe := range peers {
 		identityKeys = append(identityKeys, pe.id.EventKey())
@@ -121,7 +110,7 @@ func (s *Service) GetPeers(ctx context.Context, userID, tenantID, dbName, source
 	for _, pe := range peers {
 		peer := Peer{IdentityName: pe.id.Key.IdentityName, DisplayName: pe.id.DisplayName, RiskScore: pe.score}
 		if alertsOK {
-			open, outlier := peerGroupSummary(dimensionCounts, pe.id)
+			open, outlier := peerAlertSummary(dimensionCounts, pe.id)
 			peer.OpenAnomalyCount = common.IntPtr(open)
 			peer.OutlierDimension = common.OptionalString(outlier)
 		}
@@ -135,29 +124,6 @@ func (s *Service) GetPeers(ctx context.Context, userID, tenantID, dbName, source
 		return nil, nil, err
 	}
 	return out, next, nil
-}
-
-// peerGroupSummary counts open anomaly groups for the peer's account and keys.
-func peerGroupSummary(rows []common.GroupedAnomalyStat, id common.MonitoredIdentity) (open int, outlier string) {
-	keys := map[common.MonitoringKey]bool{}
-	for _, k := range id.AllKeys() {
-		keys[k] = true
-	}
-	dims := map[string]int{}
-	for _, r := range rows {
-		if r.State != "open" || r.Key.AccountID != id.AccountID || !keys[common.MonitoringKey{SourceType: r.Key.SourceType, IdentityName: r.Key.IdentityName}] {
-			continue
-		}
-		open += r.Count
-		dims[r.Dimension] += r.Count
-	}
-	best := 0
-	for d, n := range dims {
-		if n > best || (n == best && d < outlier) {
-			best, outlier = n, d
-		}
-	}
-	return
 }
 
 // peerAlertSummary derives open_anomaly_count (sum over the peer's keys

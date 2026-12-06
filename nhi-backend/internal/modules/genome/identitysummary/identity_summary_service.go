@@ -2,8 +2,6 @@ package identitysummary
 
 import (
 	"context"
-	"nhi-backend-api/internal/modules/genome/common"
-	"time"
 
 	"nhi-backend-api/internal/modules/genome/summarycommon"
 )
@@ -36,8 +34,7 @@ func NewIdentitySummaryService(lookup *summarycommon.MonitoredIdentityLookup, re
 
 // IdentitySummaryParams are the parsed query parameters (§2 from/to).
 type IdentitySummaryParams struct {
-	Window                 summarycommon.TimeWindow // window of headline_metrics.calls_in_window
-	AnomalyFrom, AnomalyTo time.Time
+	Window summarycommon.TimeWindow // window of headline_metrics.calls_in_window
 }
 
 // GetIdentity builds the §5.2 response. Unknown identities are
@@ -90,23 +87,7 @@ func (s *IdentitySummaryService) GetIdentity(ctx context.Context, userID, tenant
 	if b, err := s.repo.BaselineSummary(ctx, sc, accounts, keys); summarycommon.ReadOK(ctx, "identity baseline summary", err) && b != nil {
 		out.BaselineSummary = &IdentityBaselineSummary{Status: b.Status, BuiltDays: b.BuiltDays, RequiredDays: b.RequiredDays}
 	}
-	from, to := p.AnomalyFrom, p.AnomalyTo
-	if from.IsZero() || to.IsZero() {
-		from, to, _ = common.NormalizeAnomalyWindow(nil, nil, time.Now())
-	}
-	scopedKeys := []common.ScopedMonitoringKey{}
-	for _, account := range accounts {
-		for _, key := range res.AlertKeys(ctx, s.events) {
-			scopedKeys = append(scopedKeys, common.ScopedMonitoringKey{AccountID: account, SourceType: key.SourceType, IdentityName: key.IdentityName})
-		}
-	}
-	if stats, err := common.GroupedAnomalyStats(ctx, sc, scopedKeys, from, to); summarycommon.ReadOK(ctx, "identity open anomaly groups", err) {
-		n := 0
-		for _, v := range stats {
-			if v.State == "open" {
-				n += v.Count
-			}
-		}
+	if n, err := s.repo.OpenAlertCount(ctx, sc, accounts, res.AlertKeys(ctx, s.events)); summarycommon.ReadOK(ctx, "identity open alerts", err) {
 		out.HeadlineMetrics.OpenAnomalies = summarycommon.IntPtr(n)
 	}
 

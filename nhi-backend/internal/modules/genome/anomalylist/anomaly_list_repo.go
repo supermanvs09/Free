@@ -2,7 +2,6 @@ package anomalylist
 
 import (
 	"context"
-	"database/sql"
 	"strconv"
 	"strings"
 	"time"
@@ -19,8 +18,6 @@ type Repository struct{}
 func NewRepository() *Repository { return &Repository{} }
 
 type Filter struct {
-	AccountID    string
-	ScopedKeys   []common.ScopedMonitoringKey
 	Dimension    string
 	Status       string
 	SourceType   string
@@ -49,18 +46,6 @@ func filterSQL(f Filter, includeCursor bool) ([]string, []any) {
 	}
 
 	where = append(where, "a.account_id = ANY("+arg(pq.Array(f.Accounts))+"::text[])")
-	if f.ScopedKeys != nil {
-		var ac, st, na []string
-		for _, k := range f.ScopedKeys {
-			ac = append(ac, k.AccountID)
-			st = append(st, k.SourceType)
-			na = append(na, k.IdentityName)
-		}
-		where = append(where, "(a.account_id,a.source_type,a.identity_name) IN (SELECT * FROM unnest("+arg(pq.Array(ac))+"::text[],"+arg(pq.Array(st))+"::text[],"+arg(pq.Array(na))+"::text[]))")
-	}
-	if f.AccountID != "" {
-		where = append(where, "a.account_id = "+arg(f.AccountID))
-	}
 	if f.Dimension != "" {
 		where = append(where, "a.dimension = "+arg(f.Dimension))
 	}
@@ -157,43 +142,4 @@ func (r *Repository) All(ctx context.Context, resolved *scope.DataScope, f Filte
 	f.Offset = 0
 	f.Limit = limit
 	return r.Page(ctx, resolved, f)
-}
-
-// scopedAlert retains the authoritative PostgreSQL account in grouping keys.
-type scopedAlert struct {
-	AccountID string
-	Row       common.AlertRow
-}
-type scopedScanner struct {
-	rows    *sql.Rows
-	account *string
-}
-
-func (s scopedScanner) Scan(dest ...any) error {
-	return s.rows.Scan(append([]any{s.account}, dest...)...)
-}
-func (r *Repository) Batch(ctx context.Context, sc *scope.DataScope, f Filter, after *common.AlertCursor, limit int) ([]scopedAlert, error) {
-	out := []scopedAlert{}
-	if sc == nil || len(f.Accounts) == 0 || limit < 1 {
-		return out, nil
-	}
-	f.After = after
-	where, args := filterSQL(f, true)
-	args = append(args, limit)
-	q := `SELECT a.account_id, ` + common.AlertColumns + ` FROM ` + sc.Table("alerts") + ` a WHERE ` + strings.Join(where, " AND ") + ` ORDER BY a.created_at DESC,a.id DESC LIMIT $` + strconv.Itoa(len(args))
-	rows, err := sc.DB.QueryContext(ctx, q, args...)
-	if err != nil {
-		return nil, common.WrapMonitoringErr(ctx, "group anomaly batch", err)
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var a scopedAlert
-		row, err := common.ScanAlert(scopedScanner{rows, &a.AccountID})
-		if err != nil {
-			return nil, err
-		}
-		a.Row = row
-		out = append(out, a)
-	}
-	return out, rows.Err()
 }

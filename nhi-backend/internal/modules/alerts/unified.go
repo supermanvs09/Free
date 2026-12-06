@@ -197,36 +197,32 @@ func (h *Handler) inbox(ctx context.Context, ds *scope.DataScope, userID, tenant
 		}
 		{
 			for _, it := range res.Items {
-				id := it.AccountID + "|" + it.Identity.SourceType + "|" + it.Identity.IdentityName
+				id := it.Identity.SourceType + "|" + it.Identity.IdentityName
 				g := byID[id]
 				if g == nil {
 					name := it.Identity.DisplayName
 					if name == "" {
 						name = it.Identity.IdentityName
 					}
-					g = &agg{kinds: map[string]int{}, a: Alert{Key: SourceGenome + ":" + id, Source: SourceGenome, Subject: name, SubjectType: it.Identity.SourceType, AccountID: it.AccountID, Facts: map[string]string{"source_type": it.Identity.SourceType, "identity_name": it.Identity.IdentityName}}}
+					g = &agg{kinds: map[string]int{}, a: Alert{Key: SourceGenome + ":" + id, Source: SourceGenome, Subject: name, SubjectType: it.Identity.SourceType,
+						Facts: map[string]string{"source_type": it.Identity.SourceType, "identity_name": it.Identity.IdentityName}}}
 					byID[id] = g
 				}
-				for _, dimension := range it.Dimensions {
-					for _, group := range dimension.Groups {
-						g.a.Count++
-						g.kinds[dimension.Dimension]++
-						if group.LatestDetectedAt.After(g.a.DetectedAt) {
-							g.a.DetectedAt = group.LatestDetectedAt
-							g.a.Facts["latest"] = dimension.Dimension
-						}
-						sev := "medium"
-						if group.Severity != nil {
-							sev = normSeverity(*group.Severity)
-						}
-						if r := severityRank(sev); r > g.worst {
-							g.worst, g.a.Severity = r, sev
-							g.a.Facts["worst_dimension"] = dimension.Dimension
-						}
-					}
+				g.a.Count++
+				g.kinds[it.Dimension]++
+				if it.DetectedAt.After(g.a.DetectedAt) {
+					g.a.DetectedAt = it.DetectedAt
+					g.a.Facts["latest"] = it.WhatChanged
+				}
+				sev := "medium"
+				if it.Severity != nil {
+					sev = normSeverity(*it.Severity)
+				}
+				if r := severityRank(sev); r > g.worst {
+					g.worst, g.a.Severity = r, sev
+					g.a.Facts["worst_dimension"] = it.Dimension
 				}
 			}
-
 		}
 		out.Summary.Available[SourceGenome] = ok
 		for _, g := range byID {

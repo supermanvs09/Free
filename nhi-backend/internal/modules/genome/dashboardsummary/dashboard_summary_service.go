@@ -6,7 +6,6 @@ import (
 	"sort"
 	"strings"
 
-	"nhi-backend-api/internal/modules/genome/anomalylist"
 	"nhi-backend-api/internal/modules/genome/common"
 	"nhi-backend-api/internal/modules/genome/summarycommon"
 	"nhi-backend-api/internal/modules/genome/workloadtypes"
@@ -25,10 +24,9 @@ import (
 //     name, so they are read by the identity names log_events recorded under
 //     each baseline key (summarycommon.BaselineAlertKeys).
 type DashboardSummaryService struct {
-	repo      *summarycommon.DashboardSummaryRepository
-	resolver  summarycommon.ScopeResolver
-	events    *summarycommon.MonitoringEvents
-	anomalies *anomalylist.Service
+	repo     *summarycommon.DashboardSummaryRepository
+	resolver summarycommon.ScopeResolver
+	events   *summarycommon.MonitoringEvents
 }
 
 // NewDashboardSummaryService wires the service. events may be nil: alert
@@ -38,13 +36,11 @@ func NewDashboardSummaryService(
 	repo *summarycommon.DashboardSummaryRepository,
 	resolver summarycommon.ScopeResolver,
 	events *summarycommon.MonitoringEvents,
-	alertEvents *common.MonitoringEvents,
 ) *DashboardSummaryService {
 	return &DashboardSummaryService{
-		anomalies: anomalylist.NewService(common.NewMonitoredIdentityLookup(resolver), anomalylist.NewRepository(), alertEvents),
-		repo:      repo,
-		resolver:  resolver,
-		events:    events,
+		repo:     repo,
+		resolver: resolver,
+		events:   events,
 	}
 }
 
@@ -158,7 +154,6 @@ func (s *DashboardSummaryService) GetSummary(
 	owner := map[summarycommon.MonitoringKey]int{}
 	byBaseline := map[string]int{}
 	alertKeys := make([]summarycommon.MonitoringKey, 0, len(ids))
-	scopedKeys := make([]common.ScopedMonitoringKey, 0, len(ids))
 	for i := range ids {
 		id := &ids[i]
 		f, _ := summarycommon.MergedFacts(id.eventKeys, facts)
@@ -172,7 +167,6 @@ func (s *DashboardSummaryService) GetSummary(
 		}
 		byBaseline[id.baseline.AccountID+"|"+id.baseline.Key.SourceType+"|"+id.baseline.Key.IdentityName] = i
 		for _, k := range summarycommon.BaselineAlertKeys(id.eventKeys, facts) {
-			scopedKeys = append(scopedKeys, common.ScopedMonitoringKey{AccountID: id.baseline.AccountID, SourceType: k.SourceType, IdentityName: k.IdentityName})
 			if _, claimed := owner[k]; !claimed {
 				owner[k] = i
 				alertKeys = append(alertKeys, k)
@@ -194,23 +188,37 @@ func (s *DashboardSummaryService) GetSummary(
 		out.Cards.BaselineCoveragePercent = summarycommon.FloatPtr(summarycommon.Round1(float64(established) / float64(len(ids)) * 100))
 	}
 
-	cardStats, cardErr := common.GroupedAnomalyStats(ctx, sc, scopedKeys, p.Cards.From, p.Cards.To)
-	if summarycommon.ReadOK(ctx, "dashboard grouped open anomalies", cardErr) {
-		n := 0
-		for _, g := range cardStats {
-			if g.State == "open" {
-				n += g.Count
-			}
-		}
-		out.Cards.OpenAnomalies = summarycommon.IntPtr(n)
-	}
-	if len(scopedKeys) == 0 && cardErr == nil {
-		out.Cards.CriticalAnomalies = summarycommon.IntPtr(0)
-	} else if s.anomalies != nil {
-		from, to := p.Cards.From, p.Cards.To
-		counts, err := s.anomalies.Summarize(ctx, userID, tenantID, dbName, anomalylist.Params{From: &from, To: &to, State: "open", ScopedKeys: scopedKeys})
-		if summarycommon.ReadOK(ctx, "dashboard critical anomaly groups", err) && counts.SeverityComplete {
-			out.Cards.CriticalAnomalies = summarycommon.IntPtr(counts.Critical)
+	openAlerts, openAlertsErr := s.repo.OpenAlerts(
+		ctx,
+		sc,
+		alertKeys,
+		p.Cards.From,
+		p.Cards.To,
+	)
+
+	if summarycommon.ReadOK(
+		ctx,
+		"dashboard summary open alerts",
+		openAlertsErr,
+	) {
+		out.Cards.OpenAnomalies =
+			summarycommon.IntPtr(
+				len(openAlerts),
+			)
+
+		criticalCount, available :=
+			s.criticalAnomalyCount(
+				ctx,
+				openAlerts,
+			)
+
+		if available {
+			out.Cards.CriticalAnomalies =
+				summarycommon.IntPtr(
+					criticalCount,
+				)
+		} else {
+			out.Cards.CriticalAnomalies = nil
 		}
 	}
 
@@ -266,31 +274,16 @@ func (s *DashboardSummaryService) GetSummary(
 		}
 	}
 
-	// Each distinct group is assigned to the UTC day of its latest alert.
-	chartStats, chartErr := common.GroupedAnomalyStats(ctx, sc, scopedKeys, p.Charts.From, p.Charts.To)
-	if summarycommon.ReadOK(ctx, "dashboard anomaly charts", chartErr) {
-		dimensions := map[string]int{}
-		days := map[string]int{}
-		for _, g := range chartStats {
-			if g.State == "open" {
-				dimensions[g.Dimension] += g.Count
-			}
-			days[g.LatestDay.Format("2006-01-02")] += g.Count
+	// ---- charts --------------------------------------------------------------
+	if dimensions, err := s.repo.OpenAlertsByDimension(ctx, sc, sc.AccountIDs, alertKeys, p.Charts.From, p.Charts.To); summarycommon.ReadOK(ctx, "dashboard summary alerts by dimension", err) {
+		for _, row := range dimensions {
+			out.DeparturesByDimension = append(out.DeparturesByDimension, DashboardDimensionCount{Dimension: row.Dimension, Count: row.Count})
 		}
-		for d, n := range dimensions {
-			out.DeparturesByDimension = append(out.DeparturesByDimension, DashboardDimensionCount{Dimension: d, Count: n})
+	}
+	if days, err := s.repo.AlertsByDay(ctx, sc, sc.AccountIDs, alertKeys, p.Charts.From, p.Charts.To); summarycommon.ReadOK(ctx, "dashboard summary alerts by day", err) {
+		for _, row := range days {
+			out.AnomaliesByDay = append(out.AnomaliesByDay, DashboardDayCount{Day: row.Day.Format("2006-01-02"), Count: row.Count})
 		}
-		sort.Slice(out.DeparturesByDimension, func(i, j int) bool {
-			a, b := out.DeparturesByDimension[i], out.DeparturesByDimension[j]
-			if a.Count != b.Count {
-				return a.Count > b.Count
-			}
-			return a.Dimension < b.Dimension
-		})
-		for d, n := range days {
-			out.AnomaliesByDay = append(out.AnomaliesByDay, DashboardDayCount{Day: d, Count: n})
-		}
-		sort.Slice(out.AnomaliesByDay, func(i, j int) bool { return out.AnomaliesByDay[i].Day < out.AnomaliesByDay[j].Day })
 	}
 
 	// ---- recently baselined --------------------------------------------------

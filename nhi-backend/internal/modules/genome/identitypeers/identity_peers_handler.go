@@ -62,19 +62,9 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, err.Error(), rid)
 		return
 	}
-	rf, rt, err := common.ParseOptionalWindow(q)
-	if err != nil {
-		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, err.Error(), rid)
-		return
-	}
-	af, at, err := common.NormalizeAnomalyWindow(rf, rt, h.now())
-	if err != nil {
-		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, err.Error(), rid)
-		return
-	}
 
 	data, next, err := h.service.GetPeers(ctx, claims.UserID, claims.TenantID, claims.DBName, sourceType, identityName,
-		Params{Window: window, AnomalyFrom: af, AnomalyTo: at, Limit: limit, Cursor: strings.TrimSpace(q.Get("cursor"))})
+		Params{Window: window, Limit: limit, Cursor: strings.TrimSpace(q.Get("cursor"))})
 	if errors.Is(err, common.ErrInvalidCursor) {
 		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, "cursor is invalid", rid)
 		return

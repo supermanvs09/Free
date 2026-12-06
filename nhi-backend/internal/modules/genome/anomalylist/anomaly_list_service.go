@@ -2,9 +2,9 @@ package anomalylist
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"sort"
 	"strings"
 	"time"
 
@@ -12,48 +12,53 @@ import (
 )
 
 const (
-	batchSize           = 1000
-	severitySampleLimit = 99
-	groupCountCap       = 100
+	severityBatchSize      = 1000
+	maxSeverityAggregation = 50000
 )
 
+// Service implements GET /api/v1/genome/anomalies.
 type Service struct {
 	lookup *common.MonitoredIdentityLookup
 	repo   *Repository
 	events *common.MonitoringEvents
 }
 
-func NewService(l *common.MonitoredIdentityLookup, r *Repository, e *common.MonitoringEvents) *Service {
-	return &Service{lookup: l, repo: r, events: e}
+func NewService(
+	lookup *common.MonitoredIdentityLookup,
+	repo *Repository,
+	events *common.MonitoringEvents,
+) *Service {
+	return &Service{
+		lookup: lookup,
+		repo:   repo,
+		events: events,
+	}
 }
 
 type Params struct {
-	Cursor                                                                                   string
-	ScopedKeys                                                                               []common.ScopedMonitoringKey
-	Severity, Dimension, State, SourceType, IdentityName, EventID, Search, AccountID, Region string
-	From, To                                                                                 *time.Time
-	Page, Limit                                                                              int
-}
-type identityKey struct{ account, source, name string }
-type groupedKey struct {
-	identity                identityKey
-	dimension, state, value string
-}
-type aggregateItem struct {
-	Identity  common.AnomalyIdentityRef
-	AccountID string
-	Dimension string
-	Group
-}
-type aggregate struct {
-	item   aggregateItem
-	lastID int64
+	Severity     string
+	Dimension    string
+	State        string
+	SourceType   string
+	IdentityName string
+	EventID      string
+	Search       string
+
+	From *time.Time
+	To   *time.Time
+
+	Page   int
+	Limit  int
+	Cursor string
 }
 
-// List groups all matching alerts, not only the latest 1000. It uses the
-// previous mapped identity gate and ClickHouse event severity (no canonical
-// columns, and no PostgreSQL severity or region columns).
-func (s *Service) List(ctx context.Context, userID, tenantID, dbName string, p Params) (*Response, *string, error) {
+func (s *Service) List(
+	ctx context.Context,
+	userID string,
+	tenantID string,
+	dbName string,
+	p Params,
+) (*Response, *string, error) {
 	if p.Page < 1 {
 		p.Page = 1
 	}
@@ -63,358 +68,437 @@ func (s *Service) List(ctx context.Context, userID, tenantID, dbName string, p P
 	if p.Limit > 100 {
 		p.Limit = 100
 	}
-	from, to, err := boundedWindow(p.From, p.To, time.Now().UTC().Truncate(time.Second))
-	p.From, p.To = from, to
+
+	after, err := decodeCursor(p.Cursor)
 	if err != nil {
 		return nil, nil, err
 	}
-	groups, err := s.groupAlerts(ctx, userID, tenantID, dbName, p)
+
+	sc, fleet, err := s.lookup.Fleet(
+		ctx,
+		userID,
+		tenantID,
+		dbName,
+	)
 	if err != nil {
 		return nil, nil, err
 	}
-	out := nestedResponse(groups, p.Severity, p.Page, p.Limit)
-	for _, g := range groups {
-		addGroupSeverity(&out.SeverityCounts, g.item.Severity)
-	}
-	if err := common.BudgetExceeded(ctx, "anomaly list"); err != nil {
-		return nil, nil, err
-	}
-	return out, nil, nil
-}
 
-// GroupSummary returns matching group counts without page limits; severity is
-// the same newest-99 sample used by the anomaly list response.
-type GroupSummary struct {
-	Total, Critical  int
-	SeverityComplete bool
-}
-
-func (s *Service) Summarize(ctx context.Context, userID, tenantID, dbName string, p Params) (GroupSummary, error) {
-	if p.From == nil || p.To == nil || !p.From.Before(*p.To) {
-		return GroupSummary{}, fmt.Errorf("invalid anomaly time window")
-	}
-	groups, err := s.groupAlerts(ctx, userID, tenantID, dbName, p)
-	if err != nil {
-		return GroupSummary{}, err
-	}
-	out := GroupSummary{SeverityComplete: true}
-	for _, g := range groups {
-		out.Total++
-		if g.item.Severity == nil {
-			out.SeverityComplete = false
-		}
-		if g.item.Severity != nil && strings.EqualFold(*g.item.Severity, "Critical") {
-			out.Critical++
-		}
-	}
-	return out, nil
-}
-
-func (s *Service) groupAlerts(ctx context.Context, userID, tenantID, dbName string, p Params) (map[groupedKey]*aggregate, error) {
-	sc, fleet, err := s.lookup.Fleet(ctx, userID, tenantID, dbName)
-	if err != nil {
-		return nil, err
-	}
 	set := common.NewIdentityIndex(fleet)
-	filter := Filter{Dimension: p.Dimension, Status: p.State, SourceType: p.SourceType, IdentityName: p.IdentityName, EventID: p.EventID, Search: p.Search, From: p.From, To: p.To, Accounts: sc.AccountIDs, ScopedKeys: p.ScopedKeys}
-	if p.AccountID != "" {
-		filter.AccountID = p.AccountID
+	filter := Filter{
+		Dimension:    p.Dimension,
+		Status:       p.State,
+		SourceType:   p.SourceType,
+		IdentityName: p.IdentityName,
+		EventID:      p.EventID,
+		Search:       p.Search,
+		From:         p.From,
+		To:           p.To,
+		After:        after,
+		Accounts:     sc.AccountIDs,
 	}
+
+	if p.Cursor == "" {
+		filter.Offset = (p.Page - 1) * p.Limit
+	}
+
 	if p.Search != "" {
 		needle := strings.ToLower(strings.TrimSpace(p.Search))
 		for _, identity := range fleet {
-			if strings.Contains(strings.ToLower(identity.DisplayName), needle) {
-				filter.SearchKeys = append(filter.SearchKeys, identity.AllKeys()...)
+			if strings.Contains(
+				strings.ToLower(identity.DisplayName),
+				needle,
+			) {
+				filter.SearchKeys = append(
+					filter.SearchKeys,
+					identity.AllKeys()...,
+				)
 			}
 		}
 	}
-	refs := map[identityKey]common.AnomalyIdentityRef{}
-	groups := map[groupedKey]*aggregate{}
-	var after *common.AlertCursor
-	for {
-		rows, e := s.repo.Batch(ctx, sc, filter, after, batchSize)
-		if e != nil {
-			return nil, &common.StoreUnavailableError{Op: "read alerts for grouping", Err: e}
-		}
-		if len(rows) == 0 {
-			break
-		}
-		last := rows[len(rows)-1].Row
-		after = &common.AlertCursor{CreatedAt: last.CreatedAt, ID: last.ID}
-		for _, row := range rows {
-			k := identityKey{row.AccountID, row.Row.Key.SourceType, row.Row.Key.IdentityName}
-			if _, ok := refs[k]; !ok {
-				refs[k] = common.AnomalyIdentityRefFor(row.Row, set)
-			}
-		}
-		// Rows are newest-first. Plan the batch before CH lookups so that
-		// only the first 99 alerts of each group need severity enrichment.
-		staged, ids, err := stageBatch(rows, refs, groups, "")
-		if err != nil {
-			return nil, &common.StoreUnavailableError{Op: "decode alert observed value", Err: err}
-		}
-		events := map[string]map[string]common.AlertRiskEvent{}
-		if len(ids) > 0 {
-			if s.events == nil || !s.events.Enabled() {
-				return nil, &common.StoreUnavailableError{Op: "read ClickHouse anomaly severity", Err: fmt.Errorf("ClickHouse unavailable")}
-			}
-			for account, eventIDs := range ids {
-				events[account], err = s.events.AlertRiskEventsForAccount(ctx, account, eventIDs)
-				if err != nil {
-					return nil, &common.StoreUnavailableError{Op: "read ClickHouse anomaly severity", Err: err}
-				}
-			}
-		}
-		for _, entry := range staged {
-			var sev *string
-			if entry.needsSeverity {
-				ev, ok := events[entry.alert.AccountID][strings.TrimSpace(entry.alert.Row.EventID)]
-				sev = eventSeverity(ev, ok)
-			}
-			addGroupedAlert(groups, entry.alert, entry.ref, entry.valueKey, entry.raw, sev)
-		}
 
-		if len(rows) < batchSize {
-			break
+	postgresTotal, err := s.repo.Count(ctx, sc, filter)
+	if err != nil {
+		return nil, nil, &common.StoreUnavailableError{
+			Op:  "count alerts",
+			Err: err,
 		}
 	}
-	return groups, nil
-}
 
-func eventSeverity(e common.AlertRiskEvent, ok bool) *string {
-	if !ok {
-		return nil
-	}
-	switch strings.ToLower(strings.TrimSpace(e.EventRiskSeverity)) {
-	case "critical":
-		s := "Critical"
-		return &s
-	case "high":
-		s := "High"
-		return &s
-	case "medium":
-		s := "Medium"
-		return &s
-	case "low":
-		s := "Low"
-		return &s
-	case "pending":
-		s := "Pending"
-		return &s
-	case "unknown":
-		s := "Unknown"
-		return &s
-	}
-	return nil
-}
-func severityRank(v *string) int {
-	if v == nil {
-		return 0
-	}
-	switch strings.ToLower(*v) {
-	case "critical":
-		return 6
-	case "high":
-		return 5
-	case "medium":
-		return 4
-	case "low":
-		return 3
-	case "pending":
-		return 2
-	case "unknown":
-		return 1
-	}
-	return 0
-}
-
-// stagedAlert is one mapped row. needsSeverity is true only for the 99
-// newest rows in its group, independent of event-id presence.
-type stagedAlert struct {
-	alert         scopedAlert
-	ref           common.AnomalyIdentityRef
-	valueKey      string
-	raw           json.RawMessage
-	needsSeverity bool
-}
-
-// stageBatch expects the repository's descending (created_at,id) order and
-// tracks the capped number seen in previous batches and the current batch.
-func stageBatch(rows []scopedAlert, refs map[identityKey]common.AnomalyIdentityRef, groups map[groupedKey]*aggregate, search string) ([]stagedAlert, map[string][]string, error) {
-	staged := make([]stagedAlert, 0, len(rows))
-	ids := map[string][]string{}
-	seen := map[string]map[string]bool{}
-	counts := map[groupedKey]int64{}
-	needle := strings.ToLower(search)
-	for _, a := range rows {
-		key := identityKey{a.AccountID, a.Row.Key.SourceType, a.Row.Key.IdentityName}
-		ref, ok := refs[key]
-		if !ok {
-			continue
+	if postgresTotal > maxSeverityAggregation {
+		return nil, nil, &common.StoreUnavailableError{
+			Op: "severity aggregation",
+			Err: fmt.Errorf(
+				"filtered anomaly count %d exceeds aggregation limit %d; narrow the filters",
+				postgresTotal,
+				maxSeverityAggregation,
+			),
 		}
-		if needle != "" && !strings.Contains(strings.ToLower(ref.DisplayName), needle) && !strings.Contains(strings.ToLower(a.Row.Key.IdentityName), needle) {
-			fallback := common.AnomalyIdentityRefFor(a.Row, common.NewIdentityIndex(nil))
-			if !strings.Contains(strings.ToLower(fallback.DisplayName), needle) {
+	}
+
+	// Severity is a property of the latest ClickHouse event result, not the
+	// PostgreSQL alert row. Load the complete filtered alert population so the
+	// severity filter, totals and page count describe the same result set.
+	allRows, err := s.repo.All(
+		ctx,
+		sc,
+		filter,
+		maxSeverityAggregation+1,
+	)
+	if err != nil {
+		return nil, nil, &common.StoreUnavailableError{
+			Op:  "read alerts for severity aggregation",
+			Err: err,
+		}
+	}
+	if len(allRows) > maxSeverityAggregation {
+		return nil, nil, &common.StoreUnavailableError{
+			Op: "severity aggregation",
+			Err: fmt.Errorf(
+				"filtered anomaly count exceeds aggregation limit %d; narrow the filters",
+				maxSeverityAggregation,
+			),
+		}
+	}
+
+	riskEvents, err := s.alertRiskEvents(ctx, allRows)
+	if err != nil {
+		return nil, nil, &common.StoreUnavailableError{
+			Op:  "read latest anomaly risk events",
+			Err: err,
+		}
+	}
+
+	severityCounts := SeverityCounts{}
+
+	filteredItems := make(
+		[]Item,
+		0,
+		len(allRows),
+	)
+
+	for _, alert := range allRows {
+		eventID := strings.TrimSpace(
+			alert.EventID,
+		)
+
+		riskEvent, found :=
+			riskEvents[eventID]
+
+		item := listItem(
+			alert,
+			riskEvent,
+			found,
+			set,
+		)
+
+		// Severity counts are alert-row counts. Several alert rows may share
+		// one event_id when one event violates multiple baseline dimensions.
+		addSeverity(
+			&severityCounts,
+			item.Severity,
+		)
+
+		if p.Severity != "" {
+			if item.Severity == nil ||
+				!strings.EqualFold(
+					strings.TrimSpace(
+						*item.Severity,
+					),
+					p.Severity,
+				) {
 				continue
 			}
 		}
-		value, raw, err := canonicalJSON(a.Row.ObservedValue)
+
+		filteredItems = append(
+			filteredItems,
+			item,
+		)
+	}
+	totalCount := len(filteredItems)
+	pageCount := 0
+	if totalCount > 0 {
+		pageCount = (totalCount + p.Limit - 1) / p.Limit
+	}
+
+	start := (p.Page - 1) * p.Limit
+	pageItems := []Item{}
+	if start < totalCount {
+		end := start + p.Limit
+		if end > totalCount {
+			end = totalCount
+		}
+		pageItems = filteredItems[start:end]
+	}
+
+	out := &Response{
+		Items:          pageItems,
+		Page:           p.Page,
+		Limit:          p.Limit,
+		PageCount:      pageCount,
+		TotalCount:     totalCount,
+		SeverityCounts: severityCounts,
+	}
+
+	if budgetErr := common.BudgetExceeded(ctx, "anomaly list"); budgetErr != nil {
+		return nil, nil, budgetErr
+	}
+
+	// Page-number pagination is authoritative. Cursor remains accepted by the
+	// handler for backward compatibility, but this response does not emit one.
+	return out, nil, nil
+}
+
+func (s *Service) alertRiskEvents(
+	ctx context.Context,
+	alerts []common.AlertRow,
+) (map[string]common.AlertRiskEvent, error) {
+	result := make(map[string]common.AlertRiskEvent)
+	eventIDs := uniqueAlertEventIDs(alerts)
+
+	if len(eventIDs) == 0 {
+		return result, nil
+	}
+	if s.events == nil || !s.events.Enabled() {
+		return nil, fmt.Errorf("clickhouse monitoring events are unavailable")
+	}
+
+	for start := 0; start < len(eventIDs); start += severityBatchSize {
+		end := start + severityBatchSize
+		if end > len(eventIDs) {
+			end = len(eventIDs)
+		}
+
+		batch, err := s.events.AlertRiskEvents(
+			ctx,
+			eventIDs[start:end],
+		)
 		if err != nil {
-			return nil, nil, err
+			return nil, err
 		}
-		gk := groupedKey{key, a.Row.Dimension, a.Row.Status, value}
-		count, ok := counts[gk]
-		if !ok {
-			if g, exists := groups[gk]; exists {
-				count = g.item.Count
-			}
-		}
-		needs := count < severitySampleLimit
-		if count < groupCountCap {
-			count++
-		}
-		counts[gk] = count
-		staged = append(staged, stagedAlert{alert: a, ref: ref, valueKey: value, raw: raw, needsSeverity: needs})
-		id := strings.TrimSpace(a.Row.EventID)
-		if needs && id != "" {
-			if seen[a.AccountID] == nil {
-				seen[a.AccountID] = map[string]bool{}
-			}
-			if !seen[a.AccountID][id] {
-				ids[a.AccountID] = append(ids[a.AccountID], id)
-				seen[a.AccountID][id] = true
-			}
+
+		for eventID, event := range batch {
+			result[strings.TrimSpace(eventID)] = event
 		}
 	}
-	return staged, ids, nil
+
+	return result, nil
+}
+func listItem(
+	alert common.AlertRow,
+	riskEvent common.AlertRiskEvent,
+	riskEventFound bool,
+	set *common.IdentityIndex,
+) Item {
+	var region *string
+
+	if riskEventFound {
+		value := strings.TrimSpace(
+			riskEvent.Region,
+		)
+
+		if value != "" {
+			region = &value
+		}
+	}
+
+	return Item{
+		ID: alert.ID,
+
+		EventID: strings.TrimSpace(
+			alert.EventID,
+		),
+
+		Identity: common.AnomalyIdentityRefFor(
+			alert,
+			set,
+		),
+
+		WhatChanged: common.WhatChangedText(
+			alert,
+		),
+
+		Dimension: alert.Dimension,
+
+		Severity: latestSeverity(
+			riskEvent,
+			riskEventFound,
+		),
+
+		State: alert.Status,
+
+		DetectedAt: alert.CreatedAt,
+
+		Region: region,
+	}
+}
+func uniqueAlertEventIDs(alerts []common.AlertRow) []string {
+	seen := make(map[string]struct{}, len(alerts))
+	eventIDs := make([]string, 0, len(alerts))
+
+	for _, alert := range alerts {
+		eventID := strings.TrimSpace(alert.EventID)
+		if eventID == "" {
+			continue
+		}
+		if _, exists := seen[eventID]; exists {
+			continue
+		}
+		seen[eventID] = struct{}{}
+		eventIDs = append(eventIDs, eventID)
+	}
+
+	return eventIDs
 }
 
-// addGroupedAlert must be called in descending (created_at,id) order.
-// Severity covers only the newest 99 matching alert rows; count saturates at
-// 100 (meaning 99+). Latest timestamp is independent of severity.
-func addGroupedAlert(groups map[groupedKey]*aggregate, a scopedAlert, ref common.AnomalyIdentityRef, valueKey string, raw json.RawMessage, sev *string) {
-	k := identityKey{a.AccountID, a.Row.Key.SourceType, a.Row.Key.IdentityName}
-	gk := groupedKey{k, a.Row.Dimension, a.Row.Status, valueKey}
-	if g, found := groups[gk]; found {
-		if g.item.Count < severitySampleLimit && severityRank(sev) > severityRank(g.item.Severity) {
-			g.item.Severity = sev
-		}
-		if g.item.Count < groupCountCap {
-			g.item.Count++
-		}
-		if a.Row.CreatedAt.After(g.item.LatestDetectedAt) || (a.Row.CreatedAt.Equal(g.item.LatestDetectedAt) && a.Row.ID > g.lastID) {
-			g.item.LatestDetectedAt = a.Row.CreatedAt
-			g.lastID = a.Row.ID
-		}
-	} else {
-		groups[gk] = &aggregate{item: aggregateItem{Identity: ref, AccountID: a.AccountID, Dimension: a.Row.Dimension, Group: Group{ObservedValue: raw, State: a.Row.Status, Severity: sev, Count: 1, LatestDetectedAt: a.Row.CreatedAt}}, lastID: a.Row.ID}
+func latestSeverity(
+	event common.AlertRiskEvent,
+	found bool,
+) *string {
+	if !found {
+		return nil
+	}
+
+	severity := strings.TrimSpace(
+		event.EventRiskSeverity,
+	)
+
+	switch {
+	case strings.EqualFold(
+		severity,
+		"Critical",
+	):
+		value := "Critical"
+		return &value
+
+	case strings.EqualFold(
+		severity,
+		"High",
+	):
+		value := "High"
+		return &value
+
+	case strings.EqualFold(
+		severity,
+		"Medium",
+	):
+		value := "Medium"
+		return &value
+
+	case strings.EqualFold(
+		severity,
+		"Low",
+	):
+		value := "Low"
+		return &value
+
+	case strings.EqualFold(
+		severity,
+		"Pending",
+	):
+		value := "Pending"
+		return &value
+
+	case strings.EqualFold(
+		severity,
+		"Unknown",
+	):
+		value := "Unknown"
+		return &value
+
+	default:
+		return nil
 	}
 }
 
-// nestedResponse pages identities, not groups. The sorted input order ensures
-// identity, dimension and group order all follow latest occurrence first.
-func nestedResponse(groups map[groupedKey]*aggregate, severity string, page, limit int) *Response {
-	result := make([]*aggregate, 0, len(groups))
-	for _, g := range groups {
-		if severity == "" || (g.item.Severity != nil && strings.EqualFold(*g.item.Severity, severity)) {
-			result = append(result, g)
-		}
-	}
-	sort.Slice(result, func(i, j int) bool {
-		a, b := result[i], result[j]
-		if !a.item.LatestDetectedAt.Equal(b.item.LatestDetectedAt) {
-			return a.item.LatestDetectedAt.After(b.item.LatestDetectedAt)
-		}
-		if a.lastID != b.lastID {
-			return a.lastID > b.lastID
-		}
-		if a.item.AccountID != b.item.AccountID {
-			return a.item.AccountID < b.item.AccountID
-		}
-		if a.item.Identity.SourceType != b.item.Identity.SourceType {
-			return a.item.Identity.SourceType < b.item.Identity.SourceType
-		}
-		if a.item.Identity.IdentityName != b.item.Identity.IdentityName {
-			return a.item.Identity.IdentityName < b.item.Identity.IdentityName
-		}
-		if a.item.Dimension != b.item.Dimension {
-			return a.item.Dimension < b.item.Dimension
-		}
-		if a.item.State != b.item.State {
-			return a.item.State < b.item.State
-		}
-		return string(a.item.ObservedValue) < string(b.item.ObservedValue)
-	})
-	type builder struct {
-		item       IdentityItem
-		dimensions map[string]int
-	}
-	identities := make([]*builder, 0)
-	index := map[identityKey]*builder{}
-	for _, g := range result {
-		v := g.item
-		k := identityKey{account: v.AccountID, source: v.Identity.SourceType, name: v.Identity.IdentityName}
-		item, ok := index[k]
-		if !ok {
-			item = &builder{item: IdentityItem{Identity: v.Identity, AccountID: v.AccountID, Dimensions: []Dimension{}}, dimensions: map[string]int{}}
-			index[k] = item
-			identities = append(identities, item)
-		}
-		d, ok := item.dimensions[v.Dimension]
-		if !ok {
-			d = len(item.item.Dimensions)
-			item.dimensions[v.Dimension] = d
-			item.item.Dimensions = append(item.item.Dimensions, Dimension{Dimension: v.Dimension, Groups: []Group{}})
-		}
-		item.item.Dimensions[d].Groups = append(item.item.Dimensions[d].Groups, v.Group)
-	}
-	if page < 1 {
-		page = 1
-	}
-	if limit < 1 {
-		limit = 25
-	}
-	if limit > 100 {
-		limit = 100
-	}
-	total := len(identities)
-	pageCount := (total + limit - 1) / limit
-	start := total
-	if page-1 <= total/limit {
-		start = (page - 1) * limit
-		if start > total {
-			start = total
-		}
-	}
-	end := start + limit
-	if end > total {
-		end = total
-	}
-	items := make([]IdentityItem, 0, end-start)
-	for _, b := range identities[start:end] {
-		items = append(items, b.item)
-	}
-	return &Response{Items: items, Page: page, Limit: limit, PageCount: pageCount, TotalCount: len(result), TotalIdentities: total}
-}
-
-// SeverityCounts remain available, now counting distinct groups rather than alert rows.
-func addGroupSeverity(c *SeverityCounts, s *string) {
-	if s == nil {
-		c.Unknown++
+func addSeverity(
+	counts *SeverityCounts,
+	severity *string,
+) {
+	if severity == nil {
+		counts.Unknown++
 		return
 	}
-	switch strings.ToLower(*s) {
-	case "critical":
-		c.Critical++
-	case "high":
-		c.High++
-	case "medium":
-		c.Medium++
-	case "low":
-		c.Low++
-	case "pending":
-		c.Pending++
+
+	switch {
+	case strings.EqualFold(
+		*severity,
+		"Critical",
+	):
+		counts.Critical++
+
+	case strings.EqualFold(
+		*severity,
+		"High",
+	):
+		counts.High++
+
+	case strings.EqualFold(
+		*severity,
+		"Medium",
+	):
+		counts.Medium++
+
+	case strings.EqualFold(
+		*severity,
+		"Low",
+	):
+		counts.Low++
+
+	case strings.EqualFold(
+		*severity,
+		"Pending",
+	):
+		counts.Pending++
+
+	case strings.EqualFold(
+		*severity,
+		"Unknown",
+	):
+		counts.Unknown++
+
 	default:
-		c.Unknown++
+		counts.Unknown++
 	}
+}
+
+type cursorPayload struct {
+	CreatedAt string `json:"t"`
+	ID        int64  `json:"i"`
+}
+
+func encodeCursor(c common.AlertCursor) *string {
+	raw, _ := json.Marshal(cursorPayload{
+		CreatedAt: c.CreatedAt.UTC().Format(time.RFC3339Nano),
+		ID:        c.ID,
+	})
+	value := base64.RawURLEncoding.EncodeToString(raw)
+	return &value
+}
+
+func decodeCursor(value string) (*common.AlertCursor, error) {
+	if value == "" {
+		return nil, nil
+	}
+
+	raw, err := base64.RawURLEncoding.DecodeString(value)
+	if err != nil {
+		return nil, common.ErrInvalidCursor
+	}
+
+	var payload cursorPayload
+	if err := json.Unmarshal(raw, &payload); err != nil || payload.ID < 1 {
+		return nil, common.ErrInvalidCursor
+	}
+
+	createdAt, err := time.Parse(time.RFC3339Nano, payload.CreatedAt)
+	if err != nil {
+		return nil, common.ErrInvalidCursor
+	}
+
+	return &common.AlertCursor{
+		CreatedAt: createdAt.UTC(),
+		ID:        payload.ID,
+	}, nil
 }

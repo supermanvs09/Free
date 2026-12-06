@@ -12,12 +12,7 @@ import (
 type IdentityActivityResponse struct {
 	Volume      []IdentityVolumePoint `json:"volume"`
 	RecentCalls []IdentityRecentCall  `json:"recent_calls"`
-	TotalCalls  *uint64               `json:"total_calls"`
-
-	Page       int     `json:"page"`
-	Limit      int     `json:"limit"`
-	PageCount  *uint64 `json:"page_count"`
-	TotalCount *uint64 `json:"total_count"`
+	TotalCalls  *uint64               `json:"total_calls"` // uniqExact(event_id) in the window; null when ClickHouse is unavailable
 }
 
 // IdentityVolumePoint is one call-volume bucket: "2026-10-01" for bucket=day,
