@@ -236,8 +236,8 @@ function build() {
   SMALLS.forEach(([x, y, n, r], i) => { const d = Math.hypot(x - 960, y - 520); f += `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%)"><div class="fl-s" data-i="${i * 2}" data-dx="${((x - 960) / d).toFixed(3)}" data-dy="${((y - 520) / d).toFixed(3)}">${orb(n, r)}</div></div>`; });
   // four attacks, four targets: each orb flies in from off the frame, hits its person (or the agent), and stays beside them
   // [icon, words, rest x, rest y, from x, from y, hit x, hit y, target]
-  const BIG = [['mail', 'Phishing, written by AI', 290, 330, -200, 100, 470, 600, 'fl-ta'], ['key', 'Passwords, at machine speed', 1630, 330, 2120, 80, 1000, 430, 'fl-tb'], ['cookie', 'Sessions, stolen and replayed', 1640, 790, 2120, 1000, 1320, 690, 'fl-tc'], ['bot', 'Agents, hijacked by a prompt', 215, 610, -260, 1180, 215, 610, 'fl-ag']];
-  f += `<svg class="a" width="1920" height="1080" style="left:0;top:0">${BIG.slice(0, 3).map(([, , x, y, , , tx, ty]) => `<path class="fl-tr" d="M${x} ${y} Q ${(x + tx) / 2} ${Math.min(y, ty) - 90}, ${tx} ${ty}" stroke="#d24b44" stroke-width="6" stroke-dasharray="14 12" fill="none" stroke-linecap="round"/>`).join('')}</svg>`;
+  const BIG = [['mail', 'Phishing, written by AI', 290, 330, -200, 100, 470, 600, 'fl-ta'], ['key', 'Passwords, at machine speed', 1754, 330, 2120, 80, 1000, 430, 'fl-tb'], ['cookie', 'Sessions, stolen and replayed', 1754, 790, 2120, 1000, 1320, 690, 'fl-tc'], ['bot', 'Agents, hijacked by a prompt', 215, 610, -260, 1180, 215, 610, 'fl-ag']];
+  f += `<svg class="a" width="1920" height="1080" style="left:0;top:0">${BIG.slice(0, 3).map(([, , x0, y, , , tx, ty], i) => { const x = i ? x0 - 91 : x0; return `<path class="fl-tr" d="M${x} ${y} Q ${(x + tx) / 2} ${Math.min(y, ty) - 90}, ${tx} ${ty}" stroke="#d24b44" stroke-width="6" stroke-dasharray="14 12" fill="none" stroke-linecap="round"/>`; }).join('')}</svg>`;
   // the three colleagues, one drawing each so each can flinch on its own
   f += ['a', 'b', 'c'].map((x) => art(`team-${x}`, 760, `fl-t${x}`, 'left:461px;top:340px;transform-origin:' + { a: '30% 100%', b: '55% 100%', c: '80% 100%' }[x])).join('');
   // and the fourth identity under attack: an AI agent at work
@@ -249,7 +249,7 @@ function build() {
   f += BIG.map(([n, t, x, y, fx, fy], i) => i === 3
     // the hijacked agent: the orb flies into the tile and is absorbed; the label sits under the tile's name
     ? `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%);z-index:3"><div class="fl-b" data-i="${i}" data-fx="${fx - x}" data-fy="${fy - y}">${orb(n, 70)}</div></div><div class="a" style="left:${x - 85}px;top:${y + 196}px;white-space:nowrap"><div class="fl-l"><span class="chip" style="font-size:27px;padding:12px 22px;background:#fff">${t}</span></div></div>`
-    : `<div class="a" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%);text-align:center"><div class="fl-b" data-i="${i}" data-fx="${fx - x}" data-fy="${fy - y}">${orb(n, 86)}</div><div class="fl-l" style="margin-top:18px"><span class="chip" style="font-size:27px;padding:12px 22px;background:#fff">${t}</span></div></div>`).join('');
+    : `<div class="a" style="left:${x}px;top:${y}px;transform:translate(${i ? '-100%' : '-50%'},-50%);text-align:${i ? 'right' : 'center'}"><div class="fl-b" data-i="${i}" data-fx="${fx - (i ? x - 91 : x)}" data-fy="${fy - y}" style="width:fit-content;${i ? 'margin-left:auto' : ''}">${orb(n, 86)}</div><div class="fl-l" style="margin-top:18px"><span class="chip" style="font-size:27px;padding:12px 22px;background:#fff">${t}</span></div></div>`).join('');
   cam('flood').innerHTML = f;
 
   // target: every threat converges on one thing, an identity
@@ -474,6 +474,7 @@ function build() {
   const FR = [['Login · net banking', 'Account takeover', 'Right password, new device', 72, 'Step up', '#fbecd2', '#b87412'],
     ['Mobile · ₹2,40,000', 'Payment scam', 'On a call for six minutes', 78, 'Hold', '#fbe3d6', '#d0561f'],
     ['UPI · ₹45,000', 'Mule account', 'Payee is a known mule account', 91, 'Block', '#f9dedb', '#d24b44'],
+    ['Mobile app · ₹60,000', 'App attack · RASP', 'Fake overlay on the PIN screen', 88, 'Block', '#f9dedb', '#d24b44'],
     ['Login · mobile app', 'Genuine', 'Her phone, her usual city', 6, 'Allow', '#dcf2e7', '#2e9b6c'],
     ['UPI · ₹1,200', 'Genuine', 'A payee she pays often', 4, 'Allow', '#dcf2e7', '#2e9b6c']];
   const MU = ['Account opened 9 days ago', '13 unrelated senders today', 'Money out within 6 minutes', 'Same device as 4 flagged payees'];
@@ -540,8 +541,8 @@ function build() {
 
     <div class="view" id="v4">
       <div class="a" style="left:30px;top:24px;display:flex;gap:12px;align-items:center"><span class="lab" style="font-size:20px;margin-right:6px">A decision at every</span>${['Login', 'Payment'].map((t0, i) => `<span class="co-t chip" data-i="${i}" style="font-size:24px;padding:10px 24px;box-shadow:none;border-width:3px">${t0}</span>`).join('')}</div>
-      ${card(`<div class="lab" style="display:grid;grid-template-columns:250px 1fr 150px 112px;gap:14px;padding:16px 24px;font-size:17px"><span>Event</span><span>What adapID saw</span><span>Risk</span><span style="text-align:right">Decision</span></div>
-        ${FR.map(([ev, ty, sg, r, d, bg, fg], i) => `<div class="co-r hv" style="display:grid;grid-template-columns:250px 1fr 150px 112px;gap:14px;align-items:center;padding:17px 24px;border-top:3px solid #f0eadf;font-size:21px"><span><b style="display:block;font-weight:600">${ev}</b><span style="font-size:16px;font-weight:600;color:${i < 3 ? '#d24b44' : '#2e9b6c'}">${ty}</span></span><span style="font-size:19px;color:#3a3f4b">${sg}</span><span style="display:flex;align-items:center;gap:10px"><i style="flex:1;height:12px;border-radius:6px;background:#f0eadf;overflow:hidden"><i class="co-b" data-p="${r}" style="display:block;height:100%;width:0;background:${fg}"></i></i><b class="co-n" style="font-size:19px;width:30px;text-align:right">0</b></span><span style="text-align:right"><span class="co-v chip" style="font-size:17px;padding:4px 14px;box-shadow:none;border-width:2px;background:${bg};color:${fg};border-color:${fg}">${d}</span></span></div>`).join('')}`, 'left:30px;top:96px;width:900px;height:484px', 'co-tb')}
+      ${card(`<div class="lab" style="display:grid;grid-template-columns:250px 1fr 150px 112px;gap:14px;padding:11px 24px;font-size:17px"><span>Event</span><span>What adapID saw</span><span>Risk</span><span style="text-align:right">Decision</span></div>
+        ${FR.map(([ev, ty, sg, r, d, bg, fg], i) => `<div class="co-r hv" style="display:grid;grid-template-columns:250px 1fr 150px 112px;gap:14px;align-items:center;padding:9px 24px;border-top:3px solid #f0eadf;font-size:21px"><span><b style="display:block;font-weight:600">${ev}</b><span style="font-size:16px;font-weight:600;color:${i < 4 ? '#d24b44' : '#2e9b6c'}">${ty}</span></span><span style="font-size:19px;color:#3a3f4b">${sg}</span><span style="display:flex;align-items:center;gap:10px"><i style="flex:1;height:12px;border-radius:6px;background:#f0eadf;overflow:hidden"><i class="co-b" data-p="${r}" style="display:block;height:100%;width:0;background:${fg}"></i></i><b class="co-n" style="font-size:19px;width:30px;text-align:right">0</b></span><span style="text-align:right"><span class="co-v chip" style="font-size:17px;padding:4px 14px;box-shadow:none;border-width:2px;background:${bg};color:${fg};border-color:${fg}">${d}</span></span></div>`).join('')}`, 'left:30px;top:96px;width:900px;height:484px', 'co-tb')}
       <div class="co-d" id="co-p" style="position:absolute;left:980px;top:96px;width:450px;height:484px;padding:28px 30px;display:flex;flex-direction:column;border:4px solid #1c1f26;border-radius:22px;background:#fff;box-shadow:8px 10px 0 #1c1f26">
         <div style="display:flex;align-items:center;gap:14px"><span style="width:56px;height:56px;border-radius:16px;background:#d24b44;display:grid;place-items:center;flex:none">${ic('shieldx', 32, '#fff', 2.2)}</span><span><b style="display:block;font-size:28px;font-weight:600">Payment blocked</b><span class="lab" style="font-size:17px">UPI · ₹45,000 · new payee</span></span></div>
         <div style="margin-top:22px;display:grid;gap:16px">${MU.map((t0, i) => `<div class="co-m" style="display:flex;align-items:center;gap:10px;font-size:19px">${ic('alert', 22, '#d24b44', 2.4)}<span>${t0}</span></div>`).join('')}</div>
@@ -558,7 +559,7 @@ function build() {
 let L = {};
 const VIEWS = ['command', 'graph', 'zenstra', 'act', 'comply'];
 const CO_AT = [6.6, 7.75];   // "every login", "every payment"
-const FR_AT = [3.3, 4.5, 5.25, 6.6, 7.75];   // "Account takeover", "scams", "mule accounts", then a genuine login and payment
+const FR_AT = [3.3, 4.5, 5.25, 5.95, 6.6, 7.75];   // "Account takeover", "scams", "mule accounts", the app shield (RASP), then a genuine login and payment
 const TITLES = ['Identity posture', 'Identity graph · k.rao', 'Zenstra · live tool calls', 'adapID · session risk', 'adapID · fraud prevention'];
 /* the cursor: waypoints name the element it goes to (or a stage point). Each time is when it ARRIVES; it sets
    off just early enough to get there, along a gentle arc, eases in and settles, rests with a breath of drift,
@@ -1038,7 +1039,7 @@ function SFX() {
   [7.4, 8.9, 10.5].forEach((x, i) => add(at('zenstra', x + .6), [2867, 3005, 2655][i], [.3, .35, .35][i])); add(at('zenstra', 11.55), 3005, .35);
   [0, 1, 2, 3].forEach((i) => add(at('act', 1.1 + i * .42), 3005, .22)); add(at('act', 2.8), 2655, .3);
   [6.7, 8.3, 9.8].forEach((x) => add(at('act', x), 2867, .3)); [0, 1, 2, 3, 4, 5].forEach((i) => add(at('act', 10.35 + i * .16), 3005, .18)); add(at('act', 11.8), 3005, .35);
-  CO_AT.forEach((x) => add(at('comply', x), 3005, .3)); [3.3, 4.5, 5.25].forEach((x) => add(at('comply', x + .6), 2655, .28)); add(at('comply', 8.95), 3005, .3); add(at('comply', 10.45), 2867, .35);
+  CO_AT.forEach((x) => add(at('comply', x), 3005, .3)); [3.3, 4.5, 5.25, 5.95].forEach((x) => add(at('comply', x + .6), 2655, .28)); add(at('comply', 8.95), 3005, .3); add(at('comply', 10.45), 2867, .35);
   PO_AT.forEach((x) => add(at('posture', x + .15), 2867, .4));  // each weak spot becomes a check
   add(at('posture', 7.1), 166, .3); add(at('posture', 9.1), 1490, .22); [10.7, 11.4, 12.1].forEach((x) => add(at('posture', x), 3005, .3));
   SB.forEach((_, i) => add(at('safe', .9 + i * .38), 3005, .3));   // attacks bounce off the shield
