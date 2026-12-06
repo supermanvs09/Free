@@ -57,16 +57,17 @@ const (
 
 // Params contains the parsed list filters, sorting, and pagination values.
 type Params struct {
-	SourceType     string
-	Search         string
-	AccountID      string
-	Region         string
-	Status         string // discovery status of the primary mapped identity
-	BaselineStatus string // baselines.status (active | inactive)
-	Mapping        string // mapped | unmapped
-	Sort           string
-	Limit          int
-	Cursor         string
+	AnomalyFrom, AnomalyTo time.Time
+	SourceType             string
+	Search                 string
+	AccountID              string
+	Region                 string
+	Status                 string // discovery status of the primary mapped identity
+	BaselineStatus         string // baselines.status (active | inactive)
+	Mapping                string // mapped | unmapped
+	Sort                   string
+	Limit                  int
+	Cursor                 string
 }
 
 // List builds one page of baselined identities.
@@ -162,8 +163,30 @@ func (s *Service) List(
 		risk = s.riskFor(ctx, resolvedScope, entries)
 	}
 
-	openAlerts, alertsErr := s.repo.OpenAlertCounts(ctx, resolvedScope, listKeys(entries))
-	alertsOK := common.ReadOK("identity list open alerts", alertsErr)
+	from, to := params.AnomalyFrom, params.AnomalyTo
+	if from.IsZero() || to.IsZero() {
+		var err error
+		from, to, err = common.NormalizeAnomalyWindow(nil, nil, time.Now())
+		if err != nil {
+			return nil, nil, err
+		}
+	}
+	scopedKeys := []common.ScopedMonitoringKey{}
+	for _, entry := range entries {
+		for _, key := range entry.keys() {
+			scopedKeys = append(scopedKeys, common.ScopedMonitoringKey{AccountID: entry.row.AccountID, SourceType: key.SourceType, IdentityName: key.IdentityName})
+		}
+	}
+	stats, alertsErr := common.GroupedAnomalyStats(ctx, resolvedScope, scopedKeys, from, to)
+	alertsOK := common.ReadOK("identity list open anomaly groups", alertsErr)
+	openAlerts := map[common.ScopedMonitoringKey]int{}
+	if alertsOK {
+		for _, stat := range stats {
+			if stat.State == "open" {
+				openAlerts[stat.Key] += stat.Count
+			}
+		}
+	}
 
 	response := &Response{Items: make([]Item, 0, len(entries))}
 	for _, entry := range entries {
@@ -179,7 +202,7 @@ func (s *Service) List(
 		if alertsOK {
 			openCount := 0
 			for _, key := range entry.keys() {
-				openCount += openAlerts[key]
+				openCount += openAlerts[common.ScopedMonitoringKey{AccountID: entry.row.AccountID, SourceType: key.SourceType, IdentityName: key.IdentityName}]
 			}
 			item.OpenAnomalyCount = common.IntPtr(openCount)
 		}

@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/gorilla/mux"
+	"github.com/lib/pq"
 
 	"nhi-backend-api/internal/modules/genome/anomalylist"
 	"nhi-backend-api/internal/modules/genome/common"
@@ -81,6 +82,17 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, "state must be open, resolved or dismissed", rid)
 		return
 	}
+	rawFrom, rawTo, err := common.ParseOptionalWindow(q)
+	if err != nil {
+		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, err.Error(), rid)
+		return
+	}
+	from, to, err := common.NormalizeAnomalyWindow(rawFrom, rawTo, time.Now().UTC())
+	if err != nil {
+		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, err.Error(), rid)
+		return
+	}
+
 	limit := defaultLimit
 	if v := strings.TrimSpace(q.Get("limit")); v != "" {
 		n, err := strconv.Atoi(v)
@@ -120,16 +132,29 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 	sc := res.Scope
 	alerts := sc.Table("alerts")
 
-	where := []string{"(a.source_type, a.identity_name) IN (SELECT * FROM unnest($1::text[], $2::text[]))"}
-	args := []any{types, names}
+	where := []string{"(a.source_type, a.identity_name) IN (SELECT * FROM unnest($1::text[], $2::text[]))", "a.account_id=ANY($3::text[])", "a.created_at >= $4 AND a.created_at < $5"}
+	args := []any{types, names, pq.Array(res.Accounts()), from, to}
 	if state != "" {
 		args = append(args, state)
 		where = append(where, "lower(a.status) = $"+strconv.Itoa(len(args)))
 	}
-	if err := sc.DB.QueryRowContext(ctx, `SELECT count(*) FROM `+alerts+` a WHERE `+strings.Join(where, " AND "), args...).Scan(&out.Total); err != nil {
+	scopedKeys := []common.ScopedMonitoringKey{}
+	for _, account := range res.Accounts() {
+		for _, k := range keys {
+			scopedKeys = append(scopedKeys, common.ScopedMonitoringKey{AccountID: account, SourceType: k.SourceType, IdentityName: k.IdentityName})
+		}
+	}
+	stats, err := common.GroupedAnomalyStats(ctx, sc, scopedKeys, from, to)
+	if err != nil {
 		common.WriteServiceError(w, r, "identity anomalies", rid, err)
 		return
 	}
+	for _, g := range stats {
+		if state == "" || strings.EqualFold(g.State, state) {
+			out.Total += g.Count
+		}
+	}
+
 	if after != nil {
 		args = append(args, time.UnixMicro(after.At).UTC(), after.ID)
 		where = append(where, "(a.created_at, a.id) < ($"+strconv.Itoa(len(args)-1)+", $"+strconv.Itoa(len(args))+")")
