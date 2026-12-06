@@ -55,6 +55,9 @@ type DashboardSummaryParams struct {
 const (
 	summaryTopN           = 10
 	summaryRecentFeedRows = 50
+	// maxDashboardCritical bounds the Critical card's live ClickHouse severity
+	// enrichment; above it the card is left null instead of timing out.
+	maxDashboardCritical = 50000
 )
 
 // summaryIdentity is one baselines row of the dashboard with its labels.
@@ -188,37 +191,36 @@ func (s *DashboardSummaryService) GetSummary(
 		out.Cards.BaselineCoveragePercent = summarycommon.FloatPtr(summarycommon.Round1(float64(established) / float64(len(ids)) * 100))
 	}
 
-	openAlerts, openAlertsErr := s.repo.OpenAlerts(
+	// Open-anomaly card: COUNT(*) only. Fetching every open alert row just to
+	// len() them timed the summary out at ~20s on tenants with hundreds of
+	// thousands of open alerts (see CountOpenAlerts).
+	openCount, openCountErr := s.repo.CountOpenAlerts(
 		ctx,
 		sc,
+		sc.AccountIDs,
 		alertKeys,
 		p.Cards.From,
 		p.Cards.To,
 	)
-
 	if summarycommon.ReadOK(
 		ctx,
 		"dashboard summary open alerts",
-		openAlertsErr,
+		openCountErr,
 	) {
-		out.Cards.OpenAnomalies =
-			summarycommon.IntPtr(
-				len(openAlerts),
-			)
+		out.Cards.OpenAnomalies = summarycommon.IntPtr(openCount)
 
-		criticalCount, available :=
-			s.criticalAnomalyCount(
-				ctx,
-				openAlerts,
-			)
-
-		if available {
-			out.Cards.CriticalAnomalies =
-				summarycommon.IntPtr(
-					criticalCount,
-				)
-		} else {
-			out.Cards.CriticalAnomalies = nil
+		// Critical card needs per-event severity from ClickHouse, so it reads
+		// the alert rows. That is only affordable up to a bound; above it the
+		// card is left null (the console shows "Shown once event severities can
+		// be read") rather than fetching and enriching hundreds of thousands of
+		// rows synchronously.
+		out.Cards.CriticalAnomalies = nil
+		if openCount > 0 && openCount <= maxDashboardCritical {
+			if openAlerts, err := s.repo.OpenAlerts(ctx, sc, alertKeys, p.Cards.From, p.Cards.To); summarycommon.ReadOK(ctx, "dashboard summary critical alerts", err) {
+				if criticalCount, available := s.criticalAnomalyCount(ctx, openAlerts); available {
+					out.Cards.CriticalAnomalies = summarycommon.IntPtr(criticalCount)
+				}
+			}
 		}
 	}
 
