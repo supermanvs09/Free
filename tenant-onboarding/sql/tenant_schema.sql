@@ -2935,6 +2935,9 @@ CREATE INDEX alert_feedback_baseline_idx ON __SCHEMA__.alert_feedback USING btre
 -- INDEX: alerts_identity_created_idx
 CREATE INDEX alerts_identity_created_idx ON __SCHEMA__.alerts USING btree (source_type, identity_name, created_at DESC);
 
+-- INDEX: alerts_created_id_idx (GET /genome/anomalies reads alerts newest first)
+CREATE INDEX alerts_created_id_idx ON __SCHEMA__.alerts USING btree (created_at DESC, id DESC);
+
 -- INDEX: baseline_versions_published_idx
 CREATE INDEX baseline_versions_published_idx ON __SCHEMA__.baseline_versions USING btree (source_type, identity_name, published_at DESC);
 
