@@ -195,13 +195,20 @@ function Investigation({ group, priority, onOpen, onBack }) {
    service's rollup (dimensions, each with its observed-value/state groups).
    No individual events are loaded here: priority, the worst departure, the
    lead dimension and recency all come from the group counts. */
+/* The service caps a group's count and sends the capped value as the string
+   "99+"; below the cap it is a number. */
+const CAP = 100;
+const groupCount = (c) => (c === '99+' ? CAP : Number(c) || 0);
+const countLabel = (n, capped) => (capped ? `${formatNumber(n - 1)}+` : formatNumber(n));
+
 function summarizeItem(item) {
   const dims = (item.dimensions ?? []).map((d) => {
     const groups = d.groups ?? [];
     const worst = Math.max(0, ...groups.map((g) => SEV_WEIGHT[String(g.severity ?? '').toUpperCase()] ?? 0));
-    const count = groups.reduce((a, g) => a + (Number(g.count) || 0), 0);
+    const count = groups.reduce((a, g) => a + groupCount(g.count), 0);
+    const capped = groups.some((g) => g.count === '99+');
     const last = Math.max(0, ...groups.map((g) => new Date(g.latest_detected_at).getTime() || 0));
-    return { dimension: d.dimension, worst, count, last };
+    return { dimension: d.dimension, worst, count, capped, last };
   });
   dims.sort((a, b) => b.worst - a.worst || b.count - a.count || b.last - a.last);
   const count = dims.reduce((a, d) => a + d.count, 0);
@@ -366,7 +373,7 @@ export function AnomalyInbox({ items, onOpen, emptyState, severityCounts, total,
                   </span>
                   <span className="mt-0.5 block truncate text-[12px] text-ink-2">
                     {top ? dimensionLabel(top.dimension) : ''}
-                    {top && top.count > 1 ? ` ×${formatNumber(top.count)}` : ''}
+                    {top && top.count > 1 ? ` ×${countLabel(top.count, top.capped)}` : ''}
                     {summary.dims.length > 1 ? <span className="text-ink-3"> · +{summary.dims.length - 1} more</span> : null}
                   </span>
                 </span>
