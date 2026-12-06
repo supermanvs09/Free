@@ -34,25 +34,16 @@ const ecsRoleArn = `if(JSONExtractString(toString(request_parameters), 'roleArn'
 const EventIdentity = `
 	if(
 		source_type = 'ECS'
-		AND has(
-			{names:Array(String)},
-			` + ecsRoleArn + `
-		),
+		AND ` + ecsRoleArn + ` IN {names:Array(String)},
 		` + ecsRoleArn + `,
 
 		if(
 			source_type = 'EC2'
-			AND has(
-				{names:Array(String)},
-				instance_arn
-			),
+			AND instance_arn IN {names:Array(String)},
 			instance_arn,
 
 			if(
-				has(
-					{names:Array(String)},
-					workload_key
-				),
+				workload_key IN {names:Array(String)},
 				workload_key,
 				identity_name
 			)
@@ -152,17 +143,11 @@ func ReadWorkloadFacts(
 
 			if(
 				source_type = 'EC2'
-				AND has(
-					{keys:Array(String)},
-					instance_arn
-				),
+				AND instance_arn IN {keys:Array(String)},
 				instance_arn,
 
 				if(
-					has(
-						{keys:Array(String)},
-						workload_key
-					),
+					workload_key IN {keys:Array(String)},
 					workload_key,
 					identity_name
 				)
@@ -221,22 +206,13 @@ func ReadWorkloadFacts(
 		)
 
 		AND (
-			has(
-				{keys:Array(String)},
-				workload_key
-			)
+			workload_key IN {keys:Array(String)}
 
-			OR has(
-				{keys:Array(String)},
-				identity_name
-			)
+			OR identity_name IN {keys:Array(String)}
 
 			OR (
 				source_type = 'EC2'
-				AND has(
-					{keys:Array(String)},
-					instance_arn
-				)
+				AND instance_arn IN {keys:Array(String)}
 			)
 		)
 

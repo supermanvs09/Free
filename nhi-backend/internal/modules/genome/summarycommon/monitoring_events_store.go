@@ -114,10 +114,7 @@ func (
 
 			FROM ` + e.tbl(queryCtx) + `
 
-			WHERE has(
-				{event_ids:Array(String)},
-				toString(event_id)
-			)
+			WHERE toString(event_id) IN {event_ids:Array(String)}
 
 			GROUP BY
 				event_id

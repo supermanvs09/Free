@@ -199,7 +199,7 @@ func KeyPreferenceJoin(alias string) string { return fmt.Sprintf(keyPreferenceJo
 // two has() tests form a superset (every requested source_type combined
 // with every requested identity_name); callers keep only exact pairs.
 const KeyFilterSQL = ` has({types:Array(String)}, source_type)
-	  AND has({names:Array(String)}, ` + chclient.EventIdentity + `) `
+	  AND ` + chclient.EventIdentity + ` IN {names:Array(String)} `
 
 // KeyFilterArgs are the ClickHouse named parameters of KeyFilterSQL.
 func KeyFilterArgs(keys []MonitoringKey) []any {

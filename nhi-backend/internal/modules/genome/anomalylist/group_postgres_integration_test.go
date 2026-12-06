@@ -76,6 +76,7 @@ func TestSyntheticPostgresGroupParity(t *testing.T) {
 	refs := map[identityKey]common.AnomalyIdentityRef{{"a", "EC2", "same"}: {SourceType: "EC2", IdentityName: "same"}, {"b", "EC2", "same"}: {SourceType: "EC2", IdentityName: "same"}}
 	filter := Filter{Accounts: sc.AccountIDs, From: &from, To: &to}
 	groups := map[groupedKey]*aggregate{}
+	staging := map[groupedKey]int64{}
 	var after *common.AlertCursor
 	for {
 		batch, err := NewRepository().Batch(context.Background(), sc, filter, after, 2)
@@ -85,7 +86,7 @@ func TestSyntheticPostgresGroupParity(t *testing.T) {
 		if len(batch) == 0 {
 			break
 		}
-		staged, _, err := stageBatch(batch, refs, groups, "")
+		staged, _, err := stageBatch(batch, refs, staging, "")
 		if err != nil {
 			t.Fatal(err)
 		}

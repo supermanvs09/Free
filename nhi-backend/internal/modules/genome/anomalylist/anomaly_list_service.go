@@ -12,7 +12,11 @@ import (
 )
 
 const (
-	batchSize           = 1000
+	// ponytail: one ClickHouse severity lookup per batch, so the batch is as
+	// large as the lookup allows: 2500 event ids (~98 KB) stay under
+	// ClickHouse's 128 KB HTTP parameter limit (http_max_field_value_size).
+	batchSize           = 2500
+	lookupsInFlight     = 4 // of the ClickHouse pool's 10 connections
 	severitySampleLimit = 99
 	groupCountCap       = 100
 )
@@ -128,55 +132,99 @@ func (s *Service) groupAlerts(ctx context.Context, userID, tenantID, dbName stri
 			}
 		}
 	}
-	refs := map[identityKey]common.AnomalyIdentityRef{}
-	groups := map[groupedKey]*aggregate{}
-	var after *common.AlertCursor
-	for {
-		rows, e := s.repo.Batch(ctx, sc, filter, after, batchSize)
-		if e != nil {
-			return nil, &common.StoreUnavailableError{Op: "read alerts for grouping", Err: e}
-		}
-		if len(rows) == 0 {
-			break
-		}
-		last := rows[len(rows)-1].Row
-		after = &common.AlertCursor{CreatedAt: last.CreatedAt, ID: last.ID}
-		for _, row := range rows {
-			k := identityKey{row.AccountID, row.Row.Key.SourceType, row.Row.Key.IdentityName}
-			if _, ok := refs[k]; !ok {
-				refs[k] = common.AnomalyIdentityRefFor(row.Row, set)
+	// Batches are read and staged in order; their ClickHouse severity lookups
+	// run up to lookupsInFlight at a time and are applied in batch order, so
+	// the result is the sequential one. One lookup after another was ~20 s of
+	// a 30-day list (232 lookups of 2500 ids).
+	type pending struct {
+		staged []stagedAlert
+		events map[string]map[string]common.AlertRiskEvent
+		err    error
+		done   chan struct{}
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	queue := make(chan *pending, lookupsInFlight)
+	sem := make(chan struct{}, lookupsInFlight)
+	var readErr error // written before close(queue), read after it
+	go func() {
+		defer close(queue)
+		refs := map[identityKey]common.AnomalyIdentityRef{}
+		counts := map[groupedKey]int64{}
+		var after *common.AlertCursor
+		for {
+			rows, e := s.repo.Batch(ctx, sc, filter, after, batchSize)
+			if e != nil {
+				readErr = &common.StoreUnavailableError{Op: "read alerts for grouping", Err: e}
+				return
 			}
-		}
-		// Rows are newest-first. Plan the batch before CH lookups so that
-		// only the first 99 alerts of each group need severity enrichment.
-		staged, ids, err := stageBatch(rows, refs, groups, "")
-		if err != nil {
-			return nil, &common.StoreUnavailableError{Op: "decode alert observed value", Err: err}
-		}
-		events := map[string]map[string]common.AlertRiskEvent{}
-		if len(ids) > 0 {
-			if s.events == nil || !s.events.Enabled() {
-				return nil, &common.StoreUnavailableError{Op: "read ClickHouse anomaly severity", Err: fmt.Errorf("ClickHouse unavailable")}
+			if len(rows) == 0 {
+				return
 			}
-			for account, eventIDs := range ids {
-				events[account], err = s.events.AlertRiskEventsForAccount(ctx, account, eventIDs)
-				if err != nil {
-					return nil, &common.StoreUnavailableError{Op: "read ClickHouse anomaly severity", Err: err}
+			last := rows[len(rows)-1].Row
+			after = &common.AlertCursor{CreatedAt: last.CreatedAt, ID: last.ID}
+			for _, row := range rows {
+				k := identityKey{row.AccountID, row.Row.Key.SourceType, row.Row.Key.IdentityName}
+				if _, ok := refs[k]; !ok {
+					refs[k] = common.AnomalyIdentityRefFor(row.Row, set)
 				}
 			}
+			// Rows are newest-first. Plan the batch before CH lookups so that
+			// only the first 99 alerts of each group need severity enrichment.
+			staged, ids, err := stageBatch(rows, refs, counts, "")
+			if err != nil {
+				readErr = &common.StoreUnavailableError{Op: "decode alert observed value", Err: err}
+				return
+			}
+			if len(ids) > 0 && (s.events == nil || !s.events.Enabled()) {
+				readErr = &common.StoreUnavailableError{Op: "read ClickHouse anomaly severity", Err: fmt.Errorf("ClickHouse unavailable")}
+				return
+			}
+			p := &pending{staged: staged, events: map[string]map[string]common.AlertRiskEvent{}, done: make(chan struct{})}
+			select {
+			case sem <- struct{}{}:
+			case <-ctx.Done():
+				return
+			}
+			go func() {
+				defer func() { <-sem; close(p.done) }()
+				for account, eventIDs := range ids {
+					ev, err := s.events.AlertRiskEventsForAccount(ctx, account, eventIDs)
+					if err != nil {
+						p.err = err
+						return
+					}
+					p.events[account] = ev
+				}
+			}()
+			select {
+			case queue <- p:
+			case <-ctx.Done():
+				return
+			}
+			if len(rows) < batchSize {
+				return
+			}
 		}
-		for _, entry := range staged {
+	}()
+
+	groups := map[groupedKey]*aggregate{}
+	for p := range queue {
+		<-p.done
+		if p.err != nil {
+			return nil, &common.StoreUnavailableError{Op: "read ClickHouse anomaly severity", Err: p.err}
+		}
+		for _, entry := range p.staged {
 			var sev *string
 			if entry.needsSeverity {
-				ev, ok := events[entry.alert.AccountID][strings.TrimSpace(entry.alert.Row.EventID)]
+				ev, ok := p.events[entry.alert.AccountID][strings.TrimSpace(entry.alert.Row.EventID)]
 				sev = eventSeverity(ev, ok)
 			}
 			addGroupedAlert(groups, entry.alert, entry.ref, entry.valueKey, entry.raw, sev)
 		}
-
-		if len(rows) < batchSize {
-			break
-		}
+	}
+	if readErr != nil {
+		return nil, readErr
 	}
 	return groups, nil
 }
@@ -238,13 +286,14 @@ type stagedAlert struct {
 	needsSeverity bool
 }
 
-// stageBatch expects the repository's descending (created_at,id) order and
-// tracks the capped number seen in previous batches and the current batch.
-func stageBatch(rows []scopedAlert, refs map[identityKey]common.AnomalyIdentityRef, groups map[groupedKey]*aggregate, search string) ([]stagedAlert, map[string][]string, error) {
+// stageBatch expects the repository's descending (created_at,id) order.
+// counts is each group's capped count so far; the caller keeps one map for
+// the whole scan and stageBatch advances it, so a batch can be staged before
+// the previous one is applied.
+func stageBatch(rows []scopedAlert, refs map[identityKey]common.AnomalyIdentityRef, counts map[groupedKey]int64, search string) ([]stagedAlert, map[string][]string, error) {
 	staged := make([]stagedAlert, 0, len(rows))
 	ids := map[string][]string{}
 	seen := map[string]map[string]bool{}
-	counts := map[groupedKey]int64{}
 	needle := strings.ToLower(search)
 	for _, a := range rows {
 		key := identityKey{a.AccountID, a.Row.Key.SourceType, a.Row.Key.IdentityName}
@@ -263,12 +312,7 @@ func stageBatch(rows []scopedAlert, refs map[identityKey]common.AnomalyIdentityR
 			return nil, nil, err
 		}
 		gk := groupedKey{key, a.Row.Dimension, a.Row.Status, value}
-		count, ok := counts[gk]
-		if !ok {
-			if g, exists := groups[gk]; exists {
-				count = g.item.Count
-			}
-		}
+		count := counts[gk]
 		needs := count < severitySampleLimit
 		if count < groupCountCap {
 			count++

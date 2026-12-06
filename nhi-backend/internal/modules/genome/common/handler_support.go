@@ -47,11 +47,12 @@ import (
 //     "genome <endpoint> rid=<id> tenant=<tenant>: …".
 
 // RequestBudget bounds the work done for one request (all PostgreSQL and
-// ClickHouse reads together). It is deliberately below the 15s
-// http.Server WriteTimeout set in cmd/api-server/main.go, so an over-long
-// request is answered with 504 STORE_TIMEOUT instead of the server closing
-// the connection mid-response.
-const RequestBudget = 120 * time.Second
+// ClickHouse reads together). It must stay below the 30s http.Server
+// WriteTimeout set in cmd/api-server/main.go (and nginx's 30s/60s proxy read
+// timeouts), so an over-long request is answered with 504 STORE_TIMEOUT
+// instead of the server closing the connection mid-response. At 120s every
+// request between 30s and 120s ended as a dropped connection in the browser.
+const RequestBudget = 25 * time.Second
 
 // Protective input limits (not business rules): a request beyond them is
 // rejected with 400 before any store is touched.

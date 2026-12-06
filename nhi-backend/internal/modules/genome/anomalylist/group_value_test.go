@@ -185,6 +185,7 @@ func TestCountCapAndSeverityUseNewest99(t *testing.T) {
 
 func TestStageBatchSkipsSeverityLookupsAfterFirst99AcrossBatches(t *testing.T) {
 	groups := map[groupedKey]*aggregate{}
+	counts := map[groupedKey]int64{}
 	ref := common.AnomalyIdentityRef{SourceType: "EC2", IdentityName: "id", DisplayName: "display"}
 	k := identityKey{"acct", "EC2", "id"}
 	refs := map[identityKey]common.AnomalyIdentityRef{k: ref}
@@ -195,7 +196,7 @@ func TestStageBatchSkipsSeverityLookupsAfterFirst99AcrossBatches(t *testing.T) {
 	for i := 120; i > 22; i-- {
 		first = append(first, mk(i))
 	} // 98
-	staged, ids, err := stageBatch(first, refs, groups, "")
+	staged, ids, err := stageBatch(first, refs, counts, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -207,7 +208,7 @@ func TestStageBatchSkipsSeverityLookupsAfterFirst99AcrossBatches(t *testing.T) {
 		addGroupedAlert(groups, v.alert, v.ref, v.valueKey, v.raw, &sev)
 	}
 	second := []scopedAlert{mk(22), mk(21), mk(20)}
-	staged, ids, err = stageBatch(second, refs, groups, "")
+	staged, ids, err = stageBatch(second, refs, counts, "")
 	if err != nil {
 		t.Fatal(err)
 	}
