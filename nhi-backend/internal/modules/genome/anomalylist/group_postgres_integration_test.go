@@ -108,24 +108,6 @@ func TestSyntheticPostgresGroupParity(t *testing.T) {
 	if len(got) != len(counts) {
 		t.Fatalf("unexpected Go groups: %v", got)
 	}
-	onlyB := filter
-	onlyB.ScopedKeys = []common.ScopedMonitoringKey{{AccountID: "b", SourceType: "EC2", IdentityName: "same"}}
-	batch, err := NewRepository().Batch(context.Background(), sc, onlyB, nil, 100)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(batch) != 1 || batch[0].AccountID != "b" {
-		t.Fatalf("scoped batch leaked: %+v", batch)
-	}
-	empty := filter
-	empty.ScopedKeys = []common.ScopedMonitoringKey{}
-	batch, err = NewRepository().Batch(context.Background(), sc, empty, nil, 100)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(batch) != 0 {
-		t.Fatalf("empty scope leaked: %+v", batch)
-	}
 	response := nestedResponse(groups, "", 1, 1)
 	if response.TotalCount != 7 || response.TotalIdentities != 2 || response.PageCount != 2 {
 		t.Fatalf("pagination metadata: %+v", response)

@@ -120,7 +120,7 @@ func (s *Service) groupAlerts(ctx context.Context, userID, tenantID, dbName stri
 		return nil, err
 	}
 	set := common.NewIdentityIndex(fleet)
-	filter := Filter{Dimension: p.Dimension, Status: p.State, SourceType: p.SourceType, IdentityName: p.IdentityName, EventID: p.EventID, Search: p.Search, From: p.From, To: p.To, Accounts: sc.AccountIDs, ScopedKeys: p.ScopedKeys}
+	filter := Filter{Dimension: p.Dimension, Status: p.State, SourceType: p.SourceType, IdentityName: p.IdentityName, EventID: p.EventID, Search: p.Search, From: p.From, To: p.To, Accounts: sc.AccountIDs}
 	if p.AccountID != "" {
 		filter.AccountID = p.AccountID
 	}
@@ -147,6 +147,17 @@ func (s *Service) groupAlerts(ctx context.Context, userID, tenantID, dbName stri
 	queue := make(chan *pending, lookupsInFlight)
 	sem := make(chan struct{}, lookupsInFlight)
 	var readErr error // written before close(queue), read after it
+	// ScopedKeys is applied here, not in SQL: as an IN (unnest ...) filter
+	// Postgres ran one index scan per key over every remaining alert for each
+	// batch (0.4 s a batch, 82 s for a 30-day dashboard summary). Unscoped,
+	// a batch walks the (created_at, id) index and stops at batchSize.
+	var scoped map[identityKey]bool
+	if p.ScopedKeys != nil {
+		scoped = make(map[identityKey]bool, len(p.ScopedKeys))
+		for _, k := range p.ScopedKeys {
+			scoped[identityKey{k.AccountID, k.SourceType, k.IdentityName}] = true
+		}
+	}
 	go func() {
 		defer close(queue)
 		refs := map[identityKey]common.AnomalyIdentityRef{}
@@ -163,6 +174,8 @@ func (s *Service) groupAlerts(ctx context.Context, userID, tenantID, dbName stri
 			}
 			last := rows[len(rows)-1].Row
 			after = &common.AlertCursor{CreatedAt: last.CreatedAt, ID: last.ID}
+			full := len(rows) == batchSize
+			rows = keepScoped(rows, scoped)
 			for _, row := range rows {
 				k := identityKey{row.AccountID, row.Row.Key.SourceType, row.Row.Key.IdentityName}
 				if _, ok := refs[k]; !ok {
@@ -202,7 +215,7 @@ func (s *Service) groupAlerts(ctx context.Context, userID, tenantID, dbName stri
 			case <-ctx.Done():
 				return
 			}
-			if len(rows) < batchSize {
+			if !full {
 				return
 			}
 		}
@@ -284,6 +297,21 @@ type stagedAlert struct {
 	valueKey      string
 	raw           json.RawMessage
 	needsSeverity bool
+}
+
+// keepScoped drops rows outside scoped; nil keeps every row, an empty
+// non-nil scope keeps none (as the SQL IN filter it replaces did).
+func keepScoped(rows []scopedAlert, scoped map[identityKey]bool) []scopedAlert {
+	if scoped == nil {
+		return rows
+	}
+	kept := rows[:0]
+	for _, row := range rows {
+		if scoped[identityKey{row.AccountID, row.Row.Key.SourceType, row.Row.Key.IdentityName}] {
+			kept = append(kept, row)
+		}
+	}
+	return kept
 }
 
 // stageBatch expects the repository's descending (created_at,id) order.

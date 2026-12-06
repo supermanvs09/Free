@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"nhi-backend-api/internal/modules/genome/common"
 	"strconv"
 	"strings"
 	"time"
@@ -104,8 +105,10 @@ func (h *IdentityActivityHandler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	ctx, cancel := common.RequestContext(r)
+	defer cancel()
 	data, next, err := h.service.GetActivity(
-		r.Context(),
+		ctx,
 		claims.UserID,
 		claims.TenantID,
 		claims.DBName,

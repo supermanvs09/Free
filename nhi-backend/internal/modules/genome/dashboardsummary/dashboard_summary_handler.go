@@ -1,7 +1,6 @@
 package dashboardsummary
 
 import (
-	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -10,7 +9,6 @@ import (
 
 	"nhi-backend-api/internal/modules/genome/common"
 	"nhi-backend-api/internal/modules/genome/summarycommon"
-	"nhi-backend-api/internal/platform/logging"
 	"nhi-backend-api/internal/platform/middleware"
 )
 
@@ -57,7 +55,9 @@ func (h *DashboardSummaryHandler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data, err := h.service.GetSummary(r.Context(), claims.UserID, claims.TenantID, claims.DBName, DashboardSummaryParams{
+	ctx, cancel := common.RequestContext(r)
+	defer cancel()
+	data, err := h.service.GetSummary(ctx, claims.UserID, claims.TenantID, claims.DBName, DashboardSummaryParams{
 		Charts:     charts,
 		Cards:      cards,
 		SourceType: strings.ToUpper(strings.TrimSpace(q.Get("source_type"))), // §2: compact upper-case family
@@ -65,14 +65,7 @@ func (h *DashboardSummaryHandler) Get(w http.ResponseWriter, r *http.Request) {
 		Region:     strings.TrimSpace(q.Get("region")),
 	})
 	if err != nil {
-		var unavailable *summarycommon.StoreUnavailableError
-		if errors.As(err, &unavailable) {
-			logging.FromContext(r.Context()).Warn("genome store unavailable", "endpoint", "dashboard summary", "err", err)
-			summarycommon.WriteUnavailable(w, unavailable, rid)
-			return
-		}
-		logging.FromContext(r.Context()).Error("genome request failed", "endpoint", "dashboard summary", "err", err)
-		summarycommon.WriteSummaryError(w, http.StatusInternalServerError, summarycommon.MonitoringCodeInternal, "unexpected error", rid)
+		summarycommon.WriteIdentityServiceError(r.Context(), w, "dashboard summary", rid, err)
 		return
 	}
 	summarycommon.WriteSummaryJSON(w, http.StatusOK, summarycommon.MonitoringEnvelope{

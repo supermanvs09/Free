@@ -27,6 +27,10 @@ import { canonicalGenomeName, setGenomeFamilies } from '../identityLinks';
  * those as "not measured yet" rather than as zero.
  */
 const BASE = '/api/v1/genome';
+/* The backend gives a genome read 25s (common.RequestBudget) and answers 504
+   with a message past it; the client waits past that so the message arrives
+   instead of the client's own 20s abort. */
+const BUDGETED = { timeout: 30000 };
 
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
@@ -88,28 +92,34 @@ function list(value) {
   return Array.isArray(value) ? value : [];
 }
 
+/* null stays null: the service sends null for a list it could not read in time. */
+function listOrNull(value) {
+  return value == null ? null : list(value);
+}
+
 /**
  * Fleet dashboard: the cards (watched, established, learning, open anomalies),
  * open departures by dimension, anomalies raised per day, the most anomalous
- * identities and the recently baselined feed. With no window the service
- * answers cards for the last 24 hours and charts for the last 14 days; with a
- * window it uses that for both.
+ * identities and the recently baselined feed, all for one window: the last
+ * 24 hours when none is sent, else the given one.
  */
 export async function fetchGenomeSummary({ window, sourceType, accountId, region } = {}, signal) {
   const range = window && window !== '24h' ? windowRange(window) : {};
   const { data, meta } = unwrapGenome(
     await client.get(`${BASE}/dashboard/summary`, {
+      ...BUDGETED,
       params: params({ ...range, source_type: sourceType, account_id: accountId, region }),
       signal,
     }),
   );
   if (!data || typeof data !== 'object' || !data.cards) throw unexpected();
   return {
+    window: window || '24h', // the window these numbers answer, for labels while another loads
     cards: data.cards,
-    departures: list(data.departures_by_dimension),
-    anomaliesByDay: list(data.anomalies_by_day),
-    mostAnomalous: list(data.most_anomalous_identities),
-    recentlyBaselined: list(data.recently_baselined),
+    departures: listOrNull(data.departures_by_dimension),
+    anomaliesByDay: listOrNull(data.anomalies_by_day),
+    mostAnomalous: listOrNull(data.most_anomalous_identities),
+    recentlyBaselined: listOrNull(data.recently_baselined),
     generatedAt: meta.generated_at ?? null,
   };
 }
@@ -242,7 +252,7 @@ function fleetRow(row) {
  */
 export async function fetchGenomeIdentity(sourceType, identityName, { window } = {}, signal) {
   const { data } = unwrapGenome(
-    await client.get(linkUrl(sourceType, identityName, 'summary'), { params: params(windowRange(window)), signal }),
+    await client.get(linkUrl(sourceType, identityName, 'summary'), { ...BUDGETED, params: params(windowRange(window)), signal }),
   );
   if (!data || typeof data !== 'object' || !data.identity) throw unexpected();
   const metrics = data.headline_metrics ?? {};
@@ -269,6 +279,7 @@ export async function fetchGenomeActivity(
   const range = from && to ? { from, to } : windowRange(window);
   const { data, meta } = unwrapGenome(
     await client.get(linkUrl(sourceType, identityName, 'activity'), {
+      ...BUDGETED,
       params: params({ ...range, bucket, recent_limit: recentLimit, recent_cursor: recentCursor }),
       signal,
     }),
@@ -287,6 +298,7 @@ export async function fetchGenomeActivity(
 export async function fetchGenomeProfile(sourceType, identityName, { window, limit } = {}, signal) {
   const { data } = unwrapGenome(
     await client.get(linkUrl(sourceType, identityName, 'genome'), {
+      ...BUDGETED,
       params: params({ ...windowRange(window), limit }),
       signal,
     }),
@@ -304,6 +316,7 @@ export async function fetchGenomeProfile(sourceType, identityName, { window, lim
 export async function fetchGenomeTimeline(sourceType, identityName, { limit, cursor } = {}, signal) {
   const { data, meta } = unwrapGenome(
     await client.get(linkUrl(sourceType, identityName, 'timeline'), {
+      ...BUDGETED,
       params: params({ limit, cursor }),
       signal,
     }),
@@ -410,6 +423,7 @@ export async function fetchAnomalies(
 ) {
   const { data } = unwrapGenome(
     await client.get(`${BASE}/anomalies`, {
+      ...BUDGETED,
       params: params({
         state,
         dimension,

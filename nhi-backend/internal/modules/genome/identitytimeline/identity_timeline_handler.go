@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"nhi-backend-api/internal/modules/genome/common"
 	"strings"
 	"time"
 
@@ -56,7 +57,9 @@ func (h *IdentityTimelineHandler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data, next, err := h.service.GetTimeline(r.Context(), claims.UserID, claims.TenantID, claims.DBName, sourceType, identityName,
+	ctx, cancel := common.RequestContext(r)
+	defer cancel()
+	data, next, err := h.service.GetTimeline(ctx, claims.UserID, claims.TenantID, claims.DBName, sourceType, identityName,
 		IdentityTimelineParams{Limit: limit, Cursor: strings.TrimSpace(q.Get("cursor"))})
 	if errors.Is(err, summarycommon.ErrInvalidCursor) {
 		summarycommon.WriteSummaryError(w, http.StatusBadRequest, summarycommon.MonitoringCodeValidation, "cursor is invalid", rid)

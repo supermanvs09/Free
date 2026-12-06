@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"nhi-backend-api/internal/modules/genome/common"
 	"strconv"
 	"strings"
 	"time"
@@ -77,6 +78,10 @@ func WriteIdentityServiceError(ctx context.Context, w http.ResponseWriter, endpo
 	switch {
 	case errors.Is(err, ErrIdentityNotFound):
 		WriteSummaryError(w, http.StatusNotFound, MonitoringCodeIdentityNotFound, "The requested identity was not found", rid)
+	case errors.Is(err, context.DeadlineExceeded):
+		logging.FromContext(ctx).Warn("genome request timed out", "endpoint", endpoint, "budget", common.RequestBudget.String(), "err", err)
+		WriteSummaryError(w, http.StatusGatewayTimeout, common.CodeStoreTimeout,
+			"the request did not complete within "+common.RequestBudget.String()+"; narrow the time window or retry", rid)
 	case errors.As(err, &unavailable):
 		logging.FromContext(ctx).Warn("genome store unavailable", "endpoint", endpoint, "err", err)
 		WriteUnavailable(w, unavailable, rid)

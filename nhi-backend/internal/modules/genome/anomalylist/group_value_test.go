@@ -252,3 +252,19 @@ func TestSeverityCountsRepresentGroups(t *testing.T) {
 		t.Fatalf("wrong group severity counts: %+v", c)
 	}
 }
+
+func TestKeepScoped(t *testing.T) {
+	row := func(account string) scopedAlert {
+		return scopedAlert{AccountID: account, Row: common.AlertRow{Key: common.MonitoringKey{SourceType: "EC2", IdentityName: "same"}}}
+	}
+	all := func() []scopedAlert { return []scopedAlert{row("a"), row("b")} }
+	if got := keepScoped(all(), nil); len(got) != 2 {
+		t.Fatalf("nil scope must keep every row: %+v", got)
+	}
+	if got := keepScoped(all(), map[identityKey]bool{{"b", "EC2", "same"}: true}); len(got) != 1 || got[0].AccountID != "b" {
+		t.Fatalf("scoped rows leaked: %+v", got)
+	}
+	if got := keepScoped(all(), map[identityKey]bool{}); len(got) != 0 {
+		t.Fatalf("empty scope leaked: %+v", got)
+	}
+}

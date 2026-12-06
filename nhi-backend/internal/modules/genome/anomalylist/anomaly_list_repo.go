@@ -20,7 +20,6 @@ func NewRepository() *Repository { return &Repository{} }
 
 type Filter struct {
 	AccountID    string
-	ScopedKeys   []common.ScopedMonitoringKey
 	Dimension    string
 	Status       string
 	SourceType   string
@@ -49,15 +48,6 @@ func filterSQL(f Filter, includeCursor bool) ([]string, []any) {
 	}
 
 	where = append(where, "a.account_id = ANY("+arg(pq.Array(f.Accounts))+"::text[])")
-	if f.ScopedKeys != nil {
-		var ac, st, na []string
-		for _, k := range f.ScopedKeys {
-			ac = append(ac, k.AccountID)
-			st = append(st, k.SourceType)
-			na = append(na, k.IdentityName)
-		}
-		where = append(where, "(a.account_id,a.source_type,a.identity_name) IN (SELECT * FROM unnest("+arg(pq.Array(ac))+"::text[],"+arg(pq.Array(st))+"::text[],"+arg(pq.Array(na))+"::text[]))")
-	}
 	if f.AccountID != "" {
 		where = append(where, "a.account_id = "+arg(f.AccountID))
 	}

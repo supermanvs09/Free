@@ -3,6 +3,7 @@ package identitygenome
 import (
 	"fmt"
 	"net/http"
+	"nhi-backend-api/internal/modules/genome/common"
 	"time"
 
 	"nhi-backend-api/internal/modules/genome/summarycommon"
@@ -60,7 +61,9 @@ func (h *IdentityGenomeHandler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data, err := h.service.GetGenome(r.Context(), claims.UserID, claims.TenantID, claims.DBName, sourceType, identityName,
+	ctx, cancel := common.RequestContext(r)
+	defer cancel()
+	data, err := h.service.GetGenome(ctx, claims.UserID, claims.TenantID, claims.DBName, sourceType, identityName,
 		IdentityGenomeParams{Window: window, Limit: limit})
 	if err != nil {
 		summarycommon.WriteIdentityServiceError(r.Context(), w, "identity genome", rid, err)

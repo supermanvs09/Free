@@ -64,7 +64,9 @@ func (h *IdentitySummaryHandler) Get(w http.ResponseWriter, r *http.Request) {
 		summarycommon.WriteSummaryError(w, http.StatusBadRequest, summarycommon.MonitoringCodeValidation, err.Error(), rid)
 		return
 	}
-	data, err := h.service.GetIdentity(r.Context(), claims.UserID, claims.TenantID, claims.DBName, sourceType, identityName,
+	ctx, cancel := common.RequestContext(r)
+	defer cancel()
+	data, err := h.service.GetIdentity(ctx, claims.UserID, claims.TenantID, claims.DBName, sourceType, identityName,
 		IdentitySummaryParams{Window: window, AnomalyFrom: anomalyFrom, AnomalyTo: anomalyTo})
 	if err != nil {
 		summarycommon.WriteIdentityServiceError(r.Context(), w, "identity summary", rid, err)

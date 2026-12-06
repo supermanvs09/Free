@@ -99,7 +99,11 @@ export default function GenomePage() {
      selected window, from the same list API and scope the tab reads (not a sum
      of the identity rows, which leaves out anomalies of identities not in the
      list). */
-  const openCount = useQuery((signal) => countAnomalies({ state: 'open', ...windowRange(window) }, signal), [window]);
+  /* Started once the summary is in: both scan the window's alerts, and run
+     together on a 30-day window they split the server's time budget and both
+     ran out. */
+  const summaryIn = summary.data?.window === window || summary.isError;
+  const openCount = useQuery((signal) => countAnomalies({ state: 'open', ...windowRange(window) }, signal), [window], { enabled: summaryIn });
   const openTotal = openCount.data;
 
   const tabs = [
@@ -145,7 +149,9 @@ export default function GenomePage() {
 /* ── Overview ─────────────────────────────────────────────────────────────── */
 
 function OverviewTab({ summary, fleet, window, openTab }) {
-  const chartDays = window === '30d' ? 30 : window === '7d' ? 7 : 14;
+  /* The summary answers its charts for the selected window (cards and charts
+     share it, so the numbers agree). The chart draws every UTC day the window
+     touches: a 7-day window ending mid-day touches 8. */
   const all = useMemo(() => fleet.data?.items ?? [], [fleet.data]);
 
   /* Workload mix of the watched fleet, largest first. Glue jobs and crawlers
@@ -168,7 +174,9 @@ function OverviewTab({ summary, fleet, window, openTab }) {
     [all],
   );
 
-  if (summary.isError && !summary.data) {
+  /* While another window loads, the previous one stays on screen under its own
+     labels; if that load fails, the error shows rather than the old numbers. */
+  if (summary.isError && summary.data?.window !== window) {
     return (
       <Panel prominence="quiet">
         <ErrorState error={summary.error} onRetry={summary.refetch} title="The behaviour summary failed to load" />
@@ -177,16 +185,22 @@ function OverviewTab({ summary, fleet, window, openTab }) {
   }
   if (summary.isLoading && !summary.data) return <StatStripSkeleton count={4} />;
 
-  const { cards } = summary.data;
+  const { cards, window: shown } = summary.data;
+  const chartDays = shown === '30d' ? 31 : shown === '7d' ? 8 : 2;
   const active = all.filter((row) => String(row.status || '').toLowerCase() === 'active').length;
 
   return (
     <>
-      <SummaryCards cards={cards} window={window} learningCount={fleet.data ? learning.length : null} openTab={openTab} />
+      {shown !== window && (
+        <p role="status" className="-mb-2 text-[12px] text-ink-3">
+          Loading the last {WINDOW_WORDS[window]}… showing the last {WINDOW_WORDS[shown]} until it arrives.
+        </p>
+      )}
+      <SummaryCards cards={cards} window={shown} learningCount={fleet.data ? learning.length : null} openTab={openTab} />
 
       <div className="grid gap-4 @min-[52rem]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <AnomaliesPerDay days={summary.data.anomaliesByDay} span={chartDays} generatedAt={summary.data.generatedAt} />
-        <DeparturesByType departures={summary.data.departures} span={chartDays} onSelect={(dimension) => openTab('anomalies', { dim: dimension })} />
+        <AnomaliesPerDay days={summary.data.anomaliesByDay} span={chartDays} windowWords={WINDOW_WORDS[shown]} generatedAt={summary.data.generatedAt} />
+        <DeparturesByType departures={summary.data.departures} windowWords={WINDOW_WORDS[shown]} onSelect={(dimension) => openTab('anomalies', { dim: dimension })} />
       </div>
 
       <div className="grid gap-4 @min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -253,7 +267,11 @@ function SummaryCards({ cards, window, learningCount, openTab }) {
          also holds identities that never made a call, which are not learning. */
       value={learningCount ?? cards.still_learning}
       tone="medium"
-      caption="Calls seen, no baseline yet, so no anomaly can be raised"
+      caption={
+        Number.isFinite(learningCount) && cards.still_learning > learningCount
+          ? `Calls seen, no baseline yet · ${formatNumber(cards.still_learning - learningCount)} more have made no call`
+          : 'Calls seen, no baseline yet, so no anomaly can be raised'
+      }
     />,
     <MetricTile
       key="open"
@@ -287,9 +305,19 @@ function SummaryCards({ cards, window, learningCount, openTab }) {
   );
 }
 
-/** Anomalies raised per UTC day, open or resolved. Days without one are a measured zero. */
-function AnomaliesPerDay({ days, span, generatedAt }) {
+/** Distinct anomalies seen per UTC day, open or resolved. Days without one are a measured zero. */
+/** A summary list the service could not read within its time budget (null, not empty). */
+function NotMeasured({ className = 'mt-3' }) {
+  return (
+    <p className={`${className} rounded-[var(--radius-control)] border border-dashed border-line px-3 py-6 text-center text-[12.5px] text-ink-3`}>
+      Not measured: this read ran out of time. Retry, or pick a shorter window.
+    </p>
+  );
+}
+
+function AnomaliesPerDay({ days, span, windowWords, generatedAt }) {
   const data = useMemo(() => {
+    if (!days) return [];
     const counts = new Map(days.map((entry) => [String(entry.day).slice(0, 10), Number(entry.count) || 0]));
     const end = Date.parse(generatedAt ?? '') || Date.parse(days.at(-1)?.day ?? '') || 0;
     const today = Math.floor(end / DAY_MS) * DAY_MS;
@@ -299,30 +327,42 @@ function AnomaliesPerDay({ days, span, generatedAt }) {
       return { label, anomalies: counts.get(iso) ?? 0 };
     });
   }, [days, span, generatedAt]);
-  const total = data.reduce((sum, entry) => sum + entry.anomalies, 0);
+  const peak = data.reduce((top, entry) => Math.max(top, entry.anomalies), 0);
   return (
     <Panel prominence="quiet" className="animate-rise">
       <PanelHeader prominence="quiet" title="Anomalies per day" />
-      <TrendChart className="mt-3" data={data} dataKey="anomalies" label="Anomalies raised" height={168} />
-      <p className="mt-1 text-[11.5px] text-ink-3">
-        Last {span} days, all severities, UTC · {formatNumber(total)} in all.
-      </p>
+      {days ? (
+        <>
+          <TrendChart className="mt-3" data={data} dataKey="anomalies" label="Anomalies seen" height={168} yDomain={[0, 'auto']} />
+          {/* A recurring anomaly is counted on every day it fired, so days are not summed. */}
+          <p className="mt-1 text-[11.5px] text-ink-3">
+            Distinct anomalies seen each UTC day in the last {windowWords}, all severities · peak {formatNumber(peak)}.
+          </p>
+        </>
+      ) : (
+        <NotMeasured />
+      )}
     </Panel>
   );
 }
 
 /** Open departures grouped by what departed; each row opens the Anomalies tab on that type. */
-function DeparturesByType({ departures, span, onSelect }) {
-  const max = departures.reduce((top, entry) => Math.max(top, Number(entry.count) || 0), 0);
+function DeparturesByType({ departures, windowWords, onSelect }) {
+  const max = (departures ?? []).reduce((top, entry) => Math.max(top, Number(entry.count) || 0), 0);
   return (
-    <Panel prominence="quiet" className="animate-rise">
-      <PanelHeader prominence="quiet" title="Departures by type" subtitle={`Open anomalies raised in the last ${span} days, by what departed from the baseline.`} />
-      {departures.length === 0 ? (
+    <Panel prominence="quiet" className="animate-rise flex flex-col">
+      <PanelHeader prominence="quiet" title="Departures by type" subtitle={`Open anomalies raised in the last ${windowWords}, by what departed from the baseline.`} />
+      {!departures ? (
+        <NotMeasured />
+      ) : departures.length === 0 ? (
         <p className="mt-3 rounded-[var(--radius-control)] border border-dashed border-line px-3 py-6 text-center text-[12.5px] text-ink-3">
           No open departure in this window.
         </p>
       ) : (
-        <ul className="mt-2 flex flex-col">
+        /* basis 0: the list takes the height the chart card beside it sets
+           and scrolls the rest, instead of stretching both cards down the
+           page as types are added. min-h keeps it usable in one column. */
+        <ul className="mt-2 flex min-h-[9rem] flex-[1_1_0] flex-col overflow-y-auto overscroll-contain pr-1" aria-label="Departure types">
           {departures.map((entry) => (
             <li key={entry.dimension} className="border-b border-line last:border-0">
               <button
@@ -363,7 +403,9 @@ function MostAnomalous({ entries, onAll }) {
           }
         />
       </div>
-      {entries.length === 0 ? (
+      {!entries ? (
+        <NotMeasured className="m-4" />
+      ) : entries.length === 0 ? (
         <p className="m-4 rounded-[var(--radius-control)] border border-dashed border-line px-3 py-6 text-center text-[12.5px] text-ink-3">
           No identity has been scored as anomalous yet.
         </p>
@@ -453,7 +495,8 @@ function LearningNow({ entries, loading, onAll }) {
 }
 
 function RecentlyBaselined({ entries }) {
-  if (!entries?.length) {
+  if (!entries) return <NotMeasured />;
+  if (!entries.length) {
     return (
       <p className="mt-3 rounded-[var(--radius-control)] border border-dashed border-line px-3 py-5 text-center text-[12.5px] text-ink-3">
         No baseline has been established yet. Identities appear here as their learning period completes.
@@ -666,7 +709,7 @@ function IdentitiesTab({ fleet, searchParams, setParams }) {
             setParams({ q: value.trim(), page: '' });
           }}
           placeholder="Search name, ARN, account, region…"
-          className="w-full min-w-0 sm:w-64"
+          className="w-full min-w-0 sm:w-80"
           aria-label="Search monitored identities"
         />
         <Select
@@ -691,7 +734,7 @@ function IdentitiesTab({ fleet, searchParams, setParams }) {
           aria-label="Baseline state"
           className="min-w-0 sm:w-44"
         />
-        <Select size="sm" value={sort} onChange={(event) => setParams({ sort: event.target.value === 'baseline' ? '' : event.target.value, page: '' })} options={SORTS} aria-label="Sort" className="min-w-0 sm:w-56" />
+        <Select size="sm" value={sort} onChange={(event) => setParams({ sort: event.target.value === 'baseline' ? '' : event.target.value, page: '' })} options={SORTS} aria-label="Sort" className="min-w-0 sm:w-auto" />
         <ResultCount
           shown={formatNumber(filtered.length)}
           total={formatNumber(all.length)}
@@ -788,7 +831,8 @@ const STATES = [
 ];
 
 const SEVERITY_FILTER = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
-const severityCountFor = (counts, sev) => Number(counts?.[sev.toLowerCase()]) || 0;
+/* null until the service has answered: the facet then shows no count instead of a false 0. */
+const severityCountFor = (counts, sev) => (counts ? Number(counts[sev.toLowerCase()]) || 0 : null);
 
 /**
  * The fleet anomalies tab: the service groups by identity and paginates by
@@ -944,7 +988,7 @@ function AnomaliesTab({ searchParams, setParams, window }) {
               setParams({ q: value.trim(), page: '' });
             }}
             placeholder="Search identity or what departed…"
-            className="w-full min-w-0 sm:w-72"
+            className="w-full min-w-0 sm:w-80"
             aria-label="Search anomalies"
           />
           <ResultCount

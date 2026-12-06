@@ -204,18 +204,12 @@ func (s *DashboardSummaryService) GetSummary(
 		}
 		out.Cards.OpenAnomalies = summarycommon.IntPtr(n)
 	}
-	if len(scopedKeys) == 0 && cardErr == nil {
-		out.Cards.CriticalAnomalies = summarycommon.IntPtr(0)
-	} else if s.anomalies != nil {
-		from, to := p.Cards.From, p.Cards.To
-		counts, err := s.anomalies.Summarize(ctx, userID, tenantID, dbName, anomalylist.Params{From: &from, To: &to, State: "open", ScopedKeys: scopedKeys})
-		if summarycommon.ReadOK(ctx, "dashboard critical anomaly groups", err) && counts.SeverityComplete {
-			out.Cards.CriticalAnomalies = summarycommon.IntPtr(counts.Critical)
-		}
-	}
 
 	// ---- most anomalous identities -----------------------------------------
-	if riskRows, err := s.repo.LatestRiskScores(ctx, sc, sc.AccountIDs, alertKeys); summarycommon.ReadOK(ctx, "dashboard summary risk scores", err) {
+	riskRows, err := s.repo.LatestRiskScores(ctx, sc, sc.AccountIDs, alertKeys)
+	if !summarycommon.ReadOK(ctx, "dashboard summary risk scores", err) {
+		out.MostAnomalousIdentities = nil // null: not measured, not "none"
+	} else {
 		best := map[int]summarycommon.IdentityRiskRow{}
 		for key, row := range riskRows {
 			i, ok := owner[key]
@@ -266,16 +260,21 @@ func (s *DashboardSummaryService) GetSummary(
 		}
 	}
 
-	// Each distinct group is assigned to the UTC day of its latest alert.
-	chartStats, chartErr := common.GroupedAnomalyStats(ctx, sc, scopedKeys, p.Charts.From, p.Charts.To)
-	if summarycommon.ReadOK(ctx, "dashboard anomaly charts", chartErr) {
+	// Cards and charts share one window (TestDashboardAnomalyWindows), so the
+	// card read answers the charts too; a second scan of the same rows only
+	// spent the request budget.
+	chartStats, chartErr := cardStats, cardErr
+	if !p.Charts.From.Equal(p.Cards.From) || !p.Charts.To.Equal(p.Cards.To) {
+		chartStats, chartErr = common.GroupedAnomalyStats(ctx, sc, scopedKeys, p.Charts.From, p.Charts.To)
+	}
+	if !summarycommon.ReadOK(ctx, "dashboard anomaly charts", chartErr) {
+		out.DeparturesByDimension = nil
+	} else {
 		dimensions := map[string]int{}
-		days := map[string]int{}
 		for _, g := range chartStats {
 			if g.State == "open" {
 				dimensions[g.Dimension] += g.Count
 			}
-			days[g.LatestDay.Format("2006-01-02")] += g.Count
 		}
 		for d, n := range dimensions {
 			out.DeparturesByDimension = append(out.DeparturesByDimension, DashboardDimensionCount{Dimension: d, Count: n})
@@ -287,6 +286,11 @@ func (s *DashboardSummaryService) GetSummary(
 			}
 			return a.Dimension < b.Dimension
 		})
+	}
+	// Distinct anomalies seen on each UTC day.
+	if days, err := common.DailyAnomalyGroups(ctx, sc, scopedKeys, p.Charts.From, p.Charts.To); !summarycommon.ReadOK(ctx, "dashboard anomalies by day", err) {
+		out.AnomaliesByDay = nil
+	} else {
 		for d, n := range days {
 			out.AnomaliesByDay = append(out.AnomaliesByDay, DashboardDayCount{Day: d, Count: n})
 		}
@@ -294,7 +298,9 @@ func (s *DashboardSummaryService) GetSummary(
 	}
 
 	// ---- recently baselined --------------------------------------------------
-	if events, err := s.repo.RecentlyBaselined(ctx, sc, sc.AccountIDs, keys, summaryRecentFeedRows); summarycommon.ReadOK(ctx, "dashboard summary recently baselined", err) {
+	if events, err := s.repo.RecentlyBaselined(ctx, sc, sc.AccountIDs, keys, summaryRecentFeedRows); !summarycommon.ReadOK(ctx, "dashboard summary recently baselined", err) {
+		out.RecentlyBaselined = nil
+	} else {
 		seen := map[int]struct{}{}
 		for _, event := range events {
 			i, ok := byBaseline[event.AccountID+"|"+event.Key.SourceType+"|"+event.Key.IdentityName]
@@ -317,6 +323,19 @@ func (s *DashboardSummaryService) GetSummary(
 			if len(out.RecentlyBaselined) >= summaryTopN {
 				break
 			}
+		}
+	}
+
+	// Last: grading every open group's severity is the costliest read (a
+	// ClickHouse lookup per group), so when it overruns the budget only this
+	// card goes blank instead of starving the reads after it.
+	if len(scopedKeys) == 0 && cardErr == nil {
+		out.Cards.CriticalAnomalies = summarycommon.IntPtr(0)
+	} else if s.anomalies != nil {
+		from, to := p.Cards.From, p.Cards.To
+		counts, err := s.anomalies.Summarize(ctx, userID, tenantID, dbName, anomalylist.Params{From: &from, To: &to, State: "open", ScopedKeys: scopedKeys})
+		if summarycommon.ReadOK(ctx, "dashboard critical anomaly groups", err) && counts.SeverityComplete {
+			out.Cards.CriticalAnomalies = summarycommon.IntPtr(counts.Critical)
 		}
 	}
 

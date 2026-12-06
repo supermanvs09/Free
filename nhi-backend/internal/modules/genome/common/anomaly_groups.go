@@ -100,3 +100,50 @@ GROUP BY account_id,source_type,identity_name,dimension,status,date_trunc('day',
 	}
 	return out, WrapMonitoringErr(ctx, "group anomaly counts", rows.Err())
 }
+
+// DailyAnomalyGroups counts, per UTC day, the distinct anomaly groups (as
+// GroupedAnomalyStats groups them) with at least one alert that day. A group
+// that recurs is counted on every day it fired; GroupedAnomalyStats' LatestDay
+// put every recurring group on today and drew a false spike.
+func DailyAnomalyGroups(ctx context.Context, sc *scope.DataScope, keys []ScopedMonitoringKey, from, to time.Time) (map[string]int, error) {
+	out := map[string]int{}
+	if sc == nil || len(sc.AccountIDs) == 0 || len(keys) == 0 {
+		return out, nil
+	}
+	if !from.Before(to) {
+		return nil, fmt.Errorf("invalid anomaly window")
+	}
+	accounts := make(pq.StringArray, 0, len(keys))
+	types := make(pq.StringArray, 0, len(keys))
+	names := make(pq.StringArray, 0, len(keys))
+	for _, k := range keys {
+		if k.AccountID != "" && k.SourceType != "" && k.IdentityName != "" {
+			accounts, types, names = append(accounts, k.AccountID), append(types, k.SourceType), append(names, k.IdentityName)
+		}
+	}
+	q := `WITH requested AS (
+ SELECT DISTINCT account_id, source_type, identity_name
+ FROM unnest($1::text[], $2::text[], $3::text[]) AS k(account_id, source_type, identity_name)
+), daily AS (
+ SELECT date_trunc('day', a.created_at AT TIME ZONE 'UTC') AS day
+ FROM ` + sc.Table("alerts") + ` a
+ JOIN requested k ON k.account_id=a.account_id AND k.source_type=a.source_type AND k.identity_name=a.identity_name
+ WHERE a.account_id=ANY($4::text[]) AND a.created_at >= $5 AND a.created_at < $6
+ GROUP BY 1, a.account_id,a.source_type,a.identity_name,a.dimension,a.status,COALESCE(a.observed_value::jsonb,'null'::jsonb)
+)
+SELECT day, COUNT(*) FROM daily GROUP BY day`
+	rows, err := sc.DB.QueryContext(ctx, q, accounts, types, names, pq.Array(sc.AccountIDs), from, to)
+	if err != nil {
+		return nil, WrapMonitoringErr(ctx, "daily anomaly groups", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var day time.Time
+		var n int
+		if err := rows.Scan(&day, &n); err != nil {
+			return nil, WrapMonitoringErr(ctx, "scan daily anomaly groups", err)
+		}
+		out[day.Format("2006-01-02")] = n
+	}
+	return out, WrapMonitoringErr(ctx, "daily anomaly groups", rows.Err())
+}
