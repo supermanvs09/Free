@@ -12,9 +12,11 @@
 - **A new cut into the RASP scene.** In v5, the camera dived from the biometrics scene into a green "Token trusted" pill. Now the scene before it does the diving:
   - The session scene ("Passwords and MFA prove who signed in. Not who is still there.") dives into its own green "Session trusted · valid 8 h" pill.
   - The page whites out behind the pill, with the same whoosh as before.
+  - The pill's words clear just before the crossfade, so the two badges never show their text at the same time.
   - The film lands on the banking app's green "No threats detected" badge, and the RASP scene pulls back from it as before.
 - **Shorter.** Everything after the cut moves 13.85 s earlier. There is a 1 s pause between "Not who is still there" and "And on the customer's phone".
 - **Same voice and music.** The voice lines are the same recordings as v5. The music is re-cut by `score.py` to the new length, so its ending still falls under the tagline, and the button press still lands on the music's return.
+- **Captions:** 54 cues, rebuilt from the new timeline. The captioned copy uses the same layout as v5: the picture at 90% on navy, with the caption under it in Inter.
 - Nothing else changes: the problems, the answer, the RBI and SOC 2 line, and the ending.
 
 ## Source

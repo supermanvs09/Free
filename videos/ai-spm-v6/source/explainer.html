@@ -719,6 +719,8 @@ function seek(t) {
     const n = L.behave.n, cZ = eio(k(t, n - 1.15, n - .2)), b0 = 1.04 + .03 * k(bs, -.5, 4);
     const sc = b0 * Math.pow(2.24 / b0, cZ), P = [lerp(960, window._bhPill[0], cZ), lerp(540, window._bhPill[1], cZ)];
     $('bh-wh').style.opacity = eio(k(t, n - .8, n - .3));
+    // the pill's words clear just before the crossfade, so the two badges never show their text at once
+    const tf = 1 - k(t, n - .78, n - .52); $('bh-p').style.color = `rgb(28 31 38 / ${tf.toFixed(3)})`; { const ic0 = $('bh-p').querySelector('svg'); if (ic0) ic0.style.opacity = tf.toFixed(3); }
     $('behave').style.opacity = Math.min(eo(k(t, L.behave.a - .5, L.behave.a)), 1 - k(t, n - .15, n));
     cam('behave').style.transformOrigin = '0 0'; cam('behave').style.transform = `translate(${(960 - sc * P[0]).toFixed(1)}px, ${(540 - sc * P[1]).toFixed(1)}px) scale(${sc.toFixed(4)})`; }
 
