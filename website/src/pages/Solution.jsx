@@ -8,9 +8,11 @@ import { Brand } from '../components/Dash.jsx';
 import { CtaBand, ResearchRow } from '../components/blocks.jsx';
 import { LINKS } from '../components/ProductKit.jsx';
 import { KeyLineage } from '../components/viz/refs.jsx';
-import ProductMark from '../components/ProductMark.jsx';
 import DecisionSteps from '../components/Decision.jsx';
 import { Page, Hero, Stats, Steps, ProductTabs } from '../components/ent/Ent.jsx';
+import { StatCycle, PhotoAlert } from '../components/IndustryHero.jsx';
+import { PhotoRow } from '../components/PhotoRow.jsx';
+import { DayRange } from '../components/DayRange.jsx';
 import NotFound from './NotFound.jsx';
 
 /* One template for the four industry pages, on the enterprise layout:
@@ -22,15 +24,14 @@ const SEE = { 'digital-platforms': 'One leaked key, traced from commit to custom
 const TEAM = { bfsi: 'banks and fintechs', healthcare: 'hospitals and health platforms', government: 'public-sector teams', 'digital-platforms': 'digital platforms' };
 const KEY = { fraud: 'fraud', nhi: 'nhi', zenstra: 'zenstra', icms: 'icms', adapid: 'cirm', ad: 'ad' };
 
+const PICS = { bfsi: ['contactless-pay', 'phone-hands'], healthcare: ['clinician-tablet', 'doctor-tablet'], government: ['tower-dusk', 'analyst-laptop'], 'digital-platforms': ['developer-night', 'engineering'] };
+
 function HeroVisual({ s, pr, slug, lines }) {
   return (
     <div className="e-hero-col">
       <div className="e-hero-inset tall"><img src={`/img/photos/${pr.hero?.img || slug}.webp`} alt={pr.hero?.alt || ''} style={{ objectPosition: pr.hero?.pos }} width="1000" height="1100" fetchPriority="high" decoding="async" /></div>
-      <div className="e-float e-col-bl ind-stat">
-        <b className="num">{s.stats[0].v}</b>
-        <span>{s.stats[0].l}</span>
-        <span className="ind-by">Protected by{lines.map((l) => <ProductMark key={l} p={l} size={22} alt />)}</span>
-      </div>
+      <PhotoAlert slug={slug} />
+      <StatCycle stats={s.stats} lines={lines} />
     </div>
   );
 }
@@ -57,7 +58,7 @@ export default function Solution() {
         visual={<HeroVisual s={s} pr={pr} slug={slug} lines={lines} />}
       />
 
-      <Stats title={s.statTitle} items={s.stats.slice(1, 3)} />
+      <Stats title={s.statTitle} items={s.stats.slice(1, 3)} pics={PICS[slug]} />
 
       {V && (
         <section className="e-sec" aria-labelledby="see-h">
@@ -67,6 +68,8 @@ export default function Solution() {
           </div>
         </section>
       )}
+
+      {slug === 'bfsi' && <DayRange id="day-h" lead="What a bank sees across the first ninety days of adapID fraud prevention. Drag the slider." />}
 
       <Steps id="help-h" title={s.helpTitle} items={s.help} />
 
@@ -127,6 +130,7 @@ export default function Solution() {
         </section>
       )}
 
+      <PhotoRow id="ind-h" current={slug} title="Every industry we protect" />
       <ResearchRow slugs={s.research} />
       <CtaBand title={s.cta.title} body={s.cta.body} />
     </Page>

@@ -1,3 +1,4 @@
+import { QuickDemo } from './QuickDemo.jsx';
 import { useReducedMotion } from '../lib/motion.js';
 import { reducedMotion as reducedMotionNow } from '../lib/reduced.js';
 import { useEffect, useRef, useState } from 'react';
@@ -113,20 +114,29 @@ export function LogoRoll({ keys, className, paused }) {
    the next step on the right, on the page's own dark canvas with a hairline
    above. No ornaments: the step is the point (Okta, Wiz, details.so cta). */
 export function CtaBand({ title = 'Find your riskiest identity before attackers do.', body = 'A 30-minute session with a Deep Algorithms engineer, on your own environment, with your own questions.', primary = { label: 'Book a demo', to: '/request-demo' }, secondary = { label: 'Why Deep Algorithms', to: '/why-deep-algorithms' }, id }) {
+  const [open, setOpen] = useState(false);
+  const inPlace = primary.to === '/request-demo';
+  const go = (e) => { // wide screens open the form here; phones go to the Demo page
+    if (!inPlace || !window.matchMedia('(min-width: 1024px) and (hover: hover)').matches) return;
+    e.preventDefault();
+    setOpen(true);
+  };
   return (
     <div className="dx noprint" data-cta>
-      <section className="dx-band ink hz-cta" aria-labelledby={id || undefined} aria-label={id ? undefined : title}>
-        <div className="dx-wrap"><div className="cta-grid">
+      <section className="dx-band ink hz-cta" data-dots aria-labelledby={id || undefined} aria-label={id ? undefined : title}>
+        <div className="dx-wrap"><div className={cx('cta-grid', open && 'qd-open')}>
           <h2 id={id} className="dx-h2">{title}</h2>
           <div className="cta-side">
             {body && <p className="dx-lead">{body}</p>}
             <div className="cta-act">
-              <Link to={primary.to} className="dx-btn solid"><Roll>{primary.label}</Roll></Link>
+              <Link to={primary.to} className="dx-btn solid" onClick={go} data-inplace={inPlace ? "1" : undefined} aria-expanded={inPlace ? open : undefined}><Roll>{primary.label}</Roll></Link>
               {secondary && <Link to={secondary.to} className="cta-link">{secondary.label}<span aria-hidden="true">→</span></Link>}
             </div>
             <p className="cta-proof">{CERTS.map((c) => c.name).join('  ·  ')}</p>
           </div>
-        </div></div>
+        </div>
+        {open && <QuickDemo onClose={() => setOpen(false)} />}
+        </div>
       </section>
     </div>
   );

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
+import { reducedMotion } from './lib/reduced.js';
 import { Routes, Route, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router';
 import { bootPageTransitions } from './lib/pageTransition.js';
 import { scrollToY } from './lib/smooth.js';
@@ -63,6 +64,8 @@ function PageEffects() {
   // page transitions: a crossfade, and a card's picture growing into the next page's hero
   const navigate = useNavigate();
   useEffect(() => bootPageTransitions(navigate), [navigate]);
+  // a faint dot grid that lights up under the pointer on dark sections
+  useEffect(dotGrid, []);
   // remember this entry's scroll as the reader moves, and once more on leaving it
   useEffect(() => {
     let raf = 0;
@@ -117,6 +120,40 @@ function PageEffects() {
     return () => { clearTimeout(t); window.removeEventListener('resize', mark); };
   }, [pathname]);
   return null;
+}
+
+/* Dot grid (rogo): on dark sections, a field of dots brightens in a soft
+   circle around the pointer. One listener for the whole site; the layer is
+   added to a section the first time the pointer enters it. Only for a mouse
+   or trackpad, and never when motion is paused or reduced. */
+const DOTS = '.dx-band.ink, [data-dots], .pn-sec, .e-hero-dark';
+function dotGrid() {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
+  let cur = null, raf = 0, ev = null;
+  const off = () => { cur?.classList.remove('dg-on'); cur = null; };
+  const tick = () => {
+    raf = 0;
+    if (reducedMotion()) { off(); return; }
+    const sec = ev.target instanceof Element ? ev.target.closest(DOTS) : null;
+    if (sec !== cur) off();
+    if (!sec) return;
+    cur = sec;
+    if (!sec.querySelector(':scope > .dotg')) {
+      const g = document.createElement('span');
+      g.className = 'dotg';
+      g.setAttribute('aria-hidden', 'true');
+      sec.prepend(g);
+      sec.classList.add('has-dotg');
+    }
+    const r = sec.getBoundingClientRect();
+    sec.style.setProperty('--gx', `${Math.round(ev.clientX - r.left)}px`);
+    sec.style.setProperty('--gy', `${Math.round(ev.clientY - r.top)}px`);
+    sec.classList.add('dg-on');
+  };
+  const move = (e) => { ev = e; if (!raf) raf = requestAnimationFrame(tick); };
+  document.addEventListener('pointermove', move, { passive: true });
+  document.documentElement.addEventListener('pointerleave', off);
+  return () => { document.removeEventListener('pointermove', move); document.documentElement.removeEventListener('pointerleave', off); cancelAnimationFrame(raf); };
 }
 
 /* The rail's position bar: two custom properties on the rail itself, drawn as

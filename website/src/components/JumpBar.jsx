@@ -12,6 +12,8 @@ import { scrollToY } from '../lib/smooth.js';
    eyebrow. */
 // product pages carry no section bar; the longer company and industry pages do
 const LONG = /^\/(solutions|platform|about-us|trust)/;
+// short names for sections whose first words would read as half a phrase
+const NAMED = { 'see-h': 'One decision', 'day-h': 'Day 1 to 90', 'help-h': 'Where we stop it', 'prod-h': 'Products', 'proof-h': 'Customers', 'field-h': 'In the room', 'eco-h': 'Partners', 'ind-h': 'Industries' };
 
 export default function JumpBar() {
   const { pathname } = useLocation();
@@ -29,7 +31,7 @@ export default function JumpBar() {
       const hs = [...document.querySelectorAll('main h2[id]')].filter((h) => !h.closest('[role=dialog], [data-cta]'));
       const list = hs.map((h) => {
         const eb = h.previousElementSibling?.classList.contains('eyebrow') ? h.previousElementSibling.textContent.trim() : '';
-        const label = (eb || h.textContent.trim().split(/\s+/).slice(0, 3).join(' ')).replace(/[.,:]$/, '');
+        const label = (NAMED[h.id] || eb || h.textContent.trim().split(/\s+/).slice(0, 3).join(' ')).replace(/[.,:]$/, '');
         return { id: h.id, label: label.length > 34 ? `${label.slice(0, 32)}…` : label, el: h };
       });
       if (list.length < 4) return;

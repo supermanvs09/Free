@@ -10,6 +10,9 @@ import { LEADERS, ADVISORS, RECOGNITION, TEAM_PHOTOS, BELIEFS, NEWS, FOUNDER_QUO
 import { Button, Icon, Reveal, SectionHead, cx } from '../components/ui.jsx';
 import { CertStrip, CtaBand, LogoGrid, NewsCards } from '../components/blocks.jsx';
 import { Compare } from '../components/ProductKit.jsx';
+import { PinnedStory } from '../components/Pinned.jsx';
+import { BigWords } from '../components/BigWords.jsx';
+import { PhotoRow } from '../components/PhotoRow.jsx';
 
 /* Why Deep Algorithms: the company and the case for it, on one page.
    What enterprise "why us" and company pages carry, in this order: the claim,
@@ -375,6 +378,31 @@ function ProductPanel() {
   );
 }
 
+/* ---------- detect, block, prove ----------
+   One photograph held still while the three things we do scroll past
+   beside it; the verb after "We" rolls to the current one and the number on
+   the photo changes with it. Every number is sourced. */
+const DBP = [
+  { w: 'detect', v: '82:1', l: 'machine identities for every person. We watch all of them, and the AI agents too.', s: 'CyberArk Identity Security Landscape, 2025', h: 'We detect', p: 'People, service accounts, API keys and AI agents in one inventory, each with an owner and a baseline of what normal looks like.' },
+  { w: 'block', v: '< 80 ms', l: 'to decide on a login, a payment or an agent’s action, before it completes.', s: 'Deep Algorithms benchmark', h: 'We block', p: 'When behaviour departs from normal, the action is held, challenged or blocked inline, not reported the next morning.' },
+  { w: 'prove', v: '< 5 min', l: 'to put together an audit package, from evidence kept as controls run.', s: 'Deep Algorithms benchmark', h: 'We prove', p: 'Every decision is recorded with its reasons in plain language, for analysts, auditors and regulators.' },
+];
+
+function DbpPhoto({ k }) {
+  const d = DBP[k];
+  return (
+    <div className="dbp">
+      <img src="/img/photos/team-window.webp" alt="The Deep Algorithms team at work in Hyderabad" loading="lazy" decoding="async" />
+      <p className="dbp-we" aria-hidden="true">We <span className="dbp-roll"><span style={{ '--k': k }}>{DBP.map((x) => <span key={x.w}>{x.w}.</span>)}</span></span></p>
+      <div className="dbp-num" key={k}>
+        <b className="num">{d.v}</b>
+        <span>{d.l}</span>
+        <small>Source: {d.s}</small>
+      </div>
+    </div>
+  );
+}
+
 export default function Why() {
   return (
     <Page>
@@ -398,6 +426,8 @@ export default function Why() {
           <Years />
         </div>
       </section>
+
+      <PinnedStory id="dbp-h" eyebrow="What we do" title="Three verbs, one platform." lead="Scroll through what happens between an identity acting and an auditor asking." steps={DBP} render={(k) => <DbpPhoto k={k} />} className="dbp-sec" />
 
       <section className="sec" aria-labelledby="cmp-h">
         <div className="wrap">
@@ -542,6 +572,7 @@ export default function Why() {
           <LogoGrid tone="auto" show={12} className="lg-grid-6" />
         </div>
       </section>
+      <BigWords title="Where our customers work" />
       <CtaBand title="See the difference on your own identities." />
     </Page>
   );

@@ -75,13 +75,14 @@ export function Hero({ variant = 'photo', crumbs = [], title, lead, primary = { 
 }
 
 /* One statement beside sourced numbers. */
-export function Stats({ title, items }) {
+export function Stats({ title, items, pics }) {
   return (
     <section className="e-sec tight">
-      <div className="e-wrap e-stats">
+      <div className={cx('e-wrap e-stats', pics && 'has-pics')}>
         <h2 className="e-h2" style={{ fontSize: 'clamp(28px, 2.6vw, 38px)' }}>{title}</h2>
-        {items.map((s) => (
+        {items.map((s, i) => (
           <div key={s.v} className="e-stat">
+            {pics?.[i] && <span className="e-stat-pic"><img src={`/img/photos/${pics[i]}.webp`} alt="" loading="lazy" decoding="async" /></span>}
             <b><CountUp value={s.v} /></b>
             <p>{s.l}</p>
             {s.s && <small>Source: {s.s}</small>}

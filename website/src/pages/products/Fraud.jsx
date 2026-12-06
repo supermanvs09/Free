@@ -6,6 +6,7 @@ import { Icon, Reveal, SectionHead } from '../../components/ui.jsx';
 import { CtaBand, ResearchRow } from '../../components/blocks.jsx';
 import FraudPhone from './FraudPhone.jsx';
 import { PinnedStory } from '../../components/Pinned.jsx';
+import { DayRange } from '../../components/DayRange.jsx';
 import DecisionSteps from '../../components/Decision.jsx';
 import { FraudQueue } from '../../components/dashboards.jsx';
 import { Zoom } from '../../components/Dash.jsx';
@@ -153,10 +154,12 @@ export default function Fraud() {
 
       <section className="sec" aria-labelledby="dec-h">
         <div className="wrap">
-          <SectionHead align="left" id="dec-h" acc={A} eyebrow="One payment, decided" title="Five checks, one decision, in 63 milliseconds." lead="What adapID reads before a payment leaves the account." />
+          <SectionHead align="left" id="dec-h" acc={A} eyebrow="One payment, decided" title="Five checks, one decision, in under 80 milliseconds." lead="What adapID reads before a payment leaves the account." />
           <div className="mt-12"><DecisionSteps /></div>
         </div>
       </section>
+
+      <DayRange id="day-h" lead="Drag the slider through the first ninety days of a rollout in mobile and internet banking." />
 
       <div style={{ '--pn-acc': A, '--acc': A }}>
         <PinnedStory id="mob-h" stack eyebrow="Mobile banking" title="Five layers of protection in one mobile SDK." lead="More protection. Less friction for genuine customers. Scroll through the layers; the phone shows each one at work."

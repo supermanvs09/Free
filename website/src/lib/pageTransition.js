@@ -29,6 +29,7 @@ export function bootPageTransitions(navigate) {
     if (url.origin !== location.origin) return;
     if (url.pathname === location.pathname) return; // same page: anchors scroll as before
     if (a.closest('[role="dialog"], .pb')) return;
+    if (a.dataset.inplace && window.matchMedia('(min-width: 1024px) and (hover: hover)').matches) return; // opens a form where it is
     e.preventDefault();
 
     const media = a.querySelector(MEDIA), title = a.querySelector(TITLE);

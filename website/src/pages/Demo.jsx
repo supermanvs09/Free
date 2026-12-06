@@ -1,30 +1,9 @@
 import { Seo } from '../lib/head.jsx';
 import ProductMark from '../components/ProductMark.jsx';
-import { Breadcrumb, Icon, Reveal, TickList } from '../components/ui.jsx';
+import { Breadcrumb, Reveal, TickList } from '../components/ui.jsx';
 import { FormTrust, LogoMarquee } from '../components/blocks.jsx';
-import { Field, Honeypot, SubmitRow, Sent, useLeadForm, EMAIL_RE } from '../components/Form.jsx';
-
-// Values match what the lead endpoint already receives.
-const OPTIONS = [
-  ['all', 'All products', ['Which identities carry the most risk for you', 'How the products fit your environment', 'A plan for a first deployment']],
-  ['zenstra', 'Zenstra AI (AI agent security)', ['Discovering the agents and MCP servers you run', 'A live allow, hold or block on a real tool call', 'The decision record your auditors would see']],
-  ['adapid', 'adapID AI (identity risk and fraud)', ['A risk score rising, with its reasons', 'Step-up, hold and block by policy', 'Fraud decisions at the payee, in milliseconds']],
-  ['nhi', 'NHI Security for AWS', ['Connecting a sandbox account with one read-only role', 'Granted versus used permissions', 'Behavioural baselines and leaked secrets']],
-  ['dpdpa', 'ICMS Compliance Suite (DPDPA)', ['Personal data found across your stores', 'Access checked against purpose and consent', 'An audit package generated in minutes']],
-];
-
-const MARK = { zenstra: 'zenstra', adapid: 'adapid', nhi: 'adapid', dpdpa: 'icms' };
-
-const validate = (v) => {
-  const e = {};
-  if (!v.name.trim()) e.name = 'Please enter your name.';
-  if (!v.company.trim()) e.company = 'Please enter your company name.';
-  if (!v.product) e.product = 'Please choose a product.';
-  if (!EMAIL_RE.test(v.email.trim())) e.email = 'Please enter a valid work email.';
-  if (v.mobile.replace(/\D/g, '').length < 8) e.mobile = 'Please enter a valid phone number.';
-  return e;
-};
-const toPayload = (v) => ({ name: v.name.trim(), request_type: 'demo', company_name: v.company.trim(), email_id: v.email.trim(), mobile_number: v.mobile.trim(), products: v.product });
+import { Field, Honeypot, SubmitRow, Sent, useLeadForm } from '../components/Form.jsx';
+import { OPTIONS, MARK, validate, toPayload } from '../data/demo.js';
 
 export default function Demo() {
   const { values, errors, status, bind, onSubmit } = useLeadForm({ name: '', company: '', product: '', email: '', mobile: '' }, validate, toPayload);
@@ -50,14 +29,16 @@ export default function Demo() {
               </div>
               <TickList key={pick[0]} items={pick[2]} delay={values.product ? 0 : 500} className="mt-5 space-y-3" />
             </div>
-            {/* the 30 minutes, minute by minute */}
-            <ol className="rise mt-8 grid gap-3 sm:grid-cols-3" style={{ '--d': '300ms' }} aria-label="The 30-minute agenda">
+            {/* the 30 minutes, as three big numbered steps */}
+            <ol className="rise dm-steps mt-10" style={{ '--d': '300ms' }} aria-label="The 30-minute agenda">
               {[['0–5 min', 'Your risks', 'What worries you most, in your words'], ['5–20 min', 'Live, on your stack', 'The product on identities like yours'], ['20–30 min', 'A plan', 'A first deployment, sized and scoped']].map(([t, h, p], i) => (
-                <li key={t} className="relative rounded-[20px] border border-line-2 bg-bg-2 p-4">
-                  <span className="mono text-[12px] font-semibold text-[#6b9aff]">{t}</span>
-                  <span className="mt-1.5 block text-[16px] font-semibold text-ink">{h}</span>
-                  <span className="mt-1 block text-[14px] leading-snug text-ink-2">{p}</span>
-                  {i < 2 && <span aria-hidden="true" className="absolute -right-[10px] top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 place-items-center rounded-full bg-[#1a58d0] text-white sm:grid"><Icon name="CaretRight" size={11} weight="bold" /></span>}
+                <li key={t} className="dm-step">
+                  <span className="dm-n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="dm-t">
+                    <span className="mono dm-time">{t}</span>
+                    <span className="dm-h">{h}</span>
+                    <span className="dm-p">{p}</span>
+                  </span>
                 </li>
               ))}
             </ol>

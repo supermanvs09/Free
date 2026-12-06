@@ -1,3 +1,4 @@
+import { FallLine } from '../FallLine.jsx';
 import { Brand, Fit } from '../Dash.jsx';
 
 /* Hero product scenes: one product window, tilted in 3D, with small cards
@@ -49,7 +50,7 @@ export function ZenScene() {
         <div className="e-tags"><code>jira:read</code><code>jira:comment</code><code>drive:read:claims/*</code></div>
         <p className="e-chip-s">Expires when the task closes</p>
       </div>
-      <div className="e-chip alert at-ml"><span className="e-chip-ic warn"><Warn /></span>2 calls held for review</div>
+      <div className="e-chip at-ml fl-chip"><FallLine label="Unchecked agent actions" from="Every call" to="Each one checked" /></div>
       <div className="e-chip solid at-bl"><Lock />Owner on every agent</div>
       <div className="e-chip logos at-br">
         <p className="e-chip-k">Tools it reaches</p>
