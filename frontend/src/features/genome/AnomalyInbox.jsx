@@ -37,7 +37,8 @@ function priorityOf(group) {
   const reasons = [];
   if (worst) reasons.push(`${severityMeta(Object.keys(SEV_WEIGHT).find((k) => SEV_WEIGHT[k] === worst)).label} departure`);
   if (kinds > 1) reasons.push(`${kinds} kinds of departure`);
-  reasons.push(`${formatNumber(group.items.length)} ${group.items.length === 1 ? 'event' : 'events'}`);
+  // `more`: only the newest page of events is loaded, so the count is a floor.
+  reasons.push(`${formatNumber(group.items.length)}${group.more ? '+' : ''} ${group.items.length === 1 && !group.more ? 'event' : 'events'}`);
   if (recent) reasons.push('active in the last 24 hours');
   const tone = score >= 8 ? 'critical' : score >= 6 ? 'high' : score >= 4 ? 'medium' : 'low';
   const worstKey = Object.keys(SEV_WEIGHT).find((k) => SEV_WEIGHT[k] === worst) ?? null;
@@ -238,8 +239,8 @@ function IdentityInvestigation({ item, state, from, to, onOpen, onBack }) {
   const events = useMemo(() => query.data?.items ?? [], [query.data]);
   const group = useMemo(() => {
     const g = groupAnomalies(events)[0];
-    return g ? { ...g, identity: item.identity ?? g.identity } : null;
-  }, [events, item]);
+    return g ? { ...g, identity: item.identity ?? g.identity, more: Boolean(query.data?.nextCursor) } : null;
+  }, [events, item, query.data]);
 
   if (query.isError && !query.data) {
     return (

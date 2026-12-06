@@ -6,6 +6,7 @@ import { useQuery } from '../../lib/hooks';
 import { Panel } from '../../ui/Panel';
 import { ListSkeleton } from '../../ui/Skeleton';
 import { EmptyState, InlineError } from '../../ui/States';
+import { Button } from '../../ui/Button';
 import { SegmentedControl } from '../../ui/Tabs';
 import { AnomalyDrawer } from './AnomalyDrawer';
 import { AnomalyPatterns } from './AnomalyGroups';
@@ -32,8 +33,24 @@ export function IdentityAnomalies({ sourceType, identityName, window }) {
     (signal) => fetchIdentityAnomalies({ sourceType, identityName, state: state === 'all' ? '' : 'open', ...windowRange(window) }, signal),
     [state, sourceType, identityName, window],
   );
-  const items = useMemo(() => query.data?.items ?? [], [query.data]);
+  /* `total` counts anomalies (distinct departures), the rows are their events,
+     a page at a time (newest first): older events load on demand, so the
+     patterns and their repeat counts are only complete once no cursor is left. */
+  const key = `${state}|${sourceType}|${identityName}|${window}`;
+  const [older, setOlder] = useState({ key: '', items: [], cursor: null, loading: false, error: null });
+  const more = older.key === key ? older : null;
+  const items = useMemo(() => [...(query.data?.items ?? []), ...(more?.items ?? [])], [query.data, more]);
+  const cursor = more ? more.cursor : (query.data?.nextCursor ?? null);
   const total = query.data?.total ?? 0;
+  const loadOlder = async () => {
+    setOlder({ key, items: more?.items ?? [], cursor, loading: true, error: null });
+    try {
+      const page = await fetchIdentityAnomalies({ sourceType, identityName, state: state === 'all' ? '' : 'open', ...windowRange(window), cursor });
+      setOlder((cur) => (cur.key === key ? { key, items: [...cur.items, ...page.items], cursor: page.nextCursor, loading: false, error: null } : cur));
+    } catch (error) {
+      setOlder((cur) => (cur.key === key ? { ...cur, loading: false, error } : cur));
+    }
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -45,8 +62,8 @@ export function IdentityAnomalies({ sourceType, identityName, window }) {
                 {formatNumber(total)}
               </span>{' '}
               {state === 'open' ? 'open' : ''} {total === 1 ? 'anomaly' : 'anomalies'}
-              {items.length < total ? `, the newest ${formatNumber(items.length)} shown` : ''}. Repeats of the same departure are folded into one line; open
-              one to compare normal with what happened and give a verdict.
+              {cursor ? `; the lines below are from the newest ${formatNumber(items.length)} events only` : ''}. Repeats of the same departure are folded
+              into one line; open one to compare normal with what happened and give a verdict.
             </>
           ) : (
             'Repeats of the same departure are folded into one line. Open one to compare normal with what happened, and give a verdict.'
@@ -76,13 +93,21 @@ export function IdentityAnomalies({ sourceType, identityName, window }) {
           />
         </Panel>
       ) : (
-        <AnomalyPatterns
-          items={items}
-          onOpen={(item, pattern) => {
-            setSelected(item);
-            setPattern(pattern ?? null);
-          }}
-        />
+        <>
+          <AnomalyPatterns
+            items={items}
+            onOpen={(item, pattern) => {
+              setSelected(item);
+              setPattern(pattern ?? null);
+            }}
+          />
+          {more?.error && <InlineError error={more.error} onRetry={loadOlder} />}
+          {cursor && (
+            <Button variant="secondary" size="sm" className="self-center" onClick={loadOlder} loading={more?.loading}>
+              Load older events
+            </Button>
+          )}
+        </>
       )}
       <AnomalyDrawer anomaly={selected} pattern={pattern} onClose={() => setSelected(null)} onReviewed={query.refetch} />
     </div>
