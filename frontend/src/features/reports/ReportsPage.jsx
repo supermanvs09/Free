@@ -38,14 +38,14 @@ const FORMATS = [
     value: 'pdf',
     label: 'PDF',
     hint: 'To read and share',
-    holds: 'A summary and where the risk is, then each failing check once: how to fix it and the identities that fail it.',
+    holds: 'The executive brief: the bottom line, remediation progress, where the risk is and the OWASP NHI Top 10, then each failing check with how to fix it.',
     icon: FileText,
   },
   {
     value: 'xlsx',
     label: 'Excel',
     hint: 'To work through, with filters',
-    holds: 'Three sheets: Summary, Identities (every scored identity) and Failing checks (one row each). Both lists can be filtered.',
+    holds: 'The executive workbook: a dashboard, then Findings, Identity findings (what is wrong on each identity and how to fix it), Identities, Compliance and Accepted risks.',
     icon: Sheet,
   },
   {
@@ -258,26 +258,7 @@ function PostureReportDialog({ open, onClose }) {
             {nothingChosen && <p className="mt-2 text-[12px] text-high">Choose at least one severity.</p>}
           </Step>
 
-          <Step n={3} title="What to include for each check" hint="Every row always names the identity, the check and what was found.">
-            <div className="flex flex-col gap-2">
-              {PARTS.map((part) => (
-                <label key={part.value} className="flex cursor-pointer items-start gap-2.5">
-                  <input
-                    type="checkbox"
-                    checked={parts.includes(part.value)}
-                    onChange={() => toggle(parts, setParts, part.value)}
-                    className="mt-0.5 size-3.5 accent-[var(--t-brand)]"
-                  />
-                  <span>
-                    <span className="block text-[13px] text-ink">{part.label}</span>
-                    <span className="block text-[12px] text-ink-3">{part.hint}</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </Step>
-
-          <Step n={4} title="Format">
+          <Step n={3} title="Format">
             <div role="radiogroup" aria-label="Format" className="grid gap-2 sm:grid-cols-3">
               {FORMATS.map((f) => {
                 const on = format === f.value;
@@ -301,6 +282,28 @@ function PostureReportDialog({ open, onClose }) {
               })}
             </div>
           </Step>
+          {/* The PDF and Excel are the executive designs, which always carry
+              severity, what is wrong and how to fix; only the CSV is trimmed. */}
+          {format === 'csv' && (
+          <Step n={4} title="What to include for each check" hint="Every row always names the identity, the check, what is wrong and what was found.">
+            <div className="flex flex-col gap-2">
+              {PARTS.map((part) => (
+                <label key={part.value} className="flex cursor-pointer items-start gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={parts.includes(part.value)}
+                    onChange={() => toggle(parts, setParts, part.value)}
+                    className="mt-0.5 size-3.5 accent-[var(--t-brand)]"
+                  />
+                  <span>
+                    <span className="block text-[13px] text-ink">{part.label}</span>
+                    <span className="block text-[12px] text-ink-3">{part.hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </Step>
+          )}
         </div>
 
         <aside aria-label="What the report holds" className="flex flex-col gap-4 border-t border-line bg-surface-2/50 px-5 py-5 md:border-t-0 md:border-l">

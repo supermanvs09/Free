@@ -406,7 +406,7 @@ func main() {
 		NewAPICredentialDetailHandler:  credentialDetailHandler,
 		CorrelationHandler:             corrApp.handlers(),
 		HumanIdentities:                humanidentities.New(resolver, activityService),
-		Reports:                        reports.New(resolver),
+		Reports:                        reports.New(resolver, db.DB, globalSchema),
 		AlertsHandler: alerts.NewHandler(resolver, ceFindingsRepo,
 			anomalylist.NewService(genomefullcommon.NewMonitoredIdentityLookup(resolver), anomalylist.NewRepository(), genomeAlertEvents)),
 		IdentitySubjects:              identitysubjects.NewHandler(resolver),

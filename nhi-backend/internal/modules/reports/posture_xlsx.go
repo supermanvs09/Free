@@ -381,7 +381,7 @@ func (x *book) checks() error {
 	if o.IncludeSev {
 		cols = append(cols, column{"Severity", 10})
 	}
-	cols = append(cols, column{"Check", 38}, column{"Check ID", 12}, column{"Problem on this identity", 44}, column{"What was found", 48})
+	cols = append(cols, column{"Check", 38}, column{"Check ID", 12}, column{"Problem on this identity", 44}, column{"What is wrong", 56}, column{"What was found", 48})
 	if o.IncludeInfo {
 		cols = append(cols, column{"What the check looks at", 48})
 	}
@@ -409,7 +409,7 @@ func (x *book) checks() error {
 			if o.IncludeSev {
 				vals = append(vals, excelize.Cell{StyleID: x.st.sev[c.Severity], Value: SeverityLabel(c.Severity)})
 			}
-			vals = append(vals, text(c.Check), text(c.RuleID), text(c.Title), text(c.Found))
+			vals = append(vals, text(c.Check), text(c.RuleID), text(c.Title), text(c.Wrong), text(c.Found))
 			if o.IncludeInfo {
 				vals = append(vals, text(c.About))
 			}

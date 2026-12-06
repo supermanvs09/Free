@@ -199,6 +199,7 @@ type ReportCheck struct {
 	Controls     []string // framework controls it maps to
 	Points       float64  // score points it takes off this identity
 	Owner        string   // who the finding is assigned to in the console
+	Wrong        string   // what is wrong on this identity: the finding's description (the finding page's "What is wrong")
 }
 
 // Bands in report order, worst first; the Posture page's bands.
@@ -272,6 +273,7 @@ func LoadPosture(ctx context.Context, s *scope.DataScope, o PostureOptions) (*Po
 			COALESCE(NULLIF(f.remediation, ''), %[6]s, NULLIF(w.fix_label, ''), ''),
 			COALESCE(%[6]s, NULLIF(w.fix_label, ''), ''),
 			COALESCE(c.points_lost, 0), COALESCE(f.risk_explanation, ''), COALESCE(f.compliance_tags, '{}'::text[]), COALESCE(f.assigned_to, ''),
+			COALESCE(NULLIF(f.description, ''), NULLIF(w.description, ''), ''),
 			%[7]s
 		FROM %[1]s p
 		JOIN %[2]s c ON c.tenant_id = p.tenant_id AND c.identity_id = p.identity_id
@@ -313,7 +315,7 @@ func LoadPosture(ctx context.Context, s *scope.DataScope, o PostureOptions) (*Po
 		var reachRes, reachX, reachSec sql.NullInt64
 		if err := rows.Scan(&id, &ri.Name, &ri.ARN, &ri.Type, &ri.Human, &ri.AccountID, &ri.Account, &score, &ri.Band,
 			&ck.RuleID, &ck.Severity, &ck.Area, &ck.Found, &since, &ck.Title, &ck.Check, &ck.About, &ck.Fix, &ck.RuleFix,
-			&ck.Points, &ck.Risk, &controls, &ck.Owner, &reachRes, &reachX, &reachSec); err != nil {
+			&ck.Points, &ck.Risk, &controls, &ck.Owner, &ck.Wrong, &reachRes, &reachX, &reachSec); err != nil {
 			return nil, fmt.Errorf("scan posture report row: %w", err)
 		}
 		ck.Controls = []string(controls)

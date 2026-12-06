@@ -110,6 +110,7 @@ func WriteExecutiveXLSX(w io.Writer, rep *PostureReport) error {
 		{"Dashboard", "Score, trend, severities, accounts and OWASP NHI Top 10"},
 		{"Remediation", "Open, overdue and fixed by severity, against targets"},
 		{"Findings", "Every failing check: priority, owners, how to fix"},
+		{"Identity findings", "Every failing check on every identity: what is wrong and how to fix it"},
 		{"Identities", "Every scored identity, lowest score first"},
 		{"Compliance", "OWASP NHI Top 10 and framework controls affected"},
 		{"Accepted risks", "Accepted or suppressed findings and who decided"},
@@ -125,6 +126,9 @@ func WriteExecutiveXLSX(w io.Writer, rep *PostureReport) error {
 		return err
 	}
 	if _, err := x.findingsSheet("Findings", "Findings"); err != nil {
+		return err
+	}
+	if _, err := x.identityFindingsSheet(); err != nil {
 		return err
 	}
 	if _, err := x.identitiesSheet("Identities", "Identities"); err != nil {
@@ -726,6 +730,51 @@ var factCols = []xcol{
 	{"Owner", 20, kText, "Who it is assigned to in the console; blank when unassigned."},
 	{"OWASP NHI", 14, kText, "OWASP NHI Top 10 (2025) risks it is evidence of."},
 	{"Evidence", 50, kWrap, "What the scan found."},
+}
+
+var identityFindingCols = []xcol{
+	{"Ref", 13, kMono, "The finding (F-001 is the most severe check) and the identity's place under it."},
+	{"Identity", 30, kBold, "The identity that fails the check."},
+	{"Type", 16, kText, "The identity's type."},
+	{"Account", 24, kText, "The AWS account it is in."},
+	{"Score", 8, kInt, "The identity's posture score, 0 to 100."},
+	{"Check", 38, kText, "The posture check that fails."},
+	{"Severity", 10, kSev, "How serious a failure of this check is."},
+	{"What is wrong", 56, kWrap, "What is wrong on this identity, as the finding page states it."},
+	{"What was found", 48, kWrap, "The evidence the scan recorded."},
+	{"How to fix", 56, kWrap, "What to change on this identity."},
+	{"Owner", 20, kText, "Who it is assigned to in the console; blank when unassigned."},
+	{"Failing since", 12, kDate, "When this identity started failing the check."},
+	{"ARN", 60, kMono, "The identity's ARN."},
+}
+
+// identityFindingsSheet is one row per failing check per identity, in the
+// Findings sheet's order, so a reader sees what is wrong on each identity.
+func (x *wb) identityFindingsSheet() (int, error) {
+	rep := x.rep
+	return x.dataSheet("Identity findings", "IdentityFindings", "", identityFindingCols, func(emit func([]interface{}) error) error {
+		for gi, g := range rep.Groups {
+			for j, it := range g.Items {
+				id := rep.Identities[it.Identity]
+				var since interface{}
+				wrong, owner := "", ""
+				for _, c := range id.Checks {
+					if c.RuleID == g.RuleID {
+						wrong, owner = c.Wrong, strings.TrimSpace(c.Owner)
+						if c.FailingSince != nil {
+							since = c.FailingSince
+						}
+						break
+					}
+				}
+				if err := emit([]interface{}{fmt.Sprintf("%s-%04d", FindingRef(gi), j+1), id.Name, typeLabel(id.Type), accountLabel(id), id.Score, g.Title, g.Severity,
+					wrong, it.Found, it.Fix, owner, since, id.ARN}); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	})
 }
 
 func (x *wb) factsSheet() (int, error) {
