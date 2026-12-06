@@ -365,9 +365,7 @@ function GenomeIdentity({ sourceType, identityName }) {
       {tab === 'genome' && (
         <GenomeTab sourceType={sourceType} identityName={identityName} window={window} summary={summary.data} timeline={timeline.items} />
       )}
-      {tab === 'anomalies' && (
-        <IdentityAnomalies eventIdentityName={listNames.data?.eventIdentityName} loading={listNames.isLoading} />
-      )}
+      {tab === 'anomalies' && <IdentityAnomalies sourceType={sourceType} identityName={identityName} window={window} />}
       {tab === 'activity' && <ActivityTab sourceType={sourceType} identityName={identityName} window={window} />}
       {tab === 'baseline' && <BaselineTab sourceType={sourceType} identityName={identityName} />}
       {tab === 'timeline' && <TimelineTab timeline={timeline} />}

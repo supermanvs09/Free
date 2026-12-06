@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Download, SearchX, ShieldCheck, ShieldQuestion } from 'lucide-react';
-import { WINDOW_MS, countAnomalies, fetchAllAnomalies, fetchGenomeFleet, fetchGenomeSummary, windowRange } from '../../lib/api/genome';
+import { countAnomalies, fetchAnomalies, fetchGenomeFleet, fetchGenomeSummary, windowRange } from '../../lib/api/genome';
 import { genomeRoute } from '../../lib/identityLinks';
 import { useDebouncedValue, useQuery } from '../../lib/hooks';
 import { SERIES_TOKENS, severityMeta } from '../../lib/domain';
@@ -11,9 +11,7 @@ import { PageHeader } from '../../shell/PageHeader';
 import { Button } from '../../ui/Button';
 import { DataGrid } from '../../ui/DataGrid';
 import { FacetRail, useFacetRail } from '../../ui/FacetRail';
-import { accountIdsOf } from '../../app/useAccountGroup';
 import { SearchInput, Select } from '../../ui/Field';
-import { Meter } from '../../ui/Meter';
 import { Pagination } from '../../ui/Pagination';
 import { Panel, PanelHeader } from '../../ui/Panel';
 import { ChartSkeleton, ListSkeleton, StatStripSkeleton } from '../../ui/Skeleton';
@@ -28,7 +26,7 @@ import { CompositionDonut } from '../../charts/CompositionDonut';
 import { TrendChart } from '../../charts/TrendChart';
 import { AnomalyDrawer } from './AnomalyDrawer';
 import { AnomalyInbox } from './AnomalyInbox';
-import { anomalyStatusMeta, dimensionLabel, roleKindLabel, sourceTypeLabel } from './meta';
+import { DIMENSION_KEYS, dimensionLabel, roleKindLabel, sourceTypeLabel } from './meta';
 
 const PAGE_SIZES = [10, 25, 50, 100];
 const WINDOWS = [
@@ -789,185 +787,131 @@ const STATES = [
   { value: 'all', label: 'All' },
 ];
 
-const VIEWS = [
-  { value: 'groups', label: 'Investigate' },
-  { value: 'list', label: 'Every anomaly' },
-];
+const SEVERITY_FILTER = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
+const severityCountFor = (counts, sev) => Number(counts?.[sev.toLowerCase()]) || 0;
 
+/**
+ * The fleet anomalies tab: the service groups by identity and paginates by
+ * identity, so one page is a bounded payload however many alerts there are.
+ * Nothing is loaded client-side; the filters (state, severity, departure type,
+ * account, search) are the service's own query parameters, and the counts come
+ * from its severity_counts. Opening an identity lazy-loads only its own events.
+ */
 function AnomaliesTab({ searchParams, setParams, window }) {
   const listRef = useRef(null);
   const { railOpen, toggleRail } = useFacetRail('genome-anomalies');
   const state = searchParams.get('state') === 'all' ? 'all' : 'open';
-  const severities = (searchParams.get('sev') || '').split(',').filter(Boolean);
-  const dimensions = (searchParams.get('dim') || '').split(',').filter(Boolean);
-  const accounts = accountIdsOf(searchParams.get('acct'));
+  const severity = SEVERITY_FILTER.includes((searchParams.get('sev') || '').toUpperCase()) ? (searchParams.get('sev') || '').toUpperCase() : '';
+  const dimension = searchParams.get('dim') || '';
+  const account = (searchParams.get('acct') || '').trim();
   const pageSize = PAGE_SIZES.includes(Number(searchParams.get('size'))) ? Number(searchParams.get('size')) : 25;
   const page = Math.max(1, Number(searchParams.get('page')) || 1);
   const [searchDraft, setSearchDraft] = useState(() => searchParams.get('q') || '');
-  const search = useDebouncedValue(searchDraft, 250).trim().toLowerCase();
+  const search = useDebouncedValue(searchDraft, 250).trim();
   const [selected, setSelected] = useState(null);
   const [selectedPattern, setSelectedPattern] = useState(null);
-  const view = searchParams.get('view') === 'list' ? 'list' : 'groups';
 
-  /* The detection window at the top of the page (24h / 7d / 30d) is a filter
-     of this list: the anomalies API is asked for what was raised between
-     `from` and `to` (GET /genome/anomalies?from=…&to=…). */
+  /* The detection window (24h / 7d / 30d) is a filter of this list: the
+     service is asked for what was raised between `from` and `to`, and the same
+     range scopes the per-identity load when an identity is opened. */
+  const range = windowRange(window);
   const query = useQuery(
-    (signal) => fetchAllAnomalies({ state: state === 'all' ? '' : 'open', ...windowRange(window) }, signal),
-    [state, window],
+    (signal) =>
+      fetchAnomalies(
+        {
+          state: state === 'all' ? '' : 'open',
+          ...range,
+          severity: severity || undefined,
+          dimension: dimension || undefined,
+          accountId: account || undefined,
+          search: search || undefined,
+          page,
+          limit: pageSize,
+        },
+        signal,
+      ),
+    [state, window, severity, dimension, account, search, page, pageSize],
   );
-  const all = useMemo(() => query.data?.items ?? [], [query.data]);
-  const sevOf = (item) => String(item.severity ?? '').toUpperCase();
-  /* An anomaly names its identity by ARN; the 12 digits in it are its AWS account. */
-  const accountOfItem = (item) => (String(item.identity?.identity_name ?? '').match(/:(\d{12}):/) ?? [])[1] ?? '';
+  const data = query.data;
+  const items = useMemo(() => data?.items ?? [], [data]);
+  const severityCounts = data?.severityCounts ?? null;
+  const toTop = () => globalThis.requestAnimationFrame(() => listRef.current?.scrollIntoView({ block: 'start' }));
 
-  /* Counts follow the other filters, so each number is what that option would show. */
-  const matches = useCallback(
-    (item, skip) =>
-      (skip === 'acct' || accounts.length === 0 || accounts.includes(accountOfItem(item))) &&
-      (skip === 'sev' || severities.length === 0 || severities.includes(sevOf(item))) &&
-      (skip === 'dim' || dimensions.length === 0 || dimensions.includes(item.dimension)) &&
-      (!search ||
-        [item.identity?.display_name, item.identity?.identity_name, item.what_changed, item.region].some((v) =>
-          String(v ?? '').toLowerCase().includes(search),
-        )),
-    [accounts, severities, dimensions, search],
-  );
-  const filtered = useMemo(() => all.filter((item) => matches(item)), [all, matches]);
-  const countBy = (skip, key) => {
-    const out = new Map();
-    for (const item of all) if (matches(item, skip)) out.set(key(item), (out.get(key(item)) ?? 0) + 1);
-    return out;
-  };
-  const acctCounts = countBy('acct', accountOfItem);
-  const acctKeys = [...new Set(all.map(accountOfItem).filter(Boolean))].sort();
-  const sevCounts = countBy('sev', sevOf);
-  const dimCounts = countBy('dim', (item) => item.dimension);
-  const dimKeys = [...new Set([...all.map((item) => item.dimension), ...dimensions])].sort((a, b) => dimensionLabel(a).localeCompare(dimensionLabel(b)));
+  /* Account options from the identities on this page (the active one always
+     shown). ponytail: the fleet-wide account set has no cheap endpoint; the
+     page's accounts are enough to narrow, and the filter itself is server-side. */
+  const acctKeys = useMemo(() => {
+    const set = new Set(items.map((i) => i.account_id).filter(Boolean));
+    if (account) set.add(account);
+    return [...set].sort();
+  }, [items, account]);
 
-  const toggle = (param, list, value) => {
-    const next = list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
-    setParams({ [param]: next.join(','), page: '' });
-  };
-  const applied = severities.length + dimensions.length + accounts.length;
+  const setFacet = (param, value, cur) => setParams({ [param]: cur === value ? '' : value, page: '' });
+  const applied = (severity ? 1 : 0) + (dimension ? 1 : 0) + (account ? 1 : 0);
   const facetGroups = [
     ...(acctKeys.length
       ? [
           {
             key: 'acct',
             label: 'AWS account',
-            options: acctKeys.map((id) => ({ value: id, label: id, count: acctCounts.get(id) ?? 0, active: accounts.includes(id) })),
-            onToggle: (value) => toggle('acct', accounts, value),
+            options: acctKeys.map((id) => ({ value: id, label: id, active: account === id })),
+            onToggle: (value) => setFacet('acct', value, account),
           },
         ]
       : []),
     {
       key: 'sev',
       label: 'Severity',
-      options: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'].map((sev) => ({
+      options: SEVERITY_FILTER.map((sev) => ({
         value: sev,
         label: severityMeta(sev).label,
-        count: sevCounts.get(sev) ?? 0,
-        active: severities.includes(sev),
+        count: severityCountFor(severityCounts, sev),
+        active: severity === sev,
       })),
-      onToggle: (value) => toggle('sev', severities, value),
+      onToggle: (value) => setFacet('sev', value, severity),
       note: 'Severity follows detection confidence, so a low-confidence departure never outranks a certain one.',
     },
     {
       key: 'dim',
       label: 'Departure type',
-      options: dimKeys.map((dim) => ({ value: dim, label: dimensionLabel(dim), count: dimCounts.get(dim) ?? 0, active: dimensions.includes(dim) })),
-      onToggle: (value) => toggle('dim', dimensions, value),
+      options: [...DIMENSION_KEYS, ...(dimension && !DIMENSION_KEYS.includes(dimension) ? [dimension] : [])]
+        .map((dim) => ({ value: dim, label: dimensionLabel(dim), active: dimension === dim }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+      onToggle: (value) => setFacet('dim', value, dimension),
     },
   ];
 
-  const lastPage = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const current = Math.min(page, lastPage);
-  const rows = filtered.slice((current - 1) * pageSize, current * pageSize);
-  const toTop = () => globalThis.requestAnimationFrame(() => listRef.current?.scrollIntoView({ block: 'start' }));
-
-  const columns = [
-    {
-      key: 'identity',
-      header: 'Identity',
-      primary: true,
-      width: '22%',
-      cell: (item) => (
-        <span className="block min-w-0">
-          <span className="block truncate text-[13px] font-semibold text-ink" title={item.identity?.identity_name}>
-            {item.identity?.display_name || item.identity?.identity_name}
-          </span>
-          <span className="block truncate text-[11.5px] text-ink-3">{sourceTypeLabel(item.identity?.source_type, item.identity?.identity_name)}</span>
-        </span>
-      ),
-    },
-    {
-      key: 'what',
-      header: 'What departed',
-      width: '30%',
-      cell: (item) => (
-        <span className="block truncate text-[12.5px] text-ink-2" title={item.what_changed}>
-          {item.what_changed}
-        </span>
-      ),
-    },
-    { key: 'type', header: 'Type', width: '12%', priority: 'wide', hideWithRail: true, cell: (item) => <Tag size="sm">{dimensionLabel(item.dimension)}</Tag> },
-    {
-      key: 'confidence',
-      header: 'Confidence',
-      width: '11%',
-      priority: 'wide',
-      cell: (item) =>
-        Number.isFinite(item.provenance_confidence) ? (
-          <span className="block w-full max-w-[6rem]">
-            <span data-numeric="" className="text-[12.5px] font-semibold text-ink">
-              {item.provenance_confidence}%
-            </span>
-            <Meter className="mt-1" value={item.provenance_confidence} tone={severityMeta(item.severity).tone} height={4} />
-          </span>
-        ) : (
-          <span className="text-[12px] text-ink-3">-</span>
-        ),
-    },
-    {
-      key: 'severity',
-      header: 'Severity',
-      width: '9%',
-      cell: (item) => {
-        const meta = severityMeta(item.severity);
-        return item.severity ? (
-          <Tag tone={meta.tone} size="sm" dot>
-            {meta.label}
-          </Tag>
-        ) : (
-          <span className="text-[12px] text-ink-3">-</span>
-        );
-      },
-    },
-    {
-      key: 'state',
-      header: 'State',
-      width: '8%',
-      cell: (item) => {
-        const meta = anomalyStatusMeta(item.state);
-        return (
-          <Tag tone={meta.tone} size="sm">
-            {meta.label}
-          </Tag>
-        );
-      },
-    },
-    {
-      key: 'detected',
-      header: 'Detected',
-      width: '13%',
-      cell: (item) => (
-        <span className="whitespace-nowrap text-[12px] text-ink-2" title={formatDateTime(item.detected_at)}>
-          {formatRelative(item.detected_at)}
-        </span>
-      ),
-    },
-  ];
+  const totalIdentities = data?.totalIdentities ?? 0;
+  const emptyState =
+    applied > 0 || search ? (
+      <EmptyState
+        icon={SearchX}
+        title="No anomaly matches"
+        description="No anomaly matches the search and filters."
+        action={
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setSearchDraft('');
+              setParams({ q: '', acct: '', sev: '', dim: '', page: '' });
+            }}
+          >
+            Clear filters
+          </Button>
+        }
+      />
+    ) : (
+      <EmptyState
+        icon={ShieldCheck}
+        title={state === 'open' ? 'No open anomalies' : 'No anomalies recorded'}
+        description={
+          state === 'open'
+            ? 'Nothing is waiting for review. Choose All to see the ones already reviewed.'
+            : 'Everything the watched identities did matched their normal behaviour.'
+        }
+      />
+    );
 
   return (
     <WorkArea
@@ -987,7 +931,6 @@ function AnomaliesTab({ searchParams, setParams, window }) {
           trailing={
             <TableToolbar>
               {!railOpen && <ShowFiltersButton onClick={toggleRail} appliedCount={applied} />}
-              <SegmentedControl label="How to show anomalies" options={VIEWS} value={view} onChange={(value) => setParams({ view: value === 'groups' ? '' : value, page: '' })} />
               <SegmentedControl label="Which anomalies" options={STATES} value={state} onChange={(value) => setParams({ state: value === 'open' ? '' : value, page: '' })} />
               <RefreshButton onRefresh={query.refetch} refreshing={query.isRefreshing} label="Refresh anomalies" />
             </TableToolbar>
@@ -1005,95 +948,49 @@ function AnomaliesTab({ searchParams, setParams, window }) {
             aria-label="Search anomalies"
           />
           <ResultCount
-            shown={formatNumber(filtered.length)}
-            total={formatNumber(query.data && !query.data.complete && query.data.total > all.length ? query.data.total : all.length)}
-            unit={query.data && !query.data.complete ? `${state === 'open' ? 'open anomalies' : 'anomalies'} (newest ${formatNumber(all.length)} loaded)` : state === 'open' ? 'open anomalies' : 'anomalies'}
+            shown={formatNumber(items.length)}
+            total={formatNumber(totalIdentities)}
+            unit={totalIdentities === 1 ? 'identity' : 'identities'}
             filtered={applied > 0 || Boolean(search)}
             loading={query.isLoading && !query.data}
           />
         </RecordBar>
-        {(() => {
-          const emptyState = (
-
-              applied > 0 || search ? (
-                <EmptyState
-                  icon={SearchX}
-                  title="No anomaly matches"
-                  description="No anomaly matches the search and filters."
-                  action={
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => {
-                        setSearchDraft('');
-                        setParams({ q: '', acct: '', sev: '', dim: '', page: '' });
-                      }}
-                    >
-                      Clear filters
-                    </Button>
-                  }
-                />
-              ) : (
-                <EmptyState
-                  icon={ShieldCheck}
-                  title={state === 'open' ? 'No open anomalies' : 'No anomalies recorded'}
-                  description={
-                    state === 'open'
-                      ? 'Nothing is waiting for review. Choose All to see the ones already reviewed.'
-                      : 'Everything the watched identities did matched their normal behaviour.'
-                  }
-                />
-              )
-          );
-          if (query.isError && !query.data) return <ErrorState error={query.error} onRetry={query.refetch} />;
-          if (view === 'groups') {
-            if (query.isLoading && !query.data) return <div className="p-4"><ListSkeleton rows={5} /></div>;
-            return (
-              <AnomalyInbox
-                items={filtered}
-                onOpen={(item, pattern) => {
-                  setSelected(item);
-                  setSelectedPattern(pattern ?? null);
-                }}
-                emptyState={emptyState}
-                onSeverity={(list) => setParams({ sev: list.join(','), page: '' })}
-                activeSeverities={severities}
-                realTotal={!applied && !search && query.data && !query.data.complete ? query.data.total : undefined}
-                windowLabel={WINDOW_WORDS[window]}
-                windowMs={WINDOW_MS[window]}
-              />
-            );
-          }
-          return (
-            <DataGrid
-              caption="Anomalies"
-              columns={columns}
-              rows={rows}
-              rowKey={(item) => item.id}
-              loading={query.isLoading && !query.data}
-              refreshing={query.isRefreshing}
-              onRowClick={(item) => {
-                setSelected(item);
-                setSelectedPattern(null);
-              }}
-              railOpen={railOpen}
-              density="comfortable"
-              skeletonRows={8}
-              emptyState={emptyState}
-            />
-          );
-        })()}
-        {view === 'list' && filtered.length > 0 && (
+        {query.isError && !query.data ? (
+          <ErrorState error={query.error} onRetry={query.refetch} />
+        ) : query.isLoading && !query.data ? (
+          <div className="p-4">
+            <ListSkeleton rows={6} />
+          </div>
+        ) : (
+          <AnomalyInbox
+            items={items}
+            onOpen={(item, pattern) => {
+              setSelected(item);
+              setSelectedPattern(pattern ?? null);
+            }}
+            emptyState={emptyState}
+            severityCounts={severityCounts}
+            total={data?.total ?? 0}
+            totalIdentities={totalIdentities}
+            onSeverity={(value) => setParams({ sev: value || '', page: '' })}
+            activeSeverity={severity}
+            windowLabel={WINDOW_WORDS[window]}
+            state={state === 'all' ? '' : 'open'}
+            from={range.from}
+            to={range.to}
+          />
+        )}
+        {totalIdentities > pageSize && (
           <Pagination
-            page={current}
+            page={data?.page ?? page}
             pageSize={pageSize}
-            total={filtered.length}
+            total={totalIdentities}
             onPageChange={(next) => {
               setParams({ page: next === 1 ? '' : next });
               toTop();
             }}
             onPageSizeChange={(next) => setParams({ size: next === 25 ? '' : next, page: '' })}
-            unit="anomalies"
+            unit="identities"
           />
         )}
       </Panel>

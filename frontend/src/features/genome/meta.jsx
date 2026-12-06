@@ -107,6 +107,9 @@ export function dimensionLabel(value) {
   return DIMENSIONS[value] ?? titleCaseEnum(value);
 }
 
+/** The known anomaly dimension keys, for the departure-type filter. */
+export const DIMENSION_KEYS = Object.keys(DIMENSIONS);
+
 /**
  * Anomaly timeline items carry `Dimension: <dimension>; <reason>`. Split it so
  * the reason reads as the headline and the dimension as its category.

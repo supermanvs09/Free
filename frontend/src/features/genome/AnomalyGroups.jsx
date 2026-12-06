@@ -112,48 +112,33 @@ function rangeText(pattern) {
   return `${formatNumber(pattern.min)} → ${formatNumber(pattern.max)}`;
 }
 
+/* The service's per-severity group counts, mapped onto the display order.
+   Pending and unknown fold into UNRATED, as the rows do. */
+function severityStats(severityCounts) {
+  const c = severityCounts ?? {};
+  return {
+    CRITICAL: Number(c.critical) || 0,
+    HIGH: Number(c.high) || 0,
+    MEDIUM: Number(c.medium) || 0,
+    LOW: Number(c.low) || 0,
+    UNRATED: (Number(c.pending) || 0) + (Number(c.unknown) || 0),
+  };
+}
+
 /**
  * The first read of the tab: how much is waiting, how much of it is serious,
- * whether it is rising, and where it concentrates. One number, one sentence,
- * one line - colour only where severity is the point.
+ * and where it concentrates. The numbers are the service's own (severity_counts
+ * over the whole filtered result), not a client-side scan - so they are right
+ * however many pages there are. One number, one sentence, one bar.
  */
-export function AnomalyOverview({ items, onSeverity, activeSeverities = [], realTotal, windowLabel, windowMs }) {
-  const stats = useMemo(() => {
-    const now = Date.now();
-    const sev = {};
-    let fresh = 0;
-    let prior = 0;
-    for (const item of items) {
-      const at = new Date(item.detected_at).getTime() || 0;
-      const s = sevKey(item);
-      sev[s] = (sev[s] ?? 0) + 1;
-      if (now - at < DAY_MS) fresh += 1;
-      else if (now - at < 2 * DAY_MS) prior += 1;
-    }
-    return { sev, fresh, prior };
-  }, [items]);
-
-  /* The real count (from the genome list's per-identity open counts) when
-     only the newest part was loaded; the breakdown below covers what loaded. */
-  const total = Number.isFinite(realTotal) && realTotal > items.length ? realTotal : items.length;
-  const partial = total > items.length;
-  /* "Critical or high" unless the list is filtered to one of them: then the
-     line names only that severity, so it never says more than the filter. */
-  const picked = ['CRITICAL', 'HIGH'].filter((s) => activeSeverities.includes(s));
-  const severeKeys = picked.length ? picked : ['CRITICAL', 'HIGH'];
-  const severe = severeKeys.reduce((sum, s) => sum + (stats.sev[s] ?? 0), 0);
-  const severeLabel = severeKeys.length === 1 ? severityMeta(severeKeys[0]).label.toLowerCase() : 'critical or high';
-  /* The list only holds the selected window, so "new in the last 24 hours" is
-     the whole list for 24h (said once, in the heading) and the day before is
-     only there to compare with when the window reaches back two days. */
-  const showFresh = !windowMs || windowMs > DAY_MS;
-  const showTrend = !windowMs || windowMs >= 2 * DAY_MS;
-  const trend =
-    stats.fresh === stats.prior
-      ? 'as many as the day before'
-      : stats.fresh > stats.prior
-        ? `up from ${formatNumber(stats.prior)} the day before`
-        : `down from ${formatNumber(stats.prior)} the day before`;
+export function AnomalyOverview({ severityCounts, total, totalIdentities, onSeverity, activeSeverity = '', windowLabel }) {
+  const sev = useMemo(() => severityStats(severityCounts), [severityCounts]);
+  const shown = Number.isFinite(total) ? total : 0;
+  /* "Critical or high" unless filtered to one of them: then the line names
+     only that severity, so it never says more than the filter. */
+  const picked = ['CRITICAL', 'HIGH'].includes(activeSeverity) ? [activeSeverity] : ['CRITICAL', 'HIGH'];
+  const severe = picked.reduce((sum, s) => sum + (sev[s] ?? 0), 0);
+  const severeLabel = picked.length === 1 ? severityMeta(picked[0]).label.toLowerCase() : 'critical or high';
   return (
     <section aria-label="Anomaly summary" className="border-b border-line">
       <div className="px-5 pt-6 pb-5 sm:px-6">
@@ -163,11 +148,11 @@ export function AnomalyOverview({ items, onSeverity, activeSeverities = [], real
           </p>
           <p className="mt-2 flex items-baseline gap-2.5">
             <span data-numeric="" className="font-display text-[48px] leading-none font-bold tracking-tight text-ink">
-              {formatNumber(total)}
+              {formatNumber(shown)}
             </span>
-            <span className="text-[14px] text-ink-2">{total === 1 ? 'anomaly' : 'anomalies'}</span>
+            <span className="text-[14px] text-ink-2">{shown === 1 ? 'departure' : 'departures'}</span>
           </p>
-          <p className="mt-3 max-w-[44ch] text-[13.5px] leading-relaxed text-ink-2">
+          <p className="mt-3 max-w-[48ch] text-[13.5px] leading-relaxed text-ink-2">
             {severe > 0 ? (
               <>
                 <span className="font-semibold text-critical" data-numeric="">
@@ -178,38 +163,33 @@ export function AnomalyOverview({ items, onSeverity, activeSeverities = [], real
             ) : (
               `Nothing ${severeLabel}. `
             )}
-            {showFresh && (
+            {Number.isFinite(totalIdentities) && totalIdentities > 0 && (
               <>
-                <span data-numeric="">{formatNumber(stats.fresh)}</span> new in the last 24 hours{showTrend ? `, ${trend}` : ''}.
+                Across <span data-numeric="">{formatNumber(totalIdentities)}</span> {totalIdentities === 1 ? 'identity' : 'identities'}.
               </>
-            )}
-            {partial && (
-              <span className="mt-1 block text-[12px] text-ink-3">
-                The counts and the list below cover the newest <span data-numeric="">{formatNumber(items.length)}</span>.
-              </span>
             )}
           </p>
 
           <div className="mt-auto max-w-[560px] pt-5">
             <span className="flex h-[6px] w-full gap-[3px]" aria-hidden="true">
               {SEVERITY_ORDER.map((s) =>
-                stats.sev[s] ? (
+                sev[s] ? (
                   <span
                     key={s}
                     className={cn('h-full rounded-full', s === 'UNRATED' ? 'bg-neutral' : TONE_BG[severityMeta(s).tone], 'opacity-90')}
-                    style={{ flexGrow: stats.sev[s], flexBasis: 0 }}
+                    style={{ flexGrow: sev[s], flexBasis: 0 }}
                   />
                 ) : null,
               )}
             </span>
             <span className="mt-2.5 flex flex-wrap gap-1.5">
-              {SEVERITY_ORDER.filter((s) => s !== 'UNRATED' && stats.sev[s]).map((s) => {
-                const active = activeSeverities.includes(s);
+              {SEVERITY_ORDER.filter((s) => s !== 'UNRATED' && sev[s]).map((s) => {
+                const active = activeSeverity === s;
                 return (
                   <button
                     key={s}
                     type="button"
-                    onClick={() => onSeverity?.(active ? [] : [s])}
+                    onClick={() => onSeverity?.(active ? '' : s)}
                     aria-pressed={active}
                     className={cn(
                       'flex items-center gap-1.5 rounded-full border px-2 py-[3px] text-[11.5px] transition-colors',
@@ -219,7 +199,7 @@ export function AnomalyOverview({ items, onSeverity, activeSeverities = [], real
                     <span className={cn('size-1.5 rounded-full', TONE_BG[severityMeta(s).tone])} />
                     {severityMeta(s).label}
                     <span data-numeric="" className={cn('font-semibold', active ? 'text-surface' : 'text-ink')}>
-                      {formatNumber(stats.sev[s])}
+                      {formatNumber(sev[s])}
                     </span>
                   </button>
                 );

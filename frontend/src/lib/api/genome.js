@@ -398,15 +398,32 @@ export async function fetchGenomePeers(sourceType, identityName, signal) {
 }
 
 /**
- * One page of anomalies, newest first. The service pages by number and counts
- * the whole filtered result: { items, page, pageCount, total, severityCounts }.
- * `identityName` is an exact match on the alert's identity name (the list's
- * event_identity_name).
+ * One page of the grouped anomalies list. The service groups by identity and
+ * paginates by identity, so each page is a bounded payload however many alerts
+ * back it: { items: IdentityItem[], page, limit, pageCount, total (groups),
+ * totalIdentities, severityCounts }. Filters (state, severity, dimension,
+ * accountId, search) are applied by the service; nothing is loaded client-side.
  */
-export async function fetchAnomalies({ state, dimension, sourceType, identityName, severity, search, from, to, eventId, limit = 25, page = 1 } = {}, signal) {
+export async function fetchAnomalies(
+  { state, dimension, sourceType, identityName, accountId, severity, search, from, to, eventId, limit = 25, page = 1 } = {},
+  signal,
+) {
   const { data } = unwrapGenome(
     await client.get(`${BASE}/anomalies`, {
-      params: params({ state, dimension, source_type: sourceType, identity_name: identityName, severity, search, from, to, event_id: eventId, limit, page }),
+      params: params({
+        state,
+        dimension,
+        source_type: sourceType,
+        identity_name: identityName,
+        account_id: accountId,
+        severity,
+        search,
+        from,
+        to,
+        event_id: eventId,
+        limit,
+        page,
+      }),
       signal,
     }),
   );
@@ -414,48 +431,38 @@ export async function fetchAnomalies({ state, dimension, sourceType, identityNam
   return {
     items: list(data?.items),
     page: n(data?.page) || page,
+    limit: n(data?.limit) || limit,
     pageCount: n(data?.page_count),
     total: n(data?.total_count),
+    totalIdentities: n(data?.total_identities),
     severityCounts: data?.severity_counts ?? null,
   };
 }
 
-/* Pages of 100 until the service's page count, up to `maxPages`. */
-async function fetchAnomalyPages(query, maxPages, signal) {
-  const items = [];
-  let first = null;
-  for (let page = 1; page <= maxPages; page += 1) {
-    const result = await fetchAnomalies({ ...query, limit: 100, page }, signal);
-    first ??= result;
-    items.push(...result.items);
-    if (page >= result.pageCount || result.items.length === 0) {
-      return { items, total: first.total, severityCounts: first.severityCounts, complete: true };
-    }
-  }
-  return { items, total: first?.total ?? items.length, severityCounts: first?.severityCounts ?? null, complete: false };
-}
-
-/**
- * Every anomaly in a state (open, or '' for all), newest first, up to 1,000,
- * so the Anomalies tab can group and filter without a request per filter.
- * `total` is the real count whatever was loaded; `complete` is false beyond.
- */
-export function fetchAllAnomalies({ state, sourceType, search, from, to } = {}, signal) {
-  return fetchAnomalyPages({ state, sourceType, search, from, to }, 10, signal);
-}
-
-/** How many anomalies the list API counts for a filter, without reading them. */
+/** How many anomaly groups the list API counts for a filter, without reading them. */
 export async function countAnomalies(query = {}, signal) {
   return (await fetchAnomalies({ ...query, limit: 1, page: 1 }, signal)).total;
 }
 
 /**
- * One identity's anomalies, newest first, up to 2,000: the anomalies list
- * filtered by the identity's event_identity_name from the genome list.
+ * One identity's individual anomalies (flat rows), newest first, from the
+ * per-identity endpoint GET /api/v1/identity-anomalies. The service resolves
+ * the identity from its genome key (source_type + identity_name) - it maps the
+ * baseline key to the event identity names alerts are recorded under - so the
+ * caller passes the genome page key, not the event name. Bounded to one page
+ * (limit, max 200): a single identity's events, never the fleet.
+ * ponytail: first `limit` events per identity; add cursor paging if an identity
+ * exceeds it, which the folded pattern view rarely needs.
  */
-export function fetchIdentityAnomalies({ eventIdentityName, state } = {}, signal) {
-  if (!eventIdentityName) return Promise.resolve({ items: [], total: 0, severityCounts: null, complete: true });
-  return fetchAnomalyPages({ state, identityName: eventIdentityName }, 20, signal);
+export async function fetchIdentityAnomalies({ sourceType, identityName, state, from, to, limit = 200, cursor } = {}, signal) {
+  if (!sourceType || !identityName) return { items: [], total: 0, nextCursor: null };
+  const { data, meta } = unwrapGenome(
+    await client.get('/api/v1/identity-anomalies', {
+      params: params({ source_type: sourceType, identity_name: identityName, state, from, to, limit, cursor }),
+      signal,
+    }),
+  );
+  return { items: list(data?.items), total: Number(data?.total) || 0, nextCursor: meta?.next_cursor || null };
 }
 
 export async function fetchAnomaly(id, signal) {

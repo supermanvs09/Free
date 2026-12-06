@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Dna, Repeat2 } from 'lucide-react';
+import { ArrowLeft, Dna, Repeat2, ShieldCheck } from 'lucide-react';
 import { severityMeta } from '../../lib/domain';
 import { formatDateTime, formatNumber, formatRelative } from '../../lib/format';
 import { genomeRoute } from '../../lib/identityLinks';
-import { resolveGenomeForAnomaly } from '../../lib/api/genome';
+import { fetchIdentityAnomalies, resolveGenomeForAnomaly } from '../../lib/api/genome';
 import { useQuery } from '../../lib/hooks';
 import { Button } from '../../ui/Button';
 import { Tag } from '../../ui/Tag';
+import { ListSkeleton } from '../../ui/Skeleton';
+import { EmptyState, InlineError } from '../../ui/States';
 import { cn } from '../../ui/cn';
 import { AnomalyOverview, groupAnomalies } from './AnomalyGroups';
 import { dimensionLabel, sourceTypeLabel } from './meta';
@@ -189,45 +191,140 @@ function Investigation({ group, priority, onOpen, onBack }) {
 
 /* ── The inbox ──────────────────────────────────────────────────────────── */
 
+/* The left-list summary of one grouped identity item, straight from the
+   service's rollup (dimensions, each with its observed-value/state groups).
+   No individual events are loaded here: priority, the worst departure, the
+   lead dimension and recency all come from the group counts. */
+function summarizeItem(item) {
+  const dims = (item.dimensions ?? []).map((d) => {
+    const groups = d.groups ?? [];
+    const worst = Math.max(0, ...groups.map((g) => SEV_WEIGHT[String(g.severity ?? '').toUpperCase()] ?? 0));
+    const count = groups.reduce((a, g) => a + (Number(g.count) || 0), 0);
+    const last = Math.max(0, ...groups.map((g) => new Date(g.latest_detected_at).getTime() || 0));
+    return { dimension: d.dimension, worst, count, last };
+  });
+  dims.sort((a, b) => b.worst - a.worst || b.count - a.count || b.last - a.last);
+  const count = dims.reduce((a, d) => a + d.count, 0);
+  const last = Math.max(0, ...dims.map((d) => d.last));
+  const worst = Math.max(0, ...dims.map((d) => d.worst));
+  const recent = Date.now() - last < DAY;
+  /* The same shape as priorityOf, over group counts rather than event rows. */
+  const raw = worst * 1.5 + Math.min(1.5, (dims.length - 1) * 0.4) + Math.min(1.5, Math.log10(count + 1) * 0.75) + (recent ? 1 : 0);
+  const score = Math.round(Math.min(10, raw) * 10) / 10;
+  const worstKey = Object.keys(SEV_WEIGHT).find((k) => SEV_WEIGHT[k] === worst) ?? null;
+  return { dims, top: dims[0] ?? null, count, last, score, worst: worstKey };
+}
+
+const itemKey = (item) => `${item.identity?.source_type}|${item.identity?.identity_name}`;
+
+/* The selected identity's story, lazy-loaded. The left list and overview come
+   from the grouped page (bounded however many alerts); only when an identity
+   is opened are its individual events fetched - one identity, not the fleet -
+   and folded into the same pattern timeline the per-identity tab uses. */
+function IdentityInvestigation({ item, state, from, to, onOpen, onBack }) {
+  const sourceType = item.identity?.source_type;
+  const identityName = item.identity?.identity_name;
+  const query = useQuery(
+    (signal) => fetchIdentityAnomalies({ sourceType, identityName, state, from, to }, signal),
+    [sourceType, identityName, state, from, to],
+  );
+  const events = useMemo(() => query.data?.items ?? [], [query.data]);
+  const group = useMemo(() => {
+    const g = groupAnomalies(events)[0];
+    return g ? { ...g, identity: item.identity ?? g.identity } : null;
+  }, [events, item]);
+
+  if (query.isError && !query.data) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col p-6">
+        {onBack && (
+          <button type="button" onClick={onBack} className="mb-3 flex items-center gap-1.5 text-[12.5px] font-medium text-brand lg:hidden">
+            <ArrowLeft className="size-3.5" /> All identities
+          </button>
+        )}
+        <InlineError error={query.error} onRetry={query.refetch} />
+      </div>
+    );
+  }
+  if (query.isLoading && !query.data) {
+    return (
+      <div className="min-h-0 flex-1 p-6">
+        <ListSkeleton rows={5} />
+      </div>
+    );
+  }
+  if (!group) {
+    return (
+      <div className="grid min-h-0 flex-1 place-items-center p-6">
+        <EmptyState
+          compact
+          icon={ShieldCheck}
+          title="No anomalies in this window"
+          description="This identity has no individual departures in the selected window. Widen the window at the top of the page."
+        />
+      </div>
+    );
+  }
+  return <Investigation group={group} priority={priorityOf(group)} onOpen={onOpen} onBack={onBack} />;
+}
+
 /**
  * Anomalies as an investigation inbox: identities ranked by priority on the
- * left (j / k to move), the selected one's story on the right.
+ * left (j / k to move), the selected one's story on the right. The list and
+ * the overview are one grouped page from the service; the story is loaded when
+ * an identity is opened. `from`/`to`/`state` scope that per-identity load.
  */
-export function AnomalyInbox({ items, onOpen, emptyState, onSeverity, activeSeverities, realTotal, windowLabel, windowMs }) {
-  const groups = useMemo(() => groupAnomalies(items), [items]);
+export function AnomalyInbox({ items, onOpen, emptyState, severityCounts, total, totalIdentities, onSeverity, activeSeverity, windowLabel, state, from, to }) {
   const ranked = useMemo(
     () =>
-      groups
-        .map((g) => ({ group: g, priority: priorityOf(g) }))
-        .sort((a, b) => b.priority.score - a.priority.score || b.group.last - a.group.last),
-    [groups],
+      items
+        .map((item) => ({ key: itemKey(item), item, summary: summarizeItem(item) }))
+        .sort((a, b) => b.summary.score - a.summary.score || b.summary.last - a.summary.last),
+    [items],
   );
   const [selectedKey, setSelectedKey] = useState(null);
   const [mobileDetail, setMobileDetail] = useState(false);
   const listRef = useRef(null);
-  const current = ranked.find((r) => r.group.key === selectedKey) ?? ranked[0];
+  const current = ranked.find((r) => r.key === selectedKey) ?? ranked[0];
 
   useEffect(() => {
     const el = listRef.current?.querySelector('[aria-selected="true"]');
     el?.scrollIntoView({ block: 'nearest' });
-  }, [current?.group.key]);
+  }, [current?.key]);
 
-  if (ranked.length === 0) return emptyState;
+  const overview = (
+    <AnomalyOverview
+      severityCounts={severityCounts}
+      total={total}
+      totalIdentities={totalIdentities}
+      onSeverity={onSeverity}
+      activeSeverity={activeSeverity}
+      windowLabel={windowLabel}
+    />
+  );
+
+  if (ranked.length === 0)
+    return (
+      <>
+        {overview}
+        {emptyState}
+      </>
+    );
 
   const onKey = (e) => {
-    const i = ranked.findIndex((r) => r.group.key === current.group.key);
+    const i = ranked.findIndex((r) => r.key === current.key);
     if (e.key === 'j' || e.key === 'ArrowDown') {
       e.preventDefault();
-      setSelectedKey(ranked[Math.min(ranked.length - 1, i + 1)].group.key);
+      setSelectedKey(ranked[Math.min(ranked.length - 1, i + 1)].key);
     } else if (e.key === 'k' || e.key === 'ArrowUp') {
       e.preventDefault();
-      setSelectedKey(ranked[Math.max(0, i - 1)].group.key);
+      setSelectedKey(ranked[Math.max(0, i - 1)].key);
     }
   };
 
   return (
     <>
-      <AnomalyOverview items={items} onSeverity={onSeverity} activeSeverities={activeSeverities} realTotal={realTotal} windowLabel={windowLabel} windowMs={windowMs} />
+      {overview}
       <div className="flex h-[min(78vh,880px)] min-h-[560px]">
         <div
           ref={listRef}
@@ -238,21 +335,21 @@ export function AnomalyInbox({ items, onOpen, emptyState, onSeverity, activeSeve
           className={cn('min-h-0 w-full shrink-0 overflow-y-auto border-r border-line outline-none lg:block lg:w-[360px]', mobileDetail ? 'hidden' : 'block')}
         >
           <p className="sticky top-0 z-10 border-b border-line bg-surface/95 px-4 py-2.5 text-[11px] text-ink-3 backdrop-blur">
-            {formatNumber(ranked.length)} {ranked.length === 1 ? 'identity' : 'identities'} · highest priority first ·{' '}
+            {formatNumber(ranked.length)} {ranked.length === 1 ? 'identity' : 'identities'} on this page · highest priority first ·{' '}
             <kbd className="rounded border border-line px-1 font-mono text-[10px]">j</kbd>{' '}
             <kbd className="rounded border border-line px-1 font-mono text-[10px]">k</kbd>
           </p>
-          {ranked.map(({ group, priority }) => {
-            const selected = group.key === current.group.key;
-            const top = group.patterns[0];
+          {ranked.map(({ key, item, summary }) => {
+            const selected = key === current.key;
+            const top = summary.top;
             return (
               <button
-                key={group.key}
+                key={key}
                 type="button"
                 role="option"
                 aria-selected={selected}
                 onClick={() => {
-                  setSelectedKey(group.key);
+                  setSelectedKey(key);
                   setMobileDetail(true);
                 }}
                 className={cn(
@@ -261,16 +358,16 @@ export function AnomalyInbox({ items, onOpen, emptyState, onSeverity, activeSeve
                 )}
               >
                 {selected && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-brand" />}
-                <PriorityRing worst={priority.worst} />
+                <PriorityRing worst={summary.worst} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className="truncate text-[13.5px] font-semibold text-ink">{group.identity?.display_name || group.identity?.identity_name}</span>
-                    <span className="shrink-0 text-[11px] text-ink-3">{formatRelative(new Date(group.last).toISOString())}</span>
+                    <span className="truncate text-[13.5px] font-semibold text-ink">{item.identity?.display_name || item.identity?.identity_name}</span>
+                    {summary.last > 0 && <span className="shrink-0 text-[11px] text-ink-3">{formatRelative(new Date(summary.last).toISOString())}</span>}
                   </span>
                   <span className="mt-0.5 block truncate text-[12px] text-ink-2">
                     {top ? dimensionLabel(top.dimension) : ''}
-                    {top && top.items.length > 1 ? ` ×${formatNumber(top.items.length)}` : ''}
-                    {group.patterns.length > 1 ? <span className="text-ink-3"> · +{group.patterns.length - 1} more</span> : null}
+                    {top && top.count > 1 ? ` ×${formatNumber(top.count)}` : ''}
+                    {summary.dims.length > 1 ? <span className="text-ink-3"> · +{summary.dims.length - 1} more</span> : null}
                   </span>
                 </span>
               </button>
@@ -278,10 +375,12 @@ export function AnomalyInbox({ items, onOpen, emptyState, onSeverity, activeSeve
           })}
         </div>
         <div className={cn('min-h-0 min-w-0 flex-1 flex-col lg:flex', mobileDetail ? 'flex' : 'hidden')}>
-          <Investigation
-            key={current.group.key}
-            group={current.group}
-            priority={current.priority}
+          <IdentityInvestigation
+            key={current.key}
+            item={current.item}
+            state={state}
+            from={from}
+            to={to}
             onOpen={onOpen}
             onBack={() => setMobileDetail(false)}
           />

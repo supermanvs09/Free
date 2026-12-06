@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { fetchIdentityAnomalies } from '../../lib/api/genome';
+import { fetchIdentityAnomalies, windowRange } from '../../lib/api/genome';
 import { formatNumber } from '../../lib/format';
 import { useQuery } from '../../lib/hooks';
 import { Panel } from '../../ui/Panel';
@@ -20,17 +20,17 @@ const STATES = [
  * patterns (same departure, numbers aside) so hundreds of near-identical
  * anomalies read as one line each. The evidence and verdict open in the drawer.
  *
- * The rows are the anomalies list filtered by this identity's
- * event_identity_name from the genome list (the name its alerts are recorded
- * under). `loading` is true while that name is being looked up.
+ * The rows are this identity's own anomalies from the per-identity endpoint,
+ * which resolves the identity from its genome key (source_type + identity_name)
+ * and maps it to the names its alerts are recorded under. Scoped to `window`.
  */
-export function IdentityAnomalies({ eventIdentityName, loading = false }) {
+export function IdentityAnomalies({ sourceType, identityName, window }) {
   const [state, setState] = useState('open');
   const [selected, setSelected] = useState(null);
   const [pattern, setPattern] = useState(null);
   const query = useQuery(
-    (signal) => (loading ? new Promise(() => {}) : fetchIdentityAnomalies({ state: state === 'all' ? '' : 'open', eventIdentityName }, signal)),
-    [state, eventIdentityName, loading],
+    (signal) => fetchIdentityAnomalies({ sourceType, identityName, state: state === 'all' ? '' : 'open', ...windowRange(window) }, signal),
+    [state, sourceType, identityName, window],
   );
   const items = useMemo(() => query.data?.items ?? [], [query.data]);
   const total = query.data?.total ?? 0;
