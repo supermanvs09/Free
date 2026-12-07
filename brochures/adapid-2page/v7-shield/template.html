@@ -10,7 +10,8 @@
 .pN { break-after: page; }
 /* Page 1: Midnight cover. Okta-style copy: 6-8 word headline, 3 items per section, ~12-word lines. */
 .pN { --m: 15mm; --sky: #cfe0ff; --fog: #e3ecff; --fog-2: #bcd0f7; }
-.pN .page { background: linear-gradient(165deg, #3d7ef3 0%, #2f6fec 40%, #1a49bd 100%); color: #fff; }
+.pN .page { background: #2f6fec url(../shared/img/cover-bg-v7-shield.jpg) center / 100% 100% no-repeat; color: #fff; }
+.pN .glow, .pN .rings { display: none; }
 .pN .glow { position: absolute; right: -70mm; top: -40mm; width: 220mm; height: 220mm; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.16) 0%, rgba(255,255,255,.05) 42%, transparent 68%); }
 .pN .rings { position: absolute; right: -45mm; top: -15mm; width: 170mm; height: 170mm; border-radius: 50%; background: repeating-radial-gradient(circle, rgba(255,255,255,.10) 0 1px, transparent 1px 10mm); -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 68%); mask-image: radial-gradient(circle, #000 25%, transparent 68%); }
 .pN .mast { position: absolute; left: 0; right: 0; top: 0; height: 24mm; padding: 0 var(--m); background: #fff; display: flex; justify-content: space-between; align-items: center; }
