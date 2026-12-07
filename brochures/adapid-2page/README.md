@@ -72,3 +72,15 @@ Page 2 of both versions follows how Okta's ITDR and ISPM datasheets present the 
   - A single row of customer logos and the certifications.
   - The Deep Algorithms logo stays on a white plate, with its original colours.
 - **Page 2:** the Deployment section is removed. The call to action is now midnight to match the cover.
+
+### Round 9: v6-simple (current)
+- **Logos are used as the brand uses them.** On dark backgrounds we use the official inverse Deep Algorithms lockup, as the website header does, instead of a white plate. The real adapID mark is paired with "adapID AI", as the website's ProductMark does. The hand-drawn shield is gone.
+- **Copy follows Okta's pattern:**
+  - a 6–8 word headline led by a verb ("See every identity. Stop every takeover.")
+  - a single subhead of about 15 words
+  - 3 items per section, with lines of about 10–12 words
+- **"Two products" is removed.** Page 1 now shows 3 stats and 3 "What adapID does" cards.
+- **Page 2:**
+  - The attack path is cut to 2–3 words per card.
+  - The ISPM and ITDR capabilities are cut to 3 each, with verb-first headings.
+  - The "About" line no longer mentions AI agents.
