@@ -136,3 +136,7 @@ Page 2 of both versions follows how Okta's ITDR and ISPM datasheets present the 
 ## Round 16 — pink haze on phone PDF viewers
 - The cover's semi-transparent white glow and masked rings were blended wrongly by some mobile PDF viewers, which showed them as a pink/purple haze.
 - The glow and rings are now baked into one opaque JPEG per version (`shared/img/cover-bg-<version>.jpg`), so the PDF has no transparent layer to blend. It looks the same in Chrome.
+
+## Round 18 — cover order: problem first, image last
+- Reverted the Round 17 layouts (v10-editorial, v11-showcase).
+- Cover order in v7-final, v8-brand and v9-obsidian is now: headline → the gap → stats → product image → trusted-by logos. The problem is stated before the product is shown.
