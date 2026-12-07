@@ -29,13 +29,16 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
 .hero h1 { margin-top: 7mm; width: 132mm; font-size: 38pt; line-height: .96; font-weight: 500; letter-spacing: -0.052em; color: var(--ink); }
 .hero h1 span { color: var(--cobalt); }
 .hero h1 i { font-style: normal; font-weight: 300; color: var(--ink-3); }
-.hero .sub { margin-top: 6mm; width: 120mm; font-size: 10pt; line-height: 1.5; color: var(--ink-2); }
-.hero .sq { position: absolute; right: 0; top: 14mm; width: 44mm; height: 44mm; background: var(--cobalt); display: grid; place-items: center; }
+.hl { color: var(--cobalt); font-weight: 600; }
+.logo-plate { display: inline-block; background: #fff; border-radius: 2.4mm; padding: 2.2mm 3.2mm; box-shadow: 0 6px 16px -8px rgb(9 28 82 / .45); }
+.logo-plate img { height: 6.4mm; display: block; }
+.hero .sub { margin-top: 6mm; width: 118mm; font-size: 11pt; line-height: 1.5; color: var(--ink-2); }
+.hero .sq { position: absolute; right: 0; top: 10mm; width: 44mm; height: 44mm; background: var(--cobalt); display: grid; place-items: center; }
 .hero .sq svg { width: 30mm; height: 30mm; }
 
 .stats { position: absolute; left: var(--m); right: var(--m); top: 118mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--g); }
 .stats > div { border-top: 1px solid var(--ink); padding-top: 3mm; }
-.stats b { display: block; font-size: 27pt; font-weight: 300; letter-spacing: -0.05em; line-height: 1; color: var(--ink); }
+.stats b { display: block; font-size: 31pt; font-weight: 300; letter-spacing: -0.05em; line-height: 1; color: var(--ink); }
 .stats b sup { font-size: 13pt; vertical-align: top; position: relative; top: 1px; color: var(--cobalt); }
 .stats b em.u { font-style: normal; font-size: 15pt; letter-spacing: -0.02em; color: var(--ink-3); }
 .stats span { display: block; margin-top: 2.4mm; font-size: 7.4pt; line-height: 1.38; color: var(--ink-2); }
@@ -44,14 +47,15 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
 .row { position: absolute; left: var(--m); right: var(--m); display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) 1fr; gap: var(--g); padding-top: 3.2mm; border-top: 1px solid var(--line-2); }
 .row h2 { font-size: 12.5pt; font-weight: 500; letter-spacing: -0.025em; line-height: 1.15; margin-top: 2mm; }
 .r1 { top: 150mm; }
-.r1 p + p { margin-top: 2.4mm; }
+.r1 p.big { font-size: 10.5pt; line-height: 1.5; color: var(--ink-2); }
 .r2 { top: 184mm; }
 .prods { display: grid; grid-template-columns: 1fr 1fr; gap: var(--g); }
 .prod h3 { display: flex; align-items: baseline; gap: 6px; font-size: 10.6pt; font-weight: 600; letter-spacing: -0.015em; }
 .prod h3 em { font-style: normal; font-family: 'JB'; font-size: 6.6pt; font-weight: 500; color: var(--cobalt); }
 .prod small { display: block; font-size: 7pt; color: var(--ink-3); margin-top: 1mm; }
 .prod ol { list-style: none; margin-top: 3mm; counter-reset: n; }
-.prod li { counter-increment: n; display: grid; grid-template-columns: 6mm 1fr; padding: 1.6mm 0; border-top: 1px solid var(--line); font-size: 7.8pt; line-height: 1.38; color: var(--ink-2); }
+.prod li b { color: var(--ink); font-weight: 600; }
+.prod li { counter-increment: n; display: grid; grid-template-columns: 6mm 1fr; padding: 2.2mm 0; border-top: 1px solid var(--line); font-size: 8.4pt; line-height: 1.38; color: var(--ink-2); }
 .prod li::before { content: counter(n, decimal-leading-zero); font-family: 'JB'; font-size: 6.3pt; color: var(--ink-4); padding-top: 1px; }
 
 .ben { position: absolute; left: var(--m); right: var(--m); bottom: 20mm; height: 31mm; background: var(--ink); color: #fff; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) repeat(4, 1fr); gap: var(--g); padding: 5mm 5mm 0; }
@@ -127,19 +131,19 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
 .cap .h svg { width: 15px; height: 15px; color: var(--cobalt); }
 .cap .h span { font-family: 'JB'; font-size: 6.3pt; color: var(--ink-4); }
 .cap .h span b { color: var(--cobalt); font-weight: 500; }
-.cap h3 { margin-top: 2.4mm; font-size: 9.4pt; font-weight: 600; letter-spacing: -0.012em; }
-.cap p { margin-top: 1.1mm; font-size: 7.4pt; line-height: 1.45; }
+.cap h3 { margin-top: 2.6mm; font-size: 10pt; font-weight: 600; letter-spacing: -0.012em; }
+.cap p { margin-top: 1.3mm; font-size: 8pt; line-height: 1.45; }
 
-.who { position: absolute; left: var(--m); right: var(--m); top: 169mm; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) repeat(4, 1fr); gap: var(--g); padding-top: 3mm; border-top: 1px solid var(--ink); }
+.who { position: absolute; left: var(--m); right: var(--m); top: 166mm; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) repeat(4, 1fr); gap: var(--g); padding-top: 3mm; border-top: 1px solid var(--ink); }
 .who h2 { margin-top: 1.6mm; font-size: 10pt; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
 .who svg { width: 15px; height: 15px; color: var(--cobalt); }
-.who > div > b { display: block; margin-top: 1.6mm; font-size: 8pt; font-weight: 600; }
-.who span:not(.sec) { display: block; margin-top: .8mm; font-size: 7pt; line-height: 1.4; color: var(--ink-2); }
-.dep { position: absolute; left: var(--m); right: var(--m); top: 195mm; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) repeat(4, 1fr); gap: var(--g); padding-top: 2.4mm; border-top: 1px solid var(--line-2); }
+.who > div > b { display: block; margin-top: 1.8mm; font-size: 8.6pt; font-weight: 600; }
+.who span:not(.sec) { display: block; margin-top: .8mm; font-size: 7.6pt; line-height: 1.4; color: var(--ink-2); }
+.dep { position: absolute; left: var(--m); right: var(--m); top: 192mm; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) repeat(4, 1fr); gap: var(--g); padding-top: 2.4mm; border-top: 1px solid var(--line-2); }
 .dep .t { font-size: 9pt; font-weight: 600; }
 .dep > div > b { display: block; font-size: 7.8pt; font-weight: 600; }
 .dep span { display: block; margin-top: .8mm; font-size: 7pt; line-height: 1.38; color: var(--ink-2); }
-.works { position: absolute; left: var(--m); right: var(--m); top: 211mm; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) 1fr; gap: var(--g); padding-top: 3mm; border-top: 1px solid var(--line-2); align-items: center; }
+.works { position: absolute; left: var(--m); right: var(--m); top: 209mm; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) 1fr; gap: var(--g); padding-top: 3mm; border-top: 1px solid var(--line-2); align-items: center; }
 .works .t { font-size: 9pt; font-weight: 600; }
 .works .l { display: flex; justify-content: space-between; }
 .works .l span { display: flex; align-items: center; gap: 4px; font-size: 7pt; color: var(--ink-2); }
@@ -159,7 +163,7 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
 .cta .ct small { display: block; font-family: 'JB'; font-size: 6pt; color: #cfe0ff; letter-spacing: .03em; }
 .cta .ct b { display: block; font-size: 8.4pt; font-weight: 500; margin-top: .4mm; }
 .cta .bot { position: absolute; left: var(--m); right: var(--m); bottom: 5mm; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) 1fr; gap: var(--g); padding-top: 3mm; border-top: 1px solid rgb(255 255 255 / .35); align-items: start; }
-.cta .bot img { height: 7.4mm; filter: brightness(0) invert(1); }
+
 .cta .bot p { margin: 0; width: auto; font-size: 6.6pt; line-height: 1.5; color: #dbe6ff; }
 .cta .bot p b { color: #fff; }
 .cta .bot p.f { margin-top: 1.3mm; font-size: 5.8pt; color: #b5cbff; }
@@ -180,48 +184,46 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
   <div class="hero">
     <div class="pm"><img src="../shared/img/adapid-mark.webp" alt=""><b>adapID <span>AI</span></b><em>Continuous Identity Risk Management · Non-Human Identity Security</em></div>
     <h1>Identity risk,<br>managed <span>continuously.</span><br><i>Not after the breach.</i></h1>
-    <p class="sub">adapID scores every person, admin, service account and machine identity against its own normal, all session long, and contains threats in seconds through the controls you already run.</p>
-  </div>
-
-  <div class="plate" aria-hidden="true">
-    <div class="k"><span>IDENTITY RISK</span><i>LIVE</i></div>
-    <div class="big num">91<small>/100</small></div>
-    <div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
-    <div class="rs"><div><span>New device, new country</span><b>+38</b></div><div><span>Token replayed mid-session</span><b>+29</b></div><div><span>Admin right never used</span><b>+12</b></div></div>
-    <div class="act">Session held<span>SAMPLE</span></div>
+    <p class="sub">One live risk score for every human and machine identity. <b class="hl">Threats contained in seconds</b>, through the tools you already run.</p>
+    <div class="sq">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M50 12 L80 23 V47 C80 67 67 81 50 88 C33 81 20 67 20 47 V23 Z" stroke-width="2.2"/>
+        <path d="M50 21 L72 29 V47 C72 62 63 73 50 79 C37 73 28 62 28 47 V29 Z" stroke-width="1" opacity=".45"/>
+        <rect x="39" y="45" width="22" height="18" rx="3" stroke-width="2.2"/><path d="M43.5 45 v-5 a6.5 6.5 0 0 1 13 0 v5" stroke-width="2.2"/><circle cx="50" cy="53" r="2.4" stroke-width="2"/><path d="M50 55.5 v3.5" stroke-width="2"/>
+      </g></svg>
+    </div>
   </div>
 
   <div class="stats">
-    <div><b class="num">₹25.5<em class="u"> Cr</em></b><span>average cost of a data breach in India, the highest on record</span><small>IBM Cost of a Data Breach Report, 2026</small></div>
-    <div><b class="num">82:1</b><span>machine identities for every human identity</span><small>CyberArk Identity Security Landscape, 2025</small></div>
-    <div><b class="num">71<sup>%</sup></b><span>of organizations suffered an identity-related breach in the past year</span><small>Sophos State of Identity Security, 2026</small></div>
-    <div><b class="num"><em class="u">Day </em>1</b><span>risk scoring starts on day one, through transfer learning, not months of baselining</span><small>adapID AI</small></div>
+    <div><b class="num">₹25.5<em class="u"> Cr</em></b><span>average cost of a data breach in India</span><small>IBM Cost of a Data Breach Report, 2026</small></div>
+    <div><b class="num">82:1</b><span>machine identities for every human</span><small>CyberArk Identity Security Landscape, 2025</small></div>
+    <div><b class="num">71<sup>%</sup></b><span>of organizations had an identity-related breach last year</span><small>Sophos State of Identity Security, 2026</small></div>
+    <div><b class="num"><em class="u">Day </em>1</b><span>risk scoring from day one, not after months of baselining</span><small>adapID AI</small></div>
   </div>
 
   <div class="row r1">
     <div><div class="sec"><b>01</b> — The challenge</div><h2>Most breaches now begin with a login that looks valid.</h2></div>
     <div>
-      <p>Attackers no longer break in; they log in. Phished credentials, replayed session tokens, over-privileged service accounts and keys left in code give them access every control treats as legitimate.</p>
-      <p>Authentication verifies an identity once. Detection raises an alert after the fact. In between is the window where account takeover, privilege misuse and data exfiltration happen. <b style="color:var(--ink);font-weight:600">adapID closes that window.</b></p>
+      <p class="big">Stolen credentials, replayed tokens and over-privileged service accounts all look legitimate. Login checks once; alerts arrive after the damage. <b class="hl">adapID closes the gap in between.</b></p>
     </div>
   </div>
 
   <div class="row r2">
     <div><div class="sec"><b>02</b> — The adapID answer</div><h2>Two products. One risk engine.</h2></div>
     <div class="prods">
-      <div class="prod"><h3>Continuous Identity Risk Management <em>ITDR</em></h3><small>People and service accounts</small>
-        <ol><li>A live 0 to 100 risk score, with the reason for every point</li><li>Re-scored all session, not only at sign-in</li><li>Session hijacking, token replay and impossible travel caught</li><li>Step-up, hold or revoke in Okta, Entra ID or your IdP</li></ol></div>
-      <div class="prod"><h3>Non-Human Identity Security <em>NHI</em></h3><small>Service accounts, roles, keys, tokens and workloads</small>
-        <ol><li>Every machine identity, with its owner, age and last use</li><li>Unused permissions found from 90 days of real activity</li><li>Leaked secrets in code repositories, found and triaged</li><li>Behaviour baselines for 26 cloud workload families</li></ol></div>
+      <div class="prod"><h3>Continuous Identity Risk Management <em>ITDR</em></h3><small>For people and their sessions</small>
+        <ol><li><span><b>Live 0–100 risk score</b>, with the reason for every point</span></li><li><span><b>Hijacked sessions caught</b> after sign-in</span></li><li><span><b>Step-up, hold or revoke</b> in your IdP</span></li></ol></div>
+      <div class="prod"><h3>Non-Human Identity Security <em>NHI</em></h3><small>For service accounts, keys and tokens</small>
+        <ol><li><span><b>Every machine identity</b>, with owner and last use</span></li><li><span><b>Unused permissions</b> found from real activity</span></li><li><span><b>Leaked secrets</b> found in code</span></li></ol></div>
     </div>
   </div>
 
   <div class="ben">
     <div class="t"><small>03 — Outcomes</small>What changes on day one.</div>
-    <div class="b">{{Lightning}}<b>Threats contained in seconds</b><span>Risky sessions held by policy, not found days later.</span></div>
-    <div class="b">{{Scales}}<b>Least privilege, measured</b><span>Fixes based on real usage, so nothing breaks.</span></div>
-    <div class="b">{{ClockCountdown}}<b>Useful from day one</b><span>Read-only to connect, no long baselining.</span></div>
-    <div class="b">{{ListMagnifyingGlass}}<b>Every decision explained</b><span>Plain-language reasons for analysts and auditors.</span></div>
+    <div class="b">{{Lightning}}<b>Threats contained in seconds</b><span>Held by policy, not found days later.</span></div>
+    <div class="b">{{Scales}}<b>Least privilege, measured</b><span>Based on real usage. Nothing breaks.</span></div>
+    <div class="b">{{ClockCountdown}}<b>Useful from day one</b><span>Read-only. No baselining.</span></div>
+    <div class="b">{{ListMagnifyingGlass}}<b>Every decision explained</b><span>A plain reason for every score.</span></div>
   </div>
 
   <div class="ft"><span>adapID AI — Continuous identity risk management</span><span class="c"><span>{{SealCheck}}ISO/IEC 27001</span><span>{{SealCheck}}SOC 2 Type II</span><span>{{SealCheck}}ISO/IEC 42001</span><span>{{SealCheck}}ISO/IEC 27701</span></span><span>01 / 02</span></div>
@@ -234,7 +236,7 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
     <div class="hd">
       <div><div class="sec"><b>04</b> — How it works</div></div>
       <h2>One score.<br><span>One action.</span></h2>
-      <p>Signals from the tools you already run feed one explainable score per identity. When it crosses your threshold, adapID acts through those same tools, and logs every step.</p>
+      <p>Your existing tools feed <b class="hl">one explainable score</b>. Cross your threshold and adapID acts, then logs every step.</p>
     </div>
     <div class="diag">
       <div class="col sig"><h4>Signals in</h4>
@@ -268,21 +270,21 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
   <div class="caps">
     <div class="hd"><div class="sec"><b>05</b> — Key capabilities</div><h2>Detect, decide and respond, for every human and machine identity.</h2></div>
     <div class="grid">
-      <div class="cap"><div class="h">{{Gauge}}<span><b>CIRM</b> · 01</span></div><h3>Continuous risk evaluation</h3><p>Behaviour, access, device and lifecycle signals scored against each identity’s own baseline, all session long.</p></div>
-      <div class="cap"><div class="h">{{Eye}}<span><b>CIRM</b> · 02</span></div><h3>In-session threat detection</h3><p>Session hijacking, token theft, impossible travel and privileged misuse, caught after sign-in.</p></div>
-      <div class="cap"><div class="h">{{Siren}}<span><b>CIRM</b> · 03</span></div><h3>Automated, precise response</h3><p>Step-up MFA, session hold or revocation across connected apps, with a case and evidence attached.</p></div>
-      <div class="cap"><div class="h">{{ListMagnifyingGlass}}<span><b>NHI</b> · 04</span></div><h3>Complete NHI inventory</h3><p>Service accounts, roles, keys, tokens and workload identities across every account and region, including the unowned.</p></div>
-      <div class="cap"><div class="h">{{Scales}}<span><b>NHI</b> · 05</span></div><h3>Least privilege from real use</h3><p>Granted permissions compared with 90 days of real activity. Fixes applied only when you approve.</p></div>
-      <div class="cap"><div class="h">{{GitBranch}}<span><b>NHI</b> · 06</span></div><h3>Secret leakage detection</h3><p>Live keys and tokens in code repositories found, triaged by models and mapped to what they reach.</p></div>
+      <div class="cap"><div class="h">{{Gauge}}<span><b>CIRM</b> · 01</span></div><h3>Continuous risk evaluation</h3><p>Every identity scored against its own normal, all session long.</p></div>
+      <div class="cap"><div class="h">{{Eye}}<span><b>CIRM</b> · 02</span></div><h3>In-session threat detection</h3><p>Hijacking, token theft and impossible travel, caught after sign-in.</p></div>
+      <div class="cap"><div class="h">{{Siren}}<span><b>CIRM</b> · 03</span></div><h3>Automated, precise response</h3><p>Step-up, hold or revoke, with evidence attached.</p></div>
+      <div class="cap"><div class="h">{{ListMagnifyingGlass}}<span><b>NHI</b> · 04</span></div><h3>Complete NHI inventory</h3><p>Every service account, key and token, including the unowned.</p></div>
+      <div class="cap"><div class="h">{{Scales}}<span><b>NHI</b> · 05</span></div><h3>Least privilege from real use</h3><p>Unused permissions removed, only when you approve.</p></div>
+      <div class="cap"><div class="h">{{GitBranch}}<span><b>NHI</b> · 06</span></div><h3>Secret leakage detection</h3><p>Live keys in code found and mapped to what they reach.</p></div>
     </div>
   </div>
 
   <div class="who">
     <div class="t"><span class="sec"><b>06</b> — Built for</span><h2>Every team that owns identity risk.</h2></div>
-    <div>{{ShieldCheck}}<b>CISO</b><span>One explainable risk number per identity, with evidence for the board and the auditor.</span></div>
-    <div>{{Pulse}}<b>Security operations</b><span>Fewer, higher-fidelity cases, each with its timeline and evidence attached.</span></div>
-    <div>{{IdentificationCard}}<b>Identity and access</b><span>Step-up, hold or revoke through Okta, Entra ID or your own IdP, by policy.</span></div>
-    <div>{{CloudCheck}}<b>Cloud and platform</b><span>Least privilege for service accounts and keys, without breaking workloads.</span></div>
+    <div>{{ShieldCheck}}<b>CISO</b><span>One risk number per identity, board-ready.</span></div>
+    <div>{{Pulse}}<b>Security operations</b><span>Fewer cases, each with evidence.</span></div>
+    <div>{{IdentificationCard}}<b>Identity and access</b><span>Step-up and revoke in your IdP.</span></div>
+    <div>{{CloudCheck}}<b>Cloud and platform</b><span>Least privilege, nothing broken.</span></div>
   </div>
 
   <div class="dep">
@@ -302,7 +304,7 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
       <div>
         <div class="sec"><b>Next step</b> — 30-minute walkthrough</div>
         <h2>See adapID on your own identity data.</h2>
-        <p>A Deep Algorithms engineer connects a read-only sandbox and walks you through what adapID finds.</p>
+        <p>30 minutes, read-only, on your own data.</p>
         <div class="btn">Book a demo · deepalgorithms.io/request-demo {{ArrowRight}}</div>
       </div>
       <div class="rt">
@@ -315,7 +317,7 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
       </div>
     </div>
     <div class="bot">
-      <img src="../shared/img/logo-lockup-inverse.webp" alt="Deep Algorithms">
+      <span class="logo-plate"><img src="../shared/img/logo-lockup.webp" alt="Deep Algorithms"></span>
       <div>
         <p><b>About Deep Algorithms.</b> Identity security for the AI era. Deep Algorithms discovers, secures and governs every human, non-human and AI agent identity, and stops fraud and data misuse. Certified to ISO 27001, ISO 42001 and ISO 27701, with a SOC 2 Type II report.</p>
         <p class="f">Sources: IBM Cost of a Data Breach Report 2026; CyberArk Identity Security Landscape 2025; Sophos State of Identity Security 2026. Risk values shown are sample data. Third-party names indicate integrations. © 2026 Deep Algorithms Solution Pvt. Ltd.</p>

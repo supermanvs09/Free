@@ -4,7 +4,7 @@ Two versions are in development: **A · Swiss Editorial** (`v1-editorial`) and *
 
 | Version | Look | Signature elements |
 |---|---|---|
-| **A · Swiss Editorial** | White page on a 12-column grid, very large numerals, hairline rules | Faint grid guides behind the hero, a cobalt "identity risk 91/100" index plate, numbered sections 01–08, a black outcomes band, a cobalt CTA with a QR code |
+| **A · Swiss Editorial** | White page on a 12-column grid, very large numerals, hairline rules | Faint grid guides behind the hero, the cobalt shield-and-lock square, numbered sections 01–08, a black outcomes band, a cobalt CTA with a QR code |
 | **C · Cobalt Block** | Full-height cobalt panel on the left, white content area | The real adapID *Identity posture · Overview* screen floating across the panel edge, with numbered callouts (1–3) and a legend; a 3-step "how it works"; "Built for" role cards; a cobalt CTA with a QR code |
 
 Outputs:
@@ -30,3 +30,6 @@ Outputs:
 ```bash
 node build.cjs                # every v* folder, or: node build.cjs v3-cobalt
 ```
+
+## Logo rule
+The Deep Algorithms logo is always printed in its original colours. On cobalt backgrounds it sits on a white plate (`.logo-plate`); it is never recoloured with a filter.
