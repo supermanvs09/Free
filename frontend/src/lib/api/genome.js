@@ -124,7 +124,7 @@ export async function fetchGenomeSummary({ window, sourceType, accountId, region
   };
 }
 
-const GENOME_LIST_PAGE = 100; // the genome list's limit cap
+const GENOME_LIST_PAGE = 2000; // the genome list's limit cap: the whole fleet in one call
 const GENOME_LIST_MAX_PAGES = 20;
 
 /**

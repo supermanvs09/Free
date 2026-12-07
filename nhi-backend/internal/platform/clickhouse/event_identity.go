@@ -2,8 +2,9 @@ package clickhouse
 
 import (
 	"context"
-	"strconv"
+	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	ch "github.com/ClickHouse/clickhouse-go/v2"
@@ -124,7 +125,16 @@ const workloadFactsLimit = 256
 // ReadWorkloadFacts reads WorkloadFacts for every key at once from table, in
 // the given accounts. An event counts for a key when its workload_key is the
 // key or, for baselines the pipeline split per identity, when its
-// identity_name is. Keys without events are absent from the result.
+// identity_name is (an EC2 event: when its instance_arn is). Keys without
+// events are absent from the result.
+//
+// The pipeline's log_events is ORDER BY (account_id, event_id): nothing in it
+// narrows a read by identity or time, so every read scans the accounts' whole
+// history. The scan therefore does not depend on the keys: ClickHouse folds
+// the events into one row per (source_type, instance_arn, workload_key,
+// identity_name) — a few hundred rows — and the keys are matched here. Those
+// rows serve every caller (genome summary, identity list, reloads) for
+// workloadGroupsTTL: one scan per tenant instead of one per caller.
 func ReadWorkloadFacts(
 	ctx context.Context,
 	conn driver.Conn,
@@ -132,186 +142,198 @@ func ReadWorkloadFacts(
 	accounts []string,
 	keys []string,
 ) ([]WorkloadFacts, error) {
-	if len(keys) == 0 ||
-		len(accounts) == 0 {
+	if len(keys) == 0 || len(accounts) == 0 {
 		return nil, nil
 	}
+	groups, err := cachedWorkloadGroups(ctx, conn, table, accounts)
+	if err != nil {
+		return nil, err
+	}
+	return factsForKeys(groups, keys), nil
+}
 
+// workloadGroup is the events of one (source_type, instance_arn,
+// workload_key, identity_name), folded.
+type workloadGroup struct {
+	sourceType, instanceARN, workloadKey, identityName string
+	newest                                             time.Time  // its newest event
+	lastResolved                                       *time.Time // its newest resolved event
+	displayName, roleARN, roleKind, serviceName        string     // of its newest event
+	clusterName                                        string
+}
+
+// factsForKeys does what the old per-key query's GROUP BY source_type, k did,
+// over the folded rows: k is the instance ARN (EC2) or workload key when that
+// is a requested key, the identity name otherwise; labels come from the
+// newest event, last_seen from the newest resolved one.
+func factsForKeys(groups []workloadGroup, keys []string) []WorkloadFacts {
+	want := make(map[string]struct{}, len(keys))
+	for _, k := range keys {
+		want[k] = struct{}{}
+	}
+	has := func(s string) bool { _, ok := want[s]; return ok }
+	type acc struct {
+		f          WorkloadFacts
+		newest     time.Time
+		nameNewest time.Time
+		names      map[string]struct{}
+	}
+	byKey := map[[2]string]*acc{}
+	var order [][2]string
+	for i := range groups {
+		g := &groups[i]
+		ec2 := g.sourceType == "EC2"
+		if !has(g.workloadKey) && !has(g.identityName) && !(ec2 && has(g.instanceARN)) {
+			continue
+		}
+		k := g.identityName
+		if ec2 && has(g.instanceARN) {
+			k = g.instanceARN
+		} else if has(g.workloadKey) {
+			k = g.workloadKey
+		}
+		id := [2]string{g.sourceType, k}
+		a := byKey[id]
+		if a == nil {
+			a = &acc{f: WorkloadFacts{SourceType: g.sourceType, Key: k}, names: map[string]struct{}{}}
+			byKey[id] = a
+			order = append(order, id)
+		}
+		if g.identityName != "" {
+			if _, dup := a.names[g.identityName]; !dup && len(a.f.IdentityNames) < workloadFactsLimit {
+				a.names[g.identityName] = struct{}{}
+				a.f.IdentityNames = append(a.f.IdentityNames, g.identityName)
+			}
+			if a.f.EventIdentityName == "" || g.newest.After(a.nameNewest) {
+				a.f.EventIdentityName, a.nameNewest = g.identityName, g.newest
+			}
+		}
+		if g.lastResolved != nil && (a.f.LastSeen == nil || g.lastResolved.After(*a.f.LastSeen)) {
+			t := *g.lastResolved
+			a.f.LastSeen = &t
+		}
+		if a.newest.IsZero() || g.newest.After(a.newest) {
+			a.newest = g.newest
+			a.f.DisplayName, a.f.RoleARN, a.f.RoleKind = g.displayName, g.roleARN, g.roleKind
+			a.f.ServiceName, a.f.ClusterName = g.serviceName, g.clusterName
+		}
+	}
+	out := make([]WorkloadFacts, 0, len(order))
+	for _, id := range order {
+		f := byKey[id].f
+		f.SourceType = strings.ToUpper(strings.TrimSpace(f.SourceType))
+		f.Key = strings.TrimSpace(f.Key)
+		f.EventIdentityName = strings.TrimSpace(f.EventIdentityName)
+		f.DisplayName = strings.TrimSpace(f.DisplayName)
+		f.RoleARN = strings.TrimSpace(f.RoleARN)
+		f.RoleKind = strings.TrimSpace(f.RoleKind)
+		f.ServiceName = strings.TrimSpace(f.ServiceName)
+		f.ClusterName = strings.TrimSpace(f.ClusterName)
+		out = append(out, f)
+	}
+	return out
+}
+
+// workloadGroupsTTL is how long one scan's folded rows serve a tenant.
+const workloadGroupsTTL = 2 * time.Minute
+
+type groupsEntry struct {
+	done   chan struct{} // closed once groups/err/at are set
+	at     time.Time
+	groups []workloadGroup // read-only once done
+	err    error
+}
+
+var groupsCache = struct {
+	sync.Mutex
+	m map[string]*groupsEntry
+}{m: map[string]*groupsEntry{}}
+
+// cachedWorkloadGroups returns the folded rows of (table, accounts): from a
+// read made less than workloadGroupsTTL ago, from the read in flight (callers
+// arriving during a scan wait for it instead of starting another), or from a
+// new read. The table names the tenant's database, so tenants never share
+// rows. Errors are not kept.
+// ponytail: per-process cache, so each API replica scans once per TTL; the
+// lasting fix is a pipeline-side table ordered or aggregated by identity.
+func cachedWorkloadGroups(ctx context.Context, conn driver.Conn, table string, accounts []string) ([]workloadGroup, error) {
+	sorted := append([]string(nil), accounts...)
+	sort.Strings(sorted)
+	id := table + "\x00" + strings.Join(sorted, ",")
+	now := time.Now()
+	groupsCache.Lock()
+	e, ok := groupsCache.m[id]
+	if ok {
+		select {
+		case <-e.done:
+			ok = e.err == nil && now.Sub(e.at) < workloadGroupsTTL
+		default: // being read: wait for it
+		}
+	}
+	if !ok {
+		for k, old := range groupsCache.m {
+			select {
+			case <-old.done:
+				if now.Sub(old.at) >= workloadGroupsTTL {
+					delete(groupsCache.m, k)
+				}
+			default:
+			}
+		}
+		e = &groupsEntry{done: make(chan struct{})}
+		groupsCache.m[id] = e
+		groupsCache.Unlock()
+		e.groups, e.err = readWorkloadGroups(ctx, conn, table, sorted)
+		e.at = time.Now()
+		close(e.done)
+		return e.groups, e.err
+	}
+	groupsCache.Unlock()
+	select {
+	case <-e.done:
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+	if e.err != nil { // the reader's own request failed or was cancelled: read for this one
+		return readWorkloadGroups(ctx, conn, table, sorted)
+	}
+	return e.groups, nil
+}
+
+// readWorkloadGroups folds every event of the accounts into one row per
+// (source_type, instance_arn, workload_key, identity_name).
+func readWorkloadGroups(ctx context.Context, conn driver.Conn, table string, accounts []string) ([]workloadGroup, error) {
 	q := `
 		SELECT
-			source_type,
-
-			if(
-				source_type = 'EC2'
-				AND instance_arn IN {keys:Array(String)},
-				instance_arn,
-
-				if(
-					workload_key IN {keys:Array(String)},
-					workload_key,
-					identity_name
-				)
-			) AS k,
-
-			groupUniqArrayIf(
-				` + strconv.Itoa(workloadFactsLimit) + `
-			)(
-				identity_name,
-				identity_name != ''
-			) AS names,
-
-			maxOrNullIf(
-				event_time,
-				is_resolved = 1
-			) AS last_seen,
-
-			argMax(
-				display_name,
-				event_time
-			) AS display_name,
-
-			argMaxIf(
-				identity_name,
-				event_time,
-				identity_name != ''
-			) AS event_identity_name,
-
-			argMax(
-				role_arn,
-				event_time
-			) AS role_arn,
-
-			toString(
-				argMax(
-					role_kind,
-					event_time
-				)
-			) AS role_kind,
-
-			argMax(
-				service_name,
-				event_time
-			) AS service_name,
-
-			argMax(
-				cluster_name,
-				event_time
-			) AS cluster_name
-
+			source_type, instance_arn, workload_key, identity_name,
+			max(event_time),
+			maxOrNullIf(event_time, is_resolved = 1),
+			argMax(display_name, event_time),
+			argMax(role_arn, event_time),
+			toString(argMax(role_kind, event_time)),
+			argMax(service_name, event_time),
+			argMax(cluster_name, event_time)
 		FROM ` + table + `
-
-		WHERE has(
-			{accounts:Array(String)},
-			account_id
-		)
-
-		AND (
-			workload_key IN {keys:Array(String)}
-
-			OR identity_name IN {keys:Array(String)}
-
-			OR (
-				source_type = 'EC2'
-				AND instance_arn IN {keys:Array(String)}
-			)
-		)
-
-		GROUP BY
-			source_type,
-			k
-	`
-
-	rows, err := conn.Query(
-		ctx,
-		q,
-		ch.Named(
-			"accounts",
-			accounts,
-		),
-		ch.Named(
-			"keys",
-			keys,
-		),
-	)
+		WHERE has({accounts:Array(String)}, account_id)
+		GROUP BY source_type, instance_arn, workload_key, identity_name`
+	rows, err := conn.Query(ctx, q, ch.Named("accounts", accounts))
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-
-	out := make(
-		[]WorkloadFacts,
-		0,
-	)
-
+	var out []workloadGroup
 	for rows.Next() {
-		var (
-			f          WorkloadFacts
-			sourceType string
-		)
-
-		if err := rows.Scan(
-			&sourceType,
-			&f.Key,
-			&f.IdentityNames,
-			&f.LastSeen,
-			&f.DisplayName,
-			&f.EventIdentityName,
-			&f.RoleARN,
-			&f.RoleKind,
-			&f.ServiceName,
-			&f.ClusterName,
-		); err != nil {
+		var g workloadGroup
+		if err := rows.Scan(&g.sourceType, &g.instanceARN, &g.workloadKey, &g.identityName,
+			&g.newest, &g.lastResolved, &g.displayName, &g.roleARN, &g.roleKind, &g.serviceName, &g.clusterName); err != nil {
 			return nil, err
 		}
-
-		f.SourceType = strings.ToUpper(
-			strings.TrimSpace(
-				sourceType,
-			),
-		)
-
-		f.Key = strings.TrimSpace(
-			f.Key,
-		)
-
-		f.EventIdentityName = strings.TrimSpace(
-			f.EventIdentityName,
-		)
-
-		f.DisplayName = strings.TrimSpace(
-			f.DisplayName,
-		)
-
-		f.RoleARN = strings.TrimSpace(
-			f.RoleARN,
-		)
-
-		f.RoleKind = strings.TrimSpace(
-			f.RoleKind,
-		)
-
-		f.ServiceName = strings.TrimSpace(
-			f.ServiceName,
-		)
-
-		f.ClusterName = strings.TrimSpace(
-			f.ClusterName,
-		)
-
-		if f.LastSeen != nil {
-			value := f.LastSeen.UTC()
-			f.LastSeen = &value
+		g.newest = g.newest.UTC()
+		if g.lastResolved != nil {
+			t := g.lastResolved.UTC()
+			g.lastResolved = &t
 		}
-
-		out = append(
-			out,
-			f,
-		)
+		out = append(out, g)
 	}
-
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return out, nil
+	return out, rows.Err()
 }

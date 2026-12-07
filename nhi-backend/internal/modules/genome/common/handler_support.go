@@ -296,13 +296,18 @@ func CheckSourceType(value string) error {
 
 // ParseIdentityLimit reads a §2 page-size parameter: default 25, 1..100.
 func ParseIdentityLimit(q url.Values, name string) (int, error) {
+	return ParseLimit(q, name, IdentityPageMax)
+}
+
+// ParseLimit reads a page-size parameter: default IdentityPageDefault, 1..max.
+func ParseLimit(q url.Values, name string, max int) (int, error) {
 	s := strings.TrimSpace(q.Get(name))
 	if s == "" {
 		return IdentityPageDefault, nil
 	}
 	n, err := strconv.Atoi(s)
-	if err != nil || n < 1 || n > IdentityPageMax {
-		return 0, fmt.Errorf("%s must be an integer between 1 and %d", name, IdentityPageMax)
+	if err != nil || n < 1 || n > max {
+		return 0, fmt.Errorf("%s must be an integer between 1 and %d", name, max)
 	}
 	return n, nil
 }

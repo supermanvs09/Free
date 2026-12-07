@@ -19,6 +19,9 @@ type Handler struct {
 }
 
 // NewHandler creates the handler.
+// ListPageMax is the identity list's page-size cap.
+const ListPageMax = 2000
+
 func NewHandler(service *Service) *Handler {
 	return &Handler{service: service, now: func() time.Time { return time.Now().UTC().Truncate(time.Second) }}
 }
@@ -66,7 +69,11 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 			fmt.Sprintf("mapping must be one of %s, %s", MappingMapped, MappingUnmapped), rid)
 		return
 	}
-	limit, err := common.ParseIdentityLimit(q, "limit")
+	// The console reads the whole fleet in one call: every page recomputes the
+	// whole list (log_events facts, sort) before cutting it, so paging it in
+	// 100s repeated that work once per page, one page after another.
+	// ponytail: one call for up to 2000 baselines; past that the console pages.
+	limit, err := common.ParseLimit(q, "limit", ListPageMax)
 	if err != nil {
 		common.WriteError(w, http.StatusBadRequest, common.CodeValidation, err.Error(), rid)
 		return
