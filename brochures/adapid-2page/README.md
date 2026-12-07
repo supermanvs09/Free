@@ -110,3 +110,14 @@ Page 2 of both versions follows how Okta's ITDR and ISPM datasheets present the 
 - **New `v7-shield`:** the same as v7-final but with no dashboard.
   - A white glass shield-and-lock emblem sits at the top right.
   - Three cards based on the old DAS brochure's "broken by design" points: Static credentials, Login equals trust, Drift goes unseen.
+
+### Round 13
+- **Core capabilities are now one panel instead of two ISPM/ITDR boxes.** This follows the old DAS brochure's positioning: "unifies ISPM and ITDR into a single behavioural layer".
+  - **Behavioural Genome** leads as "the engine".
+  - Six capabilities around it, each with a verb-first heading: Discover every identity, Close posture gaps, Detect from day one, Catch session takeover, See the blast radius, Respond automatically.
+  - Day-one detection and blast radius / risk propagation come from the old brochure.
+  - Applied to v7-final and v7-shield.
+- **New `v8-brand`:** v7-final with a theme taken from the logos.
+  - Deep Algorithms blue `#0068ac` and adapID navy `#083b7e` for surfaces.
+  - The adapID mark's cyan `#73d7fe` for emphasis on dark.
+  - Tints `#e6f4fc`.
