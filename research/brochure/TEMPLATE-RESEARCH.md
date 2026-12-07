@@ -1,13 +1,8 @@
 # Simple enterprise brochure template: research and recommendation
 
-## What this is based on (read first)
+## Update, 7 Dec 2026
 
-- This session's network blocks the reference sites: okta.com, crowdstrike.com, dribbble.com, pinterest, designshack, envato, tutsplus and storydoc all return "blocked" or "not found". **I could not open any template or vendor PDF.** What follows comes from:
-  - web search results (titles and summaries only), listed below;
-  - the Okta page captures already in `research/okta/`;
-  - the earlier note in `brochures/adapid-cirm-nhi/README.md`: Okta's NHI datasheet, SentinelOne's identity datasheet and the Silverfort briefs are 2 pages, and BeyondTrust's solution brief is 1 page;
-  - how identity-security vendor datasheets are usually built (marked [Likely] where it is my inference, not something I saw).
-- To make this research concrete, allow these hosts in the environment's network settings and I will capture real pages: `www.okta.com`, `www.crowdstrike.com`, `dribbble.com`, `designshack.net`, `elements.envato.com`. The faster alternative: send 2–3 screenshots or Pinterest links of brochures you like.
+The network was opened and real competitor PDFs were measured. See **[COMPETITOR-BROCHURES.md](COMPETITOR-BROCHURES.md)**: 15 documents from Okta, CrowdStrike, SentinelOne, Silverfort, Oasis and CyberArk. Result: **2 pages per product is the norm**, 3–4 pages for broader products, all on white pages. Those findings take precedence over the [Likely] points below.
 
 ## Reference templates found
 
