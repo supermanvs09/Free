@@ -146,3 +146,11 @@ Page 2 of both versions follows how Okta's ITDR and ISPM datasheets present the 
 - Cover: the headline, lead and bullets come from the website section; the right column holds the risk-detection orbit (sign-ins, endpoint, cloud, directory → continuous risk scoring). After that: the gap, three stat panels, then the trusted-by logos.
 - The orbit is redrawn from the website's RiskEngine component (`v12-nocturne/panel.html`) and baked to an opaque `shared/img/risk-engine.png`, so no PDF viewer can tint it.
 - Page 2: same attack-path content, restyled dark with amber for the attacker row (not red/pink); three capability panels; a gradient CTA panel.
+
+## Round 20 — v13-datasheet (built to real datasheet conventions)
+Feedback: Nocturne "looks like AI slop". Diagnosis: it used the known generic-AI tells (dark gradient panels, glows, rounded cards everywhere, light hero type with a coloured second line, mono uppercase eyebrows, check-bullets), and none of the 15 real identity-security datasheets we measured (research/brochure/COMPETITOR-BROCHURES.md) use full dark pages.
+v13 follows what Okta, CyberArk, SentinelOne and CrowdStrike actually do:
+- White paper and one navy header band, with the product name as the title and "Datasheet" as the label.
+- Page 1: a main column ("The challenge", "The adapID solution" with bold lead-in bullets, Figure 1) plus a tinted "At a glance" sidebar with footnoted stats and key benefits.
+- Page 2: running header; the attack path; "Key capabilities" in 3 columns under rules; logos and certifications as proof; integrations; a navy CTA; "About Deep Algorithms".
+- Square corners, no gradients, glows or shadows; sources as numbered footnotes.

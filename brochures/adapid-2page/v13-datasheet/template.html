@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>adapID AI · Datasheet</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+/* v13 Datasheet: built to the conventions of real identity-security datasheets
+   (Okta, CyberArk, SentinelOne, CrowdStrike; see research/brochure/COMPETITOR-BROCHURES.md):
+   white paper, one navy header band, main column + tinted sidebar, plain section names,
+   bold lead-in bullets, one figure, footnoted sources, About + CTA on the back.
+   No gradients, glows, shadows or rounded cards. */
+.ds { --navy: #0b1f3f; --c: #1d5bd8; --c-l: #e9f0fd; --rule: #d5dbe5; --m: 16mm; }
+.ds .page { background: #fff; color: var(--ink); }
+.ds h2 { font-size: 13.5pt; font-weight: 700; letter-spacing: -0.015em; color: var(--navy); }
+.ds p { font-size: 8.9pt; line-height: 1.55; color: var(--ink-2); }
+.ds p + p { margin-top: 2.4mm; }
+.ds sup { font-size: 5.6pt; line-height: 0; color: var(--c); font-weight: 600; }
+.ds .bl { list-style: none; margin-top: 3mm; }
+.ds .bl li { position: relative; padding-left: 4.2mm; font-size: 8.9pt; line-height: 1.5; color: var(--ink-2); }
+.ds .bl li + li { margin-top: 2mm; }
+.ds .bl li::before { content: ''; position: absolute; left: 0; top: 2.1mm; width: 1.6mm; height: 1.6mm; background: var(--c); }
+.ds .bl li b { color: var(--ink); font-weight: 700; }
+
+/* Page 1 */
+.ds .band { position: absolute; left: 0; right: 0; top: 0; height: 70mm; background: var(--navy); color: #fff; }
+.ds .band .lr { position: absolute; left: var(--m); right: var(--m); top: 12mm; display: flex; justify-content: space-between; align-items: center; }
+.ds .band .lr img { height: 8mm; }
+.ds .band .lr span { font-size: 7.4pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #9fb4da; }
+.ds .band .pn { position: absolute; left: var(--m); top: 33mm; display: flex; align-items: center; gap: 2.2mm; font-size: 9.5pt; font-weight: 600; color: #cfdcf3; }
+.ds .band .pn img { width: 6mm; height: 6mm; }
+.ds .band h1 { position: absolute; left: var(--m); right: var(--m); top: 41mm; font-size: 27pt; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+.ds .band .st { position: absolute; left: var(--m); top: 55mm; font-size: 11pt; color: #cfdcf3; }
+.ds .main { position: absolute; left: var(--m); top: 81mm; width: 116mm; }
+.ds .main h2 + p { margin-top: 2mm; }
+.ds .main .s2 { margin-top: 6mm; }
+.ds .fig { position: absolute; left: var(--m); top: 193mm; width: 116mm; }
+.ds .fig .im { height: 70mm; overflow: hidden; border: 1px solid var(--rule); }
+.ds .fig .im img { width: 100%; }
+.ds .fig p { margin-top: 1.6mm; font-size: 6.8pt; color: var(--ink-3); }
+.ds .side { position: absolute; right: var(--m); top: 81mm; width: 56mm; height: 187mm; background: var(--c-l); padding: 6mm 5.4mm; }
+.ds .side h4 { font-size: 7.4pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--navy); }
+.ds .side .stat { margin-top: 4.4mm; padding-top: 3.4mm; border-top: 1px solid #c3d3f2; }
+.ds .side .stat b { display: block; font-size: 26pt; font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: var(--c); }
+.ds .side .stat span { display: block; margin-top: 1.6mm; font-size: 8pt; line-height: 1.4; color: var(--ink); }
+.ds .side .kb { margin-top: 9mm; }
+.ds .side .kb ul { list-style: none; margin-top: 3mm; }
+.ds .side .kb li { display: grid; grid-template-columns: 5mm 1fr; gap: 2mm; padding: 2.2mm 0; border-top: 1px solid #c3d3f2; font-size: 7.9pt; line-height: 1.4; color: var(--ink); }
+.ds .side .kb li svg { width: 4.4mm; height: 4.4mm; color: var(--c); }
+.ds .fn { position: absolute; left: var(--m); right: var(--m); bottom: 15mm; font-size: 5.9pt; line-height: 1.5; color: var(--ink-3); }
+.ds .ft { position: absolute; left: var(--m); right: var(--m); bottom: 8mm; display: flex; justify-content: space-between; padding-top: 2mm; border-top: 1px solid var(--rule); font-size: 6.6pt; color: var(--ink-3); }
+
+/* Page 2 */
+.ds .rh { position: absolute; left: var(--m); right: var(--m); top: 11mm; display: flex; justify-content: space-between; align-items: center; padding-bottom: 3mm; border-bottom: 2px solid var(--navy); }
+.ds .rh b { font-size: 8.4pt; font-weight: 700; color: var(--navy); }
+.ds .rh b span { font-weight: 400; color: var(--ink-3); }
+.ds .rh img { height: 6mm; }
+.ds .sec { position: absolute; left: var(--m); right: var(--m); }
+.ds .how { top: 25mm; }
+.ds .how p { margin-top: 1.6mm; width: 150mm; }
+.ds .chain { top: 44mm; display: grid; grid-template-columns: 14mm repeat(5, 1fr); grid-template-rows: auto 6mm auto; column-gap: 3mm; }
+.ds .chain .rl { font-size: 6.4pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; align-self: center; }
+.ds .chain .rl.a { color: #b42318; } .ds .chain .rl.d { color: var(--c); grid-row: 3; }
+.ds .chain .x { position: relative; border: 1px solid var(--rule); border-top: 2px solid #b42318; padding: 2.6mm 2.8mm; font-size: 7.6pt; font-weight: 600; line-height: 1.3; color: var(--ink); min-height: 17mm; }
+.ds .chain .x i { display: block; color: #b42318; margin-bottom: 1.4mm; } .ds .chain .x i svg, .ds .chain .y i svg { width: 4mm; height: 4mm; }
+.ds .chain .x + .x::before { content: '→'; position: absolute; left: -3mm; top: 5mm; width: 3mm; text-align: center; font-size: 8pt; color: #b42318; }
+.ds .chain .tg { background: var(--navy); color: #fff; border-color: var(--navy); } .ds .chain .tg i { color: #fff; }
+.ds .chain .v { grid-row: 2; position: relative; } .ds .chain .v::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1.4px solid var(--c); }
+.ds .chain .y { grid-row: 3; background: var(--c); color: #fff; padding: 2.6mm 2.8mm; font-size: 7.4pt; line-height: 1.3; min-height: 21mm; }
+.ds .chain .y i { display: block; margin-bottom: 1.4mm; }
+.ds .chain .y.ok { background: #0f7a4a; }
+.ds .caps { top: 100mm; }
+.ds .caps .g { margin-top: 4mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; }
+.ds .caps .col4 { border-top: 2px solid var(--c); padding-top: 3mm; }
+.ds .caps .col4 em { font-style: normal; font-size: 7pt; font-weight: 700; letter-spacing: .1em; color: var(--c); }
+.ds .caps .col4 h3 { margin-top: 1.2mm; font-size: 10.2pt; font-weight: 700; line-height: 1.22; color: var(--navy); }
+.ds .caps .col4 > p { margin-top: 1.4mm; font-size: 8pt; }
+.ds .caps .bl li { font-size: 8pt; }
+.ds .proof { top: 178mm; display: grid; grid-template-columns: 1fr 52mm; gap: 8mm; padding-top: 4mm; border-top: 1px solid var(--rule); }
+.ds .proof h4, .ds .wk h4 { font-size: 7.4pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--navy); }
+.ds .proof .lg { margin-top: 3.4mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.4mm 5mm; align-items: center; }
+.ds .proof .lg img { max-height: 7mm; max-width: 24mm; object-fit: contain; filter: grayscale(1); }
+.ds .proof ul { list-style: none; margin-top: 3mm; }
+.ds .proof li { display: flex; align-items: center; gap: 2mm; padding: 1.4mm 0; font-size: 7.8pt; color: var(--ink); }
+.ds .proof li svg { width: 3.6mm; height: 3.6mm; color: var(--c); }
+.ds .wk { top: 221mm; display: flex; align-items: center; justify-content: space-between; gap: 3mm; }
+.ds .wk h4 { white-space: nowrap; }
+.ds .wk span { white-space: nowrap; display: inline-flex; align-items: center; gap: 1.4mm; font-size: 7.4pt; color: var(--ink-2); }
+.ds .cta { top: 233mm; height: 31mm; background: var(--navy); color: #fff; display: grid; grid-template-columns: 1fr 66mm 25mm; gap: 6mm; padding: 5.4mm 6mm; align-items: center; }
+.ds .cta h2 { color: #fff; font-size: 14pt; }
+.ds .cta p { margin-top: 1.4mm; color: #cfdcf3; font-size: 8.4pt; }
+.ds .cta .u { margin-top: 2.4mm; font-size: 8.4pt; font-weight: 700; color: #fff; }
+.ds .cta .ct div { display: grid; grid-template-columns: 4.4mm 1fr; gap: 2mm; align-items: center; padding: 1.1mm 0; font-size: 7.6pt; color: #fff; }
+.ds .cta .ct svg { width: 3.6mm; height: 3.6mm; color: #9fb4da; }
+.ds .cta .qr { background: #fff; padding: 1.6mm; }
+.ds .cta .qr img { width: 100%; }
+.ds .about { top: 270mm; }
+.ds .about p { font-size: 7pt; line-height: 1.5; }
+.ds .about p b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="ds">
+
+<section class="page">
+  <div class="band">
+    <div class="lr"><img src="../shared/img/logo-lockup-inverse.webp" alt="Deep Algorithms"><span>Datasheet</span></div>
+    <div class="pn"><img src="../shared/img/adapid-mark.webp" alt="">adapID AI</div>
+    <h1>Continuous Identity Risk Management</h1>
+    <div class="st">Secure every human and machine identity, in every session.</div>
+  </div>
+
+  <div class="main">
+    <h2>The challenge</h2>
+    <p>Most identity security checks a user once, at sign-in. After that, the session is trusted, whether it belongs to a person, a service account, an API key or a token. Attackers know this. They don’t break in. They sign in with stolen credentials or a replayed session token, and use the trust that follows.</p>
+    <p>Machine identities make the gap wider. They outnumber people 82 to 1,<sup>2</sup> and most have no owner, no MFA and no regular review.</p>
+    <div class="s2"><h2>The adapID solution</h2>
+    <p>adapID AI keeps assessing every human and machine identity after sign-in. It finds the gaps attackers use, re-scores each session as behaviour changes, and acts through your identity provider the moment an identity is misused.</p>
+    <ul class="bl">
+      <li><b>See every identity.</b> People, service accounts, keys and tokens across your IdP, cloud and SaaS, in one inventory.</li>
+      <li><b>Fix the gaps that matter first.</b> Missing MFA, shadow admins, leavers and stale keys, ranked by risk.</li>
+      <li><b>Stop misuse mid-session.</b> Step-up, hold or revoke through Okta or Entra ID when risk rises.</li>
+    </ul></div>
+  </div>
+
+  <div class="fig"><div class="im"><img src="../shared/img/adapid-overview.webp" alt="adapID overview screen"></div><p>Figure 1. adapID overview: identity inventory and risk status across connected sources (sample data).</p></div>
+
+  <aside class="side">
+    <h4>At a glance</h4>
+    <div class="stat"><b>71%</b><span>of organisations had an identity-related breach last year<sup>1</sup></span></div>
+    <div class="stat"><b>82:1</b><span>machine identities for every human<sup>2</sup></span></div>
+    <div class="stat"><b>₹25.5 Cr</b><span>average cost of a data breach in India<sup>3</sup></span></div>
+    <div class="kb"><h4>Key benefits</h4>
+      <ul>
+        <li>{{Eye}}<span>One view of every human and machine identity</span></li>
+        <li>{{ListMagnifyingGlass}}<span>Risk ranked, so teams fix the few that matter first</span></li>
+        <li>{{Lightning}}<span>Response through the IdP you already run</span></li>
+        <li>{{SealCheck}}<span>ISO/IEC 27001, 27701, 42001 and SOC 2 Type II certified</span></li>
+      </ul>
+    </div>
+  </aside>
+
+  <div class="fn">1. Sophos, State of Identity Security, 2026. 2. CyberArk, Identity Security Landscape, 2025. 3. IBM, Cost of a Data Breach Report, 2026.</div>
+  <div class="ft"><span>deepalgorithms.io</span><span>adapID AI Datasheet · 1</span></div>
+</section>
+
+<section class="page">
+  <div class="rh"><b>adapID AI <span>· Continuous Identity Risk Management</span></b><img src="../shared/img/logo-lockup.webp" alt="Deep Algorithms"></div>
+
+  <div class="sec how">
+    <h2>How adapID breaks the identity attack path</h2>
+    <p>Attackers chain small identity gaps into one breach. adapID finds the gaps before they are used, and stops the session when they are.</p>
+  </div>
+
+  <div class="sec chain">
+    <div class="rl a">Attacker</div>
+    <div class="x"><i>{{Password}}</i>Credential phished or leaked</div>
+    <div class="x"><i>{{Fingerprint}}</i>MFA weak or missing</div>
+    <div class="x"><i>{{Cookie}}</i>Session hijacked after login</div>
+    <div class="x"><i>{{UserSwitch}}</i>Dormant or over-privileged access</div>
+    <div class="x tg"><i>{{Database}}</i>Your critical data and systems</div>
+    <div style="grid-row:2"></div><div class="v"></div><div class="v"></div><div class="v"></div><div class="v"></div><div class="v"></div>
+    <div class="rl d">adapID</div>
+    <div class="y"><i>{{Key}}</i>Leaked secrets found in code; risky sign-ins scored</div>
+    <div class="y"><i>{{ListMagnifyingGlass}}</i>MFA gaps found and ranked by risk</div>
+    <div class="y"><i>{{PauseCircle}}</i>Session held, step-up sent in your IdP</div>
+    <div class="y"><i>{{Scales}}</i>Unused access removed, on your approval</div>
+    <div class="y ok"><i>{{ShieldCheck}}</i><b>Protected.</b> Every link closed</div>
+  </div>
+
+  <div class="sec caps">
+    <h2>Key capabilities</h2>
+    <div class="g">
+      <div class="col4"><em>ISPM</em><h3>Identity Security Posture Management</h3><p>Find and fix gaps before attackers do.</p>
+        <ul class="bl"><li><b>Discovery.</b> Every identity across IdP, cloud and SaaS.</li><li><b>Hygiene.</b> Missing MFA, shadow admins and leavers, ranked.</li><li><b>Secrets.</b> Stale keys and leaked secrets found.</li></ul></div>
+      <div class="col4"><em>ITDR</em><h3>Identity Threat Detection and Response</h3><p>Detect and stop attacks in progress.</p>
+        <ul class="bl"><li><b>Session scoring.</b> Every session re-scored after sign-in.</li><li><b>Detection.</b> Session takeover and token replay caught live.</li><li><b>Response.</b> Step-up, hold or revoke through your IdP.</li></ul></div>
+      <div class="col4"><em>GENOME</em><h3>Behavioural Genome</h3><p>Know what normal looks like for every identity.</p>
+        <ul class="bl"><li><b>Baselines.</b> A behavioural model for every person, key and token.</li><li><b>Drift.</b> Detected from day one, with no learning window.</li><li><b>Blast radius.</b> Ranked, with connected identities watched.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="sec proof">
+    <div><h4>Trusted by banks, government and enterprises across India</h4>
+      <div class="lg"><img src="../shared/img/logos/meity.webp" alt=""><img src="../shared/img/logos/canara-bank.webp" alt=""><img src="../shared/img/logos/karnataka-bank.webp" alt=""><img src="../shared/img/logos/dcb-bank.webp" alt=""><img src="../shared/img/logos/ncrtc.webp" alt=""><img src="../shared/img/logos/iit-kanpur.webp" alt=""><img src="../shared/img/logos/iiit-hyderabad.webp" alt=""><img src="../shared/img/logos/bhaktivedanta.webp" alt=""></div></div>
+    <div><h4>Certifications</h4><ul><li>{{SealCheck}}ISO/IEC 27001</li><li>{{SealCheck}}ISO/IEC 27701</li><li>{{SealCheck}}ISO/IEC 42001</li><li>{{SealCheck}}SOC 2 Type II</li></ul></div>
+  </div>
+
+  <div class="sec wk"><h4>Works with</h4><span>{{L:okta}}Okta</span><span>{{L:entra}}Entra ID</span><span>{{L:ad}}Active Directory</span><span>{{L:google}}Google</span><span>{{L:m365}}Microsoft 365</span><span>{{L:aws}}AWS</span><span>{{L:github}}GitHub</span><span>{{L:salesforce}}Salesforce</span></div>
+
+  <div class="sec cta">
+    <div><h2>See adapID on your own identity data</h2><p>A 30-minute, read-only assessment of your identity risk.</p><div class="u">deepalgorithms.io/request-demo</div></div>
+    <div class="ct"><div>{{EnvelopeSimple}}info@deepalgorithms.in</div><div>{{Phone}}+91 77028 46856</div><div>{{MapPin}}Hyderabad (HQ) · Bengaluru · Plano, Texas</div></div>
+    <div class="qr"><img src="../shared/img/qr-demo.svg" alt="QR code: deepalgorithms.io/request-demo"></div>
+  </div>
+
+  <div class="sec about"><p><b>About Deep Algorithms.</b> Deep Algorithms builds identity security for every human and machine identity. Banks, government bodies and enterprises across India use adapID AI to find identity risk and stop identity attacks. © 2026 Deep Algorithms Solution Pvt. Ltd. Third-party names and logos indicate integrations.</p></div>
+  <div class="ft"><span>deepalgorithms.io</span><span>adapID AI Datasheet · 2</span></div>
+</section>
+
+</div>
+</body>
+</html>
