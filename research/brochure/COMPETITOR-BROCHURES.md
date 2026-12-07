@@ -139,3 +139,19 @@ I would not go above 4 pages. Every vendor that goes to 5–6 pages adds archite
 3. **"Precise response"** as 4 action cards (Okta ITDR): step-up MFA, hold the session, revoke and reset, open a case.
 
 These replace "One score. One action." and the "Two endings" story.
+
+## Round 6 — replacing the threat list with real breaches
+
+Every ITDR datasheet we reviewed (Okta, Silverfort, CrowdStrike, SentinelOne, Sophos) lists the same threat names: account takeover, MFA bypass, privilege misuse, and so on. A list like that tells the buyer nothing they have not seen before. Page 2 section 05 now names four public incidents. Each card shows the identity gap behind the incident, the matching adapID control, and the MITRE ATT&CK technique.
+
+| Incident | Public source | Identity gap | ATT&CK |
+|---|---|---|---|
+| Snowflake customers, 2024 | Mandiant, UNC5537. About 165 organisations; infostealer credentials, some from 2020, never rotated; no MFA | Stale credentials, no MFA | T1078 |
+| Microsoft, 2024 | Microsoft MSRC, Midnight Blizzard. Password spray on a legacy test tenant account with no MFA, then a legacy OAuth app with elevated access | Dormant account, over-privileged app | T1110.003 |
+| Cloudflare, 2023 | Cloudflare blog. One access token and three service-account credentials from the Okta compromise were not rotated, because they were wrongly believed unused | Unrotated machine credentials | T1550.001 |
+| Uber, 2022 | Public analyses. MFA fatigue, then hardcoded PAM admin credentials in a PowerShell script | MFA fatigue, secrets in scripts | T1621 |
+
+Rules:
+- Never say adapID would have prevented these breaches. The footnote calls them "the identity gap behind each breach, not a claim about any organisation's environment".
+- Okta's own breach is deliberately not used, because Okta appears in the integration row.
+- Get legal review before printing named companies.

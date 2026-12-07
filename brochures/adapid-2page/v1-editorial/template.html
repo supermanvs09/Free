@@ -159,11 +159,11 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
 .who svg { width: 15px; height: 15px; color: var(--cobalt); }
 .who > div > b { display: block; margin-top: 1.8mm; font-size: 8.6pt; font-weight: 600; }
 .who span:not(.sec) { display: block; margin-top: .8mm; font-size: 7.6pt; line-height: 1.4; color: var(--ink-2); }
-.dep { position: absolute; left: var(--m); right: var(--m); top: 186mm; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) repeat(4, 1fr); gap: var(--g); padding-top: 2.4mm; border-top: 1px solid var(--line-2); }
+.dep { position: absolute; left: var(--m); right: var(--m); top: 192.5mm; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) repeat(4, 1fr); gap: var(--g); padding-top: 2.4mm; border-top: 1px solid var(--line-2); }
 .dep .t { font-size: 9pt; font-weight: 600; }
 .dep > div > b { display: block; font-size: 7.8pt; font-weight: 600; }
 .dep span { display: block; margin-top: .8mm; font-size: 7pt; line-height: 1.38; color: var(--ink-2); }
-.works { position: absolute; left: var(--m); right: var(--m); top: 203mm; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) 1fr; gap: var(--g); padding-top: 3mm; border-top: 1px solid var(--line-2); align-items: center; }
+.works { position: absolute; left: var(--m); right: var(--m); top: 209mm; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) 1fr; gap: var(--g); padding-top: 3mm; border-top: 1px solid var(--line-2); align-items: center; }
 .works .t { font-size: 9pt; font-weight: 600; }
 .works .l { display: flex; justify-content: space-between; }
 .works .l span { display: flex; align-items: center; gap: 4px; font-size: 7pt; color: var(--ink-2); }
@@ -213,21 +213,25 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
 .thr, .rsp { position: absolute; left: var(--m); right: var(--m); }
 .thr .hd, .rsp .hd { display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) 1fr; gap: var(--g); align-items: baseline; padding-top: 3mm; border-top: 1px solid var(--ink); }
 .thr h2, .rsp h2 { font-size: 12.5pt; font-weight: 500; letter-spacing: -0.025em; }
-.thr { top: 110mm; }
+.thr { top: 106mm; }
 .thr .g { margin-top: 3.5mm; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--g); }
-.thr .g > div { display: grid; grid-template-columns: 17px 1fr; column-gap: 6px; padding: 2mm 0; border-top: 1px solid var(--line); }
-.thr .g i { grid-row: span 2; color: var(--crit); padding-top: .4mm; }
-.thr .g i svg { width: 15px; height: 15px; }
-.thr .g b { font-size: 8.2pt; font-weight: 600; line-height: 1.22; }
-.thr .g span { font-size: 7pt; color: var(--ink-3); line-height: 1.32; margin-top: .3mm; }
-.rsp { top: 151mm; }
-.rsp .g { margin-top: 3.5mm; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--g); }
-.rsp .g > div { position: relative; border-top: 2px solid var(--cobalt); padding-top: 2.6mm; }
-.rsp .g em { position: absolute; right: 0; top: 2.6mm; font-style: normal; font-family: 'JB'; font-size: 6.2pt; color: var(--ink-4); }
-.rsp .g i { display: block; color: var(--cobalt); }
+.thr .g > div { position: relative; border-top: 1px solid var(--line-2); padding: 2.6mm 0 6mm; }
+.thr .tp { display: flex; justify-content: space-between; align-items: baseline; }
+.thr .tp b { font-size: 10pt; font-weight: 600; letter-spacing: -0.02em; }
+.thr .tp em { font-style: normal; font-family: 'JB'; font-size: 6.3pt; color: var(--crit); }
+.thr p { margin-top: 1.2mm; font-size: 7pt; line-height: 1.4; color: var(--ink-2); }
+.thr .gap { margin-top: 1.8mm; display: flex; gap: 4px; align-items: flex-start; font-size: 6.9pt; font-weight: 600; color: var(--crit); line-height: 1.3; }
+.thr .gap svg { width: 10px; height: 10px; flex: none; margin-top: 1px; }
+.thr .ctl { margin-top: 1.6mm; display: flex; gap: 5px; align-items: flex-start; border-left: 2px solid var(--cobalt); padding: .4mm 0 .4mm 2mm; font-size: 6.9pt; line-height: 1.32; color: var(--ink); font-weight: 500; }
+.thr .ctl img { width: 10px; height: 10px; flex: none; margin-top: 1px; }
+.thr code { position: absolute; left: 0; bottom: 1.6mm; font-family: 'JB'; font-size: 5.6pt; color: var(--ink-4); }
+.rsp { top: 162mm; }
+.rsp .g { margin-top: 3mm; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--g); }
+.rsp .g > div { display: grid; grid-template-columns: 17px 1fr; column-gap: 2.4mm; align-items: start; border-top: 2px solid var(--cobalt); padding-top: 2.4mm; align-content: start; }
+.rsp .g i { grid-row: span 2; color: var(--cobalt); line-height: 0; }
 .rsp .g i svg { width: 17px; height: 17px; }
-.rsp .g b { display: block; margin-top: 2mm; font-size: 9.6pt; font-weight: 600; }
-.rsp .g span { display: block; margin-top: .8mm; font-size: 7.4pt; color: var(--ink-2); line-height: 1.38; }
+.rsp .g b { font-size: 9pt; font-weight: 600; }
+.rsp .g span { margin-top: .5mm; font-size: 7pt; color: var(--ink-2); line-height: 1.35; }
 </style>
 </head>
 <body>
@@ -288,7 +292,7 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
 </section>
 
 <section class="page">
-  <div class="top2"><div class="l"><img src="../shared/img/adapid-mark.webp" alt="">adapID AI <span>— Attack path · Detection · Response</span></div><span class="sec">04 — 08</span></div>
+  <div class="top2"><div class="l"><img src="../shared/img/adapid-mark.webp" alt="">adapID AI <span>— Attack path · Real breaches · Response</span></div><span class="sec">04 — 08</span></div>
 
   <div class="how">
     <div class="hd">
@@ -299,19 +303,19 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
   </div>
   <div class="path">
     <div class="pl1"><span>Attacker</span></div>
-    <div class="atk"><div><em>01</em><i>{{Password}}</i><b>Credential phished or leaked</b></div><div><em>02</em><i>{{Fingerprint}}</i><b>MFA weak or missing</b></div><div><em>03</em><i>{{Cookie}}</i><b>Session hijacked after login</b></div><div><em>04</em><i>{{UserSwitch}}</i><b>Dormant or over-privileged access</b></div><div class="tg"><em>05</em><i>{{Database}}</i><b>Your critical data and systems</b></div></div>
+    <div class="atk"><div><i>{{Password}}</i><b>Credential phished or leaked</b></div><div><i>{{Fingerprint}}</i><b>MFA weak or missing</b></div><div><i>{{Cookie}}</i><b>Session hijacked after login</b></div><div><i>{{UserSwitch}}</i><b>Dormant or over-privileged access</b></div><div class="tg"><i>{{Database}}</i><b>Your critical data and systems</b></div></div>
     <div class="pl2"><span>adapID</span></div>
     <div class="fix"><div><i>{{Key}}</i><span>Leaked secrets found in code; risky sign-ins scored</span></div><div><i>{{ListMagnifyingGlass}}</i><span>MFA gaps found and ranked by risk</span></div><div><i>{{PauseCircle}}</i><span>Session held, step-up sent in your IdP</span></div><div><i>{{Scales}}</i><span>Unused access removed, on your approval</span></div><div><i>{{ShieldCheck}}</i><span><b>Protected.</b> Every link closed</span></div></div>
   </div>
 
   <div class="thr">
-    <div class="hd"><div class="sec"><b>05</b> — Detection</div><h2>adapID detects threats like</h2></div>
-    <div class="g"><div><i>{{UserSwitch}}</i><b>Account takeover</b><span>Valid login, wrong person</span></div><div><i>{{Cookie}}</i><b>Session hijacking</b><span>Stolen or replayed tokens</span></div><div><i>{{AirplaneTilt}}</i><b>Impossible travel</b><span>Two places, too little time</span></div><div><i>{{Crown}}</i><b>Privileged misuse</b><span>Admin rights used off-baseline</span></div><div><i>{{Fingerprint}}</i><b>Weak or missing MFA</b><span>Gaps ranked by exposure</span></div><div><i>{{UserMinus}}</i><b>Dormant and orphaned accounts</b><span>No owner, no recent use</span></div><div><i>{{Robot}}</i><b>Over-privileged service accounts</b><span>Granted far beyond real use</span></div><div><i>{{Key}}</i><b>Leaked keys and secrets</b><span>Live credentials found in code</span></div></div>
+    <div class="hd"><div class="sec"><b>05</b> — Real breaches</div><h2>Recent breaches. The same identity gaps.</h2></div>
+    <div class="g"><div><div class="tp"><b>Snowflake customers</b><em>2024</em></div><p>Infostealer passwords, some from 2020, still worked. No MFA.</p><div class="gap">{{WarningCircle}}Stale credentials, no MFA</div><div class="ctl"><img src="../shared/img/adapid-mark.webp" alt=""><span>MFA gaps ranked; risky sign-ins scored</span></div><code>T1078 · Valid Accounts</code></div><div><div class="tp"><b>Microsoft</b><em>2024</em></div><p>Password spray on a legacy test account with no MFA, then an over-privileged OAuth app.</p><div class="gap">{{WarningCircle}}Dormant account, over-privileged app</div><div class="ctl"><img src="../shared/img/adapid-mark.webp" alt=""><span>Dormant accounts and over-privileged apps found</span></div><code>T1110.003 · Password Spraying</code></div><div><div class="tp"><b>Cloudflare</b><em>2023</em></div><p>Service-account tokens, wrongly believed unused, were never rotated.</p><div class="gap">{{WarningCircle}}Unrotated machine credentials</div><div class="ctl"><img src="../shared/img/adapid-mark.webp" alt=""><span>Every key and token: owner, age, last use</span></div><code>T1550.001 · App Access Token</code></div><div><div class="tp"><b>Uber</b><em>2022</em></div><p>MFA prompts flooded until one was accepted. Admin credentials sat in a script.</p><div class="gap">{{WarningCircle}}MFA fatigue, secrets in scripts</div><div class="ctl"><img src="../shared/img/adapid-mark.webp" alt=""><span>Session re-scored after sign-in; secrets in code found</span></div><code>T1621 · MFA Request Generation</code></div></div>
   </div>
 
   <div class="rsp">
     <div class="hd"><div class="sec"><b>06</b> — Response</div><h2>Precise response, through the tools you already run</h2></div>
-    <div class="g"><div><em>01</em><i>{{Fingerprint}}</i><b>Step-up MFA</b><span>In Okta, Entra ID or your own IdP</span></div><div><em>02</em><i>{{PauseCircle}}</i><b>Hold the session</b><span>Across every connected app</span></div><div><em>03</em><i>{{SignOut}}</i><b>Revoke and reset</b><span>Tokens revoked, password reset</span></div><div><em>04</em><i>{{ClipboardText}}</i><b>Open a case</b><span>Timeline and evidence for the SOC</span></div></div>
+    <div class="g"><div><i>{{Fingerprint}}</i><b>Step-up MFA</b><span>In Okta, Entra ID or your own IdP</span></div><div><i>{{PauseCircle}}</i><b>Hold the session</b><span>Across every connected app</span></div><div><i>{{SignOut}}</i><b>Revoke and reset</b><span>Tokens revoked, password reset</span></div><div><i>{{ClipboardText}}</i><b>Open a case</b><span>Timeline and evidence for the SOC</span></div></div>
   </div>
 
   <div class="dep">
@@ -347,7 +351,7 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
       <span class="logo-plate"><img src="../shared/img/logo-lockup.webp" alt="Deep Algorithms"></span>
       <div>
         <p><b>About Deep Algorithms.</b> Identity security for the AI era. Deep Algorithms discovers, secures and governs every human, non-human and AI agent identity, and stops fraud and data misuse. Certified to ISO 27001, ISO 42001 and ISO 27701, with a SOC 2 Type II report.</p>
-        <p class="f">Sources: IBM Cost of a Data Breach Report 2026; CyberArk Identity Security Landscape 2025; Sophos State of Identity Security 2026. Risk values shown are sample data. Third-party names indicate integrations. © 2026 Deep Algorithms Solution Pvt. Ltd.</p>
+        <p class="f">Sources: IBM Cost of a Data Breach Report 2026; CyberArk Identity Security Landscape 2025; Sophos State of Identity Security 2026. Risk values shown are sample data. Breach summaries from public reports: Mandiant on Snowflake (2024), Microsoft on Midnight Blizzard (2024), Cloudflare (2024), and published analyses of Uber (2022). They show the identity gap behind each breach, not a claim about any organisation’s environment. Third-party names indicate integrations. © 2026 Deep Algorithms Solution Pvt. Ltd.</p>
       </div>
     </div>
   </div>

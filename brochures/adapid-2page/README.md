@@ -40,3 +40,8 @@ The Deep Algorithms logo is always printed in its original colours. On cobalt ba
 
 ## Page 2 (round 5): attack path · detection · response
 Page 2 of both versions follows how Okta's ITDR and ISPM datasheets present the product (see `research/brochure/COMPETITOR-BROCHURES.md`, round 5): the identity attack path with the adapID fix under each link, "adapID detects threats like", and the response actions. The shared copy lives in one place, so both versions say the same thing.
+
+### Round 6
+- Page 2, section 05: the generic "detects threats like" grid is replaced by **Recent breaches. The same identity gaps.** It has four cards (Snowflake customers 2024, Microsoft 2024, Cloudflare 2023, Uber 2022). Each card shows the gap, the adapID control, and the MITRE ATT&CK ID.
+- The sources and the no-prevention-claim disclaimer are in the page 2 footnote.
+- Response is now a compact single row.
