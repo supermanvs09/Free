@@ -55,3 +55,20 @@ Page 2 of both versions follows how Okta's ITDR and ISPM datasheets present the 
   - rounded "Trusted by" band
 - Page 2: the Breaches and Response sections are replaced by one **Core capabilities** section. It has two columns, ISPM (find and fix) and ITDR (detect and stop), with six capabilities each. The structure follows Okta's Identity Threat Protection and ISPM product pages; the copy is our own.
 - v1-editorial and v3-cobalt are kept as references.
+
+### Round 8: v5-midnight (current)
+- **Theme: Midnight + Cobalt.**
+  - Midnight navy `#0a1428` for the cover and the call to action.
+  - Cobalt `#2f6fec` is the only accent.
+  - Sky `#74a3ff` is used for emphasis on dark backgrounds.
+  - Red only for the attacker; green only for "Protected".
+  - No purple or teal, and no serif fonts.
+  - This replaces the indigo, teal and serif theme of the older DAS brochure, but keeps that brochure's simple structure.
+- **Page 1:** a dark cover page.
+  - Headline: "Every identity. Continuously verified."
+  - Chips for the identity types and categories.
+  - Stat cards in "The gap".
+  - The two products as cards.
+  - A single row of customer logos and the certifications.
+  - The Deep Algorithms logo stays on a white plate, with its original colours.
+- **Page 2:** the Deployment section is removed. The call to action is now midnight to match the cover.
