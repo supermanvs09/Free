@@ -11,6 +11,7 @@ import { CtaBand, ResearchRow } from '../../components/blocks.jsx';
 import { Integrations, Compare, Explorer, LINKS } from '../../components/ProductKit.jsx';
 import { ZenGateway, ZenInventory, ZenGrant, ZenMcp, ZenDetect, ZenRecord } from '../../components/viz/zenstra.jsx';
 import { Logo, logoTitle } from '../../components/viz/kit.jsx';
+import FilmModal, { ZENSTRA, FilmCard } from '../../components/home/FilmModal.jsx';
 
 const p = PRODUCTS.zenstra;
 
@@ -94,6 +95,15 @@ export default function Zenstra() {
         variant="open" visual={<ZenScene />}
       />
       <EStats title="AI agents now act with real credentials, and most have no owner and no limit." items={[p.stats[0], p.stats[1]]} />
+
+      {/* the film: one agent's day, from discovery to the audit record */}
+      <section className="sec pt-0" aria-labelledby="film-h">
+        <div className="wrap">
+          <SectionHead id="film-h" acc="var(--color-zen)" eyebrow="The film" title="Zenstra AI, Deep Govern." lead="Follow Ledger, an AI agent that pays vendors, through one day under Zenstra." />
+          <FilmCard film={ZENSTRA} teaser="/video/zenstra-deep-govern-teaser.mp4" title="Watch the film" sub={`Zenstra AI in ${ZENSTRA.length}, with sound`} />
+        </div>
+      </section>
+      <FilmModal />
 
       {/* controlled access: every agent tied to a person, every grant scoped */}
       <section className="sec" aria-labelledby="where-h">

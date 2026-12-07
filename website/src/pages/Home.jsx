@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { Seo } from '../lib/head.jsx';
 import ProductMark from '../components/ProductMark.jsx';
@@ -7,7 +7,7 @@ import { SOLUTION_PAGES } from '../data/solutions.js';
 import { POSTS, formatDate } from '../data/posts.js';
 import CertSeal from '../components/CertSeal.jsx';
 import { PRODUCT_MENU } from '../data/nav.js';
-import FilmModal, { OVERVIEW, openFilm } from '../components/home/FilmModal.jsx';
+import FilmModal, { OVERVIEW, FilmCard } from '../components/home/FilmModal.jsx';
 import { scrollToY } from '../lib/smooth.js';
 import { IconStack } from '../lib/nullmotion.jsx';
 import AgenticSecurity from '../components/AgenticSecurity.jsx';
@@ -26,7 +26,6 @@ import { ClaudeBlock } from '../home/Agents.jsx';
 
 const Arrow = () => <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 const Tick = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>;
-const Play = () => <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor" /></svg>;
 
 const LOGOS = ['meity', 'canara-bank', 'karnataka-bank', 'dcb-bank', 'ncrtc', 'iit-kanpur', 'iit-mandi', 'iiit-hyderabad', 'bhaktivedanta', 'ccoe'];
 const PROD = {
@@ -35,34 +34,6 @@ const PROD = {
   icms: { secures: 'Personal data under the DPDP Act', line: 'Personal data found across your estate, every access checked for purpose and consent, and audit evidence on demand.' },
 };
 
-/* The AI-SPM film, as a card: a silent cut plays on a loop in the box
-   (paused off screen, never for reduced motion, with its own pause control);
-   a click opens the full film with sound and captions. */
-function FilmTeaser() {
-  const box = useRef(null), vid = useRef(null);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    const v = vid.current; if (!v) return undefined;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setPaused(true); return undefined; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !v.dataset.user) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.25 });
-    io.observe(box.current);
-    return () => io.disconnect();
-  }, []);
-  const toggle = (e) => {
-    e.stopPropagation(); const v = vid.current;
-    if (v.paused) { delete v.dataset.user; v.play().catch(() => {}); setPaused(false); } else { v.dataset.user = '1'; v.pause(); setPaused(true); }
-  };
-  return (
-    <div className="ft" ref={box}>
-      <button type="button" className="ft-open" onClick={() => openFilm(0, OVERVIEW)} aria-label={`Watch the AI-SPM overview film, ${OVERVIEW.length}, with sound and captions`}>
-        <video ref={vid} className="ft-v" src="/video/ai-spm-teaser.mp4" poster={OVERVIEW.poster} muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} />
-        <span className="ft-shade" aria-hidden="true" />
-        <span className="ft-cta" aria-hidden="true"><span className="ft-play"><Play /></span><span><b>Watch the overview</b><small>AI-SPM in {OVERVIEW.length}, with sound</small></span></span>
-      </button>
-      <button type="button" className="ft-pause" onClick={toggle} aria-label={paused ? 'Play the preview' : 'Pause the preview'}>{paused ? <Play /> : <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" /></svg>}</button>
-    </div>
-  );
-}
 
 const WHO = [
   ['bfsi', 'ind-bfsi', 'Banks and fintechs', 'Mule payments stopped at the payee.', '50% 35%'],
@@ -113,7 +84,7 @@ export default function Home() {
             <h2 id="aispm-h" className="ai-big">Continuous AI Security Posture Management</h2>
             <p className="ai-sub">Secure every identity, verify every intent.</p>
           </div>
-          <FilmTeaser />
+          <FilmCard film={OVERVIEW} teaser="/video/ai-spm-teaser.mp4" title="Watch the overview" sub={`AI-SPM in ${OVERVIEW.length}, with sound`} />
         </div>
       </section>
 

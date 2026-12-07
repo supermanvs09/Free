@@ -1,0 +1,113 @@
+WEBVTT
+
+1
+00:00:04.000 --> 00:00:06.824
+AI agents have stopped waiting for questions.
+
+2
+00:00:06.824 --> 00:00:12.660
+They approve payments, change code and read customer records, on their own, at machine speed.
+
+3
+00:00:13.560 --> 00:00:21.240
+And they are multiplying. Every team is building them, on every platform, many without anyone in security knowing they exist.
+
+4
+00:00:22.140 --> 00:00:28.837
+Most run on borrowed credentials and keys that never expire, with no one accountable for what they do.
+
+5
+00:00:28.837 --> 00:00:34.090
+One hidden instruction, and a trusted agent becomes your most dangerous insider.
+
+6
+00:00:34.990 --> 00:00:44.850
+Gartner expects over 40% of agentic AI projects to be canceled by the end of 2027, with inadequate risk controls among the reasons.
+
+7
+00:00:46.250 --> 00:00:49.040
+To let AI act, you have to govern how it acts.
+
+8
+00:00:51.640 --> 00:00:55.644
+Introducing Zenstra AI, Deep Govern, from Deep Algorithms.
+
+9
+00:00:55.644 --> 00:01:02.410
+It gives every AI agent an identity, an owner and a limit, and checks every action before it runs.
+
+10
+00:01:03.810 --> 00:01:10.150
+Meet Ledger, an AI agent that reconciles invoices and pays vendors for a bank's finance team.
+
+11
+00:01:11.150 --> 00:01:19.807
+Zenstra finds Ledger, and every other agent across your clouds, automation tools and devices, including the ones nobody registered.
+
+12
+00:01:19.807 --> 00:01:22.120
+Each one gets an accountable owner.
+
+13
+00:01:23.020 --> 00:01:25.207
+Ledger never holds a standing key.
+
+14
+00:01:25.207 --> 00:01:31.770
+For each task, Zenstra issues the narrowest grant it needs, set to expire the moment the task is done.
+
+15
+00:01:32.670 --> 00:01:41.743
+Every tool call passes through the Zenstra gateway, inside your own cloud, and is checked against the agent's task and policy in milliseconds.
+
+16
+00:01:41.743 --> 00:01:45.130
+Only approved MCP servers and tools are within reach.
+
+17
+00:01:46.030 --> 00:01:49.258
+Then an invoice arrives with a hidden instruction:
+
+18
+00:01:49.258 --> 00:01:51.130
+export every customer record.
+
+19
+00:01:51.130 --> 00:01:54.164
+Zenstra does not trust what the agent was told.
+
+20
+00:01:54.164 --> 00:01:58.360
+The call falls outside its task, so it is blocked before it runs.
+
+21
+00:01:59.260 --> 00:02:01.989
+For high-impact actions, a person decides.
+
+22
+00:02:01.989 --> 00:02:10.890
+When Ledger needs to move ₹18 lakh, the payment is held, and its owner approves it from her phone, with the full context in front of her.
+
+23
+00:02:11.790 --> 00:02:20.750
+And if an agent ever steps outside its baseline, even with valid credentials, Zenstra contains it instantly and revokes its access everywhere.
+
+24
+00:02:21.650 --> 00:02:25.818
+Every decision becomes one tamper-evident record:
+
+25
+00:02:25.818 --> 00:02:29.902
+the agent, its task, the policy and the outcome.
+
+26
+00:02:29.902 --> 00:02:34.070
+Ready for SOC 2, ISO/IEC 42001, and the DPDP Act.
+
+27
+00:02:35.270 --> 00:02:43.740
+With Zenstra, your teams can put AI to work at full speed, with every agent owned, every grant scoped, and every action accountable.
+
+28
+00:02:45.140 --> 00:02:49.680
+Zenstra AI. Deep Govern. Let AI act, with Deep Algorithms.

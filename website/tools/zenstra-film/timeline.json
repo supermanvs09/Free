@@ -1,0 +1,101 @@
+{
+ "total": 174.18,
+ "lines": [
+  {
+   "k": "open",
+   "text": "AI agents have stopped waiting for questions. They approve payments, change code and read customer records, on their own, at machine speed.",
+   "at": 4.0,
+   "end": 12.66
+  },
+  {
+   "k": "scale",
+   "text": "And they are multiplying. Every team is building them, on every platform, many without anyone in security knowing they exist.",
+   "at": 13.56,
+   "end": 21.24
+  },
+  {
+   "k": "risk",
+   "text": "Most run on borrowed credentials and keys that never expire, with no one accountable for what they do. One hidden instruction, and a trusted agent becomes your most dangerous insider.",
+   "at": 22.14,
+   "end": 34.09
+  },
+  {
+   "k": "stat",
+   "text": "Gartner expects over forty percent of agentic AI projects to be canceled by the end of twenty twenty-seven, with inadequate risk controls among the reasons.",
+   "at": 34.99,
+   "end": 44.85
+  },
+  {
+   "k": "turn",
+   "text": "To let AI act, you have to govern how it acts.",
+   "at": 46.25,
+   "end": 49.04
+  },
+  {
+   "k": "name",
+   "text": "Introducing Zenstra AI, Deep Govern, from Deep Algorithms. It gives every AI agent an identity, an owner and a limit, and checks every action before it runs.",
+   "at": 51.64,
+   "end": 62.41
+  },
+  {
+   "k": "meet",
+   "text": "Meet Ledger, an AI agent that reconciles invoices and pays vendors for a bank's finance team.",
+   "at": 63.81,
+   "end": 70.15
+  },
+  {
+   "k": "discover",
+   "text": "Zenstra finds Ledger, and every other agent across your clouds, automation tools and devices, including the ones nobody registered. Each one gets an accountable owner.",
+   "at": 71.15,
+   "end": 82.12
+  },
+  {
+   "k": "grant",
+   "text": "Ledger never holds a standing key. For each task, Zenstra issues the narrowest grant it needs, set to expire the moment the task is done.",
+   "at": 83.02,
+   "end": 91.77
+  },
+  {
+   "k": "check",
+   "text": "Every tool call passes through the Zenstra gateway, inside your own cloud, and is checked against the agent's task and policy in milliseconds. Only approved MCP servers and tools are within reach.",
+   "at": 92.67,
+   "end": 105.13
+  },
+  {
+   "k": "inject",
+   "text": "Then an invoice arrives with a hidden instruction: export every customer record. Zenstra does not trust what the agent was told. The call falls outside its task, so it is blocked before it runs.",
+   "at": 106.03,
+   "end": 118.36
+  },
+  {
+   "k": "human",
+   "text": "For high-impact actions, a person decides. When Ledger needs to move eighteen lahk rupees, the payment is held, and its owner approves it from her phone, with the full context in front of her.",
+   "at": 119.26,
+   "end": 130.89
+  },
+  {
+   "k": "contain",
+   "text": "And if an agent ever steps outside its baseline, even with valid credentials, Zenstra contains it instantly and revokes its access everywhere.",
+   "at": 131.79,
+   "end": 140.75
+  },
+  {
+   "k": "prove",
+   "text": "Every decision becomes one tamper-evident record: the agent, its task, the policy and the outcome. Ready for SOC 2, ISO forty-two thousand and one, and the D P D P Act.",
+   "at": 141.65,
+   "end": 154.07
+  },
+  {
+   "k": "close",
+   "text": "With Zenstra, your teams can put AI to work at full speed, with every agent owned, every grant scoped, and every action accountable.",
+   "at": 155.27,
+   "end": 163.74
+  },
+  {
+   "k": "tag",
+   "text": "Zenstra AI. Deep Govern. Let AI act, with Deep Algorithms.",
+   "at": 165.14,
+   "end": 169.68
+  }
+ ]
+}

@@ -24,6 +24,38 @@ export const CHAPTERS = [
 /* The AI-SPM overview: the product explained in 2:55, illustrated (tools/explainer). */
 export const OVERVIEW = { src: '/video/ai-spm-overview.mp4', captions: '/video/ai-spm-overview.vtt', poster: '/video/ai-spm-overview-poster.webp', length: '2:55', label: 'AI-SPM overview' };
 
+/* Zenstra AI · Deep Govern: the product film (tools/zenstra-film), 3D world and star from Blender. */
+export const ZENSTRA = { src: '/video/zenstra-deep-govern.mp4', captions: '/video/zenstra-deep-govern.vtt', poster: '/video/zenstra-deep-govern-poster.webp', length: '2:54', label: 'Zenstra AI · Deep Govern' };
+
+const Play = () => <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor" /></svg>;
+
+/* A film as a card: a silent loop plays while it is on screen; a click opens the full film with sound and captions. */
+export function FilmCard({ film, teaser, title, sub }) {
+  const box = useRef(null), vid = useRef(null);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const v = vid.current; if (!v) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setPaused(true); return undefined; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !v.dataset.user) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.25 });
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, []);
+  const toggle = (e) => {
+    e.stopPropagation(); const v = vid.current;
+    if (v.paused) { delete v.dataset.user; v.play().catch(() => {}); setPaused(false); } else { v.dataset.user = '1'; v.pause(); setPaused(true); }
+  };
+  return (
+    <div className="ft" ref={box}>
+      <button type="button" className="ft-open" onClick={() => openFilm(0, film)} aria-label={`Watch the ${film.label} film, ${film.length}, with sound and captions`}>
+        <video ref={vid} className="ft-v" src={teaser} poster={film.poster} muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} />
+        <span className="ft-shade" aria-hidden="true" />
+        <span className="ft-cta" aria-hidden="true"><span className="ft-play"><Play /></span><span><b>{title}</b><small>{sub}</small></span></span>
+      </button>
+      <button type="button" className="ft-pause" onClick={toggle} aria-label={paused ? 'Play the preview' : 'Pause the preview'}>{paused ? <Play /> : <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" /></svg>}</button>
+    </div>
+  );
+}
+
 export function openFilm(at = 0, film = FILM) {
   window.dispatchEvent(new CustomEvent('da:open-film', { detail: { at, film } }));
 }

@@ -1,0 +1,66 @@
+[
+ [
+  "open",
+  "AI agents have stopped waiting for questions. They approve payments, change code and read customer records, on their own, at machine speed."
+ ],
+ [
+  "scale",
+  "And they are multiplying. Every team is building them, on every platform, many without anyone in security knowing they exist."
+ ],
+ [
+  "risk",
+  "Most run on borrowed credentials and keys that never expire, with no one accountable for what they do. One hidden instruction, and a trusted agent becomes your most dangerous insider."
+ ],
+ [
+  "stat",
+  "Gartner expects over forty percent of agentic AI projects to be canceled by the end of twenty twenty-seven, with inadequate risk controls among the reasons."
+ ],
+ [
+  "turn",
+  "To let AI act, you have to govern how it acts."
+ ],
+ [
+  "name",
+  "Introducing Zenstra AI, Deep Govern, from Deep Algorithms. It gives every AI agent an identity, an owner and a limit, and checks every action before it runs."
+ ],
+ [
+  "meet",
+  "Meet Ledger, an AI agent that reconciles invoices and pays vendors for a bank's finance team."
+ ],
+ [
+  "discover",
+  "Zenstra finds Ledger, and every other agent across your clouds, automation tools and devices, including the ones nobody registered. Each one gets an accountable owner."
+ ],
+ [
+  "grant",
+  "Ledger never holds a standing key. For each task, Zenstra issues the narrowest grant it needs, set to expire the moment the task is done."
+ ],
+ [
+  "check",
+  "Every tool call passes through the Zenstra gateway, inside your own cloud, and is checked against the agent's task and policy in milliseconds. Only approved MCP servers and tools are within reach."
+ ],
+ [
+  "inject",
+  "Then an invoice arrives with a hidden instruction: export every customer record. Zenstra does not trust what the agent was told. The call falls outside its task, so it is blocked before it runs."
+ ],
+ [
+  "human",
+  "For high-impact actions, a person decides. When Ledger needs to move eighteen lahk rupees, the payment is held, and its owner approves it from her phone, with the full context in front of her."
+ ],
+ [
+  "contain",
+  "And if an agent ever steps outside its baseline, even with valid credentials, Zenstra contains it instantly and revokes its access everywhere."
+ ],
+ [
+  "prove",
+  "Every decision becomes one tamper-evident record: the agent, its task, the policy and the outcome. Ready for SOC 2, ISO forty-two thousand and one, and the D P D P Act."
+ ],
+ [
+  "close",
+  "With Zenstra, your teams can put AI to work at full speed, with every agent owned, every grant scoped, and every action accountable."
+ ],
+ [
+  "tag",
+  "Zenstra AI. Deep Govern. Let AI act, with Deep Algorithms."
+ ]
+]
