@@ -171,6 +171,12 @@
     </div>
 
     <!-- human: the approval on the owner's phone -->
+    <div class="glass abs" id="pol" style="width:640px;padding:28px 32px">
+      <div class="s" style="font-size:16px;letter-spacing:.14em">POLICY · FINANCE AGENTS</div>
+      <div class="row" style="margin-top:16px;justify-content:space-between" id="pol1"><span class="h" style="font-size:26px">Payment above ₹10 lakh</span><span class="tag t-hold">a person decides</span></div>
+      <div class="row" style="margin-top:14px;justify-content:space-between" id="pol2"><span class="h" style="font-size:26px">New vendor bank account</span><span class="tag t-hold">a person decides</span></div>
+      <div class="row" style="margin-top:14px;justify-content:space-between;opacity:.7" id="pol3"><span class="h" style="font-size:26px">Routine reconciliation</span><span class="tag t-ok">automatic</span></div>
+    </div>
     <div class="glass abs" id="pay" style="width:560px;padding:26px 30px">
       <div class="s" style="font-size:16px;letter-spacing:.14em">PAYMENT</div>
       <div style="font:700 56px/1.1 'ID';margin-top:8px">₹18,00,000</div>
@@ -410,6 +416,7 @@ async function seek(t) {
     place('verdict', 1300, 330); vis('verdict', t, 114.7, 118.6, { x: 30, y: 0 });
     vis('stamp', t, 116.9, 1e9, { y: 0, sc: -.5, fi: .25, blur: 0 }); vis('notrun', t, 117.4);
     // human
+    place('pol', 640, 300); vis('pol', t, 119.4, 123.3, { x: 30, y: 0 }); vis('pol1', t, 120.0, 1e9, { y: 8 }); vis('pol2', t, 120.6, 1e9, { y: 8 }); vis('pol3', t, 121.2, 1e9, { y: 8 });
     place('pay', 640, 300); vis('pay', t, 123.5, 130.9, { x: 30, y: 0 });
     const ok = t > 127.5; $('payTag').className = 'tag ' + (ok ? 't-ok' : 't-hold'); $('payTag').textContent = ok ? 'approved by Riya Iyer · released' : 'held for approval';
     $('payTag').style.opacity = t > 125.9 ? 1 : 0;
@@ -462,7 +469,7 @@ function SFX() {
   add(92.4, 166, .3); add(93.5, 1490, .18); add(94.6, 2867, .25); add(95.6, 3120, .2); [98.9, 99.5, 100.2].forEach((x) => add(x, 3005, .26)); add(100.3, 914, .3);
   [101.8, 102.0, 102.2, 102.4].forEach((x) => add(x, 2997, .12, 0, .3)); add(103.4, 896, .22);
   add(105.8, 166, .3); add(106.4, 2356, .28); add(107.7, 993, .22); add(111.5, 1490, .2); add(114.8, 896, .35); add(117.0, 2150, .5); add(117.05, 772, .35);
-  add(119.0, 166, .3); add(125.9, 2573, .3); add(126.0, 2354, .35); add(127.5, 2997, .25, 0, .3); add(127.6, 914, .4);
+  add(119.0, 166, .3); [120.0, 120.6, 121.2].forEach((x) => add(x, 3005, .2)); add(125.9, 2573, .3); add(126.0, 2354, .35); add(127.5, 2997, .25, 0, .3); add(127.6, 914, .4);
   add(131.6, 166, .3); add(133.4, 993, .3); add(135.2, 2356, .25); add(137.3, 2655, .45); [0, 1, 2, 3, 4, 5].forEach((i) => add(139.0 + i * .19, 3005, .2));
   add(141.4, 166, .3); add(143.2, 2580, .3); [144.8, 145.6, 146.4, 147.1].forEach((x) => add(x, 2997, .12, 0, .3)); [148.7, 150.0, 152.5].forEach((x) => add(x, 2867, .26));
   add(154.6, 2638, .3); [159.6, 160.9, 162.2].forEach((x) => add(x, 3005, .26));
