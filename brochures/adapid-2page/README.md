@@ -88,3 +88,14 @@ Page 2 of both versions follows how Okta's ITDR and ISPM datasheets present the 
   - New headline: "Secure every identity, in every session." "Every identity" stands for posture (ISPM); "every session" stands for threat response (ITDR).
   - Added a security illustration at the top right of the cover. It shows a shield with a check mark and four identity nodes (person, key, cloud, session). One session node is marked red with the label "Session hijack blocked".
   - The illustration uses a check-mark shield, not a lock, so it cannot be mistaken for the adapID logo.
+
+### Round 11: v7-final (current)
+- **Page 1 theme is cobalt only,** following v3. The full cobalt gradient page has a white header band, so the full-colour Deep Algorithms logo sits on its own white background. The adapID mark sits beside the "adapID AI" name.
+- **Page 1 content:**
+  - The illustration is replaced by the real adapID overview screen (sample data), faded into the page.
+  - "The gap" uses the core idea of the old DAS brochure: "Verified once at login. Trusted after that. That trust is what attackers use."
+  - 3 sourced stats and the customer logos.
+- **Page 2:**
+  - The earlier attack path is restored as it was, with the header paragraph and full card wording.
+  - Capabilities now carry Human / NHI coverage tags. This replaces the old DAS brochure's coverage table.
+  - The CTA is cobalt, and the logo sits on a white band at the bottom.
