@@ -310,7 +310,10 @@ func (c *Config) applyDefaults() {
 		c.ClickHouse.DatabaseSuffix = DefaultClickHouseSuffix
 	}
 	if c.ClickHouse.TimeoutSeconds == 0 {
-		c.ClickHouse.TimeoutSeconds = 5
+		// 15, not 5: an identity lookup (last seen, creators) scans the
+		// account's events, and on a large tenant one scan takes several
+		// seconds when other dashboard reads run alongside it.
+		c.ClickHouse.TimeoutSeconds = 15
 	}
 }
 

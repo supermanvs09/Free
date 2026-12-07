@@ -503,7 +503,7 @@ Behaviour worth knowing:
 - If ClickHouse is disabled or a query fails the section is returned empty with
   `data_available: false` (HTTP 200), like the Activity tab.
 - Every ClickHouse query has a 10 s ceiling. The driver's read timeout is
-  `NHI_CLICKHOUSE_TIMEOUT_SECONDS` (default 5); set it to 10 to allow the full 10 s.
+  `NHI_CLICKHOUSE_TIMEOUT_SECONDS` (default 15).
 - 404 for an identity outside the user's account/region selection, and for a
   `detail` `event_id` that does not belong to this identity and tenant.
 

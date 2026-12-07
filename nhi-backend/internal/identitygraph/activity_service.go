@@ -72,6 +72,11 @@ type ActivityService struct {
 	seen     *ttlCache[seenEntry]
 	creators *ttlCache[string]
 	accounts *ttlCache[[]string]
+	// scans holds one slot per tenant: one request at a time scans for
+	// missing last-seen times, so a concurrent request with the same keys
+	// (dashboard overview and identities list load together) reads them from
+	// the cache instead of scanning the events table a second time.
+	scans sync.Map // tenantID -> chan struct{}
 	// monitored, when set, answers the Activity tabs of monitored workload
 	// identities from the NHI Genome event store (see monitored_activity.go).
 	monitored MonitoredActivity
@@ -162,16 +167,32 @@ func (r *RequestActivity) LastSeen(ctx context.Context, keys []string) map[strin
 	if len(keys) == 0 || !r.Available() {
 		return out
 	}
-	var miss []string
-	for _, k := range keys {
-		if e, ok := r.svc.seen.get(r.tenantID + "|" + k); ok {
-			if e.found {
-				out[k] = e.t
+	cached := func() (miss []string) {
+		for _, k := range keys {
+			if e, ok := r.svc.seen.get(r.tenantID + "|" + k); ok {
+				if e.found {
+					out[k] = e.t
+				}
+				continue
 			}
-			continue
+			miss = append(miss, k)
 		}
-		miss = append(miss, k)
+		return miss
 	}
+	if len(cached()) == 0 {
+		return out
+	}
+	// ponytail: one scan per tenant at a time; scans are CPU-bound on the same
+	// table, so running them side by side only splits the CPU between them.
+	slot, _ := r.svc.scans.LoadOrStore(r.tenantID, make(chan struct{}, 1))
+	select {
+	case slot.(chan struct{}) <- struct{}{}:
+		defer func() { <-slot.(chan struct{}) }()
+	case <-ctx.Done():
+		r.fail("last seen", ctx.Err())
+		return out
+	}
+	miss := cached() // the request we waited for may have filled them
 	if len(miss) == 0 {
 		return out
 	}

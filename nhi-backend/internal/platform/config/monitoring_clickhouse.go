@@ -20,7 +20,7 @@ import (
 //	NHI_MONITORING_CLICKHOUSE_TABLE             default log_events (the pipeline's CLICKHOUSE_EVENTS_TABLE)
 //	NHI_MONITORING_CLICKHOUSE_USER / _PASSWORD
 //	NHI_MONITORING_CLICKHOUSE_SECURE            true | false (TLS), default false
-//	NHI_MONITORING_CLICKHOUSE_TIMEOUT_SECONDS   default 5
+//	NHI_MONITORING_CLICKHOUSE_TIMEOUT_SECONDS   default 15
 //
 // When the host is empty the returned config reports Enabled() == false and
 // the ClickHouse-backed dashboard fields stay null.
@@ -82,7 +82,7 @@ func MonitoringClickHouse() (ClickHouseConfig, error) {
 		c.Table = "log_events"
 	}
 	if c.TimeoutSeconds == 0 {
-		c.TimeoutSeconds = 5
+		c.TimeoutSeconds = 15 // the per-tenant workload fold scans all of log_events
 	}
 	if c.DatabaseSuffix == "" {
 		c.DatabaseSuffix = DefaultClickHouseSuffix

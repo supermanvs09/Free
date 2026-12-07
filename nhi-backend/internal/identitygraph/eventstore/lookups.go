@@ -3,6 +3,7 @@ package eventstore
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"time"
 
 	ch "github.com/ClickHouse/clickhouse-go/v2"
@@ -93,9 +94,27 @@ func (c *Repository) LastSeenAt(ctx context.Context, sub Subject, sc Scope) (*ti
 	return &last, nil
 }
 
-// bulkChunk bounds how many keys go into one query; over HTTP the parameters
-// travel in the URL.
-const bulkChunk = 200
+// keyChunks splits keys so each query's key list stays under ClickHouse's
+// 128 KiB HTTP field limit (over HTTP the parameters travel in the URL).
+// Matching 1,000 keys costs about what 200 do, since every chunk scans the
+// account's events, so fewer, larger chunks mean fewer scans.
+func keyChunks(keys []string) [][]string {
+	const budget = 96 << 10
+	var out [][]string
+	start, size := 0, 0
+	for i, k := range keys {
+		n := len(url.QueryEscape(k)) + 9 // quotes, comma, escaping slack
+		if i > start && size+n > budget {
+			out = append(out, keys[start:i])
+			start, size = i, 0
+		}
+		size += n
+	}
+	if start < len(keys) {
+		out = append(out, keys[start:])
+	}
+	return out
+}
 
 // LastSeenByKeys is the bulk form of F and G for list pages and the
 // dashboard. Keys are identity ARNs, credential ARNs or access key IDs; an
@@ -115,9 +134,8 @@ func (c *Repository) LastSeenByKeys(ctx context.Context, keys []string, sc Scope
 			       OR access_key_id IN {keys:Array(String)})
 		) WHERE k IN {keys:Array(String)} GROUP BY k`, c.tbl(ctx), tc)
 
-	for start := 0; start < len(keys); start += bulkChunk {
-		end := min(start+bulkChunk, len(keys))
-		args := append([]any{ch.Named("accounts", sc.Accounts), ch.Named("keys", keys[start:end])}, targs...)
+	for _, chunk := range keyChunks(keys) {
+		args := append([]any{ch.Named("accounts", sc.Accounts), ch.Named("keys", chunk)}, targs...)
 		if err := c.collectLastSeen(ctx, q, args, out); err != nil {
 			return nil, err
 		}
@@ -238,13 +256,12 @@ func (c *Repository) CreatorsByARNs(ctx context.Context, arns []string, accounts
 		  AND caller_arn != '' AND error_code = '' AND account_id IN {accounts:Array(String)}
 		GROUP BY resource_arn`, c.tbl(ctx))
 
-	for start := 0; start < len(arns); start += bulkChunk {
-		end := min(start+bulkChunk, len(arns))
+	for _, chunk := range keyChunks(arns) {
 		if err := func() error {
 			ctx, cancel := c.withTimeout(ctx)
 			defer cancel()
 			rows, err := c.conn.Query(ctx, q,
-				ch.Named("arns", arns[start:end]), ch.Named("events", creationEvents), ch.Named("accounts", accounts))
+				ch.Named("arns", chunk), ch.Named("events", creationEvents), ch.Named("accounts", accounts))
 			if err != nil {
 				return fmt.Errorf("clickhouse creators: %w", err)
 			}
@@ -291,12 +308,11 @@ func (c *Repository) UsedActionsByKeys(ctx context.Context, keys []string, accou
 			       OR access_key_id IN {keys:Array(String)})
 		) WHERE k IN {keys:Array(String)} GROUP BY k, event_source, event_name`, c.tbl(ctx), timeClause)
 
-	for start := 0; start < len(keys); start += bulkChunk {
-		end := min(start+bulkChunk, len(keys))
+	for _, chunk := range keyChunks(keys) {
 		if err := func() error {
 			ctx, cancel := c.withTimeout(ctx)
 			defer cancel()
-			args := append([]any{ch.Named("accounts", accounts), ch.Named("keys", keys[start:end])}, timeArgs...)
+			args := append([]any{ch.Named("accounts", accounts), ch.Named("keys", chunk)}, timeArgs...)
 			rows, err := c.conn.Query(ctx, q, args...)
 			if err != nil {
 				return fmt.Errorf("clickhouse used actions: %w", err)
@@ -354,12 +370,11 @@ func (c *Repository) ChangeEvidenceByARNs(ctx context.Context, arns, events, acc
 		  AND account_id IN {accounts:Array(String)} AND error_code = ''
 		  AND event_time >= {from:DateTime64(3)} AND event_time <= {to:DateTime64(3)}
 		GROUP BY resource_arn`, c.tbl(ctx))
-	for start := 0; start < len(arns); start += bulkChunk {
-		end := min(start+bulkChunk, len(arns))
+	for _, chunk := range keyChunks(arns) {
 		if err := func() error {
 			ctx, cancel := c.withTimeout(ctx)
 			defer cancel()
-			rows, err := c.conn.Query(ctx, q, ch.Named("arns", arns[start:end]), ch.Named("events", events),
+			rows, err := c.conn.Query(ctx, q, ch.Named("arns", chunk), ch.Named("events", events),
 				ch.Named("accounts", accounts), ch.Named("from", from.UTC()), ch.Named("to", to.UTC()))
 			if err != nil {
 				return fmt.Errorf("clickhouse change evidence: %w", err)
