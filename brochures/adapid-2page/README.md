@@ -140,3 +140,9 @@ Page 2 of both versions follows how Okta's ITDR and ISPM datasheets present the 
 ## Round 18 — cover order: problem first, image last
 - Reverted the Round 17 layouts (v10-editorial, v11-showcase).
 - Cover order in v7-final, v8-brand and v9-obsidian is now: headline → the gap → stats → product image → trusted-by logos. The problem is stated before the product is shown.
+
+## Round 19 — v12-nocturne (new dark brochure)
+- New template, not a re-skin: a near-black page (#070a12), deep-navy panels with a blue light from the top-right, light-weight headlines and blue check bullets. Modelled on the website's "Continuous risk detection" section.
+- Cover: the headline, lead and bullets come from the website section; the right column holds the risk-detection orbit (sign-ins, endpoint, cloud, directory → continuous risk scoring). After that: the gap, three stat panels, then the trusted-by logos.
+- The orbit is redrawn from the website's RiskEngine component (`v12-nocturne/panel.html`) and baked to an opaque `shared/img/risk-engine.png`, so no PDF viewer can tint it.
+- Page 2: same attack-path content, restyled dark with amber for the attacker row (not red/pink); three capability panels; a gradient CTA panel.

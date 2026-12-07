@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>adapID AI · Nocturne</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+/* Nocturne: dark theme taken from the website's "Continuous risk detection" section.
+   Opaque fills only (no see-through overlays), so phone PDF viewers render the colours true. */
+.nx { --bg: #070a12; --pan: #0e1426; --pan-2: #131c36; --edge: #222c47; --edge-2: #2c3859;
+  --t1: #eef2fa; --t2: #b6bfd0; --t3: #7f8a9e; --acc: #3d6cf5; --acc-2: #8fb0ff; --amb: #f2a93b; --m: 14mm; }
+.nx .page { background: var(--bg); color: var(--t1); }
+.nx .k { font-family: 'JB'; font-size: 6.3pt; letter-spacing: .16em; text-transform: uppercase; color: var(--acc-2); }
+.nx .top { position: absolute; left: var(--m); right: var(--m); top: 11mm; display: flex; align-items: center; justify-content: space-between; padding-bottom: 5mm; border-bottom: 1px solid var(--edge); }
+.nx .top > img { height: 8mm; }
+.nx .top .r { font-family: 'JB'; font-size: 6.2pt; letter-spacing: .14em; text-transform: uppercase; color: var(--t3); }
+.nx .top .pl { display: flex; align-items: center; gap: 2mm; font-size: 8.4pt; font-weight: 600; }
+.nx .top .pl img { width: 5.4mm; height: 5.4mm; }
+.nx .top .pl span { color: var(--t3); font-weight: 400; }
+.nx .ft { position: absolute; left: var(--m); right: var(--m); bottom: 9mm; display: flex; justify-content: space-between; align-items: center; padding-top: 3mm; border-top: 1px solid var(--edge); font-size: 6.6pt; color: var(--t3); }
+.nx .ft .c { display: flex; gap: 10px; }
+.nx .ft .c span { display: inline-flex; align-items: center; gap: 3px; color: var(--t2); }
+.nx .ft .c svg { width: 9px; height: 9px; color: var(--acc-2); }
+.nx .ft .pg { font-family: 'JB'; }
+.nx .ok { list-style: none; }
+.nx .ok li { display: grid; grid-template-columns: 4.6mm 1fr; gap: 2.6mm; align-items: start; }
+.nx .ok li i { width: 4.6mm; height: 4.6mm; border-radius: 50%; background: var(--acc); display: grid; place-items: center; color: #fff; margin-top: .1mm; }
+.nx .ok li i svg { width: 2.8mm; height: 2.8mm; }
+
+/* ---------- Page 1 ---------- */
+.nx .chip { position: absolute; left: var(--m); top: 34mm; display: inline-flex; align-items: center; gap: 2.4mm; padding: 1.8mm 3.4mm 1.8mm 2mm; border-radius: 99px; background: var(--pan-2); border: 1px solid var(--edge-2); }
+.nx .chip img { width: 6.4mm; height: 6.4mm; }
+.nx .chip b { font-size: 9pt; font-weight: 600; }
+.nx .chip b span { font-weight: 300; color: var(--t2); }
+.nx .chip em { font-style: normal; font-size: 7pt; color: var(--t3); padding-left: 2.4mm; border-left: 1px solid var(--edge-2); }
+.nx .hero { position: absolute; left: var(--m); top: 48mm; width: 92mm; }
+.nx h1 { font-size: 31pt; font-weight: 300; letter-spacing: -0.04em; line-height: 1.06; }
+.nx h1 span { color: var(--acc-2); }
+.nx .lead { margin-top: 5mm; font-size: 9.8pt; line-height: 1.55; color: var(--t2); }
+.nx .hero .ok { margin-top: 5mm; display: grid; gap: 2.6mm; }
+.nx .hero .ok li { font-size: 8.6pt; line-height: 1.4; color: var(--t1); }
+.nx .eng { position: absolute; right: var(--m); top: 34mm; width: 86mm; height: 112mm; }
+.nx .eng img { width: 100%; height: 100%; display: block; }
+.nx .gap { position: absolute; left: var(--m); right: var(--m); top: 161mm; display: grid; grid-template-columns: 40mm 1fr; gap: 6mm; padding-top: 5mm; border-top: 1px solid var(--edge); }
+.nx .gap h2 { font-size: 19pt; font-weight: 300; letter-spacing: -0.03em; line-height: 1.15; }
+.nx .gap h2 span { color: var(--acc-2); }
+.nx .gap p { margin-top: 2.6mm; font-size: 8.8pt; line-height: 1.55; color: var(--t2); }
+.nx .stats { position: absolute; left: var(--m); right: var(--m); top: 201mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.nx .stats > div { border-radius: 4mm; padding: 4.4mm 4.6mm 4mm; background: linear-gradient(160deg, #141e3c 0%, #0e1426 70%); border: 1px solid var(--edge); }
+.nx .stats b { display: block; font-size: 27pt; font-weight: 300; letter-spacing: -0.045em; line-height: 1; }
+.nx .stats b em { font-style: normal; font-size: 13pt; color: var(--acc-2); margin-left: 1px; }
+.nx .stats span { display: block; margin-top: 2.4mm; font-size: 7.8pt; line-height: 1.4; color: var(--t1); }
+.nx .stats small { display: block; margin-top: 1.6mm; font-size: 5.8pt; color: var(--t3); }
+.nx .trust { position: absolute; left: var(--m); right: var(--m); top: 251mm; }
+.nx .trust .k { color: var(--t3); }
+.nx .trust .lg { margin-top: 4mm; display: grid; grid-template-columns: repeat(8, 1fr); gap: 3mm; align-items: center; justify-items: center; }
+.nx .trust .lg img { max-height: 7mm; max-width: 19mm; object-fit: contain; }
+
+/* ---------- Page 2 ---------- */
+.nx .sh { position: absolute; left: var(--m); right: var(--m); }
+.nx .sh h2 { margin-top: 2mm; font-size: 19pt; font-weight: 300; letter-spacing: -0.03em; line-height: 1.12; }
+.nx .sh h2 span { color: var(--acc-2); }
+.nx .apth { top: 28mm; display: grid; grid-template-columns: 1.1fr 1fr; gap: 10mm; align-items: end; }
+.nx .apth p { font-size: 8.4pt; line-height: 1.55; color: var(--t2); }
+.nx .apth p b { color: var(--acc-2); font-weight: 600; }
+.nx .path { position: absolute; left: var(--m); right: var(--m); top: 52mm; height: 60mm; border-radius: 5mm; background: var(--pan); border: 1px solid var(--edge); padding: 4.5mm 4.5mm 4.5mm 15mm; }
+.nx .path .rl { position: absolute; left: 4.4mm; font-family: 'JB'; font-size: 5.8pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; height: 20mm; }
+.nx .path .r1 { top: 6mm; color: var(--amb); } .nx .path .r2 { bottom: 6mm; color: var(--acc-2); }
+.nx .lks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4mm; height: 100%; }
+.nx .lk { display: grid; grid-template-rows: 1fr 7mm 1fr; position: relative; }
+.nx .lk + .lk::before { content: ''; position: absolute; left: -3.6mm; top: 10mm; width: 3.2mm; height: 1.4px; background: var(--amb); }
+.nx .lk .a, .nx .lk .f { border-radius: 3mm; padding: 2.6mm 2.8mm; display: flex; flex-direction: column; gap: 1.6mm; font-size: 7.2pt; line-height: 1.3; }
+.nx .lk .a { background: #121828; border: 1px solid #3a3424; color: var(--t1); font-weight: 600; }
+.nx .lk .a i { color: var(--amb); }
+.nx .lk .f { background: var(--acc); color: #fff; }
+.nx .lk i { display: block; } .nx .lk i svg { width: 3.8mm; height: 3.8mm; }
+.nx .lk .d { position: relative; } .nx .lk .d::before { content: ''; position: absolute; left: 50%; top: 1mm; bottom: 1mm; width: 1.4px; background: var(--acc-2); }
+.nx .lk.tg .a { background: var(--t1); color: #0d1117; border-color: var(--t1); } .nx .lk.tg .a i { color: #0d1117; }
+.nx .lk.tg .f { background: #12804c; }
+.nx .caph { top: 119mm; display: flex; justify-content: space-between; align-items: end; }
+.nx .caps { position: absolute; left: var(--m); right: var(--m); top: 138mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.nx .cap4 { border-radius: 5mm; padding: 5mm 4.8mm 4.6mm; background: linear-gradient(165deg, #172449 0%, #0f1630 55%, #0d1325 100%); border: 1px solid var(--edge); }
+.nx .cap4 .hd { display: flex; align-items: center; justify-content: space-between; }
+.nx .cap4 .hd i { width: 9mm; height: 9mm; border-radius: 50%; background: #fff; display: grid; place-items: center; color: var(--acc); }
+.nx .cap4 .hd i svg { width: 4.8mm; height: 4.8mm; }
+.nx .cap4 .hd em { font-style: normal; font-family: 'JB'; font-size: 6pt; font-weight: 600; letter-spacing: .14em; color: var(--acc-2); }
+.nx .cap4 h3 { margin-top: 4mm; font-size: 11pt; font-weight: 400; letter-spacing: -0.02em; line-height: 1.2; }
+.nx .cap4 > p { margin-top: 1.4mm; font-size: 7.4pt; color: var(--t3); line-height: 1.4; }
+.nx .cap4 .ok { margin-top: 3.6mm; display: grid; gap: 2.2mm; padding-top: 3.4mm; border-top: 1px solid var(--edge-2); }
+.nx .cap4 .ok li { font-size: 7.5pt; line-height: 1.38; color: var(--t1); grid-template-columns: 4mm 1fr; gap: 2.2mm; }
+.nx .cap4 .ok li i { width: 4mm; height: 4mm; } .nx .cap4 .ok li i svg { width: 2.5mm; height: 2.5mm; }
+.nx .integ { position: absolute; left: var(--m); right: var(--m); top: 213mm; display: flex; align-items: center; justify-content: space-between; }
+.nx .integ .k { color: var(--t3); }
+.nx .integ span { display: flex; align-items: center; gap: 4px; font-size: 6.9pt; color: var(--t2); }
+.nx .integ span .logo { background: #fff; border-radius: 3px; padding: 1px; width: 13px; height: 13px; }
+.nx .cta { position: absolute; left: var(--m); right: var(--m); top: 223mm; height: 47mm; border-radius: 5mm; overflow: hidden;
+  background: radial-gradient(110% 120% at 100% 0%, #2a4fa8 0%, #18295a 40%, #0f1731 75%, #0d1428 100%); border: 1px solid var(--edge-2);
+  display: grid; grid-template-columns: 1fr 86mm; gap: 6mm; padding: 6.4mm 7mm; }
+.nx .cta h2 { margin-top: 2mm; font-size: 18pt; font-weight: 300; letter-spacing: -0.03em; line-height: 1.1; }
+.nx .cta p { margin-top: 2mm; font-size: 8.2pt; color: var(--t2); }
+.nx .cta .btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 4mm; background: #fff; color: #0d1117; font-size: 7.8pt; font-weight: 600; padding: 2.4mm 4mm; border-radius: 99px; white-space: nowrap; }
+.nx .cta .btn svg { width: 11px; height: 11px; }
+.nx .cta .card { display: grid; grid-template-columns: 1fr 24mm; gap: 4mm; align-items: center; }
+.nx .cta .ct > div { display: grid; grid-template-columns: 16px 1fr; gap: 7px; align-items: center; padding: 1.9mm 0; border-bottom: 1px solid #33467a; }
+.nx .cta .ct > div:last-child { border-bottom: 0; }
+.nx .cta .ct svg { width: 13px; height: 13px; color: var(--acc-2); }
+.nx .cta .ct small { display: block; font-family: 'JB'; font-size: 5.4pt; letter-spacing: .14em; text-transform: uppercase; color: var(--t3); }
+.nx .cta .ct b { display: block; font-size: 7.6pt; font-weight: 500; }
+.nx .cta .qr { background: #fff; border-radius: 3mm; padding: 2mm; }
+.nx .cta .qr img { width: 100%; }
+.nx .cta .qr span { display: block; margin-top: 1mm; font-size: 5.2pt; font-weight: 700; letter-spacing: .1em; text-align: center; color: #0d1117; }
+.nx .about { position: absolute; left: var(--m); right: var(--m); bottom: 8mm; display: grid; grid-template-columns: 38mm 1fr; gap: 7mm; align-items: center; padding-top: 4mm; border-top: 1px solid var(--edge); }
+.nx .about img { height: 7.4mm; }
+.nx .about p { font-size: 6.4pt; line-height: 1.5; color: var(--t2); }
+.nx .about p b { color: var(--t1); }
+.nx .about p.f { margin-top: .8mm; font-size: 5.6pt; color: var(--t3); }
+</style>
+</head>
+<body>
+<div class="nx">
+
+<section class="page">
+  <div class="top"><img src="../shared/img/logo-lockup-inverse.webp" alt="Deep Algorithms"><span class="r">Identity security · Product brief</span></div>
+
+  <div class="chip"><img src="../shared/img/adapid-mark.webp" alt=""><b>adapID <span>AI</span></b><em>Continuous identity risk management</em></div>
+
+  <div class="hero">
+    <h1>Every session, <span>re-scored as it happens.</span></h1>
+    <p class="lead">A good login is where account takeover starts, not where it ends. adapID keeps reading behaviour, device health and context, and re-scores the identity the moment any of them changes.</p>
+    <ul class="ok">
+      <li><i>{{Check}}</i>Baseline per person and per service account</li>
+      <li><i>{{Check}}</i>Impossible travel, new devices and replayed sessions</li>
+      <li><i>{{Check}}</i>Transfer learning, so scoring starts on day one</li>
+    </ul>
+  </div>
+
+  <div class="eng"><img src="../shared/img/risk-engine.png" alt="Continuous risk detection: sign-ins, endpoint, cloud and directory signals feed continuous risk scoring"></div>
+
+  <div class="gap">
+    <div class="k">The gap</div>
+    <div><h2>Identity is checked once, <span>then trusted for the whole session.</span></h2><p>Once valid credentials are presented, the person, key or token is assumed safe. Attackers don’t break in. They sign in, and use that trust.</p></div>
+  </div>
+
+  <div class="stats">
+    <div><b>71<em>%</em></b><span>of organisations had an identity-related breach last year</span><small>Sophos State of Identity Security, 2026</small></div>
+    <div><b>82:1</b><span>machine identities for every human</span><small>CyberArk Identity Security Landscape, 2025</small></div>
+    <div><b>₹25.5<em>Cr</em></b><span>average cost of a data breach in India</span><small>IBM Cost of a Data Breach Report, 2026</small></div>
+  </div>
+
+  <div class="trust">
+    <div class="k">Trusted by banks, government and enterprises across India</div>
+    <div class="lg"><img src="../shared/img/logos/meity-white.webp" alt=""><img src="../shared/img/logos/canara-bank-white.webp" alt=""><img src="../shared/img/logos/karnataka-bank-white.webp" alt=""><img src="../shared/img/logos/dcb-bank-white.webp" alt=""><img src="../shared/img/logos/ncrtc-white.webp" alt=""><img src="../shared/img/logos/iit-kanpur-white.webp" alt=""><img src="../shared/img/logos/iiit-hyderabad-white.webp" alt=""><img src="../shared/img/logos/bhaktivedanta-white.webp" alt=""></div>
+  </div>
+
+  <div class="ft"><span>deepalgorithms.io</span><div class="c"><span>{{SealCheck}} ISO/IEC 27001</span><span>{{SealCheck}} SOC 2 Type II</span><span>{{SealCheck}} ISO/IEC 42001</span><span>{{SealCheck}} ISO/IEC 27701</span></div><span class="pg">01 / 02</span></div>
+</section>
+
+<section class="page">
+  <div class="top"><div class="pl"><img src="../shared/img/adapid-mark.webp" alt="">adapID AI <span>· Continuous identity risk management</span></div><span class="r">Attack path · Core capabilities</span></div>
+
+  <div class="sh apth">
+    <div><div class="k">The identity attack path</div><h2>Every breach follows an identity path. <span>adapID closes each link.</span></h2></div>
+    <p>Attackers chain small identity gaps into one breach. adapID finds the gaps before they are used, and <b>stops the session</b> when they are.</p>
+  </div>
+
+  <div class="path">
+    <div class="rl r1">Attacker</div><div class="rl r2">adapID</div>
+    <div class="lks">
+      <div class="lk"><div class="a"><i>{{Password}}</i>Credential phished or leaked</div><div class="d"></div><div class="f"><i>{{Key}}</i>Leaked secrets found in code; risky sign-ins scored</div></div>
+      <div class="lk"><div class="a"><i>{{Fingerprint}}</i>MFA weak or missing</div><div class="d"></div><div class="f"><i>{{ListMagnifyingGlass}}</i>MFA gaps found and ranked by risk</div></div>
+      <div class="lk"><div class="a"><i>{{Cookie}}</i>Session hijacked after login</div><div class="d"></div><div class="f"><i>{{PauseCircle}}</i>Session held, step-up sent in your IdP</div></div>
+      <div class="lk"><div class="a"><i>{{UserSwitch}}</i>Dormant or over-privileged access</div><div class="d"></div><div class="f"><i>{{Scales}}</i>Unused access removed, on your approval</div></div>
+      <div class="lk tg"><div class="a"><i>{{Database}}</i>Your critical data and systems</div><div class="d"></div><div class="f"><i>{{ShieldCheck}}</i><span><b>Protected.</b> Every link closed</span></div></div>
+    </div>
+  </div>
+
+  <div class="sh caph"><div><div class="k">Core capabilities</div><h2>Posture, threat and behaviour, <span>on one layer.</span></h2></div></div>
+
+  <div class="caps">
+    <div class="cap4"><div class="hd"><i>{{ListMagnifyingGlass}}</i><em>ISPM</em></div><h3>Identity Security Posture Management</h3><p>Find and fix gaps before attackers do</p>
+      <ul class="ok"><li><i>{{Check}}</i>Every identity discovered across IdP, cloud and SaaS</li><li><i>{{Check}}</i>Missing MFA, shadow admins and leavers, ranked</li><li><i>{{Check}}</i>Stale keys and leaked secrets found</li></ul></div>
+    <div class="cap4"><div class="hd"><i>{{Siren}}</i><em>ITDR</em></div><h3>Identity Threat Detection and Response</h3><p>Detect and stop attacks in progress</p>
+      <ul class="ok"><li><i>{{Check}}</i>Every session re-scored after sign-in</li><li><i>{{Check}}</i>Session takeover and token replay caught live</li><li><i>{{Check}}</i>Step-up, hold or revoke through your IdP</li></ul></div>
+    <div class="cap4"><div class="hd"><i>{{GitBranch}}</i><em>GENOME</em></div><h3>Behavioural Genome</h3><p>Know what normal looks like for every identity</p>
+      <ul class="ok"><li><i>{{Check}}</i>A behavioural model for every person, key and token</li><li><i>{{Check}}</i>Drift detected from day one, no learning window</li><li><i>{{Check}}</i>Blast radius ranked; connected identities watched</li></ul></div>
+  </div>
+
+  <div class="integ"><span class="k">Works with</span><span>{{L:okta}}Okta</span><span>{{L:entra}}Entra ID</span><span>{{L:ad}}Active Directory</span><span>{{L:google}}Google</span><span>{{L:m365}}Microsoft 365</span><span>{{L:aws}}AWS</span><span>{{L:github}}GitHub</span><span>{{L:salesforce}}Salesforce</span><span>{{L:slack}}Slack</span></div>
+
+  <div class="cta">
+    <div>
+      <div class="k">Next step</div>
+      <h2>See adapID on your own identity data.</h2>
+      <p>30 minutes, read-only, on your own data.</p>
+      <div class="btn">Book a demo · deepalgorithms.io/request-demo {{ArrowRight}}</div>
+    </div>
+    <div class="card">
+      <div class="ct">
+        <div>{{EnvelopeSimple}}<div><small>Email</small><b>info@deepalgorithms.in</b></div></div>
+        <div>{{Phone}}<div><small>Phone</small><b>+91 77028 46856</b></div></div>
+        <div>{{MapPin}}<div><small>Offices</small><b>Hyderabad (HQ) · Bengaluru · Plano, Texas</b></div></div>
+      </div>
+      <div class="qr"><img src="../shared/img/qr-demo.svg" alt="QR code: deepalgorithms.io/request-demo"><span>SCAN TO BOOK</span></div>
+    </div>
+  </div>
+
+  <div class="about">
+    <img src="../shared/img/logo-lockup-inverse.webp" alt="Deep Algorithms">
+    <div><p><b>About Deep Algorithms.</b> Identity security for every human and machine identity, built in India.</p><p class="f">© 2026 Deep Algorithms Solution Pvt. Ltd. Third-party names and logos indicate integrations.</p></div>
+  </div>
+</section>
+
+</div>
+</body>
+</html>
