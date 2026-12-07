@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>adapID AI · CIRM and NHI Security for AWS</title>
+<style>
+@font-face { font-family: 'IT'; src: url(it.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'JB'; src: url(jb.woff2) format('woff2'); font-weight: 100 800; }
+@page { size: A4; margin: 0; }
+:root {
+  /* Deep Algorithms website theme */
+  --ink-bg: #05070b; --ink-bg-1: #0b0d11; --ink-bg-2: #13161c;
+  --cobalt: #2f6fec; --brand: #0068ac; --cyan: #00aeef; --sky: #74a3ff;
+  --ink: #0e1116; --ink-2: #434852; --ink-3: #626873; --line: #e4e8ef; --paper: #ffffff; --mist: #f3f6fa;
+  --ok: #0c7546; --crit: #c8322a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #777; }
+body { font-family: 'IT', system-ui, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; position: relative; overflow: hidden; background: var(--paper); break-after: page; }
+.page:last-child { break-after: auto; }
+svg { display: block; }
+.num { font-variant-numeric: tabular-nums; }
+.kick { font-size: 8pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--cobalt); }
+h2 { font-size: 17pt; font-weight: 400; letter-spacing: -0.025em; line-height: 1.12; }
+p { font-size: 9.2pt; line-height: 1.55; color: var(--ink-2); }
+
+/* ================= FRONT ================= */
+.hero { position: relative; height: 136mm; background: var(--ink-bg); color: #fff; overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 70% at 100% 0%, rgb(47 111 236 / .30), transparent 65%), radial-gradient(45% 50% at 0% 100%, rgb(0 174 239 / .10), transparent 70%); }
+.bar { position: absolute; left: 14mm; right: 14mm; top: 11mm; display: flex; justify-content: space-between; align-items: center; }
+.bar img { height: 7.4mm; }
+.bar span { font-size: 7.4pt; color: #a3adbd; letter-spacing: .1em; text-transform: uppercase; border: 1px solid rgb(255 255 255 / .16); border-radius: 99px; padding: 3.5px 10px; }
+.hero-copy { position: absolute; left: 14mm; top: 34mm; width: 88mm; }
+.hero-copy .kick { color: var(--sky); }
+.hero-copy h1 { margin-top: 5mm; font-size: 29pt; line-height: 1.04; font-weight: 400; letter-spacing: -0.035em; }
+.hero-copy p { margin-top: 5.5mm; font-size: 10pt; line-height: 1.55; color: #b9c2cf; }
+.btn { display: inline-flex; align-items: center; gap: 7px; margin-top: 6.5mm; background: var(--cobalt); color: #fff; font-size: 9pt; font-weight: 500; padding: 7px 15px; border-radius: 99px; }
+.btn svg { width: 13px; height: 13px; }
+.certs { position: absolute; left: 14mm; bottom: 9mm; display: flex; gap: 6px; }
+.certs span { display: inline-flex; align-items: center; gap: 5px; font-size: 7pt; color: #c9d1dd; border: 1px solid rgb(255 255 255 / .14); border-radius: 6px; padding: 3.5px 7px; background: rgb(255 255 255 / .03); }
+.certs svg { width: 11px; height: 11px; color: var(--sky); }
+.photo { position: absolute; right: 14mm; top: 30mm; width: 84mm; height: 92mm; border-radius: 14px; overflow: hidden; background: url(photo.webp) 58% 50% / cover; box-shadow: 0 0 0 1px rgb(255 255 255 / .08); }
+.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgb(5 7 11 / .35)); }
+.fc { position: absolute; background: #fff; color: var(--ink); border-radius: 10px; box-shadow: 0 16px 36px -10px rgb(0 0 0 / .55); padding: 9px 11px; font-size: 7.6pt; }
+.fc small { display: block; font-size: 6.6pt; color: var(--ink-3); }
+.fc-a { left: 107mm; top: 95mm; width: 58mm; }
+.fc-a .t { display: flex; justify-content: space-between; align-items: center; }
+.fc-a .t b { font-size: 8.2pt; font-weight: 600; }
+.fc-a .sc { font-size: 15pt; font-weight: 600; color: var(--crit); letter-spacing: -0.02em; }
+.fc-a .meter { height: 5px; border-radius: 3px; background: linear-gradient(90deg, #22c07a 0 50%, #e8a33a 50% 70%, #e7743a 70% 85%, #d9473e 85%); margin: 6px 0 7px; position: relative; }
+.fc-a .meter i { position: absolute; left: 91%; top: -3px; width: 2px; height: 11px; background: var(--ink); border-radius: 1px; }
+.fc-a .row { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.pill { display: inline-flex; font-size: 6.8pt; font-weight: 600; padding: 2px 7px; border-radius: 99px; }
+.p-crit { background: #fbe1de; color: var(--crit); } .p-ok { background: #dcf3e7; color: var(--ok); } .p-blue { background: #e4ecff; color: var(--cobalt); }
+.fc-b { right: 9mm; top: 37mm; display: flex; align-items: center; gap: 7px; padding: 7px 10px; }
+.fc-b .ic { width: 20px; height: 20px; border-radius: 6px; background: #fbe1de; color: var(--crit); display: grid; place-items: center; }
+.fc-b .ic svg { width: 12px; height: 12px; }
+.fc-b b { font-size: 7.6pt; font-weight: 600; display: block; }
+
+.body { display: grid; grid-template-columns: 1fr 62mm; height: 161mm; }
+.main { padding: 10mm 9mm 0 14mm; }
+.side { background: linear-gradient(180deg, #0b1d3f, #0a1530); color: #fff; padding: 10mm 9mm 0 8mm; position: relative; }
+.chal { display: grid; grid-template-columns: 1fr; gap: 3mm; }
+.chal p { margin-top: 0; }
+.quote { margin-top: 6mm; border-left: 2.5px solid var(--cobalt); padding: 1mm 0 1mm 4mm; font-size: 11pt; font-weight: 400; letter-spacing: -0.015em; line-height: 1.35; color: var(--ink); }
+.prods { margin-top: 9mm; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-top: 4mm; }
+.card { border: 1px solid var(--line); border-radius: 12px; padding: 5.5mm 5mm 6mm; background: #fff; position: relative; }
+.card::before { content: ''; position: absolute; left: 4.5mm; right: 4.5mm; top: -1px; height: 2px; background: var(--cobalt); border-radius: 2px; }
+.card .ic { width: 28px; height: 28px; border-radius: 8px; background: #e9f0ff; color: var(--cobalt); display: grid; place-items: center; }
+.card .ic svg { width: 17px; height: 17px; }
+.card h3 { margin-top: 3mm; font-size: 11pt; font-weight: 600; letter-spacing: -0.015em; }
+.card .for { font-size: 7.6pt; color: var(--ink-3); margin-top: 1px; }
+.card ul { list-style: none; margin-top: 4mm; display: grid; gap: 3.2mm; }
+.card li { display: grid; grid-template-columns: 13px 1fr; gap: 6px; font-size: 8.1pt; line-height: 1.42; color: var(--ink-2); }
+.card li svg { width: 13px; height: 13px; color: var(--cobalt); margin-top: 1px; }
+
+.side .kick { color: var(--sky); }
+.stat { padding: 4mm 0; border-bottom: 1px solid rgb(255 255 255 / .12); }
+.stat b { display: block; font-size: 22pt; font-weight: 400; letter-spacing: -0.03em; line-height: 1; }
+.stat span { display: block; font-size: 7.8pt; color: #c3cde0; line-height: 1.4; margin-top: 2mm; }
+.stat small { display: block; font-size: 6.4pt; color: #7f8ea8; margin-top: 1.2mm; }
+.ben { margin-top: 6mm; }
+.ben ul { list-style: none; margin-top: 3mm; display: grid; gap: 3.4mm; }
+.ben li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; }
+.ben li .i { width: 22px; height: 22px; border-radius: 7px; background: rgb(116 163 255 / .16); color: var(--sky); display: grid; place-items: center; }
+.ben li .i svg { width: 13px; height: 13px; }
+.ben b { font-size: 8.4pt; font-weight: 600; display: block; }
+.ben span { font-size: 7.4pt; color: #b5c0d4; line-height: 1.38; display: block; margin-top: 1px; }
+.pf { position: absolute; left: 14mm; right: 14mm; bottom: 7mm; display: flex; justify-content: space-between; font-size: 6.8pt; color: var(--ink-3); }
+.pf .r { color: #8c9ab3; }
+
+/* ================= BACK ================= */
+.b-top { padding: 12mm 14mm 0; }
+.b-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; }
+.b-head h2 { font-size: 20pt; margin-top: 2.5mm; max-width: 110mm; }
+.b-head p { max-width: 62mm; font-size: 8.6pt; }
+.flow { margin-top: 6mm; display: grid; grid-template-columns: 1fr 11mm 1fr 11mm 1.12fr; align-items: center; background: var(--mist); border-radius: 16px; padding: 6mm 6mm; }
+.col h4 { font-size: 7pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2.5mm; }
+.src-l { display: grid; gap: 2mm; }
+.src-l div { display: flex; align-items: center; gap: 7px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-size: 7.8pt; }
+.src-l svg { width: 14px; height: 14px; color: var(--cobalt); flex: none; }
+.src-l small { color: var(--ink-3); font-size: 6.8pt; margin-left: auto; }
+.arrow { display: grid; place-items: center; color: #9aa6b8; }
+.arrow svg { width: 22px; height: 22px; }
+.engine { background: var(--ink-bg); color: #fff; border-radius: 14px; padding: 5mm 5mm 4.5mm; position: relative; overflow: hidden; }
+.engine::before { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 60% at 100% 0%, rgb(47 111 236 / .35), transparent 70%); }
+.engine > * { position: relative; }
+.engine .hd { display: flex; align-items: center; gap: 7px; }
+.engine .hd img { width: 16px; }
+.engine .hd b { font-size: 8.6pt; font-weight: 600; }
+.engine .gauge { margin: 3.5mm auto 0; width: 100%; }
+.engine .lab { display: flex; justify-content: space-between; font-size: 6.4pt; color: #8f9bb0; margin-top: 1mm; }
+.engine .why { margin-top: 3mm; border-top: 1px solid rgb(255 255 255 / .1); padding-top: 2.5mm; display: grid; gap: 1.6mm; }
+.engine .why div { display: flex; justify-content: space-between; font-size: 7pt; color: #c9d1dd; }
+.engine .why b { color: #ff8b7e; font-weight: 600; }
+.act { display: grid; gap: 1.8mm; }
+.act div { display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 7px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-size: 7.6pt; color: var(--ink-2); }
+.act .pill { justify-content: center; }
+.p-warn { background: #fdf0d8; color: #8a5400; } .p-hold { background: #fde6d8; color: #bf5612; }
+
+.caps { margin-top: 7mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm 6mm; }
+.cap .n { display: flex; align-items: center; gap: 7px; }
+.cap .n i { width: 24px; height: 24px; border-radius: 7px; background: #e9f0ff; color: var(--cobalt); display: grid; place-items: center; }
+.cap .n i svg { width: 14px; height: 14px; }
+.cap .n em { font-style: normal; font-family: 'JB', monospace; font-size: 7pt; color: var(--ink-3); }
+.cap h3 { font-size: 9.6pt; font-weight: 600; margin-top: 2.5mm; letter-spacing: -0.01em; }
+.cap p { font-size: 7.9pt; line-height: 1.45; margin-top: 1.2mm; }
+.cap .tag { display: inline-block; margin-top: 2mm; font-size: 6.4pt; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--cobalt); }
+
+.dep { margin: 7mm 14mm 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.dep div { padding: 4mm 4mm 4mm 0; display: grid; grid-template-columns: 18px 1fr; gap: 7px; }
+.dep div + div { padding-left: 4mm; border-left: 1px solid var(--line); }
+.dep svg { width: 18px; height: 18px; color: var(--cobalt); }
+.dep b { font-size: 8.2pt; font-weight: 600; display: block; }
+.dep span { font-size: 7.3pt; color: var(--ink-3); line-height: 1.35; display: block; margin-top: 1px; }
+
+.close { position: absolute; left: 0; right: 0; bottom: 0; height: 80mm; background: var(--ink-bg); color: #fff; padding: 9mm 14mm 0; overflow: hidden; }
+.close::before { content: ''; position: absolute; inset: 0; background: radial-gradient(55% 80% at 0% 100%, rgb(47 111 236 / .28), transparent 70%); }
+.close > * { position: relative; }
+.cl-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 12mm; }
+.close h2 { font-size: 20pt; color: #fff; }
+.close p { color: #b9c2cf; font-size: 8.8pt; margin-top: 3mm; }
+.close .btn { margin-top: 5mm; }
+.contact { display: grid; gap: 3.4mm; padding-top: 1mm; }
+.contact div { display: grid; grid-template-columns: 16px 1fr; gap: 8px; font-size: 8.4pt; color: #e6ebf2; align-items: start; }
+.contact svg { width: 15px; height: 15px; color: var(--sky); margin-top: 1px; }
+.contact small { display: block; font-size: 6.6pt; color: #8f9bb0; letter-spacing: .08em; text-transform: uppercase; }
+.about { margin-top: 6mm; padding-top: 4mm; border-top: 1px solid rgb(255 255 255 / .12); display: grid; grid-template-columns: 40mm 1fr; gap: 8mm; align-items: start; }
+.about img { height: 7mm; }
+.about p { font-size: 7.4pt; color: #95a1b4; margin: 0; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- ================= FRONT ================= -->
+<section class="page">
+  <div class="hero">
+    <div class="bar"><img src="logo-lockup-inverse.webp" alt="Deep Algorithms"><span>Product brochure</span></div>
+    <div class="hero-copy">
+      <div class="kick">adapID AI · Identity risk</div>
+      <h1>Stop the breach that starts with a trusted identity.</h1>
+      <p>adapID scores every person and machine identity against its own normal, all session long, and acts the moment one is used against you.</p>
+      <span class="btn">Book a demo {{ArrowRight}}</span>
+    </div>
+    <div class="photo"></div>
+    <div class="fc fc-b"><span class="ic">{{Key}}</span><span><b>Live AWS key found in a commit</b><small>Reaches payments-prod-settlements</small></span></div>
+    <div class="fc fc-a">
+      <div class="t"><span><b>Priya S. · session</b><small>Token replayed from a new device</small></span><span class="sc num">91</span></div>
+      <div class="meter"><i></i></div>
+      <div class="row"><span class="pill p-crit">Session held</span><span>in 1 second · SOC notified</span></div>
+    </div>
+    <div class="certs"><span>{{SealCheck}}ISO 27001</span><span>{{SealCheck}}SOC 2 Type II</span><span>{{SealCheck}}ISO 42001</span><span>{{SealCheck}}ISO 27701</span></div>
+  </div>
+
+  <div class="body">
+    <div class="main">
+      <div class="kick">The challenge</div>
+      <h2 style="margin-top:2.5mm">Most breaches now begin with a login that looks valid.</h2>
+      <p style="margin-top:3mm">Passwords and MFA prove who signed in, not who is still there. Machine identities now outnumber people and most hold far more access than they use. Detection tools raise an alert after the fact, when the stolen session or leaked key has already been used.</p>
+      <div class="quote">Detection raises an alert. Risk management changes the outcome.</div>
+
+      <div class="prods">
+        <div class="kick">The adapID answer</div>
+        <div class="cards">
+          <div class="card">
+            <span class="ic">{{UserFocus}}</span>
+            <h3>CIRM</h3>
+            <div class="for">Continuous Identity Risk Management · people and service accounts</div>
+            <ul>
+              <li>{{CheckCircle}}<span>A live 0 to 100 risk score, with the reason for every point</span></li>
+              <li>{{CheckCircle}}<span>Re-scored all session, not only at sign-in</span></li>
+              <li>{{CheckCircle}}<span>Steps up, holds or revokes access, by your policy</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="ic">{{Key}}</span>
+            <h3>NHI Security for AWS</h3>
+            <div class="for">IAM roles, users, access keys and workload identities</div>
+            <ul>
+              <li>{{CheckCircle}}<span>Every machine identity found, with its owner, age and last use</span></li>
+              <li>{{CheckCircle}}<span>Unused permissions removed against 90 days of CloudTrail</span></li>
+              <li>{{CheckCircle}}<span>Leaked secrets in GitHub and CodeCommit, triaged</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="kick">Why it matters</div>
+      <div class="stat"><b class="num">₹25.5 Cr</b><span>average cost of a data breach in India, the highest on record</span><small>IBM Cost of a Data Breach Report, 2026</small></div>
+      <div class="stat"><b class="num">82 : 1</b><span>machine identities for every human identity</span><small>CyberArk Identity Security Landscape, 2025</small></div>
+      <div class="ben">
+        <div class="kick">Key benefits</div>
+        <ul>
+          <li><span class="i">{{Lightning}}</span><span><b>Act before misuse</b><span>Risky sessions held in seconds, not found days later.</span></span></li>
+          <li><span class="i">{{Scales}}</span><span><b>Least privilege, measured</b><span>Fixes based on real usage, so nothing breaks.</span></span></li>
+          <li><span class="i">{{ClockCountdown}}</span><span><b>Useful from day one</b><span>Read-only to connect, scoring from the first day.</span></span></li>
+          <li><span class="i">{{ListMagnifyingGlass}}</span><span><b>Every decision explained</b><span>Plain-language reasons for analysts and auditors.</span></span></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+  <div class="pf"><span>adapID AI · CIRM and NHI Security for AWS</span><span class="r">deepalgorithms.io</span></div>
+</section>
+
+<!-- ================= BACK ================= -->
+<section class="page">
+  <div class="b-top">
+    <div class="b-head">
+      <div><div class="kick">How adapID works</div><h2>One score for every identity, and an action that matches it.</h2></div>
+      <p>Signals from the tools you already run feed one risk score per identity. When it crosses your line, adapID acts through those same tools.</p>
+    </div>
+
+    <div class="flow">
+      <div class="col">
+        <h4>Signals in</h4>
+        <div class="src-l">
+          <div>{{IdentificationBadge}}Okta, Entra ID, your IdP</div>
+          <div>{{Users}}HR systems</div>
+          <div>{{Detective}}EDR and email security</div>
+          <div>{{Cloud}}AWS IAM and CloudTrail</div>
+          <div>{{GitBranch}}GitHub and CodeCommit</div>
+        </div>
+      </div>
+      <div class="arrow">{{ArrowRight}}</div>
+      <div class="engine">
+        <div class="hd"><img src="mark.webp" alt=""><b>adapID risk engine</b></div>
+        <svg class="gauge" viewBox="0 0 200 104" aria-hidden="true">
+          <path d="M16 96 A 84 84 0 0 1 184 96" stroke="rgb(255 255 255 / .1)" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <path d="M16 96 A 84 84 0 0 1 184 96" stroke="url(#gg)" stroke-width="12" fill="none" stroke-linecap="round" pathLength="100" stroke-dasharray="91 100"/>
+          <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#22c07a"/><stop offset=".55" stop-color="#e8a33a"/><stop offset="1" stop-color="#ff6b5d"/></linearGradient></defs>
+          <text x="100" y="86" text-anchor="middle" font-size="34" font-weight="500" fill="#fff" font-family="IT">91</text>
+          <text x="100" y="100" text-anchor="middle" font-size="8" fill="#8f9bb0" font-family="IT">risk, 0 to 100</text>
+        </svg>
+        <div class="why">
+          <div><span>New device, new country</span><b>+38</b></div>
+          <div><span>Token replayed mid-session</span><b>+29</b></div>
+          <div><span>Admin right never used</span><b>+12</b></div>
+        </div>
+      </div>
+      <div class="arrow">{{ArrowRight}}</div>
+      <div class="col">
+        <h4>Actions out</h4>
+        <div class="act">
+          <div><span class="pill p-ok">Allow</span>Work continues</div>
+          <div><span class="pill p-warn">Step up</span>Stronger check in your IdP</div>
+          <div><span class="pill p-hold">Hold</span>Session paused, SOC told</div>
+          <div><span class="pill p-crit">Revoke</span>Tokens revoked, case opened</div>
+          <div><span class="pill p-blue">Fix</span>Unused access removed</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="caps">
+      <div class="cap"><div class="n"><i>{{Gauge}}</i><em>01</em></div><h3>Continuous risk scoring</h3><p>Behaviour, access, device and lifecycle signals scored against each identity’s own normal.</p><span class="tag">CIRM</span></div>
+      <div class="cap"><div class="n"><i>{{Fingerprint}}</i><em>02</em></div><h3>Session protection</h3><p>Impossible travel, first-seen devices and replayed tokens caught after sign-in.</p><span class="tag">CIRM</span></div>
+      <div class="cap"><div class="n"><i>{{Siren}}</i><em>03</em></div><h3>Response by policy</h3><p>Step-up, hold or revoke in Okta, Entra ID and every connected app, with a case opened.</p><span class="tag">CIRM</span></div>
+      <div class="cap"><div class="n"><i>{{TreeStructure}}</i><em>04</em></div><h3>Machine identity inventory</h3><p>Every role, user, key and workload identity across accounts and regions, mapped to what it reaches.</p><span class="tag">NHI Security</span></div>
+      <div class="cap"><div class="n"><i>{{Broom}}</i><em>05</em></div><h3>Least privilege from real use</h3><p>Granted permissions compared with 90 days of CloudTrail. Fixes applied only when you approve.</p><span class="tag">NHI Security</span></div>
+      <div class="cap"><div class="n"><i>{{ChartLineUp}}</i><em>06</em></div><h3>Workload baselines</h3><p>Normal calls, resources and schedule learned for 26 AWS workload families. Departures explained.</p><span class="tag">NHI Security</span></div>
+    </div>
+  </div>
+
+  <div class="dep">
+    <div>{{LockKey}}<span><b>Read-only to connect</b><span>One read-only IAM role per AWS account</span></span></div>
+    <div>{{HardDrives}}<span><b>Nothing installed</b><span>No agents on your workloads</span></span></div>
+    <div>{{ClockCountdown}}<span><b>Scoring on day one</b><span>Transfer learning, no long baselining</span></span></div>
+    <div>{{Scales}}<span><b>Your policy</b><span>Thresholds and responses are yours</span></span></div>
+  </div>
+
+  <div class="close">
+    <div class="cl-grid">
+      <div>
+        <h2>See adapID on your own identity data.</h2>
+        <p>A Deep Algorithms engineer connects a sandbox with read-only access and walks you through what adapID finds, in 30 minutes.</p>
+        <span class="btn">Book a demo · deepalgorithms.io/request-demo {{ArrowRight}}</span>
+      </div>
+      <div class="contact">
+        <div>{{EnvelopeSimple}}<span><small>Email</small>info@deepalgorithms.in</span></div>
+        <div>{{Phone}}<span><small>Phone</small>+91 77028 46856</span></div>
+        <div>{{MapPin}}<span><small>Offices</small>Hyderabad (HQ) · Bengaluru · Plano, Texas</span></div>
+      </div>
+    </div>
+    <div class="about">
+      <img src="logo-lockup-inverse.webp" alt="Deep Algorithms">
+      <p><b style="color:#dfe5ee;font-weight:600">About Deep Algorithms.</b> Identity security for the AI era. Deep Algorithms discovers, secures and governs every human, non-human and AI agent identity, and stops fraud and data misuse. Certified to ISO 27001, ISO 42001 and ISO 27701, with a SOC 2 Type II report.<br><span style="font-size:6.4pt;color:#6f7c92">Sources: IBM Cost of a Data Breach Report 2026; CyberArk Identity Security Landscape 2025. Product UI and names shown are illustrative. © 2026 Deep Algorithms Solution Pvt. Ltd.</span></p>
+    </div>
+  </div>
+</section>
+</body>
+</html>
