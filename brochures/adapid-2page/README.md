@@ -154,3 +154,4 @@ v13 follows what Okta, CyberArk, SentinelOne and CrowdStrike actually do:
 - Page 1: a main column ("The challenge", "The adapID solution" with bold lead-in bullets, Figure 1) plus a tinted "At a glance" sidebar with footnoted stats and key benefits.
 - Page 2: running header; the attack path; "Key capabilities" in 3 columns under rules; logos and certifications as proof; integrations; a navy CTA; "About Deep Algorithms".
 - Square corners, no gradients, glows or shadows; sources as numbered footnotes.
+- Round 20b: v13 Figure 1 is now the continuous-risk-detection orbit (`v13-datasheet/figure.html` → `shared/img/risk-engine-datasheet.png`), landscape, flat navy to match the header band, with a signal → source table. It replaces the dashboard screenshot.
