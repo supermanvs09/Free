@@ -132,5 +132,3 @@ Page 2 of both versions follows how Okta's ITDR and ISPM datasheets present the 
 - The image has a pure black background (#010101), so the cover is black. Any other colour would show a hard rectangle edge around the art.
 - Palette: electric blue #1f7ae0 / #5fb0ff (matches the image glow), silver #c9ced6 for body text, inverse DA lockup, and a black→navy CTA on page 2.
 
-## Round 16 — no pink on the cover
-- The pink/red came from the risk-status icons in the dashboard screenshot. Recoloured copies (`adapid-overview-cobalt.webp` hue 220° for v7-final, `adapid-overview-brand.webp` hue 204° for v8-brand) are now used; the original is kept untouched.
