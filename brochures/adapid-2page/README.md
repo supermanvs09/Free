@@ -136,10 +136,3 @@ Page 2 of both versions follows how Okta's ITDR and ISPM datasheets present the 
 ## Round 16 — pink haze on phone PDF viewers
 - The cover's semi-transparent white glow and masked rings were blended wrongly by some mobile PDF viewers, which showed them as a pink/purple haze.
 - The glow and rings are now baked into one opaque JPEG per version (`shared/img/cover-bg-<version>.jpg`), so the PDF has no transparent layer to blend. It looks the same in Chrome.
-
-## Round 17 — two genuinely different layouts
-v7-final and v9-obsidian shared one skeleton, so they looked alike apart from colour. Two new layouts:
-- **v10-editorial (Design A)**: white page, full-height cobalt side column with the product mark, the three stats stacked and the certifications; the headline, sub and gap sit in the right column, and the dashboard bleeds off the right edge. Page 2 shows the capabilities as three editorial rows and a light CTA.
-- **v11-showcase (Design B)**: white page, centred composition, and the products-shield art on its own black rounded stage. Stats sit in tinted cards. Page 2 shows the capabilities as dark cards that echo the stage.
-- Both use solid fills only on the cover (no transparent overlays), so phone PDF viewers render them correctly.
-- The page 2 attack-path graph is unchanged in both.
