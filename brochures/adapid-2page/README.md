@@ -156,3 +156,8 @@ v13 follows what Okta, CyberArk, SentinelOne and CrowdStrike actually do:
 - Square corners, no gradients, glows or shadows; sources as numbered footnotes.
 - Round 20b: v13 Figure 1 is now the continuous-risk-detection orbit (`v13-datasheet/figure.html` → `shared/img/risk-engine-datasheet.png`), landscape, flat navy to match the header band, with a signal → source table. It replaces the dashboard screenshot.
 - Round 20c: page 1 trimmed to about a third of the words (one-sentence challenge, one-line solution, three short bullets). "Key benefits" dropped because it repeated the bullets. Figure 1 is full width at the bottom.
+
+## Round 21 — v14-blueprint (direction B: diagram-led technical poster)
+- The cover is the risk-detection orbit, drawn as fine vector linework (a tick-marked outer dial, rings, cobalt signal arrows into "Continuous risk scoring"). Four annotations with leader lines name each signal source.
+- Warm paper (#f6f5f1), ink and one cobalt. No boxes, fills, gradients, glows or shadows; hierarchy comes from hairlines, mono figure labels (Fig. 1–3) and type.
+- Page 2 continues the same drawing style: the attack path as a line with 5 nodes (attacker steps above, adapID responses below, same text as before), three capabilities with small line glyphs, then proof, certifications, integrations and the CTA.
