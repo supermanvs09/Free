@@ -37,3 +37,6 @@ The Deep Algorithms logo is always printed in its original colours. On cobalt ba
 ## Story and proof (round 4)
 - **"The same stolen password. Two endings."** replaces "One score. One action." on page 2 of both versions. The timeline and the "47 days" / "2 minutes" outcomes come from the adapID page on the website (`IdentityTimelines` in `website/src/components/Changes.jsx`). As on the website, it is labelled as an illustration with sample times.
 - **"Trusted by banks, government and enterprises across India"** uses the same wording and logos as the website homepage (`shared/img/logos/`, copied from `website/public/img/logos/`). The wording does not claim these organisations use adapID specifically.
+
+## Page 2 (round 5): attack path · detection · response
+Page 2 of both versions follows how Okta's ITDR and ISPM datasheets present the product (see `research/brochure/COMPETITOR-BROCHURES.md`, round 5): the identity attack path with the adapID fix under each link, "adapID detects threats like", and the response actions. The shared copy lives in one place, so both versions say the same thing.

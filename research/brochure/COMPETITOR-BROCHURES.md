@@ -115,3 +115,27 @@ I would not go above 4 pages. Every vendor that goes to 5–6 pages adds archite
 - [CyberArk: Privilege Cloud (via TrustRadius)](https://media.trustradius.com/product-downloadables/26/UP/UZTWGM0D9XIA.pdf)
 - [CyberArk: Shared Services (via TrustRadius)](https://media.trustradius.com/product-downloadables/3N/J3/TXIGF1GV4A4D.pdf)
 - [CyberArk: Identity Security Platform (via Carahsoft)](https://static.carahsoft.com/concrete/files/1216/9513/7668/4._CyberArk_Identity_Security_Platform.pdf)
+
+---
+
+## How competitors present ITDR and ISPM (round 5)
+
+**Event material.** [Likely] Vendors don't publish separate event handouts. Booth material is the same product datasheet; Delinea's RSAC "show materials", for example, are its platform datasheet. So these datasheets are the right model for an event brochure.
+
+**How the product itself is shown:**
+
+| Vendor · product | How the product is shown |
+|---|---|
+| **Okta · ITDR** (Identity Threat Protection) | 1. "Okta's Risk Engine **can detect threats like**": an icon list of 7 named threats (session hijacking, MFA brute force, cookie harvesting, phishing, privilege escalation, lateral movement). 2. An **Observe → Orient and decide → Act** loop diagram. 3. "Continuous context evaluation" as 3 cards (session, entity, device and IP risk). 4. "Precision risk response" as 3 action cards (Universal Logout, Inline MFA, Workflows). 5. Signal sources as chips. |
+| **Okta · ISPM** | 1. A product screenshot on a soft panel (page 1). 2. Architecture: sources → graph engine → outcomes. 3. "How it works" as 3 rows of cropped UI next to text. 4. **An attack-path diagram**: stolen credentials → MFA misconfigured → unnecessary account → excessive permissions → critical assets, with **the fix under each link** (alert on leaked passwords, enforce MFA, remove stale accounts, reduce over-privileged access). 5. Personas. |
+| **Silverfort · ITDR** | Pain points as bordered rows, then Step 1-2-3, an orange "The result" box, and one screenshot. |
+| **CrowdStrike · Identity** | Bold-titled capability groups ("Stop identity attacks in real time"), then a full capability ✓ matrix. |
+| **SentinelOne · Identity** | Numbered features 01–04 with an icon each, a sidebar of benefits, and an analyst badge row. |
+| **Oasis · NHI** | A "Human vs non-human" comparison table, one screenshot, a capabilities list, and use-case cards. |
+
+**What we used for page 2 of both versions:**
+1. **The attack path, with the fix under each link** (Okta ISPM): credential phished or leaked → weak MFA → session hijacked → dormant or over-privileged access → critical data, with the adapID control beneath each step. This one diagram shows posture, NHI and ITDR together.
+2. **"adapID detects threats like"** (Okta ITDR): 8 named threats, each with a one-line description of how it shows up.
+3. **"Precise response"** as 4 action cards (Okta ITDR): step-up MFA, hold the session, revoke and reset, open a case.
+
+These replace "One score. One action." and the "Two endings" story.
