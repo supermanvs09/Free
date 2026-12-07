@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>adapID AI · CIRM with NHI Security · Deep Algorithms</title>
+<!-- A two-page A4 product brief, printed to PDF by print.mjs. Each page is 794 x 1123 px (A4 at 96 dpi).
+     No product screens: the visuals are diagrams of how the product works. -->
+<style>
+  @font-face { font-family: 'Geist'; src: url('../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Geist'; src: url('../../node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+0100-02AF, U+20A0-20CF, U+2100-218F; }
+  @page { size: A4; margin: 0; }
+  :root { --navy: #0a1020; --blue: #2f6fec; --sky: #9ec0ff; --ink: #0e1626; --ink-2: #3d4759; --ink-3: #6b7486; --line: #e3e7ee; --soft: #f4f6fa;
+          --ok: #1f9d61; --warn: #d98a12; --hold: #e06a2c; --crit: #d63b2f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #888; }
+  body { font-family: 'Geist', 'Inter', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; font-size: 11.5px; line-height: 1.45; }
+  .page { position: relative; width: 794px; height: 1123px; overflow: hidden; background: #fff; margin: 0 auto 24px; break-after: page; }
+  @media print { html, body { background: none; } .page { margin: 0; } }
+  .in { position: absolute; left: 48px; right: 48px; }
+  h1, h2, h3 { letter-spacing: -.02em; font-weight: 600; }
+  h2 { font-size: 22px; line-height: 1.15; }
+  h3 { font-size: 13px; line-height: 1.25; }
+  .eb { font-size: 9.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--blue); }
+  .dk .eb { color: var(--sky); }
+  .mut { color: var(--ink-3); }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .ic { width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #e8f0ff; color: var(--blue); flex: none; }
+  .ic svg { width: 15px; height: 15px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .n { font-weight: 600; letter-spacing: -.03em; }
+  .foot { position: absolute; left: 48px; right: 48px; bottom: 22px; display: flex; justify-content: space-between; font-size: 9.5px; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 8px; }
+  ul.t { list-style: none; } ul.t li { position: relative; padding-left: 16px; margin-top: 5px; }
+  ul.t li::before { content: ''; position: absolute; left: 1px; top: 4px; width: 8px; height: 5px; border-left: 2px solid var(--blue); border-bottom: 2px solid var(--blue); transform: rotate(-45deg); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 7px; border-radius: 6px; background: var(--soft); font-size: 9.5px; font-weight: 500; }
+  /* the architecture diagram */
+  .node { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 10.5px; font-weight: 500; line-height: 1.25; }
+  .node .ic { width: 22px; height: 22px; border-radius: 6px; } .node .ic svg { width: 13px; height: 13px; }
+  .mod { border-radius: 10px; background: rgba(158,192,255,.1); border: 1px solid rgba(158,192,255,.22); padding: 10px 12px; }
+  .mod h3 { color: #fff; font-size: 12.5px; }
+  .mod li { color: #c4cde0; font-size: 10px; margin-top: 3px; list-style: none; padding-left: 10px; position: relative; }
+  .mod li::before { content: ''; position: absolute; left: 0; top: 6px; width: 4px; height: 4px; border-radius: 50%; background: var(--sky); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 11l9-9M16 6l3 3M14 8l2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 17l4-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12h8M9 16h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M8 3v5M16 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-7 4 14 3-7h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="2" y="17" width="6" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="16" y="17" width="6" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5M5 17v-3h14v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-id" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 10h5M14 14h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 21h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-cycle" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5L4 8M4 13a8 8 0 0 0 14 5l2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 3v5h5M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- PAGE 1 · CIRM: the problem, the product, how it decides -->
+<section class="page">
+  <div class="dk" style="position:absolute;left:0;right:0;top:0;height:404px;background:var(--navy);color:#eef2fa">
+    <div style="position:absolute;inset:0;background:radial-gradient(520px 420px at 95% 10%,rgba(47,111,236,.4),transparent 70%)"></div>
+    <div class="in row" style="top:34px;justify-content:space-between"><img src="../../public/brand/logo-lockup-inverse.webp" style="height:28px"><span style="font-size:9.5px;letter-spacing:.16em;color:#8d98b0;font-weight:600">PRODUCT BRIEF</span></div>
+    <div class="in" style="top:104px">
+      <div class="eb">adapID AI · CIRM with NHI Security</div>
+      <h1 style="margin-top:12px;font-size:34px;line-height:1.08;max-width:698px;color:#fff">Every identity, human or machine, scored all session and kept to what it uses.</h1>
+      <p style="margin-top:12px;max-width:640px;font-size:13px;line-height:1.5;color:#c4cde0">CIRM scores each person and service account against its own normal and acts the moment behaviour shifts. NHI Security finds every machine identity and cuts it to the access it uses.</p>
+    </div>
+    <div class="in" style="top:292px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px">
+      <div><div class="n" style="font-size:28px;color:#fff">82:1</div><div style="font-size:10px;color:#aab4c9;margin-top:2px">machine identities per human identity</div><div style="font-size:8.5px;color:#6f7b95;margin-top:2px">CyberArk, 2025</div></div>
+      <div><div class="n" style="font-size:28px;color:#fff">₹25.5 Cr</div><div style="font-size:10px;color:#aab4c9;margin-top:2px">average cost of a data breach in India</div><div style="font-size:8.5px;color:#6f7b95;margin-top:2px">IBM, 2026</div></div>
+      <div><div class="n" style="font-size:28px;color:#fff">94%</div><div style="font-size:10px;color:#aab4c9;margin-top:2px">of identity-centric attacks succeeded, raising no alerts</div><div style="font-size:8.5px;color:#6f7b95;margin-top:2px">Deep Algorithms analysis, 2026</div></div>
+      <div><div class="n" style="font-size:28px;color:#fff">Day 1</div><div style="font-size:10px;color:#aab4c9;margin-top:2px">scoring starts when you connect; no long baselining</div><div style="font-size:8.5px;color:#6f7b95;margin-top:2px">adapID AI</div></div>
+    </div>
+  </div>
+
+  <!-- the problem in four lines -->
+  <div class="in" style="top:430px">
+    <div class="eb">Why identity risk is now the breach</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px">
+      <div class="card"><span class="ic"><svg><use href="#i-user"/></svg></span><h3 style="margin-top:8px">Valid logins, stolen sessions</h3><p class="mut" style="font-size:10.5px;margin-top:3px">MFA passed; the token is replayed elsewhere.</p></div>
+      <div class="card"><span class="ic"><svg><use href="#i-key"/></svg></span><h3 style="margin-top:8px">Machine identities, no owner</h3><p class="mut" style="font-size:10.5px;margin-top:3px">Keys and service accounts outlive their projects.</p></div>
+      <div class="card"><span class="ic"><svg><use href="#i-tree"/></svg></span><h3 style="margin-top:8px">Granted is not used</h3><p class="mut" style="font-size:10.5px;margin-top:3px">Standing privilege turns one credential into a breach.</p></div>
+      <div class="card"><span class="ic"><svg><use href="#i-code"/></svg></span><h3 style="margin-top:8px">Secrets in code</h3><p class="mut" style="font-size:10.5px;margin-top:3px">Keys committed to repositories travel unseen.</p></div>
+    </div>
+  </div>
+
+  <!-- how it works: five steps -->
+  <div class="in" style="top:600px">
+    <div class="eb">How adapID works</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);margin-top:12px;position:relative">
+      <div style="position:absolute;left:26px;right:60px;top:13px;height:2px;background:linear-gradient(90deg,#cfdcf8,#2f6fec)"></div>
+      <div style="position:relative"><span class="ic" style="background:#fff;border:2px solid #cfdcf8"><svg><use href="#i-plug"/></svg></span><h3 style="margin-top:8px">Connect</h3><p class="mut" style="font-size:10.5px;margin-top:2px;padding-right:10px">Read-only, to identity, HR, apps and cloud.</p></div>
+      <div style="position:relative"><span class="ic" style="background:#fff;border:2px solid #b4c9f5"><svg><use href="#i-search"/></svg></span><h3 style="margin-top:8px">Discover</h3><p class="mut" style="font-size:10.5px;margin-top:2px;padding-right:10px">Every person and machine identity, owned or not.</p></div>
+      <div style="position:relative"><span class="ic" style="background:#fff;border:2px solid #8fb0f2"><svg><use href="#i-gauge"/></svg></span><h3 style="margin-top:8px">Score</h3><p class="mut" style="font-size:10.5px;margin-top:2px;padding-right:10px">Against its own normal, all session, with reasons.</p></div>
+      <div style="position:relative"><span class="ic" style="background:#fff;border:2px solid #5a90f7"><svg><use href="#i-bolt"/></svg></span><h3 style="margin-top:8px">Act</h3><p class="mut" style="font-size:10.5px;margin-top:2px;padding-right:10px">Step up, hold or revoke through your controls.</p></div>
+      <div style="position:relative"><span class="ic" style="background:#2f6fec;color:#fff;border:2px solid #2f6fec"><svg><use href="#i-doc"/></svg></span><h3 style="margin-top:8px">Prove</h3><p class="mut" style="font-size:10.5px;margin-top:2px">Timeline and evidence on every case.</p></div>
+    </div>
+  </div>
+
+  <!-- what the score reads, and the response bands -->
+  <div class="in" style="top:732px;display:grid;grid-template-columns:1fr 1fr;gap:22px">
+    <div>
+      <div class="eb">What the risk score reads</div>
+      <div style="display:grid;gap:7px;margin-top:10px">
+        <div class="row"><span class="ic"><svg><use href="#i-pulse"/></svg></span><div><b>Behaviour</b> <span class="mut">· hours, apps, volumes, sequences</span></div></div>
+        <div class="row"><span class="ic"><svg><use href="#i-tree"/></svg></span><div><b>Access and privilege</b> <span class="mut">· what it reaches vs what it uses</span></div></div>
+        <div class="row"><span class="ic"><svg><use href="#i-phone"/></svg></span><div><b>Device and location</b> <span class="mut">· new devices, impossible travel</span></div></div>
+        <div class="row"><span class="ic"><svg><use href="#i-id"/></svg></span><div><b>HR and lifecycle</b> <span class="mut">· joiners, movers, leavers</span></div></div>
+        <div class="row"><span class="ic"><svg><use href="#i-shield"/></svg></span><div><b>Your security tools</b> <span class="mut">· endpoint, email, device, cloud logs</span></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="eb">Your policy decides the response</div>
+      <div style="display:grid;grid-template-columns:40fr 30fr 20fr 10fr;gap:3px;margin-top:14px"><div style="height:7px;border-radius:4px;background:var(--ok)"></div><div style="height:7px;border-radius:4px;background:var(--warn)"></div><div style="height:7px;border-radius:4px;background:var(--hold)"></div><div style="height:7px;border-radius:4px;background:var(--crit)"></div></div>
+      <div style="display:grid;gap:8px;margin-top:12px">
+        <div class="row" style="justify-content:space-between"><b style="color:var(--ok)">Allow</b><span class="mut">Normal work continues</span></div>
+        <div class="row" style="justify-content:space-between"><b style="color:var(--warn)">Step up</b><span class="mut">Stronger check before a sensitive action</span></div>
+        <div class="row" style="justify-content:space-between"><b style="color:var(--hold)">Hold session</b><span class="mut">Pause; notify the owner and the SOC</span></div>
+        <div class="row" style="justify-content:space-between"><b style="color:var(--crit)">Block and revoke</b><span class="mut">End sessions, revoke tokens, open a case</span></div>
+      </div>
+      <p class="mut" style="font-size:9.5px;margin-top:8px">Thresholds and responses are yours to set.</p>
+    </div>
+  </div>
+
+  <!-- outcomes -->
+  <div class="in" style="top:916px;border-radius:14px;background:var(--soft);padding:16px 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+    <div><h3>One ranked view</h3><p class="mut" style="font-size:10.5px;margin-top:3px">People and machines, ranked, with the fixes that remove most risk first.</p></div>
+    <div><h3>Seconds, not tickets</h3><p class="mut" style="font-size:10.5px;margin-top:3px">Risk answered by policy, day or night.</p></div>
+    <div><h3>Reasons, not black boxes</h3><p class="mut" style="font-size:10.5px;margin-top:3px">Every point of risk explained in plain language.</p></div>
+    <div><h3>Audit-ready</h3><p class="mut" style="font-size:10.5px;margin-top:3px">Case timelines shorten the six-hour CERT-In report.</p></div>
+  </div>
+  <div class="foot"><span>adapID AI · CIRM with NHI Security</span><span>deepalgorithms.io · 1 / 2</span></div>
+</section>
+
+<!-- PAGE 2 · the architecture, NHI Security, trust, next step -->
+<section class="page">
+  <div class="in" style="top:40px">
+    <div class="eb">Architecture</div>
+    <h2 style="margin-top:8px">One risk engine. Read-only in, your controls out.</h2>
+  </div>
+  <!-- the diagram: sources -> adapID -> responses -->
+  <div class="in" style="top:100px;height:424px">
+    <svg style="position:absolute;inset:0" width="698" height="430">
+      <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2f6fec"/></marker></defs>
+      <g fill="none" stroke="#9db7ee" stroke-width="1.5">
+        <path d="M182 52 C212 52 212 215 236 215"/><path d="M182 112 C212 112 212 215 236 215"/><path d="M182 172 C212 172 212 215 236 215"/>
+        <path d="M182 232 C212 232 212 215 236 215"/><path d="M182 292 C212 292 212 215 236 215"/><path d="M182 352 C212 352 212 215 236 215"/>
+      </g>
+      <path d="M232 215 H238" stroke="#2f6fec" stroke-width="2" marker-end="url(#ar)"/>
+      <g fill="none" stroke="#2f6fec" stroke-width="1.5">
+        <path d="M462 215 C488 215 488 62 516 62" marker-end="url(#ar)"/><path d="M462 215 C488 215 488 132 516 132" marker-end="url(#ar)"/>
+        <path d="M462 215 C488 215 488 202 516 202" marker-end="url(#ar)"/><path d="M462 215 C488 215 488 272 516 272" marker-end="url(#ar)"/>
+        <path d="M462 215 C488 215 488 342 516 342" marker-end="url(#ar)"/>
+      </g>
+    </svg>
+    <!-- sources -->
+    <div style="position:absolute;left:0;top:-4px;width:182px;text-align:center;font-size:9.5px;font-weight:600;letter-spacing:.14em;color:var(--ink-3)">YOUR SOURCES · READ-ONLY</div>
+    <div class="node" style="position:absolute;left:0;top:34px;width:182px"><span class="ic"><svg><use href="#i-user"/></svg></span>Identity providers and directories</div>
+    <div class="node" style="position:absolute;left:0;top:94px;width:182px"><span class="ic"><svg><use href="#i-id"/></svg></span>HR systems</div>
+    <div class="node" style="position:absolute;left:0;top:154px;width:182px"><span class="ic"><svg><use href="#i-apps"/></svg></span>SaaS and business applications</div>
+    <div class="node" style="position:absolute;left:0;top:214px;width:182px"><span class="ic"><svg><use href="#i-cloud"/></svg></span>Cloud accounts, one read-only role each</div>
+    <div class="node" style="position:absolute;left:0;top:274px;width:182px"><span class="ic"><svg><use href="#i-code"/></svg></span>Code repositories</div>
+    <div class="node" style="position:absolute;left:0;top:334px;width:182px"><span class="ic"><svg><use href="#i-shield"/></svg></span>Endpoint, email and device security</div>
+    <!-- adapID -->
+    <div style="position:absolute;left:240px;top:6px;width:222px;height:418px;border-radius:16px;background:var(--navy);padding:14px;box-shadow:0 24px 50px -24px rgba(10,16,32,.6)">
+      <div class="row" style="gap:8px"><img src="../../public/brand/mark.webp" style="height:20px;filter:brightness(1.6)"><b style="color:#fff;font-size:14px;letter-spacing:-.01em">adapID AI</b></div>
+      <div class="mod" style="margin-top:12px"><h3>Continuous Identity Risk Management</h3><ul style="margin-top:4px"><li>Behaviour baselines, all session</li><li>Access, device and lifecycle context</li><li>Signals from your security tools</li></ul></div>
+      <div class="mod" style="margin-top:8px"><h3>NHI Security</h3><ul style="margin-top:4px"><li>Inventory of roles, keys and workloads</li><li>Granted vs used, 90 days of activity</li><li>Key lineage and secrets in code</li></ul></div>
+      <div style="margin-top:8px;border-radius:10px;background:#2f6fec;padding:10px 12px;color:#fff"><b style="font-size:12px">Risk engine and policy</b><div style="font-size:10px;color:#dbe6ff;margin-top:2px">One score per identity, with reasons; your thresholds act.</div></div>
+      <div style="margin-top:8px;border-radius:10px;border:1px dashed rgba(158,192,255,.4);padding:8px 12px;color:#c4cde0;font-size:10px"><b style="color:#fff">Case and evidence record</b></div>
+    </div>
+    <!-- responses -->
+    <div style="position:absolute;left:516px;top:-4px;width:182px;text-align:center;font-size:9.5px;font-weight:600;letter-spacing:.14em;color:var(--ink-3)">RESPONSES YOU ENABLE</div>
+    <div class="node" style="position:absolute;left:516px;top:44px;width:182px"><span class="ic"><svg><use href="#i-lock"/></svg></span>Step-up check through your identity provider</div>
+    <div class="node" style="position:absolute;left:516px;top:114px;width:182px"><span class="ic"><svg><use href="#i-bolt"/></svg></span>Hold or end sessions, revoke tokens</div>
+    <div class="node" style="position:absolute;left:516px;top:184px;width:182px"><span class="ic"><svg><use href="#i-cycle"/></svg></span>Rotate keys, remove unused access, on approval</div>
+    <div class="node" style="position:absolute;left:516px;top:254px;width:182px"><span class="ic"><svg><use href="#i-bell"/></svg></span>Owner and SOC notified, case opened</div>
+    <div class="node" style="position:absolute;left:516px;top:324px;width:182px"><span class="ic"><svg><use href="#i-doc"/></svg></span>Evidence for auditors and CERT-In</div>
+  </div>
+
+  <!-- NHI in detail -->
+  <div class="in" style="top:540px">
+    <div class="eb">NHI Security in detail</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px">
+      <div class="card"><h3>One inventory</h3><p class="mut" style="font-size:10.5px;margin-top:3px">Roles, keys, service accounts and workloads, owned or not.</p></div>
+      <div class="card"><h3>Granted vs used</h3><p class="mut" style="font-size:10.5px;margin-top:3px">Checked against 90 days of use; unused access removed safely.</p></div>
+      <div class="card"><h3>Key lineage</h3><p class="mut" style="font-size:10.5px;margin-top:3px">Creator, storage, consumers, reach. Know what breaks first.</p></div>
+      <div class="card"><h3>Secrets in code</h3><p class="mut" style="font-size:10.5px;margin-top:3px">Real exposures ranked first; full-history scans on demand.</p></div>
+      <div class="card"><h3>Workload baselines</h3><p class="mut" style="font-size:10.5px;margin-top:3px">Each workload's normal, and every departure, explained.</p></div>
+      <div class="card"><h3>Machine-to-machine</h3><p class="mut" style="font-size:10.5px;margin-top:3px">Cross-account trusts; federated identities from CI.</p></div>
+    </div>
+    <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><b style="font-size:10.5px;margin-right:4px">OWASP NHI Top 10:</b>
+      <span class="chip">Offboarding</span><span class="chip">Secret leakage</span><span class="chip">Over-privilege</span><span class="chip">Long-lived credentials</span><span class="chip">Cloud misconfiguration</span><span class="chip">Identity reuse</span></div>
+  </div>
+
+  <!-- trust and next step -->
+  <div style="position:absolute;left:0;right:0;bottom:0;height:336px;background:var(--navy);color:#eef2fa" class="dk">
+    <div class="in" style="top:26px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px">
+      <div><div class="eb">Deployment</div><ul class="t" style="margin-top:6px;font-size:10.5px;color:#c4cde0"><li>Read-only connectors; nothing installed on workloads</li><li>Nothing written to your accounts</li><li>Only the permissions for responses you enable</li></ul></div>
+      <div><div class="eb">For every team</div><ul class="t" style="margin-top:6px;font-size:10.5px;color:#c4cde0"><li><b style="color:#fff">CISO</b> one ranked view of identity risk</li><li><b style="color:#fff">IAM</b> reviews decided by real use</li><li><b style="color:#fff">SOC</b> fewer cases, each explained</li><li><b style="color:#fff">Cloud</b> right-sizing that keeps deploys safe</li></ul></div>
+      <div><div class="eb">Certified</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;font-size:10px">
+        <div style="border:1px solid rgba(158,192,255,.25);border-radius:8px;padding:6px 8px"><b>ISO/IEC 27001</b></div><div style="border:1px solid rgba(158,192,255,.25);border-radius:8px;padding:6px 8px"><b>SOC 2 Type II</b></div>
+        <div style="border:1px solid rgba(158,192,255,.25);border-radius:8px;padding:6px 8px"><b>ISO/IEC 42001</b></div><div style="border:1px solid rgba(158,192,255,.25);border-radius:8px;padding:6px 8px"><b>ISO/IEC 27701</b></div></div>
+        <div style="font-size:9.5px;color:#8d98b0;margin-top:8px">DSCI Cybersecurity Excellence Award, 2025</div></div>
+    </div>
+    <div class="in" style="top:158px;border-radius:14px;background:#fff;color:var(--ink);padding:16px 20px;display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:center">
+      <div><div class="eb">Get started</div><h3 style="font-size:16px;margin-top:6px">See your own identity risk in one working session.</h3><p class="mut" style="font-size:10.5px;margin-top:4px">Connect a sandbox read-only, review the findings with our engineers, keep the report.</p></div>
+      <div style="text-align:right"><div style="display:inline-block;background:var(--blue);color:#fff;border-radius:999px;padding:9px 16px;font-weight:600;font-size:11.5px">Book a demo</div><div style="font-size:10.5px;margin-top:8px">deepalgorithms.io/request-demo</div></div>
+    </div>
+    <div class="in row" style="bottom:22px;justify-content:space-between;font-size:10px;color:#aab4c9">
+      <img src="../../public/brand/logo-lockup-inverse.webp" style="height:22px">
+      <span>info@deepalgorithms.in · +91 77028 46856</span><span>Hyderabad · Bengaluru · Plano, Texas</span><span style="color:#6f7b95">2 / 2</span>
+    </div>
+  </div>
+</section>
+</body>
+</html>
