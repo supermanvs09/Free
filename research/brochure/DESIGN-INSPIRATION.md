@@ -26,3 +26,19 @@ The Pinterest screenshots are not committed, because they are other designers' w
 - **A · Swiss Editorial:** patterns 1, 2, 4 and 5 (cobalt square and CTA, black outcomes band).
 - **B · Enterprise Datasheet:** patterns 1, 2 and 5 (navy header and CTA), plus the sidebar-of-numbers convention from the Okta and SentinelOne competitor datasheets, with a signal-to-action flow diagram.
 - **C · Cobalt Block:** patterns 3, 5, 6 and 7. It is the most product-led of the three.
+
+## Round 2: taking A and C further
+
+We ran 8 more Pinterest queries: premium tech brochure, enterprise software brochure, SaaS product one-pager, modern annual report, datasheet dashboard mockup, blue tech brochure, Swiss grid editorial, and B2B sales sheet. The patterns below were adopted.
+
+| Pattern seen | Where it came from | Applied in |
+|---|---|---|
+| **Annotated product UI**: a real screen with numbered callouts and a legend | SaaS one-pagers and product sheets | C, page 1: the adapID Overview screen with callouts 1–3 |
+| **UI floating across a colour block**, giving depth | Premium SaaS and tech brochures, and the website's own visual language ("frosted white cards on a vivid blue panel") | C, page 1: the screen breaks out of the cobalt panel |
+| **Hero numeral on a colour plate** | Modern annual reports (e.g. a huge "18%" on a solid colour) | A, page 1: the cobalt "91/100" identity-risk plate |
+| **Visible grid guides** | "Grid exploration" Swiss layouts | A, page 1: faint 12-column guides behind the hero |
+| **Role-based value** ("Built for…") | Enterprise software brochures | A (section 06) and C, page 2 |
+| **QR code to the next step** | Tech and IT brochures, event material | CTA in A and C |
+| **Numbered sections (01–08) and a running header** | Annual reports, editorial grids | A |
+
+Rejected: dark full-bleed pages (feedback on the first draft), stock photos of people (brief), and heavy gradients or glows. The comparison table against "Traditional ITDR" was dropped from C because its claims about competitors had no source.

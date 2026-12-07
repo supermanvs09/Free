@@ -1,31 +1,32 @@
-# adapID AI: 2-page enterprise brochure, three versions
+# adapID AI: 2-page enterprise brochure
 
-Every version is two A4 pages, which is the competitor norm (see `research/brochure/COMPETITOR-BROCHURES.md`). All three use the same copy and facts and differ only in layout. They contain no photographs of people: every visual is the product UI, a diagram or an icon, drawn in code.
+Two versions are in development: **A · Swiss Editorial** (`v1-editorial`) and **C · Cobalt Block** (`v3-cobalt`). Version B (`_archive/v2-datasheet`) was not chosen and is kept for reference only. Each version is two A4 pages and contains no photographs of people.
 
-| Version | Look | Closest reference | Best for |
-|---|---|---|---|
-| **A · Swiss Editorial** (`v1-editorial`) | White page on a 12-column grid, very large numerals, hairline rules, one cobalt block and one black band | Swiss / International-style editorial layouts (Pinterest "brochure layout grid swiss") | CISO and board audiences; reads like an analyst report |
-| **B · Enterprise Datasheet** (`v2-datasheet`) | Navy header band, a tinted stats sidebar, a flow diagram, a navy CTA | Okta, SentinelOne and CrowdStrike datasheets | Sales hand-outs and RFP attachments; the safest "looks like the category" choice |
-| **C · Cobalt Block** (`v3-cobalt`) | Full-height cobalt panel, a drawn product console, 3-step "how it works", a comparison table, a cobalt CTA | SaaS product sheets (Pinterest "saas brochure design", "product sheet design tech") | Events and the website download; the most product-forward |
+| Version | Look | Signature elements |
+|---|---|---|
+| **A · Swiss Editorial** | White page on a 12-column grid, very large numerals, hairline rules | Faint grid guides behind the hero, a cobalt "identity risk 91/100" index plate, numbered sections 01–08, a black outcomes band, a cobalt CTA with a QR code |
+| **C · Cobalt Block** | Full-height cobalt panel on the left, white content area | The real adapID *Identity posture · Overview* screen floating across the panel edge, with numbered callouts (1–3) and a legend; a 3-step "how it works"; "Built for" role cards; a cobalt CTA with a QR code |
 
 Outputs:
-- `adapID-brochure-v*.pdf`: print-ready A4, with backgrounds and embedded fonts.
-- `preview/v*-p1.png` and `preview/v*-p2.png`: page previews at 2×.
+- `adapID-brochure-v1-editorial.pdf` and `adapID-brochure-v3-cobalt.pdf`: print-ready A4.
+- `preview/*.png`: page previews at 2×.
 
-## Logos
-- **Deep Algorithms lockup** (`shared/img/logo-lockup.webp`; `logo-lockup-inverse.webp` for dark backgrounds): taken from the company website assets on branch `ccr-11d732f3-d23k1f`. On cobalt backgrounds it is rendered white with a CSS filter.
-- **adapID shield mark** (`shared/img/adapid-mark.webp`): taken from the same branch.
-- **Integration logos** (Okta, GitHub, Google and others): from `simple-icons` or drawn as simple marks. They indicate integrations only, as the footer states.
+## Assets
+- **Deep Algorithms lockup** and **adapID shield**: `shared/img/`, from branch `ccr-11d732f3-d23k1f`.
+- **Product screen** (`shared/img/adapid-overview.webp`, 2640×1590): the `CirmOverview` dashboard component from the website (`website/src/components/showcase.jsx` on `ccr-11d732f3-d23k1f`). It was rendered on its own at 3× with the photograph removed, so it prints sharp (≈440 dpi at the printed width). Re-capture it if the website's dashboard changes.
+- **QR code** (`shared/img/qr-demo.svg`): encodes `https://deepalgorithms.io/request-demo`, and was verified by decoding the rendered pages.
+- **Integration logos**: from `simple-icons`, or drawn as simple marks.
+
+## Copy rules
+- NHI Security is described without tying it to one cloud: "cloud account", "real activity", "code repositories". AWS appears only in the "Works with" logo row.
+- The document never calls itself a "product brochure".
+- Stats and their sources:
+  - ₹25.5 Cr: IBM Cost of a Data Breach Report 2026.
+  - 71% of organizations suffered an identity-related breach in the past year: Sophos State of Identity Security 2026. This is the same figure used in the website film.
+  - 82:1: CyberArk Identity Security Landscape 2025.
+- Product screens and risk values are labelled as sample data.
 
 ## Build
 ```bash
-npm i playwright            # Chromium must be available
-node build.cjs              # all versions, or: node build.cjs v3-cobalt
+node build.cjs                # every v* folder, or: node build.cjs v3-cobalt
 ```
-`build.cjs` substitutes `{{Icon}}` (Phosphor regular) and `{{L:logo}}` placeholders from `shared/icons.json`, writes `brochure.html`, prints the PDF and page PNGs, and reports any element that overflows a page.
-
-## Copy rules applied
-- Every number has a printed source: IBM 2026, CyberArk 2025 or Deep Algorithms research 2026.
-- The product UI is marked as illustrative, and the names in it are fictional and shown as initials only.
-- Category language (ITDR, ISPM-style posture, "continuous", "step-up", "least privilege") follows `research/brochure/OKTA-COPY-BANK.md`. No Okta sentence is reproduced verbatim.
-- Edit copy in `v*/template.html`, never in `brochure.html`, which is generated.
