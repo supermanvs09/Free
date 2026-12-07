@@ -140,18 +140,20 @@ I would not go above 4 pages. Every vendor that goes to 5–6 pages adds archite
 
 These replace "One score. One action." and the "Two endings" story.
 
-## Round 6 — replacing the threat list with real breaches
+## Round 6 — latest token breaches (replaces the threat list)
 
-Every ITDR datasheet we reviewed (Okta, Silverfort, CrowdStrike, SentinelOne, Sophos) lists the same threat names: account takeover, MFA bypass, privilege misuse, and so on. A list like that tells the buyer nothing they have not seen before. Page 2 section 05 now names four public incidents. Each card shows the identity gap behind the incident, the matching adapID control, and the MITRE ATT&CK technique.
+Generic threat names (account takeover, MFA bypass and so on) are on every ITDR datasheet. Page 2, section 05 now names four 2025–2026 incidents. All four were token and machine-identity attacks, which is exactly what adapID covers. Each card shows the gap, the matching adapID control, and the MITRE ATT&CK technique.
 
-| Incident | Public source | Identity gap | ATT&CK |
+| Incident | What the public sources say | Gap | ATT&CK |
 |---|---|---|---|
-| Snowflake customers, 2024 | Mandiant, UNC5537. About 165 organisations; infostealer credentials, some from 2020, never rotated; no MFA | Stale credentials, no MFA | T1078 |
-| Microsoft, 2024 | Microsoft MSRC, Midnight Blizzard. Password spray on a legacy test tenant account with no MFA, then a legacy OAuth app with elevated access | Dormant account, over-privileged app | T1110.003 |
-| Cloudflare, 2023 | Cloudflare blog. One access token and three service-account credentials from the Okta compromise were not rotated, because they were wrongly believed unused | Unrotated machine credentials | T1550.001 |
-| Uber, 2022 | Public analyses. MFA fatigue, then hardcoded PAM admin credentials in a PowerShell script | MFA fatigue, secrets in scripts | T1621 |
+| SAP, Nov 2026 | Der Spiegel reported that employee access tokens were stolen and used to copy and change source code on GitHub (internal name "Project Granite"). SAP confirmed an incident and said it found no evidence of access to customer business data. **SAP has not confirmed the token theft.** | Stolen developer tokens | T1528 |
+| Klue, Jun 2026 | Klue's own CrowdStrike summary: a previously compromised GitHub PAT was used to push code into the integration service, which collected customers' Salesforce OAuth tokens. Victims include HackerOne, Snyk, Tanium and Jamf. The Icarus group was named. | Stale token, long-lived OAuth | T1195.002 |
+| Vercel, Apr 2026 | Vercel bulletin: Context.ai, a third-party AI tool, was compromised. Its OAuth access was used to take over an employee's Google Workspace, and the attacker then enumerated non-sensitive environment variables. | Shadow AI app, broad OAuth scope | T1550.001 |
+| Salesloft Drift, Aug 2025 | Google Threat Intelligence (UNC6395): stolen Drift OAuth and refresh tokens were used to export data from customers' Salesforce instances. The "700+" figure is not corroborated, so the card says "hundreds". | Over-trusted integration | T1213 |
 
 Rules:
-- Never say adapID would have prevented these breaches. The footnote calls them "the identity gap behind each breach, not a claim about any organisation's environment".
-- Okta's own breach is deliberately not used, because Okta appears in the integration row.
-- Get legal review before printing named companies.
+- The SAP card says "reportedly".
+- Do not claim adapID would have prevented any of these breaches.
+- Salesforce and GitHub were platforms in these incidents, not the ones breached.
+- Get legal review before printing.
+- Recheck the SAP facts before each print run, because the investigation is still open.
