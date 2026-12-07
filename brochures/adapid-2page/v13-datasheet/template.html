@@ -13,11 +13,11 @@
 .ds { --navy: #0b1f3f; --c: #1d5bd8; --c-l: #e9f0fd; --rule: #d5dbe5; --m: 16mm; }
 .ds .page { background: #fff; color: var(--ink); }
 .ds h2 { font-size: 13.5pt; font-weight: 700; letter-spacing: -0.015em; color: var(--navy); }
-.ds p { font-size: 8.9pt; line-height: 1.55; color: var(--ink-2); }
+.ds p { font-size: 9.4pt; line-height: 1.55; color: var(--ink-2); }
 .ds p + p { margin-top: 2.4mm; }
 .ds sup { font-size: 5.6pt; line-height: 0; color: var(--c); font-weight: 600; }
 .ds .bl { list-style: none; margin-top: 3mm; }
-.ds .bl li { position: relative; padding-left: 4.2mm; font-size: 8.9pt; line-height: 1.5; color: var(--ink-2); }
+.ds .bl li { position: relative; padding-left: 4.2mm; font-size: 9.4pt; line-height: 1.5; color: var(--ink-2); }
 .ds .bl li + li { margin-top: 2mm; }
 .ds .bl li::before { content: ''; position: absolute; left: 0; top: 2.1mm; width: 1.6mm; height: 1.6mm; background: var(--c); }
 .ds .bl li b { color: var(--ink); font-weight: 700; }
@@ -31,14 +31,14 @@
 .ds .band .pn img { width: 6mm; height: 6mm; }
 .ds .band h1 { position: absolute; left: var(--m); right: var(--m); top: 41mm; font-size: 27pt; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
 .ds .band .st { position: absolute; left: var(--m); top: 55mm; font-size: 11pt; color: #cfdcf3; }
-.ds .main { position: absolute; left: var(--m); top: 81mm; width: 116mm; }
+.ds .main { position: absolute; left: var(--m); top: 83mm; width: 112mm; }
 .ds .main h2 + p { margin-top: 2mm; }
-.ds .main .s2 { margin-top: 6mm; }
-.ds .fig { position: absolute; left: var(--m); top: 193mm; width: 116mm; }
-.ds .fig .im { height: 70mm; overflow: hidden; }
+.ds .main .s2 { margin-top: 8mm; }
+.ds .fig { position: absolute; left: var(--m); right: var(--m); top: 184mm; }
+.ds .fig .im { height: 80mm; overflow: hidden; }
 .ds .fig .im img { width: 100%; }
 .ds .fig p { margin-top: 1.6mm; font-size: 6.8pt; color: var(--ink-3); }
-.ds .side { position: absolute; right: var(--m); top: 81mm; width: 56mm; height: 187mm; background: var(--c-l); padding: 6mm 5.4mm; }
+.ds .side { position: absolute; right: var(--m); top: 81mm; width: 56mm; height: 94mm; background: var(--c-l); padding: 6mm 5.4mm; }
 .ds .side h4 { font-size: 7.4pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--navy); }
 .ds .side .stat { margin-top: 4.4mm; padding-top: 3.4mm; border-top: 1px solid #c3d3f2; }
 .ds .side .stat b { display: block; font-size: 26pt; font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: var(--c); }
@@ -112,14 +112,13 @@
 
   <div class="main">
     <h2>The challenge</h2>
-    <p>Most identity security checks a user once, at sign-in. After that, the session is trusted, whether it belongs to a person, a service account, an API key or a token. Attackers know this. They don’t break in. They sign in with stolen credentials or a replayed session token, and use the trust that follows.</p>
-    <p>Machine identities make the gap wider. They outnumber people 82 to 1,<sup>2</sup> and most have no owner, no MFA and no regular review.</p>
+    <p>Most identity security checks a user once, at sign-in, then trusts the whole session. Attackers don’t break in. They sign in with stolen credentials or tokens, and use that trust.</p>
     <div class="s2"><h2>The adapID solution</h2>
-    <p>adapID AI keeps assessing every human and machine identity after sign-in. It finds the gaps attackers use, re-scores each session as behaviour changes, and acts through your identity provider the moment an identity is misused.</p>
+    <p>adapID AI keeps assessing every human and machine identity after sign-in, and acts the moment one is misused.</p>
     <ul class="bl">
-      <li><b>See every identity.</b> People, service accounts, keys and tokens across your IdP, cloud and SaaS, in one inventory.</li>
-      <li><b>Fix the gaps that matter first.</b> Missing MFA, shadow admins, leavers and stale keys, ranked by risk.</li>
-      <li><b>Stop misuse mid-session.</b> Step-up, hold or revoke through Okta or Entra ID when risk rises.</li>
+      <li><b>See every identity.</b> People, keys and tokens, in one inventory.</li>
+      <li><b>Fix what matters first.</b> Missing MFA, shadow admins and stale keys, ranked.</li>
+      <li><b>Stop misuse mid-session.</b> Step-up, hold or revoke through your IdP.</li>
     </ul></div>
   </div>
 
@@ -130,14 +129,6 @@
     <div class="stat"><b>71%</b><span>of organisations had an identity-related breach last year<sup>1</sup></span></div>
     <div class="stat"><b>82:1</b><span>machine identities for every human<sup>2</sup></span></div>
     <div class="stat"><b>₹25.5 Cr</b><span>average cost of a data breach in India<sup>3</sup></span></div>
-    <div class="kb"><h4>Key benefits</h4>
-      <ul>
-        <li>{{Eye}}<span>One view of every human and machine identity</span></li>
-        <li>{{ListMagnifyingGlass}}<span>Risk ranked, so teams fix the few that matter first</span></li>
-        <li>{{Lightning}}<span>Response through the IdP you already run</span></li>
-        <li>{{SealCheck}}<span>ISO/IEC 27001, 27701, 42001 and SOC 2 Type II certified</span></li>
-      </ul>
-    </div>
   </aside>
 
   <div class="fn">1. Sophos, State of Identity Security, 2026. 2. CyberArk, Identity Security Landscape, 2025. 3. IBM, Cost of a Data Breach Report, 2026.</div>

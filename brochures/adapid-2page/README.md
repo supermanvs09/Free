@@ -155,3 +155,4 @@ v13 follows what Okta, CyberArk, SentinelOne and CrowdStrike actually do:
 - Page 2: running header; the attack path; "Key capabilities" in 3 columns under rules; logos and certifications as proof; integrations; a navy CTA; "About Deep Algorithms".
 - Square corners, no gradients, glows or shadows; sources as numbered footnotes.
 - Round 20b: v13 Figure 1 is now the continuous-risk-detection orbit (`v13-datasheet/figure.html` → `shared/img/risk-engine-datasheet.png`), landscape, flat navy to match the header band, with a signal → source table. It replaces the dashboard screenshot.
+- Round 20c: page 1 trimmed to about a third of the words (one-sentence challenge, one-line solution, three short bullets). "Key benefits" dropped because it repeated the bullets. Figure 1 is full width at the bottom.
