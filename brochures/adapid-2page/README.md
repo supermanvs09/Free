@@ -121,3 +121,13 @@ Page 2 of both versions follows how Okta's ITDR and ISPM datasheets present the 
   - Deep Algorithms blue `#0068ac` and adapID navy `#083b7e` for surfaces.
   - The adapID mark's cyan `#73d7fe` for emphasis on dark.
   - Tints `#e6f4fc`.
+
+## Round 14 — three equal capability pillars, gap restated
+- Core capabilities are now three peers: **ISPM**, **ITDR**, **Behavioural Genome**. Each has 3 short points. The genome is no longer the "engine".
+- The gap: "Identity is checked once, then trusted for the whole session." This states the problem (one-time verification, standing trust) rather than listing threats.
+- Applied to v7-final, v7-shield and v8-brand.
+
+## Round 15 — v9-obsidian (products-shield image)
+- The cover uses `shared/img/products-shield.webp` from the website in place of the dashboard.
+- The image has a pure black background (#010101), so the cover is black. Any other colour would show a hard rectangle edge around the art.
+- Palette: electric blue #1f7ae0 / #5fb0ff (matches the image glow), silver #c9ced6 for body text, inverse DA lockup, and a black→navy CTA on page 2.
