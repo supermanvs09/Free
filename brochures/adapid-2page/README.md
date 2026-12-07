@@ -45,3 +45,13 @@ Page 2 of both versions follows how Okta's ITDR and ISPM datasheets present the 
 - Page 2, section 05: the generic "detects threats like" grid is replaced by **latest token breaches**: SAP (Nov 2026, reported), Klue (Jun 2026), Vercel (Apr 2026) and Salesloft Drift (Aug 2025). Each card shows the gap, the adapID control, and the MITRE ATT&CK ID. Recheck the SAP facts before each print run.
 - The sources and the no-prevention-claim disclaimer are in the page 2 footnote.
 - Response is now a compact single row.
+
+### Round 7: v4-final (the chosen combination)
+- `v4-final/` uses page 1 from Editorial (v1) and page 2 from Cobalt (v3). Each page's CSS is nested under a wrapper (`.pA` and `.pB`) so the two design systems cannot clash.
+- Page 1 now uses the same visual language as page 2:
+  - rounded cobalt hero tile with rings
+  - stats in a tint panel
+  - CIRM as a cobalt card and NHI as a tint card
+  - rounded "Trusted by" band
+- Page 2: the Breaches and Response sections are replaced by one **Core capabilities** section. It has two columns, ISPM (find and fix) and ITDR (detect and stop), with six capabilities each. The structure follows Okta's Identity Threat Protection and ISPM product pages; the copy is our own.
+- v1-editorial and v3-cobalt are kept as references.
