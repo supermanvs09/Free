@@ -61,7 +61,8 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
 .ben { position: absolute; left: var(--m); right: var(--m); bottom: 20mm; height: 31mm; background: var(--ink); color: #fff; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) repeat(4, 1fr); gap: var(--g); padding: 5mm 5mm 0; }
 .ben .t { font-size: 12pt; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
 .ben .t small { display: block; font-family: 'JB'; font-size: 6.4pt; font-weight: 400; color: var(--sky); letter-spacing: .02em; margin-bottom: 2mm; }
-.ben .b svg { width: 15px; height: 15px; color: var(--sky); }
+.ben .lg { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm 6mm; align-items: center; justify-items: start; padding-bottom: 5mm; }
+.ben .lg img { max-height: 7mm; max-width: 25mm; object-fit: contain; opacity: .92; }
 .ben .b b { display: block; margin-top: 2mm; font-size: 8pt; font-weight: 600; }
 .ben .b span { display: block; margin-top: 1mm; font-size: 7pt; line-height: 1.38; color: #aeb7c4; }
 
@@ -122,7 +123,26 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
 .diag .act div b { font-weight: 600; color: var(--ink); font-size: 7.3pt; }
 .arrow { position: absolute; top: 50%; width: 8px; height: 8px; border-top: 1px solid var(--ink); border-right: 1px solid var(--ink); transform: translateY(-50%) rotate(45deg); background: #fff; }
 
-.caps { position: absolute; left: var(--m); right: var(--m); top: 102mm; }
+.lanes { position: absolute; left: var(--m); right: var(--m); top: 47mm; height: 76mm; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--ink); }
+.lane { position: relative; padding: 4mm 5mm 0 0; }
+.lane.good { background: var(--cobalt); color: #fff; padding-left: 5mm; }
+.lane h4 { font-family: 'JB'; font-size: 6.6pt; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.lane.bad h4 { color: var(--crit); } .lane.good h4 { color: #cfe0ff; }
+.lane ol { list-style: none; margin-top: 2.5mm; }
+.lane li { display: grid; grid-template-columns: 21mm 1fr; gap: 2mm; padding: 1.9mm 0; border-top: 1px solid var(--line); font-size: 8pt; line-height: 1.38; color: var(--ink-2); }
+.lane.good li { border-top-color: rgb(255 255 255 / .22); color: #e6eeff; }
+.lane time { font-family: 'JB'; font-size: 6.4pt; padding-top: .5mm; }
+.lane.bad time { color: var(--crit); } .lane.good time { color: #cfe0ff; }
+.lane li b { font-weight: 700; color: #fff; }
+.lane .end { position: absolute; left: 0; right: 5mm; bottom: 4mm; display: flex; align-items: flex-end; gap: 3mm; }
+.lane.good .end { left: 5mm; }
+.lane .end b { font-size: 40pt; font-weight: 300; letter-spacing: -0.055em; line-height: .85; }
+.lane .end b em { font-style: normal; font-size: 16pt; letter-spacing: -0.02em; }
+.lane.bad .end b { color: var(--crit); }
+.lane .end span { font-size: 7.4pt; padding-bottom: .8mm; }
+.lane.bad .end span { color: var(--ink-2); }
+.note { position: absolute; left: var(--m); top: 124.5mm; font-family: 'JB'; font-size: 5.8pt; color: var(--ink-4); }
+.caps { position: absolute; left: var(--m); right: var(--m); top: 132mm; }
 .caps .hd { display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) 1fr; gap: var(--g); align-items: baseline; }
 .caps .hd h2 { font-size: 12.5pt; font-weight: 500; letter-spacing: -0.025em; }
 .caps .grid { margin-top: 3.5mm; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: var(--g); row-gap: 3.5mm; }
@@ -139,11 +159,11 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
 .who svg { width: 15px; height: 15px; color: var(--cobalt); }
 .who > div > b { display: block; margin-top: 1.8mm; font-size: 8.6pt; font-weight: 600; }
 .who span:not(.sec) { display: block; margin-top: .8mm; font-size: 7.6pt; line-height: 1.4; color: var(--ink-2); }
-.dep { position: absolute; left: var(--m); right: var(--m); top: 192mm; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) repeat(4, 1fr); gap: var(--g); padding-top: 2.4mm; border-top: 1px solid var(--line-2); }
+.dep { position: absolute; left: var(--m); right: var(--m); top: 196mm; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) repeat(4, 1fr); gap: var(--g); padding-top: 2.4mm; border-top: 1px solid var(--line-2); }
 .dep .t { font-size: 9pt; font-weight: 600; }
 .dep > div > b { display: block; font-size: 7.8pt; font-weight: 600; }
 .dep span { display: block; margin-top: .8mm; font-size: 7pt; line-height: 1.38; color: var(--ink-2); }
-.works { position: absolute; left: var(--m); right: var(--m); top: 209mm; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) 1fr; gap: var(--g); padding-top: 3mm; border-top: 1px solid var(--line-2); align-items: center; }
+.works { position: absolute; left: var(--m); right: var(--m); top: 211.5mm; display: grid; grid-template-columns: calc(3 * var(--c) + 2 * var(--g)) 1fr; gap: var(--g); padding-top: 3mm; border-top: 1px solid var(--line-2); align-items: center; }
 .works .t { font-size: 9pt; font-weight: 600; }
 .works .l { display: flex; justify-content: space-between; }
 .works .l span { display: flex; align-items: center; gap: 4px; font-size: 7pt; color: var(--ink-2); }
@@ -219,56 +239,49 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
   </div>
 
   <div class="ben">
-    <div class="t"><small>03 — Outcomes</small>What changes on day one.</div>
-    <div class="b"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z"/></svg><b>Threats contained in seconds</b><span>Held by policy, not found days later.</span></div>
-    <div class="b"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M239.43,133l-32-80h0a8,8,0,0,0-9.16-4.84L136,62V40a8,8,0,0,0-16,0V65.58L54.26,80.19A8,8,0,0,0,48.57,85h0v.06L16.57,165a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32a7.92,7.92,0,0,0-.57-3L66.92,93.77,120,82V208H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16H136V78.42L187,67.1,160.57,133a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32A7.92,7.92,0,0,0,239.43,133ZM56,184c-7.53,0-22.76-3.61-23.93-14.64L56,109.54l23.93,59.82C78.76,180.39,63.53,184,56,184Zm144-32c-7.53,0-22.76-3.61-23.93-14.64L200,77.54l23.93,59.82C222.76,148.39,207.53,152,200,152Z"/></svg><b>Least privilege, measured</b><span>Based on real usage. Nothing breaks.</span></div>
-    <div class="b"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M232,136.66A104.12,104.12,0,1,1,119.34,24,8,8,0,0,1,120.66,40,88.12,88.12,0,1,0,216,135.34,8,8,0,0,1,232,136.66ZM120,72v56a8,8,0,0,0,8,8h56a8,8,0,0,0,0-16H136V72a8,8,0,0,0-16,0Zm40-24a12,12,0,1,0-12-12A12,12,0,0,0,160,48Zm36,24a12,12,0,1,0-12-12A12,12,0,0,0,196,72Zm24,36a12,12,0,1,0-12-12A12,12,0,0,0,220,108Z"/></svg><b>Useful from day one</b><span>Read-only. No baselining.</span></div>
-    <div class="b"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm8,72h72a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm88,48H40a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16Zm109.66,13.66a8,8,0,0,1-11.32,0L206,177.36A40,40,0,1,1,217.36,166l20.3,20.3A8,8,0,0,1,237.66,197.66ZM184,168a24,24,0,1,0-24-24A24,24,0,0,0,184,168Z"/></svg><b>Every decision explained</b><span>A plain reason for every score.</span></div>
+    <div class="t"><small>03 — Trusted by</small>Banks, government and enterprises across India.</div>
+    <div class="lg"><img src="../shared/img/logos/meity-white.webp" alt="MeitY, Government of India"><img src="../shared/img/logos/canara-bank-white.webp" alt="Canara Bank"><img src="../shared/img/logos/karnataka-bank-white.webp" alt="Karnataka Bank"><img src="../shared/img/logos/dcb-bank-white.webp" alt="DCB Bank" style="max-width:20mm"><img src="../shared/img/logos/ncrtc-white.webp" alt="NCRTC"><img src="../shared/img/logos/iit-kanpur-white.webp" alt="IIT Kanpur"><img src="../shared/img/logos/iiit-hyderabad-white.webp" alt="IIIT Hyderabad"><img src="../shared/img/logos/bhaktivedanta-white.webp" alt="Bhaktivedanta Hospital"></div>
   </div>
 
   <div class="ft"><span>adapID AI — Continuous identity risk management</span><span class="c"><span><svg viewBox="0 0 256 256" fill="currentColor"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>ISO/IEC 27001</span><span><svg viewBox="0 0 256 256" fill="currentColor"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>SOC 2 Type II</span><span><svg viewBox="0 0 256 256" fill="currentColor"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>ISO/IEC 42001</span><span><svg viewBox="0 0 256 256" fill="currentColor"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>ISO/IEC 27701</span></span><span>01 / 02</span></div>
 </section>
 
 <section class="page">
-  <div class="top2"><div class="l"><img src="../shared/img/adapid-mark.webp" alt="">adapID AI <span>— How it works</span></div><span class="sec">04 — 08</span></div>
+  <div class="top2"><div class="l"><img src="../shared/img/adapid-mark.webp" alt="">adapID AI <span>— What changes</span></div><span class="sec">04 — 07</span></div>
 
   <div class="how">
     <div class="hd">
-      <div><div class="sec"><b>04</b> — How it works</div></div>
-      <h2>One score.<br><span>One action.</span></h2>
-      <p>Your existing tools feed <b class="hl">one explainable score</b>. Cross your threshold and adapID acts, then logs every step.</p>
-    </div>
-    <div class="diag">
-      <div class="col sig"><h4>Signals in</h4>
-        <div><span class="lg"><svg class="logo" viewBox="0 0 24 24"><path fill="#0d1117" d="M12 0C5.389 0 0 5.35 0 12s5.35 12 12 12 12-5.35 12-12S18.611 0 12 0zm0 18c-3.325 0-6-2.675-6-6s2.675-6 6-6 6 2.675 6 6-2.675 6-6 6z"/></svg><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 13l9 9 9-9-9-11z" fill="#225086"/><path d="M12 2 3 13l9-3.5V2z" fill="#6df"/><path d="M12 9.5 21 13l-9 9V9.5z" fill="#0294e4"/><path d="M12 2v7.5l9 3.5L12 2z" fill="#cbf8ff" opacity=".9"/></svg></span>Identity providers<em>Okta, Entra ID</em></div>
-        <div><span class="lg"><svg class="logo" viewBox="0 0 24 24"><path fill="#1f6fd1" d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6l-9-4zm0 2.2 7 3.1V12c0 3.9-2.9 7.4-7 8-4.1-.6-7-4.1-7-8V7.3l7-3.1zM8 11h8v2H8z"/></svg></span>Directory and HR<em>Joiner, leaver</em></div>
-        <div><span class="lg"><svg class="logo" viewBox="0 0 24 24"><rect x="2" y="2" width="9.5" height="9.5" fill="#f25022"/><rect x="12.5" y="2" width="9.5" height="9.5" fill="#7fba00"/><rect x="2" y="12.5" width="9.5" height="9.5" fill="#00a4ef"/><rect x="12.5" y="12.5" width="9.5" height="9.5" fill="#ffb900"/></svg></span>Endpoint and email<em>EDR, M365</em></div>
-        <div><span class="lg"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M160,40A88.09,88.09,0,0,0,81.29,88.67,64,64,0,1,0,72,216h88a88,88,0,0,0,0-176Zm0,160H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.11A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,72,72Z"/></svg></span>Cloud IAM and activity<em>Roles, keys</em></div>
-        <div><span class="lg"><svg class="logo" viewBox="0 0 24 24"><path fill="#0d1117" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>Code repositories<em>GitHub</em></div>
-        <div><span class="lg"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z"/></svg></span>SaaS and app logs<em>Access</em></div>
-      </div>
-      <div class="mid"><h4>Risk engine</h4><span class="arrow" style="left:-4.5px"></span><span class="arrow" style="right:-4.5px"></span>
-        <div class="dial">
-          <svg viewBox="0 0 120 66" aria-hidden="true"><path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="#e2e6ed" stroke-width="6"/><path d="M10 60 A50 50 0 0 1 107.4 44" fill="none" stroke="#2f6fec" stroke-width="6"/>
-          <g stroke="#0d1117" stroke-width=".7">
-            <path d="M10 60h-4"/><path d="M60 10v-4"/><path d="M110 60h4"/><path d="M24.6 24.6l-2.8-2.8"/><path d="M95.4 24.6l2.8-2.8"/></g></svg>
-          <div class="n num">91<small>IDENTITY RISK · 0–100</small></div>
-          <div class="rs"><div><span>New device, new country</span><b>+38</b></div><div><span>Token replayed mid-session</span><b>+29</b></div><div><span>Admin right never used</span><b>+12</b></div></div>
-        </div>
-      </div>
-      <div class="col act"><h4>Actions out</h4>
-        <div><b><i style="background:#22c07a"></i>Allow</b>Work continues</div>
-        <div><b><i style="background:#e8a33a"></i>Step up</b>MFA challenge in your IdP</div>
-        <div><b><i style="background:#e7743a"></i>Hold</b>Session paused, SOC told</div>
-        <div><b><i style="background:#d9473e"></i>Revoke</b>Tokens revoked, case opened</div>
-        <div><b><i style="background:#2f6fec"></i>Fix</b>Unused access removed</div>
-        <div><b><i style="background:#9aa2ae"></i>Record</b>Evidence kept for audit</div>
-      </div>
+      <div><div class="sec"><b>04</b> — What changes</div></div>
+      <h2>The same stolen password.<br><span>Two endings.</span></h2>
+      <p>Password and MFA both pass. What happens next depends on whether anyone is still checking <b class="hl">after the login</b>.</p>
     </div>
   </div>
+  <div class="lanes">
+    <div class="lane bad">
+      <h4>Without adapID</h4>
+      <ol>
+        <li><time>Day 0 · 02:14</time><span>Login from a new device. Password and MFA both pass.</span></li>
+        <li><time>Day 3</time><span>A mailbox rule starts forwarding invoices outside.</span></li>
+        <li><time>Day 12</time><span>Three years of finance files are exported.</span></li>
+        <li><time>Day 47</time><span>Found during an audit. The data is long gone.</span></li>
+      </ol>
+      <div class="end"><b class="num">47<em> days</em></b><span>attacker inside, data lost</span></div>
+    </div>
+    <div class="lane good">
+      <h4>With adapID</h4>
+      <ol>
+        <li><time>02:14:00</time><span>The same login. Risk jumps to <b>94</b>: new device, new country.</span></li>
+        <li><time>02:14:01</time><span><b>Session held.</b> Step-up sent to the real user’s phone.</span></li>
+        <li><time>02:15</time><span>The user says it was not them. Sessions revoked.</span></li>
+        <li><time>02:16</time><span>The SOC gets the case, with every reason attached.</span></li>
+      </ol>
+      <div class="end"><b class="num">2<em> min</em></b><span>to contain, nothing lost</span></div>
+    </div>
+  </div>
+  <p class="note">An illustration of one session, with sample times.</p>
 
   <div class="caps">
-    <div class="hd"><div class="sec"><b>05</b> — Key capabilities</div><h2>Detect, decide and respond, for every human and machine identity.</h2></div>
+    <div class="hd"><div class="sec"><b>05</b> — What adapID does</div><h2>Detect, decide and respond, for every human and machine identity.</h2></div>
     <div class="grid">
       <div class="cap"><div class="h"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M207.06,72.67A111.24,111.24,0,0,0,128,40h-.4C66.07,40.21,16,91,16,153.13V176a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V152A111.25,111.25,0,0,0,207.06,72.67ZM224,176H119.71l54.76-75.3a8,8,0,0,0-12.94-9.42L99.92,176H32V153.13c0-3.08.15-6.12.43-9.13H56a8,8,0,0,0,0-16H35.27c10.32-38.86,44-68.24,84.73-71.66V80a8,8,0,0,0,16,0V56.33A96.14,96.14,0,0,1,221,128H200a8,8,0,0,0,0,16h23.67c.21,2.65.33,5.31.33,8Z"/></svg><span><b>CIRM</b> · 01</span></div><h3>Continuous risk evaluation</h3><p>Every identity scored against its own normal, all session long.</p></div>
       <div class="cap"><div class="h"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg><span><b>CIRM</b> · 02</span></div><h3>In-session threat detection</h3><p>Hijacking, token theft and impossible travel, caught after sign-in.</p></div>
@@ -279,23 +292,15 @@ p { font-size: 8.7pt; line-height: 1.56; color: var(--ink-2); }
     </div>
   </div>
 
-  <div class="who">
-    <div class="t"><span class="sec"><b>06</b> — Built for</span><h2>Every team that owns identity risk.</h2></div>
-    <div><svg viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg><b>CISO</b><span>One risk number per identity, board-ready.</span></div>
-    <div><svg viewBox="0 0 256 256" fill="currentColor"><path d="M240,128a8,8,0,0,1-8,8H204.94l-37.78,75.58A8,8,0,0,1,160,216h-.4a8,8,0,0,1-7.08-5.14L95.35,60.76,63.28,131.31A8,8,0,0,1,56,136H24a8,8,0,0,1,0-16H50.85L88.72,36.69a8,8,0,0,1,14.76.46l57.51,151,31.85-63.71A8,8,0,0,1,200,120h32A8,8,0,0,1,240,128Z"/></svg><b>Security operations</b><span>Fewer cases, each with evidence.</span></div>
-    <div><svg viewBox="0 0 256 256" fill="currentColor"><path d="M200,112a8,8,0,0,1-8,8H152a8,8,0,0,1,0-16h40A8,8,0,0,1,200,112Zm-8,24H152a8,8,0,0,0,0,16h40a8,8,0,0,0,0-16Zm40-80V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56ZM216,200V56H40V200H216Zm-80.26-34a8,8,0,1,1-15.5,4c-2.63-10.26-13.06-18-24.25-18s-21.61,7.74-24.25,18a8,8,0,1,1-15.5-4,39.84,39.84,0,0,1,17.19-23.34,32,32,0,1,1,45.12,0A39.76,39.76,0,0,1,135.75,166ZM96,136a16,16,0,1,0-16-16A16,16,0,0,0,96,136Z"/></svg><b>Identity and access</b><span>Step-up and revoke in your IdP.</span></div>
-    <div><svg viewBox="0 0 256 256" fill="currentColor"><path d="M160,40A88.09,88.09,0,0,0,81.29,88.67,64,64,0,1,0,72,216h88a88,88,0,0,0,0-176Zm0,160H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.11A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,72,72Zm37.66-93.66a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L144,148.69l42.34-42.35A8,8,0,0,1,197.66,106.34Z"/></svg><b>Cloud and platform</b><span>Least privilege, nothing broken.</span></div>
-  </div>
-
   <div class="dep">
-    <div class="t"><span class="sec"><b>07</b> — Deployment</span></div>
+    <div class="t"><span class="sec"><b>06</b> — Deployment</span></div>
     <div><b>Read-only to connect</b><span>One role per cloud account.</span></div>
     <div><b>Agentless</b><span>Nothing installed anywhere.</span></div>
     <div><b>Scoring on day one</b><span>Transfer learning.</span></div>
     <div><b>Your policy</b><span>Your thresholds and responses.</span></div>
   </div>
   <div class="works">
-    <div class="t"><span class="sec"><b>08</b> — Works with</span></div>
+    <div class="t"><span class="sec"><b>07</b> — Works with</span></div>
     <div class="l"><span><svg class="logo" viewBox="0 0 24 24"><path fill="#0d1117" d="M12 0C5.389 0 0 5.35 0 12s5.35 12 12 12 12-5.35 12-12S18.611 0 12 0zm0 18c-3.325 0-6-2.675-6-6s2.675-6 6-6 6 2.675 6 6-2.675 6-6 6z"/></svg>Okta</span><span><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 13l9 9 9-9-9-11z" fill="#225086"/><path d="M12 2 3 13l9-3.5V2z" fill="#6df"/><path d="M12 9.5 21 13l-9 9V9.5z" fill="#0294e4"/><path d="M12 2v7.5l9 3.5L12 2z" fill="#cbf8ff" opacity=".9"/></svg>Entra ID</span><span><svg class="logo" viewBox="0 0 24 24"><path fill="#1f6fd1" d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6l-9-4zm0 2.2 7 3.1V12c0 3.9-2.9 7.4-7 8-4.1-.6-7-4.1-7-8V7.3l7-3.1zM8 11h8v2H8z"/></svg>Active Directory</span><span><svg class="logo" viewBox="0 0 24 24"><path fill="#4285F4" d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>Google</span><span><svg class="logo" viewBox="0 0 24 24"><rect x="2" y="2" width="9.5" height="9.5" fill="#f25022"/><rect x="12.5" y="2" width="9.5" height="9.5" fill="#7fba00"/><rect x="2" y="12.5" width="9.5" height="9.5" fill="#00a4ef"/><rect x="12.5" y="12.5" width="9.5" height="9.5" fill="#ffb900"/></svg>Microsoft 365</span><span><svg class="logo" viewBox="0 0 24 24"><text x="12" y="13.2" text-anchor="middle" font-size="9.6" font-weight="800" font-family="IT, Arial, sans-serif" fill="#232f3e">aws</text><path d="M5 16.6c4.2 2.4 9.6 2.4 13.6 0" fill="none" stroke="#ff9900" stroke-width="1.5" stroke-linecap="round"/></svg>AWS</span><span><svg class="logo" viewBox="0 0 24 24"><path fill="#0d1117" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</span><span><svg class="logo" viewBox="0 0 24 24"><path d="M9.8 5.7a4 4 0 0 1 6.6.9 4.6 4.6 0 0 1 6.1 4.4 4.6 4.6 0 0 1-5.6 4.5 3.5 3.5 0 0 1-5 1.4 4 4 0 0 1-7.4-.5A3.7 3.7 0 0 1 1.5 10a3.8 3.8 0 0 1 5.4-3.5 4 4 0 0 1 2.9-.8z" fill="#00a1e0"/></svg>Salesforce</span><span><svg class="logo" viewBox="0 0 24 24"><rect x="9.5" y="2" width="3.2" height="9" rx="1.6" fill="#36c5f0"/><rect x="2" y="11.3" width="9" height="3.2" rx="1.6" fill="#e01e5a"/><rect x="11.3" y="13" width="3.2" height="9" rx="1.6" fill="#ecb22e"/><rect x="13" y="9.5" width="9" height="3.2" rx="1.6" fill="#2eb67d"/></svg>Slack</span></div>
   </div>
 

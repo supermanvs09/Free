@@ -73,6 +73,10 @@ p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
 .ben .ic svg { width: 12px; height: 12px; }
 .ben b { display: block; font-size: 8pt; font-weight: 600; }
 .ben span { display: block; font-size: 7pt; line-height: 1.36; color: var(--ink-2); margin-top: .4mm; }
+.trust { top: 238mm; }
+.trust .lbl { color: var(--ink-3); }
+.trust .lg { margin-top: 3.5mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm 6mm; align-items: center; justify-items: start; }
+.trust img { max-height: 7mm; max-width: 23mm; object-fit: contain; filter: grayscale(1); opacity: .62; }
 .certs { top: 268mm; display: flex; gap: 5px; flex-wrap: wrap; padding-top: 3mm; border-top: 1px solid var(--line); }
 .certs span { display: inline-flex; align-items: center; gap: 4px; font-size: 6.5pt; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 5px; padding: 2.5px 6px; }
 .certs svg { width: 10px; height: 10px; color: var(--cobalt); }
@@ -86,10 +90,34 @@ p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
 .h2top .l img { width: 14px; height: 14px; }
 .h2top .l span { color: var(--ink-3); font-weight: 400; }
 .h2top .r { font-size: 6.4pt; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
-.how { top: 23mm; display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; align-items: end; }
-.how h2 { font-size: 17pt; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; margin-top: 2mm; }
+.how { top: 22mm; display: grid; grid-template-columns: 1.15fr 1fr; gap: 10mm; align-items: end; }
+.how h2 { font-size: 20pt; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; margin-top: 2mm; }
 .how h2 span { color: var(--cobalt); }
 .how p { font-size: 8.3pt; }
+.lanes { top: 46mm; display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.lane { position: relative; border-radius: 12px; padding: 4mm 4.5mm 4mm; height: 82mm; }
+.lane.bad { background: #fdf3f2; border: 1px solid #f6d6d3; }
+.lane.good { background: linear-gradient(160deg, #2f6fec, #1a49bd); color: #fff; }
+.lane .lh span { display: inline-flex; align-items: center; gap: 6px; font-size: 7.2pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.lane.bad .lh span { color: var(--crit); }
+.lane .lh svg { width: 13px; height: 13px; }
+.lane .lh img { width: 14px; height: 14px; background: #fff; border-radius: 4px; padding: 1px; }
+.lane ol { list-style: none; margin-top: 3mm; position: relative; }
+.lane ol::before { content: ''; position: absolute; left: 1.2mm; top: 2mm; bottom: 2mm; width: 1px; background: currentColor; opacity: .2; }
+.lane li { position: relative; display: grid; grid-template-columns: 22mm 1fr; gap: 2mm; padding: 1.9mm 0 1.9mm 5mm; font-size: 8pt; line-height: 1.38; }
+.lane li::before { content: ''; position: absolute; left: .4mm; top: 3mm; width: 1.8mm; height: 1.8mm; border-radius: 50%; background: currentColor; }
+.lane.bad li { color: var(--ink-2); } .lane.bad li::before { background: var(--crit); }
+.lane.good li { color: #e6eeff; } .lane.good li::before { background: #fff; }
+.lane time { font-family: 'JB'; font-size: 6.6pt; font-weight: 500; padding-top: .4mm; }
+.lane.bad time { color: var(--crit); } .lane.good time { color: #cfe0ff; }
+.lane li b { font-weight: 700; } .lane.good li b { color: #fff; }
+.lane .end { position: absolute; left: 4.5mm; right: 4.5mm; bottom: 4mm; display: flex; align-items: flex-end; gap: 3mm; padding-top: 3mm; border-top: 1px solid currentColor; }
+.lane.bad .end { border-color: #f1c9c5; } .lane.good .end { border-color: rgb(255 255 255 / .3); }
+.lane .end b { font-size: 30pt; font-weight: 300; letter-spacing: -0.05em; line-height: .9; }
+.lane.bad .end b { color: var(--crit); }
+.lane .end span { font-size: 7.2pt; line-height: 1.3; padding-bottom: .6mm; }
+.lane.bad .end span { color: var(--ink-2); }
+.note { top: 129.5mm; font-size: 6.4pt; color: var(--ink-4); }
 .steps { top: 44mm; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6mm; }
 .stp { position: relative; height: 50mm; border-radius: 12px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--tint) 0%, #fff 62%); padding: 4mm; }
 .stp .n { display: flex; align-items: center; gap: 6px; font-size: 6.6pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--cobalt-d); }
@@ -108,7 +136,7 @@ p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
 .mg .v small { display: block; font-size: 6pt; color: var(--ink-3); margin-top: .8mm; }
 .pl { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
 
-.caps { top: 100mm; }
+.caps { top: 135mm; }
 .caps .g { margin-top: 3.5mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
 .cap { border: 1px solid var(--line); border-radius: 10px; padding: 3mm 3.6mm; position: relative; }
 .cap .tag { position: absolute; right: 3.6mm; top: 3.6mm; font-size: 5.8pt; font-weight: 700; letter-spacing: .1em; color: var(--cobalt-d); background: var(--tint); padding: 1.5px 5px; border-radius: 3px; }
@@ -125,16 +153,16 @@ p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
 .who .g b { display: block; margin-top: 1.8mm; font-size: 8.2pt; font-weight: 600; }
 .who .g span { display: block; margin-top: .8mm; font-size: 6.9pt; line-height: 1.38; color: var(--ink-2); }
 
-.dep { top: 205mm; display: grid; grid-template-columns: 24mm repeat(4, 1fr); gap: 4mm; align-items: center; padding: 2.8mm 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.dep { top: 202.5mm; display: grid; grid-template-columns: 24mm repeat(4, 1fr); gap: 4mm; align-items: center; padding: 2.8mm 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .dep > div { display: flex; align-items: center; gap: 5px; font-size: 7pt; color: var(--ink-2); line-height: 1.3; }
 .dep > div svg { width: 13px; height: 13px; color: var(--cobalt); flex: none; }
 .dep > div b { color: var(--ink); font-weight: 600; }
 
-.integ { top: 219.5mm; display: flex; align-items: center; justify-content: space-between; }
+.integ { top: 216mm; display: flex; align-items: center; justify-content: space-between; }
 .integ .lbl { color: var(--ink-3); }
 .integ span { display: flex; align-items: center; gap: 4px; font-size: 6.9pt; color: var(--ink-2); font-weight: 500; }
 
-.cta { position: absolute; left: 0; right: 0; bottom: 0; height: 68mm; background: linear-gradient(120deg, #1a49bd 0%, #2f6fec 60%, #3d7ef3 100%); color: #fff; overflow: hidden; }
+.cta { position: absolute; left: 0; right: 0; bottom: 0; height: 70mm; background: linear-gradient(120deg, #1a49bd 0%, #2f6fec 60%, #3d7ef3 100%); color: #fff; overflow: hidden; }
 .cta .geo { position: absolute; right: -20mm; top: -30mm; width: 120mm; }
 .cta .in { position: absolute; left: var(--m); right: var(--m); top: 8.5mm; display: grid; grid-template-columns: 1fr 96mm; gap: 8mm; }
 .cta .lbl { color: #cfe0ff; }
@@ -213,11 +241,12 @@ p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
     </div>
   </div>
 
-  <div class="rt ben">
-    <div><div class="ic">{{Lightning}}</div><div><b>Contain threats in seconds</b><span>Held by policy, not found days later.</span></div></div>
-    <div><div class="ic">{{Scales}}</div><div><b>Enforce least privilege</b><span>Based on real usage. Nothing breaks.</span></div></div>
-    <div><div class="ic">{{ClockCountdown}}</div><div><b>Value from day one</b><span>Read-only. No baselining.</span></div></div>
-    <div><div class="ic">{{ListMagnifyingGlass}}</div><div><b>Audit-ready by design</b><span>A plain reason for every score.</span></div></div>
+  <div class="rt trust">
+    <div class="lbl">Trusted by banks, government and enterprises across India</div>
+    <div class="lg">
+      <img src="../shared/img/logos/meity.webp" alt="MeitY, Government of India"><img src="../shared/img/logos/canara-bank.webp" alt="Canara Bank"><img src="../shared/img/logos/karnataka-bank.webp" alt="Karnataka Bank"><img src="../shared/img/logos/dcb-bank.webp" alt="DCB Bank" style="max-width:19mm">
+      <img src="../shared/img/logos/ncrtc.webp" alt="NCRTC"><img src="../shared/img/logos/iit-kanpur.webp" alt="IIT Kanpur"><img src="../shared/img/logos/iiit-hyderabad.webp" alt="IIIT Hyderabad"><img src="../shared/img/logos/bhaktivedanta.webp" alt="Bhaktivedanta Hospital">
+    </div>
   </div>
 
   <div class="rt certs"><span>{{SealCheck}} ISO/IEC 27001</span><span>{{SealCheck}} SOC 2 Type II</span><span>{{SealCheck}} ISO/IEC 42001</span><span>{{SealCheck}} ISO/IEC 27701</span></div>
@@ -225,24 +254,39 @@ p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
 </section>
 
 <section class="page">
-  <div class="full h2top"><div class="l"><img src="../shared/img/adapid-mark.webp" alt="">adapID AI <span>· Continuous identity risk management</span></div><div class="r">How it works · Capabilities</div></div>
+  <div class="full h2top"><div class="l"><img src="../shared/img/adapid-mark.webp" alt="">adapID AI <span>· Continuous identity risk management</span></div><div class="r">Two endings · Capabilities</div></div>
 
   <div class="full how">
-    <div><div class="lbl">How adapID works</div><h2>From signal to contained session, <span>in three steps.</span></h2></div>
-    <p>Your existing tools feed <b class="hl">one explainable score</b>. Cross your threshold and adapID acts, then logs every step.</p>
+    <div><div class="lbl">What changes with adapID</div><h2>The same stolen password. <span>Two endings.</span></h2></div>
+    <p>Password and MFA both pass. What happens next depends on whether anyone is still checking <b class="hl">after the login</b>.</p>
   </div>
 
-  <div class="full steps">
-    <div class="stp"><div class="n"><i>1</i>Connect</div><h3>Read every signal</h3><p>Read-only connectors to your IdP, HR, cloud and code. Nothing installed.</p>
-      <div class="vis"><div class="lgrid"><span>{{L:okta}}</span><span>{{L:entra}}</span><span>{{L:ad}}</span><span>{{L:m365}}</span><span>{{L:google}}</span><span>{{L:github}}</span><span>{{Cloud}}</span><span>{{IdentificationBadge}}</span></div></div></div>
-    <div class="stp"><div class="n"><i>2</i>Score</div><h3>Score every identity</h3><p>Every identity scored 0–100 against its own normal, all session long.</p>
-      <div class="vis"><div class="mg"><svg class="g" viewBox="0 0 120 66"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#22c07a"/><stop offset=".45" stop-color="#e8a33a"/><stop offset=".75" stop-color="#e7743a"/><stop offset="1" stop-color="#d9473e"/></linearGradient></defs><path d="M12 60 A48 48 0 0 1 108 60" fill="none" stroke="#eaeef5" stroke-width="11" stroke-linecap="round"/><path d="M12 60 A48 48 0 0 1 105.3 44" fill="none" stroke="url(#gg)" stroke-width="11" stroke-linecap="round"/></svg><div class="v"><b class="num">91</b><small>New device +38<br>Token replayed +29</small></div></div></div></div>
-    <div class="stp"><div class="n"><i>3</i>Act</div><h3>Respond by your policy</h3><p>Allow, step up, hold or revoke, with a case and evidence.</p>
-      <div class="vis"><div class="pl"><span class="pill p-ok">Allow</span><span class="pill p-warn">Step up</span><span class="pill p-hold">Hold</span><span class="pill p-crit">Revoke</span></div></div></div>
+  <div class="full lanes">
+    <div class="lane bad">
+      <div class="lh"><span>{{Warning}}Without adapID</span></div>
+      <ol>
+        <li><time>Day 0 · 02:14</time><span>Login from a new device. Password and MFA both pass.</span></li>
+        <li><time>Day 3</time><span>A mailbox rule starts forwarding invoices outside.</span></li>
+        <li><time>Day 12</time><span>Three years of finance files are exported.</span></li>
+        <li><time>Day 47</time><span>Found during an audit. The data is long gone.</span></li>
+      </ol>
+      <div class="end"><b class="num">47 days</b><span>attacker inside,<br>data lost</span></div>
+    </div>
+    <div class="lane good">
+      <div class="lh"><span><img src="../shared/img/adapid-mark.webp" alt="">With adapID</span></div>
+      <ol>
+        <li><time>02:14:00</time><span>The same login. Risk jumps to <b>94</b>: new device, new country.</span></li>
+        <li><time>02:14:01</time><span><b>Session held.</b> Step-up sent to the real user’s phone.</span></li>
+        <li><time>02:15</time><span>The user says it was not them. Sessions revoked.</span></li>
+        <li><time>02:16</time><span>The SOC gets the case, with every reason attached.</span></li>
+      </ol>
+      <div class="end"><b class="num">2 minutes</b><span>to contain,<br>nothing lost</span></div>
+    </div>
   </div>
+  <p class="full note">An illustration of one session, with sample times.</p>
 
   <div class="full caps">
-    <div class="lbl">Key capabilities</div>
+    <div class="lbl">What adapID does</div>
     <div class="g">
       <div class="cap"><span class="tag">CIRM</span><div class="ic">{{Gauge}}</div><h3>Continuous risk evaluation</h3><p>Every identity scored against its own normal, all session long.</p></div>
       <div class="cap"><span class="tag">CIRM</span><div class="ic">{{Eye}}</div><h3>In-session threat detection</h3><p>Hijacking, token theft and impossible travel, caught after sign-in.</p></div>
@@ -250,16 +294,6 @@ p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
       <div class="cap"><span class="tag n">NHI</span><div class="ic">{{ListMagnifyingGlass}}</div><h3>Complete NHI inventory</h3><p>Every service account, key and token, including the unowned.</p></div>
       <div class="cap"><span class="tag n">NHI</span><div class="ic">{{Scales}}</div><h3>Least privilege from real use</h3><p>Unused permissions removed, only when you approve.</p></div>
       <div class="cap"><span class="tag n">NHI</span><div class="ic">{{GitBranch}}</div><h3>Secret leakage detection</h3><p>Live keys in code found and mapped to what they reach.</p></div>
-    </div>
-  </div>
-
-  <div class="full who">
-    <div class="lbl">Built for every team that owns identity risk</div>
-    <div class="g">
-      <div>{{ShieldCheck}}<b>CISO</b><span>One risk number per identity, board-ready.</span></div>
-      <div>{{Pulse}}<b>Security operations</b><span>Fewer cases, each with evidence.</span></div>
-      <div>{{IdentificationCard}}<b>Identity and access</b><span>Step-up and revoke in your IdP.</span></div>
-      <div>{{CloudCheck}}<b>Cloud and platform</b><span>Least privilege, nothing broken.</span></div>
     </div>
   </div>
 
