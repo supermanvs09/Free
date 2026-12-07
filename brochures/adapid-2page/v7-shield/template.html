@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>adapID AI · Version A · Swiss Editorial</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+@font-face { font-family: 'IT'; src: url(../shared/it.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'JB'; src: url(../shared/jb.woff2) format('woff2'); font-weight: 100 800; }
+.pN { break-after: page; }
+/* Page 1: Midnight cover. Okta-style copy: 6-8 word headline, 3 items per section, ~12-word lines. */
+.pN { --m: 15mm; --sky: #cfe0ff; --fog: #e3ecff; --fog-2: #bcd0f7; }
+.pN .page { background: linear-gradient(165deg, #3d7ef3 0%, #2f6fec 40%, #1a49bd 100%); color: #fff; }
+.pN .glow { position: absolute; right: -70mm; top: -40mm; width: 220mm; height: 220mm; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.16) 0%, rgba(255,255,255,.05) 42%, transparent 68%); }
+.pN .rings { position: absolute; right: -45mm; top: -15mm; width: 170mm; height: 170mm; border-radius: 50%; background: repeating-radial-gradient(circle, rgba(255,255,255,.10) 0 1px, transparent 1px 10mm); -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 68%); mask-image: radial-gradient(circle, #000 25%, transparent 68%); }
+.pN .mast { position: absolute; left: 0; right: 0; top: 0; height: 24mm; padding: 0 var(--m); background: #fff; display: flex; justify-content: space-between; align-items: center; }
+.pN .mast > img { height: 8.5mm; }
+.pN .mast .pg { font-family: 'JB'; font-size: 6.4pt; letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; }
+.pN .prodmark { position: absolute; left: var(--m); top: 34mm; display: flex; align-items: center; gap: 3.4mm; }
+.pN .prodmark img { width: 15mm; height: 15mm; }
+.pN .prodmark b { display: block; font-size: 20pt; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+.pN .prodmark b span { font-weight: 300; color: var(--fog); }
+.pN .prodmark small { display: block; margin-top: 1.4mm; font-family: 'JB'; font-size: 6.6pt; letter-spacing: .12em; text-transform: uppercase; color: var(--sky); }
+.pN .hero { position: absolute; left: var(--m); top: 60mm; width: 122mm; }
+.pN h1 i { font-style: normal; display: block; white-space: nowrap; }
+.pN h1 { font-size: 35pt; line-height: 1; font-weight: 600; letter-spacing: -0.045em; }
+.pN h1 span { display: block; color: var(--sky); }
+.pN .sub { margin-top: 5mm; width: 112mm; font-size: 11.5pt; line-height: 1.5; color: var(--fog); }
+.pN .shot { position: absolute; left: var(--m); right: var(--m); top: 111mm; height: 74mm; border-radius: 12px 12px 0 0; overflow: hidden; border: 1px solid rgba(255,255,255,.5); border-bottom: 0; background: #fff; box-shadow: 0 -6mm 22mm -6mm rgba(8,24,70,.45); -webkit-mask-image: linear-gradient(#000 62%, transparent 100%); mask-image: linear-gradient(#000 62%, transparent 100%); }
+.pN .shot img { width: 100%; display: block; }
+.pN .shot-cap { position: absolute; right: var(--m); top: 180.5mm; font-size: 5.8pt; color: var(--fog-2); }
+.pN .emb { position: absolute; right: 8mm; top: 30mm; width: 78mm; height: 78mm; }
+.pN .emb svg { width: 100%; height: 100%; }
+.pN .why .g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.pN .why .g > div { background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.22); border-radius: 12px; padding: 4mm 4.2mm; }
+.pN .why i { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: #fff; color: var(--cobalt-d); }
+.pN .why i svg { width: 14px; height: 14px; }
+.pN .why b { display: block; margin-top: 3mm; font-size: 10pt; font-weight: 600; letter-spacing: -0.015em; }
+.pN .why span { display: block; margin-top: 1.2mm; font-size: 7.6pt; line-height: 1.42; color: #e3ecff; }
+.pN .sec { position: absolute; left: var(--m); right: var(--m); }
+.pN .lbl { font-family: 'JB'; font-size: 6.6pt; letter-spacing: .14em; text-transform: uppercase; color: var(--sky); }
+.pN .gaphd { top: 126mm; }
+.pN .why { top: 191mm; }
+.pN .gaphd h2 { margin-top: 2mm; font-size: 14pt; font-weight: 600; letter-spacing: -0.02em; }
+.pN .gaphd h2 span { color: var(--sky); }
+.pN .stats { top: 145mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.pN .stats > div { padding-top: 3.4mm; border-top: 1px solid rgba(255,255,255,.4); }
+.pN .stats b { display: block; font-size: 30pt; font-weight: 500; letter-spacing: -0.045em; line-height: 1; }
+.pN .stats b em { font-style: normal; font-size: 14pt; color: var(--sky); margin-left: 1px; }
+.pN .stats span { display: block; margin-top: 2.4mm; font-size: 8pt; line-height: 1.4; color: #fff; }
+.pN .stats small { display: block; margin-top: 1.4mm; font-size: 5.8pt; color: var(--fog-2); }
+.pN .trust { top: 244mm; }
+.pN .trust .lg { margin-top: 4mm; display: grid; grid-template-columns: repeat(8, 1fr); gap: 3mm; align-items: center; justify-items: center; }
+.pN .trust .lg img { max-height: 7mm; max-width: 19mm; object-fit: contain; opacity: .88; }
+.pN .ft { position: absolute; left: var(--m); right: var(--m); bottom: 10mm; display: flex; justify-content: space-between; align-items: center; padding-top: 3.4mm; border-top: 1px solid rgba(255,255,255,.25); font-size: 6.4pt; color: var(--fog-2); }
+.pN .ft .c { display: flex; gap: 10px; }
+.pN .ft .c span { display: inline-flex; align-items: center; gap: 3px; color: var(--fog); }
+.pN .ft .c svg { width: 9px; height: 9px; color: var(--sky); }
+.pN .ft .pg { font-family: 'JB'; }
+/* Page 2: Cobalt system */
+.pB {
+& { --m: 13mm; --pw: 76mm; }
+.lbl { font-size: 6.9pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--cobalt); }
+p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
+.hl { color: var(--cobalt); font-weight: 600; }
+.logo-plate { display: inline-block; background: #fff; border-radius: 2.4mm; padding: 2.2mm 3.2mm; box-shadow: 0 6px 16px -8px rgb(9 28 82 / .45); }
+.logo-plate img { height: 6.4mm; display: block; }
+
+.mk { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--cobalt); color: #fff; font-size: 7pt; font-weight: 700; flex: none; box-shadow: 0 0 0 2.5px #fff, 0 4px 10px -2px rgb(20 50 140 / .5); }
+
+/* ---------- PAGE 1 ---------- */
+.panel { position: absolute; left: 0; top: 0; bottom: 0; width: var(--pw); background: linear-gradient(170deg, #3d7ef3 0%, #2f6fec 40%, #1a49bd 100%); color: #fff; overflow: hidden; }
+.panel .geo { position: absolute; left: -38mm; bottom: -30mm; width: 160mm; }
+.panel .dots { position: absolute; inset: 0; background-image: radial-gradient(rgb(255 255 255 / .13) 1px, transparent 1.2px); background-size: 4mm 4mm; -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 38%); mask-image: linear-gradient(180deg, #000 0%, transparent 38%); }
+.panel .in { position: absolute; left: 11mm; right: 9mm; top: 12mm; bottom: 11mm; }
+.panel .logo-da { height: 7.4mm; }
+.panel .nm { position: absolute; top: 121mm; display: flex; align-items: center; gap: 7px; font-size: 11pt; font-weight: 600; letter-spacing: -0.01em; }
+.panel .nm .t { width: 8.5mm; height: 8.5mm; border-radius: 2.4mm; background: #fff; display: grid; place-items: center; }
+.panel .nm .t img { width: 6mm; height: 6mm; }
+.panel .nm span { font-weight: 300; opacity: .75; }
+.panel h1 { position: absolute; top: 133mm; font-size: 21.5pt; line-height: 1.05; font-weight: 500; letter-spacing: -0.04em; }
+.panel .sub { position: absolute; top: 169mm; font-size: 9pt; line-height: 1.5; color: #dde8ff; }
+.panel .stats { position: absolute; left: 0; right: 0; bottom: 7mm; }
+.panel .st { padding: 2.9mm 0; border-top: 1px solid rgb(255 255 255 / .28); }
+.panel .st b { display: block; font-size: 24pt; font-weight: 300; letter-spacing: -0.045em; line-height: 1; }
+.panel .st b em { font-style: normal; font-size: 11pt; letter-spacing: -0.01em; color: #cfe0ff; }
+.panel .st span { display: block; margin-top: 1.3mm; font-size: 6.9pt; line-height: 1.36; color: #e3ecff; }
+.panel .st small { display: block; margin-top: .7mm; font-size: 5.7pt; color: #b5cbff; }
+.panel .url { position: absolute; left: 0; bottom: 0; font-size: 6.8pt; font-weight: 500; color: #fff; letter-spacing: .02em; }
+
+.rt { position: absolute; left: calc(var(--pw) + 10mm); right: var(--m); }
+.r0 { top: 12mm; display: flex; justify-content: space-between; align-items: center; font-size: 6.4pt; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); padding-bottom: 3mm; border-bottom: 1px solid var(--line); }
+.r0 b { color: var(--ink); font-weight: 600; }
+
+/* the real adapID overview screen, floating across the panel edge */
+.shot { position: absolute; left: 43mm; right: var(--m); top: 27mm; padding: 1.4mm; background: rgb(255 255 255 / .9); border-radius: 4.2mm; box-shadow: 0 36px 60px -30px rgb(8 24 80 / .6), 0 10px 22px -12px rgb(8 24 80 / .35), 0 0 0 1px rgb(13 17 23 / .06); }
+.shot img { width: 100%; border-radius: 3mm; }
+.shot .mk { position: absolute; }
+.shot .tag { position: absolute; left: 4mm; top: -3.2mm; display: inline-flex; align-items: center; gap: 5px; background: var(--ink); color: #fff; font-size: 6pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 1.4mm 2.6mm; border-radius: 99px; }
+.shot .tag i { width: 5px; height: 5px; border-radius: 50%; background: #4ade80; }
+
+.leg { top: 126mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.leg > div { display: grid; grid-template-columns: 16px 1fr; gap: 6px; }
+.leg span.mk { display: inline-grid; margin: 0; box-shadow: none; font-size: 7pt; color: #fff; line-height: 1; }
+.leg b { display: block; font-size: 7.8pt; font-weight: 600; line-height: 1.2; }
+.leg span { display: block; margin-top: .8mm; font-size: 6.8pt; line-height: 1.38; color: var(--ink-2); }
+
+.ch { top: 148mm; padding-top: 4mm; border-top: 1px solid var(--line); }
+.ch h2 { font-size: 13pt; font-weight: 500; letter-spacing: -0.025em; line-height: 1.15; margin-top: 2mm; }
+.ch p { margin-top: 2mm; font-size: 9.2pt; line-height: 1.5; }
+.sol { top: 186mm; }
+.prods { margin-top: 3mm; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.prod { background: var(--tint); border-radius: 10px; padding: 3.6mm 3.8mm; position: relative; overflow: hidden; }
+.prod::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 2px; background: var(--cobalt); }
+.prod .t { display: flex; align-items: center; gap: 6px; }
+.prod .t .ic { width: 22px; height: 22px; border-radius: 6px; background: var(--cobalt); color: #fff; display: grid; place-items: center; flex: none; }
+.prod .t .ic svg { width: 13px; height: 13px; }
+.prod h3 { font-size: 8.9pt; font-weight: 600; letter-spacing: -0.012em; line-height: 1.2; }
+.prod ul { list-style: none; margin-top: 2.6mm; display: grid; gap: 1.6mm; }
+.prod li b { color: var(--ink); font-weight: 600; }
+.prod li { display: flex; gap: 5px; font-size: 7.9pt; line-height: 1.36; color: var(--ink-2); }
+.ben { top: 241mm; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 6mm; }
+.ben > div { display: grid; grid-template-columns: 22px 1fr; gap: 7px; align-items: start; }
+.ben .ic { width: 22px; height: 22px; border-radius: 50%; background: var(--tint); color: var(--cobalt); display: grid; place-items: center; }
+.ben .ic svg { width: 12px; height: 12px; }
+.ben b { display: block; font-size: 8pt; font-weight: 600; }
+.ben span { display: block; font-size: 7pt; line-height: 1.36; color: var(--ink-2); margin-top: .4mm; }
+.trust { top: 238mm; }
+.trust .lbl { color: var(--ink-3); }
+.trust .lg { margin-top: 3.5mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm 6mm; align-items: center; justify-items: start; }
+.trust img { max-height: 7mm; max-width: 23mm; object-fit: contain; filter: grayscale(1); opacity: .62; }
+.certs { top: 268mm; display: flex; gap: 5px; flex-wrap: wrap; padding-top: 3mm; border-top: 1px solid var(--line); }
+.certs span { display: inline-flex; align-items: center; gap: 4px; font-size: 6.5pt; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 5px; padding: 2.5px 6px; }
+.certs svg { width: 10px; height: 10px; color: var(--cobalt); }
+.ft1 { bottom: 9mm; display: flex; justify-content: space-between; font-size: 6.4pt; color: var(--ink-3); }
+.ft1 b { color: var(--ink); font-weight: 600; }
+
+/* ---------- PAGE 2 ---------- */
+.full { position: absolute; left: var(--m); right: var(--m); }
+.h2top { top: 12mm; display: flex; justify-content: space-between; align-items: center; padding-bottom: 3mm; border-bottom: 1px solid var(--line); }
+.h2top .l { display: flex; align-items: center; gap: 6px; font-size: 8pt; font-weight: 600; }
+.h2top .l img { width: 14px; height: 14px; }
+.h2top .l span { color: var(--ink-3); font-weight: 400; }
+.h2top .r { font-size: 6.4pt; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.how { top: 24mm; display: grid; grid-template-columns: 1.15fr 1fr; gap: 10mm; align-items: end; }
+.how h2 { font-size: 20pt; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; margin-top: 2mm; }
+.how h2 span { color: var(--cobalt); }
+.how p { font-size: 8.3pt; }
+.lanes { top: 46mm; display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.lane { position: relative; border-radius: 12px; padding: 4mm 4.5mm 4mm; height: 82mm; }
+.lane.bad { background: #fdf3f2; border: 1px solid #f6d6d3; }
+.lane.good { background: linear-gradient(160deg, #2f6fec, #1a49bd); color: #fff; }
+.lane .lh span { display: inline-flex; align-items: center; gap: 6px; font-size: 7.2pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.lane.bad .lh span { color: var(--crit); }
+.lane .lh svg { width: 13px; height: 13px; }
+.lane .lh img { width: 14px; height: 14px; background: #fff; border-radius: 4px; padding: 1px; }
+.lane ol { list-style: none; margin-top: 3mm; position: relative; }
+.lane ol::before { content: ''; position: absolute; left: 1.2mm; top: 2mm; bottom: 2mm; width: 1px; background: currentColor; opacity: .2; }
+.lane li { position: relative; display: grid; grid-template-columns: 22mm 1fr; gap: 2mm; padding: 1.9mm 0 1.9mm 5mm; font-size: 8pt; line-height: 1.38; }
+.lane li::before { content: ''; position: absolute; left: .4mm; top: 3mm; width: 1.8mm; height: 1.8mm; border-radius: 50%; background: currentColor; }
+.lane.bad li { color: var(--ink-2); } .lane.bad li::before { background: var(--crit); }
+.lane.good li { color: #e6eeff; } .lane.good li::before { background: #fff; }
+.lane time { font-family: 'JB'; font-size: 6.6pt; font-weight: 500; padding-top: .4mm; }
+.lane.bad time { color: var(--crit); } .lane.good time { color: #cfe0ff; }
+.lane li b { font-weight: 700; } .lane.good li b { color: #fff; }
+.lane .end { position: absolute; left: 4.5mm; right: 4.5mm; bottom: 4mm; display: flex; align-items: flex-end; gap: 3mm; padding-top: 3mm; border-top: 1px solid currentColor; }
+.lane.bad .end { border-color: #f1c9c5; } .lane.good .end { border-color: rgb(255 255 255 / .3); }
+.lane .end b { font-size: 30pt; font-weight: 300; letter-spacing: -0.05em; line-height: .9; }
+.lane.bad .end b { color: var(--crit); }
+.lane .end span { font-size: 7.2pt; line-height: 1.3; padding-bottom: .6mm; }
+.lane.bad .end span { color: var(--ink-2); }
+.note { top: 129.5mm; font-size: 6.4pt; color: var(--ink-4); }
+.steps { top: 44mm; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6mm; }
+.stp { position: relative; height: 50mm; border-radius: 12px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--tint) 0%, #fff 62%); padding: 4mm; }
+.stp .n { display: flex; align-items: center; gap: 6px; font-size: 6.6pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--cobalt-d); }
+.stp .n i { font-style: normal; width: 17px; height: 17px; border-radius: 50%; background: var(--cobalt); color: #fff; display: grid; place-items: center; font-size: 7pt; letter-spacing: 0; }
+.stp h3 { margin-top: 2.5mm; font-size: 10pt; font-weight: 600; letter-spacing: -0.015em; }
+.stp p { margin-top: 1.4mm; font-size: 7.3pt; line-height: 1.42; }
+.stp .vis { position: absolute; left: 4mm; right: 4mm; bottom: 3.5mm; height: 16mm; background: #fff; border: 1px solid var(--line); border-radius: 8px; display: grid; place-items: center; }
+.stp + .stp::before { content: ''; position: absolute; left: -5.2mm; top: 50%; width: 4.4mm; height: 4.4mm; border-radius: 50%; background: #fff; border: 1px solid var(--line-2); transform: translateY(-50%); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 4l4 4-4 4' fill='none' stroke='%232f6fec' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-size: 70%; background-position: center; background-repeat: no-repeat; z-index: 2; }
+.lgrid { display: grid; grid-template-columns: repeat(4, 22px); gap: 6px; }
+.lgrid span { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); display: grid; place-items: center; background: #fff; }
+.lgrid .logo { width: 13px; height: 13px; }
+.lgrid span svg:not(.logo) { width: 13px; height: 13px; color: var(--ink-2); }
+.mg { display: flex; align-items: center; gap: 4mm; }
+.mg svg.g { width: 24mm; }
+.mg .v b { display: block; font-size: 17pt; font-weight: 500; letter-spacing: -0.03em; line-height: 1; color: var(--crit); }
+.mg .v small { display: block; font-size: 6pt; color: var(--ink-3); margin-top: .8mm; }
+.pl { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
+
+.caps { top: 135mm; }
+.caps .g { margin-top: 3.5mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.cap { border: 1px solid var(--line); border-radius: 10px; padding: 3mm 3.6mm; position: relative; }
+.cap .tag { position: absolute; right: 3.6mm; top: 3.6mm; font-size: 5.8pt; font-weight: 700; letter-spacing: .1em; color: var(--cobalt-d); background: var(--tint); padding: 1.5px 5px; border-radius: 3px; }
+.cap .tag.n { color: #8a4a00; background: #fff3e6; }
+.cap .ic { width: 24px; height: 24px; border-radius: 7px; background: var(--cobalt); color: #fff; display: grid; place-items: center; }
+.cap .ic svg { width: 13px; height: 13px; }
+.cap h3 { margin-top: 2mm; font-size: 8.8pt; font-weight: 600; letter-spacing: -0.01em; }
+.cap p { margin-top: .8mm; font-size: 7pt; line-height: 1.38; }
+
+.who { top: 173mm; }
+.who .g { margin-top: 3.5mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+.who .g > div { border-radius: 10px; background: var(--mist); padding: 3.2mm 3.4mm; }
+.who .g svg { width: 16px; height: 16px; color: var(--cobalt); }
+.who .g b { display: block; margin-top: 1.8mm; font-size: 8.2pt; font-weight: 600; }
+.who .g span { display: block; margin-top: .8mm; font-size: 6.9pt; line-height: 1.38; color: var(--ink-2); }
+
+.dep { top: 191mm; display: grid; grid-template-columns: 24mm repeat(4, 1fr); gap: 4mm; align-items: center; padding: 2.8mm 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.dep > div { display: flex; align-items: center; gap: 5px; font-size: 7pt; color: var(--ink-2); line-height: 1.3; }
+.dep > div svg { width: 13px; height: 13px; color: var(--cobalt); flex: none; }
+.dep > div b { color: var(--ink); font-weight: 600; }
+
+.integ { top: 196mm; display: flex; align-items: center; justify-content: space-between; }
+.integ .lbl { color: var(--ink-3); }
+.integ span { display: flex; align-items: center; gap: 4px; font-size: 6.9pt; color: var(--ink-2); font-weight: 500; }
+
+.cta { position: absolute; left: 0; right: 0; bottom: 0; height: 84mm; background: linear-gradient(120deg, #1a49bd 0%, #2f6fec 60%, #3d7ef3 100%); color: #fff; overflow: hidden; }
+.cta .geo { position: absolute; right: -20mm; top: -30mm; width: 120mm; }
+.cta .in { position: absolute; left: var(--m); right: var(--m); top: 16.5mm; display: grid; grid-template-columns: 1fr 96mm; gap: 8mm; }
+.cta .lbl { color: #cfe0ff; }
+.cta h2 { margin-top: 2mm; font-size: 17pt; font-weight: 500; letter-spacing: -0.035em; line-height: 1.05; }
+.cta p { margin-top: 2mm; font-size: 8.3pt; color: #e3ecff; }
+.cta .btn { display: inline-flex; align-items: center; gap: 7px; margin-top: 3mm; background: #fff; color: var(--cobalt-d); font-size: 8pt; font-weight: 600; padding: 6.5px 13px; border-radius: 99px; }
+.cta .btn svg { width: 12px; height: 12px; }
+.cta .card { display: grid; grid-template-columns: 1fr 25mm; gap: 4mm; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .22); border-radius: 12px; padding: 3mm 3.5mm 3mm 4.5mm; }
+.cta .ct > div { display: grid; grid-template-columns: 18px 1fr; gap: 7px; align-items: center; padding: 1.9mm 0; border-bottom: 1px solid rgb(255 255 255 / .16); }
+.cta .ct > div:last-child { border-bottom: 0; }
+.cta .ct svg { width: 13px; height: 13px; color: #fff; }
+.cta .ct small { display: block; font-size: 5.6pt; letter-spacing: .14em; text-transform: uppercase; color: #cfe0ff; }
+.cta .ct b { display: block; font-size: 7.6pt; font-weight: 500; }
+.cta .qr { background: #fff; border-radius: 8px; padding: 2.2mm; align-self: center; }
+.cta .qr img { width: 100%; }
+.cta .qr span { display: block; margin-top: 1.2mm; font-size: 5.4pt; font-weight: 700; letter-spacing: .1em; text-align: center; color: var(--cobalt-d); }
+.cta .bot { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 40mm 1fr; gap: 7mm; padding: 4mm var(--m) 4.4mm; background: #fff; align-items: center; }
+.cta .bot img { height: 7mm; }
+.cta .bot p { margin: 0; font-size: 6.3pt; line-height: 1.5; color: var(--ink-2); }
+.cta .bot p b { color: var(--ink); }
+.cta .bot p.f { margin-top: 1.1mm; font-size: 5.6pt; color: var(--ink-3); }
+
+/* page 2: attack path and core capabilities (ITDR / ISPM, modelled on Okta product pages) */
+.chain { top: 47mm; height: 64mm; background: var(--mist); border-radius: 12px; padding: 4mm 4mm 4mm 17mm; }
+.chain .rowlbl { position: absolute; left: 4mm; font-size: 6pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); }
+.chain .r1 { top: 6mm; height: 19mm; color: var(--crit); text-align: center; }
+.chain .r2 { bottom: 6mm; height: 19mm; color: var(--cobalt); text-align: center; }
+.links { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5mm; height: 100%; }
+.lk { display: grid; grid-template-rows: 1fr 8mm 1fr; position: relative; }
+.lk + .lk::before { content: ''; position: absolute; left: -4.4mm; top: 9.5mm; width: 3.8mm; height: 1.5px; background: var(--crit); }
+.lk + .lk::after { content: ''; position: absolute; left: -1.6mm; top: 8.6mm; border: 3.5px solid transparent; border-left: 5px solid var(--crit); }
+.lk .atk, .lk .fix { border-radius: 8px; padding: 2.6mm 2.8mm; display: flex; flex-direction: column; gap: 1.6mm; }
+.lk .atk { background: #fff; border: 1px solid #f2cdc9; }
+.lk .atk i { color: var(--crit); }
+.lk .atk span { font-size: 7.4pt; font-weight: 600; line-height: 1.28; color: var(--ink); }
+.lk .dn { position: relative; }
+.lk .dn::before { content: ''; position: absolute; left: 50%; top: 1mm; bottom: 1.6mm; width: 1.5px; background: var(--cobalt); transform: translateX(-50%); }
+.lk .dn::after { content: ''; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); border: 3.5px solid transparent; border-bottom: 5px solid var(--cobalt); }
+.lk .fix { background: var(--cobalt); color: #fff; }
+.lk .fix span { font-size: 7pt; line-height: 1.32; color: #e6eeff; }
+.lk .fix span b { color: #fff; }
+.lk i { font-style: normal; display: block; }
+.lk i svg { width: 14px; height: 14px; }
+.lk.tgt .atk { background: var(--ink); border-color: var(--ink); }
+.lk.tgt .atk i { color: #fff; } .lk.tgt .atk span { color: #fff; }
+.lk.tgt .fix { background: #0f8a54; }
+.core { top: 122mm; }
+.core .chd { display: flex; align-items: baseline; justify-content: space-between; }
+.core .chd h3 { font-size: 13pt; font-weight: 600; letter-spacing: -0.025em; }
+.core .chd h3 span { color: var(--cobalt); }
+.core .cols { margin-top: 2.4mm; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.core .cc { border-radius: 14px; padding: 4.4mm 5mm 4.6mm; }
+.core .ispm { background: var(--tint); }
+.core .itdr { background: linear-gradient(135deg, #1a49bd 0%, #2f6fec 100%); color: #fff; }
+.core .chh { display: flex; gap: 3mm; align-items: center; padding-bottom: 2.4mm; border-bottom: 1px solid rgba(47,111,236,.22); }
+.core .itdr .chh { border-bottom-color: rgba(255,255,255,.25); }
+.core .chh em { font-style: normal; font-family: 'JB'; font-size: 7pt; font-weight: 700; letter-spacing: .08em; padding: 1.4mm 2.2mm; border-radius: 6px; background: var(--cobalt); color: #fff; }
+.core .itdr .chh em { background: #fff; color: var(--cobalt-d); }
+.core .chh b { display: block; font-size: 9.6pt; font-weight: 700; letter-spacing: -0.015em; }
+.core .chh span { display: block; margin-top: .4mm; font-size: 7pt; color: var(--ink-3); }
+.core .itdr .chh span { color: #cfe0ff; }
+.core .it { margin-top: 3.6mm; display: grid; grid-template-columns: 1fr; gap: 4mm; }
+.core .it > div { display: grid; grid-template-columns: 20px 1fr; column-gap: 2.4mm; align-content: start; }
+.core .it i { grid-row: span 2; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: #fff; color: var(--cobalt); }
+.core .itdr .it i { background: rgba(255,255,255,.16); color: #fff; }
+.core .it i svg { width: 12px; height: 12px; }
+.core .it b { font-size: 9.2pt; font-weight: 600; line-height: 1.25; }
+.core .it span { margin-top: .6mm; font-size: 7.6pt; line-height: 1.36; color: var(--ink-2); }
+.core .itdr .it span { color: #dde8ff; }
+}
+.pB .cta .bot img.inv { height: 8mm; align-self: center; }
+.pB .core .it b { display: flex; align-items: center; gap: 1.4mm; flex-wrap: wrap; }
+.pB .core .it b .cv { font-style: normal; font-family: 'JB'; font-size: 5.4pt; font-weight: 600; letter-spacing: .04em; padding: .3mm 1.3mm; border-radius: 3px; background: #fff; color: var(--cobalt-d); border: 1px solid rgba(47,111,236,.25); }
+.pB .core .itdr .it b .cv { background: rgba(255,255,255,.16); color: #fff; border-color: rgba(255,255,255,.3); }
+.pB .core .cov { position: absolute; right: 0; top: 0; font-size: 6.4pt; color: var(--ink-3); }
+.pB .core .cov .cv { font-style: normal; font-family: 'JB'; font-size: 5.4pt; font-weight: 600; padding: .3mm 1.3mm; border-radius: 3px; background: var(--tint); color: var(--cobalt-d); margin-left: 1mm; }
+.pB .cta .bot img.inv { height: 8mm; align-self: center; }
+</style>
+</head>
+<body>
+
+<div class="pN">
+<section class="page">
+  <div class="glow" data-bleed></div><div class="rings" data-bleed></div>
+  <div class="mast"><img src="../shared/img/logo-lockup.webp" alt="Deep Algorithms"><span class="pg">Identity security</span></div>
+
+  <div class="prodmark"><img src="../shared/img/adapid-mark.webp" alt=""><div><b>adapID <span>AI</span></b><small>Continuous identity risk management</small></div></div>
+
+  <div class="emb" aria-hidden="true"><svg viewBox="0 0 200 200">
+    <defs>
+      <radialGradient id="eh" cx="50%" cy="46%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".55" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="es" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6e4ff"/></linearGradient>
+      <linearGradient id="ei" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cf8"/><stop offset="1" stop-color="#1a49bd"/></linearGradient>
+      <linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <filter id="ef" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#08183f" flood-opacity=".45"/></filter>
+    </defs>
+    <circle cx="100" cy="98" r="98" fill="url(#eh)"/>
+    <g fill="none" stroke="#fff"><circle cx="100" cy="98" r="92" stroke-opacity=".14" stroke-width=".5"/><circle cx="100" cy="98" r="76" stroke-opacity=".22" stroke-width=".5" stroke-dasharray="2 3"/><circle cx="100" cy="98" r="60" stroke-opacity=".28" stroke-width=".5"/></g>
+    <g fill="#fff"><circle cx="34" cy="60" r="2.2" fill-opacity=".8"/><circle cx="173" cy="76" r="1.6" fill-opacity=".6"/><circle cx="162" cy="152" r="2.2" fill-opacity=".8"/><circle cx="46" cy="150" r="1.4" fill-opacity=".5"/></g>
+    <path d="M100 30 L148 48 V92 C148 126 127 148 100 160 C73 148 52 126 52 92 V48 Z" fill="url(#es)" filter="url(#ef)"/>
+    <path d="M100 41 L139 55.5 V92 C139 119 122 137.5 100 148 C78 137.5 61 119 61 92 V55.5 Z" fill="url(#ei)"/>
+    <path d="M100 41 L139 55.5 V80 C120 74 84 82 61 100 V55.5 Z" fill="url(#eg)"/>
+    <path d="M89 88 V80 a11 11 0 0 1 22 0 V88" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>
+    <rect x="81" y="87" width="38" height="31" rx="6" fill="#fff"/>
+    <circle cx="100" cy="99.5" r="4.2" fill="#1d4fc4"/><rect x="98.2" y="101" width="3.6" height="9" rx="1.8" fill="#1d4fc4"/>
+  </svg></div>
+
+  <div class="hero">
+    <h1><i>Secure every identity,</i><span>in every session.</span></h1>
+    <p class="sub">adapID continuously assesses every human and machine identity, and responds automatically when one is misused.</p>
+  </div>
+
+  <div class="sec gaphd"><div class="lbl">The gap</div><h2>Verified once at login. Trusted after that. <span>That trust is what attackers use.</span></h2></div>
+
+  <div class="sec stats">
+    <div><b>71<em>%</em></b><span>of organisations had an identity-related breach last year</span><small>Sophos State of Identity Security, 2026</small></div>
+    <div><b>82:1</b><span>machine identities for every human</span><small>CyberArk Identity Security Landscape, 2025</small></div>
+    <div><b>₹25.5<em>Cr</em></b><span>average cost of a data breach in India</span><small>IBM Cost of a Data Breach Report, 2026</small></div>
+  </div>
+
+  <div class="sec why">
+    <div class="g">
+      <div><i>{{Key}}</i><b>Static credentials</b><span>Keys and tokens issued once, trusted for years.</span></div>
+      <div><i>{{LockKey}}</i><b>Login equals trust</b><span>A valid sign-in is treated as proof of identity.</span></div>
+      <div><i>{{Eye}}</i><b>Drift goes unseen</b><span>Behaviour and access change; nothing raises an alert.</span></div>
+    </div>
+  </div>
+
+  <div class="sec trust">
+    <div class="lbl">Trusted by banks, government and enterprises across India</div>
+    <div class="lg"><img src="../shared/img/logos/meity-white.webp" alt=""><img src="../shared/img/logos/canara-bank-white.webp" alt=""><img src="../shared/img/logos/karnataka-bank-white.webp" alt=""><img src="../shared/img/logos/dcb-bank-white.webp" alt=""><img src="../shared/img/logos/ncrtc-white.webp" alt=""><img src="../shared/img/logos/iit-kanpur-white.webp" alt=""><img src="../shared/img/logos/iiit-hyderabad-white.webp" alt=""><img src="../shared/img/logos/bhaktivedanta-white.webp" alt=""></div>
+  </div>
+
+  <div class="ft"><span>deepalgorithms.io</span><div class="c"><span>{{SealCheck}} ISO/IEC 27001</span><span>{{SealCheck}} SOC 2 Type II</span><span>{{SealCheck}} ISO/IEC 42001</span><span>{{SealCheck}} ISO/IEC 27701</span></div><span class="pg">01 / 02</span></div>
+</section>
+</div>
+
+<div class="pB">
+<section class="page">
+  <div class="full h2top"><div class="l"><img src="../shared/img/adapid-mark.webp" alt="">adapID AI <span>· Continuous identity risk management</span></div><div class="r">Attack path · Core capabilities</div></div>
+
+  <div class="full how">
+    <div><div class="lbl">The identity attack path</div><h2>Every breach follows an identity path. <span>adapID closes each link.</span></h2></div>
+    <p>Attackers chain small identity gaps into one breach. adapID finds the gaps before they are used, and <b class="hl">stops the session</b> when they are.</p>
+  </div>
+
+  <div class="full chain">
+    <div class="rowlbl r1">Attacker</div><div class="rowlbl r2">adapID</div>
+    <div class="links">
+      <div class="lk"><div class="atk"><i>{{Password}}</i><span>Credential phished or leaked</span></div><div class="dn"></div><div class="fix"><i>{{Key}}</i><span>Leaked secrets found in code; risky sign-ins scored</span></div></div>
+      <div class="lk"><div class="atk"><i>{{Fingerprint}}</i><span>MFA weak or missing</span></div><div class="dn"></div><div class="fix"><i>{{ListMagnifyingGlass}}</i><span>MFA gaps found and ranked by risk</span></div></div>
+      <div class="lk"><div class="atk"><i>{{Cookie}}</i><span>Session hijacked after login</span></div><div class="dn"></div><div class="fix"><i>{{PauseCircle}}</i><span>Session held, step-up sent in your IdP</span></div></div>
+      <div class="lk"><div class="atk"><i>{{UserSwitch}}</i><span>Dormant or over-privileged access</span></div><div class="dn"></div><div class="fix"><i>{{Scales}}</i><span>Unused access removed, on your approval</span></div></div>
+      <div class="lk tgt"><div class="atk"><i>{{Database}}</i><span>Your critical data and systems</span></div><div class="dn"></div><div class="fix"><i>{{ShieldCheck}}</i><span><b>Protected.</b> Every link closed</span></div></div>
+    </div>
+  </div>
+
+  <div class="full core">
+    <div class="chd"><div class="lbl">Core capabilities</div></div>
+    <div class="cols">
+      <div class="cc ispm"><div class="chh"><em>ISPM</em><div><b>Identity Security Posture Management</b><span>Find and fix gaps before attackers do</span></div></div><div class="it"><div><i>{{MagnifyingGlass}}</i><b>Discover every identity</b><span>Across your IdP, cloud and SaaS, in one view.</span></div><div><i>{{Fingerprint}}</i><b>Close MFA and admin gaps</b><span>Missing MFA, shadow admins and leavers, ranked by risk.</span></div><div><i>{{Key}}</i><b>Clean up keys and tokens</b><span>Owner, age and last use; secrets found in code.</span></div></div></div>
+      <div class="cc itdr"><div class="chh"><em>ITDR</em><div><b>Identity Threat Detection and Response</b><span>Detect and stop attacks in progress</span></div></div><div class="it"><div><i>{{Gauge}}</i><b>Assess every session</b><span>Re-scored after sign-in: behaviour, device, location.</span></div><div><i>{{Cookie}}</i><b>Catch session and token theft</b><span>Hijacked sessions and replayed tokens caught live.</span></div><div><i>{{Lightning}}</i><b>Respond automatically</b><span>Step-up MFA, hold or revoke, through your IdP.</span></div></div></div>
+    </div>
+  </div>
+
+ 
+  <div class="full integ"><span class="lbl">Works with</span><span>{{L:okta}}Okta</span><span>{{L:entra}}Entra ID</span><span>{{L:ad}}Active Directory</span><span>{{L:google}}Google</span><span>{{L:m365}}Microsoft 365</span><span>{{L:aws}}AWS</span><span>{{L:github}}GitHub</span><span>{{L:salesforce}}Salesforce</span><span>{{L:slack}}Slack</span></div>
+
+  <div class="cta">
+    <svg class="geo" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#fff"><path d="M100 30 l52 19 v42 c0 34 -22 58 -52 68 c-30 -10 -52 -34 -52 -68 v-42 z" stroke-opacity=".16" stroke-width=".7"/><path d="M100 12 l70 26 v56 c0 46 -30 78 -70 92 c-40 -14 -70 -46 -70 -92 v-56 z" stroke-opacity=".09" stroke-width=".7"/></g></svg>
+    <div class="in">
+      <div>
+        <div class="lbl">Next step</div>
+        <h2>See adapID on your own identity data.</h2>
+        <p>30 minutes, read-only, on your own data.</p>
+        <div class="btn">Book a demo · deepalgorithms.io/request-demo {{ArrowRight}}</div>
+      </div>
+      <div class="card">
+        <div class="ct">
+          <div>{{EnvelopeSimple}}<div><small>Email</small><b>info@deepalgorithms.in</b></div></div>
+          <div>{{Phone}}<div><small>Phone</small><b>+91 77028 46856</b></div></div>
+          <div>{{MapPin}}<div><small>Offices</small><b>Hyderabad (HQ) · Bengaluru · Plano, Texas</b></div></div>
+        </div>
+        <div class="qr"><img src="../shared/img/qr-demo.svg" alt="QR code: deepalgorithms.io/request-demo"><span>SCAN TO BOOK</span></div>
+      </div>
+    </div>
+    <div class="bot">
+      <img class="inv" src="../shared/img/logo-lockup.webp" alt="Deep Algorithms">
+      <div>
+        <p><b>About Deep Algorithms.</b> Identity security for every human and machine identity, built in India.</p>
+        <p class="f">© 2026 Deep Algorithms Solution Pvt. Ltd. Third-party names and logos indicate integrations.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+</body>
+</html>

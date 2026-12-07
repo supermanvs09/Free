@@ -133,7 +133,7 @@ p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
 .h2top .l img { width: 14px; height: 14px; }
 .h2top .l span { color: var(--ink-3); font-weight: 400; }
 .h2top .r { font-size: 6.4pt; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
-.how { top: 22mm; display: grid; grid-template-columns: 1.15fr 1fr; gap: 10mm; align-items: end; }
+.how { top: 24mm; display: grid; grid-template-columns: 1.15fr 1fr; gap: 10mm; align-items: end; }
 .how h2 { font-size: 20pt; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; margin-top: 2mm; }
 .how h2 span { color: var(--cobalt); }
 .how p { font-size: 8.3pt; }
@@ -201,13 +201,13 @@ p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
 .dep > div svg { width: 13px; height: 13px; color: var(--cobalt); flex: none; }
 .dep > div b { color: var(--ink); font-weight: 600; }
 
-.integ { top: 198mm; display: flex; align-items: center; justify-content: space-between; }
+.integ { top: 196mm; display: flex; align-items: center; justify-content: space-between; }
 .integ .lbl { color: var(--ink-3); }
 .integ span { display: flex; align-items: center; gap: 4px; font-size: 6.9pt; color: var(--ink-2); font-weight: 500; }
 
 .cta { position: absolute; left: 0; right: 0; bottom: 0; height: 84mm; background: linear-gradient(120deg, #1a49bd 0%, #2f6fec 60%, #3d7ef3 100%); color: #fff; overflow: hidden; }
 .cta .geo { position: absolute; right: -20mm; top: -30mm; width: 120mm; }
-.cta .in { position: absolute; left: var(--m); right: var(--m); top: 11mm; display: grid; grid-template-columns: 1fr 96mm; gap: 8mm; }
+.cta .in { position: absolute; left: var(--m); right: var(--m); top: 16.5mm; display: grid; grid-template-columns: 1fr 96mm; gap: 8mm; }
 .cta .lbl { color: #cfe0ff; }
 .cta h2 { margin-top: 2mm; font-size: 17pt; font-weight: 500; letter-spacing: -0.035em; line-height: 1.05; }
 .cta p { margin-top: 2mm; font-size: 8.3pt; color: #e3ecff; }
@@ -229,7 +229,7 @@ p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
 .cta .bot p.f { margin-top: 1.1mm; font-size: 5.6pt; color: var(--ink-3); }
 
 /* page 2: attack path and core capabilities (ITDR / ISPM, modelled on Okta product pages) */
-.chain { top: 45mm; height: 64mm; background: var(--mist); border-radius: 12px; padding: 4mm 4mm 4mm 17mm; }
+.chain { top: 47mm; height: 64mm; background: var(--mist); border-radius: 12px; padding: 4mm 4mm 4mm 17mm; }
 .chain .rowlbl { position: absolute; left: 4mm; font-size: 6pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); }
 .chain .r1 { top: 6mm; height: 19mm; color: var(--crit); text-align: center; }
 .chain .r2 { bottom: 6mm; height: 19mm; color: var(--cobalt); text-align: center; }
@@ -252,7 +252,7 @@ p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
 .lk.tgt .atk { background: var(--ink); border-color: var(--ink); }
 .lk.tgt .atk i { color: #fff; } .lk.tgt .atk span { color: #fff; }
 .lk.tgt .fix { background: #0f8a54; }
-.core { top: 116mm; }
+.core { top: 122mm; }
 .core .chd { display: flex; align-items: baseline; justify-content: space-between; }
 .core .chd h3 { font-size: 13pt; font-weight: 600; letter-spacing: -0.025em; }
 .core .chd h3 span { color: var(--cobalt); }
@@ -340,10 +340,10 @@ p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
   </div>
 
   <div class="full core">
-    <div class="chd"><div class="lbl">Core capabilities</div><div class="cov">Covers <em class="cv">Human</em> identities and <em class="cv">NHI</em> service accounts, keys and tokens</div></div>
+    <div class="chd"><div class="lbl">Core capabilities</div></div>
     <div class="cols">
-      <div class="cc ispm"><div class="chh"><em>ISPM</em><div><b>Identity Security Posture Management</b><span>Find and fix gaps before attackers do</span></div></div><div class="it"><div><i>{{MagnifyingGlass}}</i><b>Discover every identity<em class="cv">Human</em><em class="cv">NHI</em></b><span>Every human and machine identity across IdP, cloud and SaaS.</span></div><div><i>{{Fingerprint}}</i><b>Close MFA and admin gaps<em class="cv">Human</em></b><span>Missing MFA, shadow admins and leavers, ranked by risk.</span></div><div><i>{{Key}}</i><b>Clean up keys and tokens<em class="cv">NHI</em></b><span>Owner, age and last use for each; secrets found in code.</span></div></div></div>
-      <div class="cc itdr"><div class="chh"><em>ITDR</em><div><b>Identity Threat Detection and Response</b><span>Detect and stop attacks in progress</span></div></div><div class="it"><div><i>{{Gauge}}</i><b>Assess every session<em class="cv">Human</em></b><span>Risk re-scored after sign-in from behaviour, device and location.</span></div><div><i>{{Cookie}}</i><b>Catch session and token theft<em class="cv">Human</em><em class="cv">NHI</em></b><span>Hijacked sessions and replayed tokens flagged as they happen.</span></div><div><i>{{Lightning}}</i><b>Respond automatically<em class="cv">Human</em><em class="cv">NHI</em></b><span>Step-up MFA, hold or revoke the session through your IdP.</span></div></div></div>
+      <div class="cc ispm"><div class="chh"><em>ISPM</em><div><b>Identity Security Posture Management</b><span>Find and fix gaps before attackers do</span></div></div><div class="it"><div><i>{{MagnifyingGlass}}</i><b>Discover every identity</b><span>Across your IdP, cloud and SaaS, in one view.</span></div><div><i>{{Fingerprint}}</i><b>Close MFA and admin gaps</b><span>Missing MFA, shadow admins and leavers, ranked by risk.</span></div><div><i>{{Key}}</i><b>Clean up keys and tokens</b><span>Owner, age and last use; secrets found in code.</span></div></div></div>
+      <div class="cc itdr"><div class="chh"><em>ITDR</em><div><b>Identity Threat Detection and Response</b><span>Detect and stop attacks in progress</span></div></div><div class="it"><div><i>{{Gauge}}</i><b>Assess every session</b><span>Re-scored after sign-in: behaviour, device, location.</span></div><div><i>{{Cookie}}</i><b>Catch session and token theft</b><span>Hijacked sessions and replayed tokens caught live.</span></div><div><i>{{Lightning}}</i><b>Respond automatically</b><span>Step-up MFA, hold or revoke, through your IdP.</span></div></div></div>
     </div>
   </div>
 
@@ -372,7 +372,7 @@ p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
       <img class="inv" src="../shared/img/logo-lockup.webp" alt="Deep Algorithms">
       <div>
         <p><b>About Deep Algorithms.</b> Identity security for every human and machine identity, built in India.</p>
-        <p class="f">Sources: IBM Cost of a Data Breach Report 2026; Sophos State of Identity Security 2026; CyberArk Identity Security Landscape 2025. Third-party names indicate integrations. © 2026 Deep Algorithms Solution Pvt. Ltd.</p>
+        <p class="f">© 2026 Deep Algorithms Solution Pvt. Ltd. Third-party names and logos indicate integrations.</p>
       </div>
     </div>
   </div>

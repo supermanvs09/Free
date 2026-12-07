@@ -99,3 +99,14 @@ Page 2 of both versions follows how Okta's ITDR and ISPM datasheets present the 
   - The earlier attack path is restored as it was, with the header paragraph and full card wording.
   - Capabilities now carry Human / NHI coverage tags. This replaces the old DAS brochure's coverage table.
   - The CTA is cobalt, and the logo sits on a white band at the bottom.
+
+### Round 12
+- **Page 2, both versions:**
+  - The sources line is removed from the footer. Each stat on page 1 already names its source.
+  - The footer keeps the copyright line and the note that third-party names and logos indicate integrations.
+  - Even vertical rhythm, with about 10 mm between sections. The integrations row is centred between the capabilities and the CTA, and the CTA content is centred in its panel.
+  - Each capability description fits on one line, so the ISPM and ITDR panels balance.
+  - The Human / NHI tags are removed.
+- **New `v7-shield`:** the same as v7-final but with no dashboard.
+  - A white glass shield-and-lock emblem sits at the top right.
+  - Three cards based on the old DAS brochure's "broken by design" points: Static credentials, Login equals trust, Drift goes unseen.
