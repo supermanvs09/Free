@@ -21,10 +21,26 @@
 .pN .prodmark b { display: block; font-size: 20pt; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
 .pN .prodmark b span { font-weight: 300; color: var(--fog); }
 .pN .prodmark small { display: block; margin-top: 1.4mm; font-family: 'JB'; font-size: 6.6pt; letter-spacing: .12em; text-transform: uppercase; color: var(--sky); }
-.pN .hero { position: absolute; left: var(--m); top: 74mm; width: 150mm; }
-.pN h1 { font-size: 44pt; line-height: 1; font-weight: 600; letter-spacing: -0.045em; }
+.pN .hero { position: absolute; left: var(--m); top: 78mm; width: 118mm; }
+.pN h1 i { font-style: normal; display: block; white-space: nowrap; }
+.pN h1 { font-size: 35pt; line-height: 1; font-weight: 600; letter-spacing: -0.045em; }
 .pN h1 span { display: block; color: var(--sky); }
-.pN .sub { margin-top: 6mm; width: 128mm; font-size: 11.5pt; line-height: 1.5; color: var(--fog); }
+.pN .sub { margin-top: 6mm; width: 116mm; font-size: 11.5pt; line-height: 1.5; color: var(--fog); }
+.pN .vis { position: absolute; right: 5mm; top: 28mm; width: 80mm; height: 80mm; }
+.pN .vis .ring { position: absolute; border-radius: 50%; border: 1px solid rgba(116,163,255,.22); left: 50%; top: 50%; transform: translate(-50%,-50%); }
+.pN .vis .ring.a { width: 80mm; height: 80mm; border-color: rgba(116,163,255,.12); }
+.pN .vis .ring.b { width: 58mm; height: 58mm; border-style: dashed; }
+.pN .vis .ring.c { width: 38mm; height: 38mm; background: radial-gradient(circle, rgba(47,111,236,.35), rgba(47,111,236,0) 70%); border-color: rgba(116,163,255,.35); }
+.pN .vis svg.ln { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pN .vis .sh { position: absolute; left: 50%; top: 50%; width: 30mm; height: 30mm; transform: translate(-50%,-52%); filter: drop-shadow(0 6mm 8mm rgba(47,111,236,.55)); }
+.pN .vis .nd { position: absolute; width: 11mm; height: 11mm; margin: -5.5mm 0 0 -5.5mm; border-radius: 50%; background: #13244a; border: 1px solid rgba(116,163,255,.45); display: grid; place-items: center; box-shadow: 0 0 0 1.6mm rgba(10,20,40,.9); }
+.pN .vis .nd svg { width: 5.4mm; height: 5.4mm; color: #cfe0ff; }
+.pN .vis .nd.ok::after { content: ''; position: absolute; right: -.6mm; top: -.6mm; width: 2.6mm; height: 2.6mm; border-radius: 50%; background: #22c07a; border: .6mm solid var(--night); }
+.pN .vis .nd.bad { border-color: #e5574e; }
+.pN .vis .nd.bad svg { color: #ff8f86; }
+.pN .vis .nd.bad::after { content: ''; position: absolute; right: -.6mm; top: -.6mm; width: 2.6mm; height: 2.6mm; border-radius: 50%; background: #e5574e; border: .6mm solid var(--night); }
+.pN .vis .tag { position: absolute; font-size: 6pt; font-weight: 600; padding: .9mm 2mm; border-radius: 99px; white-space: nowrap; }
+.pN .vis .tag.r { background: rgba(229,87,78,.16); color: #ffb3ad; border: 1px solid rgba(229,87,78,.45); }
 .pN .sec { position: absolute; left: var(--m); right: var(--m); }
 .pN .lbl { font-family: 'JB'; font-size: 6.6pt; letter-spacing: .14em; text-transform: uppercase; color: var(--sky); }
 .pN .stats { top: 138mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
@@ -33,7 +49,7 @@
 .pN .stats b em { font-style: normal; font-size: 14pt; color: var(--sky); margin-left: 1px; }
 .pN .stats span { display: block; margin-top: 2.4mm; font-size: 8pt; line-height: 1.4; color: #dfe6f3; }
 .pN .stats small { display: block; margin-top: 1.4mm; font-size: 5.8pt; color: var(--fog-2); }
-.pN .pil { top: 178mm; }
+.pN .pil { top: 182mm; }
 .pN .pil .g { margin-top: 3.6mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
 .pN .pil .g > div { background: var(--night-2); border: 1px solid rgba(116,163,255,.16); border-radius: 14px; padding: 5mm 4.6mm 5mm; }
 .pN .pil .g > div:nth-child(2) { background: linear-gradient(150deg, #1a49bd 0%, #2f6fec 100%); border-color: transparent; }
@@ -41,7 +57,7 @@
 .pN .pil i svg { width: 16px; height: 16px; color: #fff; }
 .pN .pil b { display: block; margin-top: 4mm; font-size: 11.5pt; font-weight: 600; letter-spacing: -0.02em; }
 .pN .pil span { display: block; margin-top: 1.6mm; font-size: 8pt; line-height: 1.45; color: #d4def0; }
-.pN .trust { top: 238mm; }
+.pN .trust { top: 246mm; }
 .pN .trust .lg { margin-top: 4mm; display: grid; grid-template-columns: repeat(8, 1fr); gap: 3mm; align-items: center; justify-items: center; }
 .pN .trust .lg img { max-height: 7mm; max-width: 19mm; object-fit: contain; opacity: .88; }
 .pN .ft { position: absolute; left: var(--m); right: var(--m); bottom: 10mm; display: flex; justify-content: space-between; align-items: center; padding-top: 3.4mm; border-top: 1px solid rgba(116,163,255,.16); font-size: 6.4pt; color: var(--fog-2); }
@@ -289,8 +305,19 @@ p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
 
   <div class="prodmark"><img src="../shared/img/adapid-mark.webp" alt=""><div><b>adapID <span>AI</span></b><small>Continuous identity risk management</small></div></div>
 
+  <div class="vis" aria-hidden="true">
+    <div class="ring a"></div><div class="ring b"></div><div class="ring c"></div>
+    <svg class="ln" viewBox="0 0 100 100"><line x1="50" y1="50" x2="13" y2="24" stroke="#74a3ff" stroke-opacity=".35" stroke-width=".35" stroke-dasharray="none"/><line x1="50" y1="50" x2="90" y2="26" stroke="#74a3ff" stroke-opacity=".35" stroke-width=".35" stroke-dasharray="none"/><line x1="50" y1="50" x2="88" y2="80" stroke="#74a3ff" stroke-opacity=".35" stroke-width=".35" stroke-dasharray="none"/><line x1="50" y1="50" x2="22" y2="84" stroke="#e5574e" stroke-opacity=".7" stroke-width=".35" stroke-dasharray="1.2 1"/></svg>
+    <svg class="sh" viewBox="0 0 100 100"><defs><linearGradient id="shg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ab4ff"/><stop offset=".5" stop-color="#2f6fec"/><stop offset="1" stop-color="#173f9e"/></linearGradient></defs>
+      <path d="M50 6 L86 19 V46 C86 70 71 86 50 95 C29 86 14 70 14 46 V19 Z" fill="url(#shg)"/>
+      <path d="M50 14 L78 24 V46 C78 65 66 78 50 86 C34 78 22 65 22 46 V24 Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+      <path d="M35 50 L46 61 L67 38" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="nd ok" style="left:13%;top:24%"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg></div><div class="nd ok" style="left:90%;top:26%"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM224,98.1c-1.09,34.09-29.75,61.86-63.89,61.9H160a63.7,63.7,0,0,1-23.65-4.51,8,8,0,0,0-8.84,1.68L116.69,168H96a8,8,0,0,0-8,8v16H72a8,8,0,0,0-8,8v16H40V187.31l58.83-58.82a8,8,0,0,0,1.68-8.84A63.72,63.72,0,0,1,96,95.92c0-34.14,27.81-62.8,61.9-63.89A64,64,0,0,1,224,98.1ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"/></svg></div><div class="nd ok" style="left:88%;top:80%"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M160,40A88.09,88.09,0,0,0,81.29,88.67,64,64,0,1,0,72,216h88a88,88,0,0,0,0-176Zm0,160H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.11A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,72,72Z"/></svg></div><div class="nd bad" style="left:22%;top:84%"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M164.49,163.51a12,12,0,1,1-17,0A12,12,0,0,1,164.49,163.51Zm-81-8a12,12,0,1,0,17,0A12,12,0,0,0,83.51,155.51Zm9-39a12,12,0,1,0-17,0A12,12,0,0,0,92.49,116.49Zm48-1a12,12,0,1,0,0,17A12,12,0,0,0,140.49,115.51ZM232,128A104,104,0,1,1,128,24a8,8,0,0,1,8,8,40,40,0,0,0,40,40,8,8,0,0,1,8,8,40,40,0,0,0,40,40A8,8,0,0,1,232,128Zm-16.31,7.39A56.13,56.13,0,0,1,168.5,87.5a56.13,56.13,0,0,1-47.89-47.19,88,88,0,1,0,95.08,95.08Z"/></svg></div>
+    <div class="tag r" style="left:6%;top:93%">Session hijack blocked</div>
+  </div>
+
   <div class="hero">
-    <h1>See every identity. <span>Stop every takeover.</span></h1>
+    <h1><i>Secure every identity,</i><span>in every session.</span></h1>
     <p class="sub">adapID continuously assesses every human and machine identity, and responds automatically when one is misused.</p>
   </div>
 

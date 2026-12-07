@@ -84,3 +84,7 @@ Page 2 of both versions follows how Okta's ITDR and ISPM datasheets present the 
   - The attack path is cut to 2–3 words per card.
   - The ISPM and ITDR capabilities are cut to 3 each, with verb-first headings.
   - The "About" line no longer mentions AI agents.
+- **Round 10:**
+  - New headline: "Secure every identity, in every session." "Every identity" stands for posture (ISPM); "every session" stands for threat response (ITDR).
+  - Added a security illustration at the top right of the cover. It shows a shield with a check mark and four identity nodes (person, key, cloud, session). One session node is marked red with the label "Session hijack blocked".
+  - The illustration uses a check-mark shield, not a lock, so it cannot be mistaken for the adapID logo.
