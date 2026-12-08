@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>adapID AI · Tri-fold B · Diagonal</title>
+<!-- Tri-fold B, after the "Coaching Trifold" layout: one deep-blue slab cut on a diagonal across the panels,
+     circular photography sitting on the cut, serif headlines, numbered programmes on the dark side.
+     Sheet 1 (outside): inside flap | back | cover.  Sheet 2 (inside): three panels, left to right. -->
+<link rel="stylesheet" href="base.css">
+<style>
+  :root { --slab: #10245e; --slab-2: #0a1020; --hd: #13296b; }
+  .slab { position: absolute; inset: 0; width: 1123px; height: 794px; }
+  .p { padding: 48px 40px; }
+  .sh { font-size: 30px; line-height: 1.02; font-weight: 700; letter-spacing: -.03em; color: var(--hd); }
+  .serif.k { font-size: 21px; line-height: 1.1; color: var(--hd); }
+  .on-dk .sh, .on-dk .serif.k { color: #fff; }
+  .circ { position: absolute; border-radius: 50%; overflow: hidden; border: 6px solid #fff; box-shadow: 0 24px 50px -20px rgba(6,12,30,.55); }
+  .circ img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .prog { display: grid; gap: 15px; } .prog b { display: block; font-size: 12px; color: #fff; } .prog span { font-size: 10.5px; color: #b6c1d8; }
+  .prog .n { font-family: 'Instrument Serif', serif; font-size: 17px; color: var(--sky); margin-right: 6px; font-weight: 400; }
+  .ct { display: grid; gap: 7px; font-size: 10.5px; } .ct div { display: flex; gap: 9px; align-items: center; } .ct svg { width: 12px; height: 12px; color: var(--hd); flex: none; }
+  .st .big { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 58px; letter-spacing: -.01em; color: var(--hd); }
+  .path { display: grid; gap: 7px; }
+  .path div { display: grid; grid-template-columns: 1fr 12px 1fr; gap: 6px; font-size: 10px; line-height: 1.25; align-items: center; }
+  .path .a { color: var(--ink-2); padding: 6px 0; border-bottom: 1px dashed #d5dbe6; } .path .a::before { content: '✕ '; color: var(--crit); font-weight: 700; }
+  .path .d { background: var(--hd); color: #fff; border-radius: 7px; padding: 6px 9px; }
+  .logos { display: flex; align-items: center; justify-content: space-between; } .logos img { height: 19px; max-width: 62px; object-fit: contain; opacity: .9; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16307a"/><stop offset="1" stop-color="#0a1020"/></linearGradient>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" fill="currentColor"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3z" fill="currentColor"/><path d="M3 6l9 7 9-7" fill="none" stroke="#fff" stroke-width="1.8"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 12h18M12 3c3.5 3 3.5 15 0 18M12 3c-3.5 3-3.5 15 0 18" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></symbol>
+</svg>
+
+<!-- SHEET 1 · OUTSIDE: the slab covers the flap, is cut across the back, and returns as a wedge on the cover -->
+<section class="page">
+  <svg class="slab" viewBox="0 0 1123 794"><polygon points="0,0 735,0 395,794 0,794" fill="url(#g)"/><polygon points="1123,70 1123,794 772,794" fill="url(#g)"/></svg>
+
+  <!-- inside flap -->
+  <div class="p p1 on-dk">
+    <div class="serif k" style="color:var(--sky)">About adapID</div>
+    <p style="margin-top:10px;color:#c9d2e6;font-size:11.5px">One risk score for every identity in your business, people and machines, kept current for the whole session.</p>
+    <div class="sh" style="margin-top:40px;font-size:22px">What we do</div>
+    <div class="prog" style="margin-top:18px">
+      <div><b><span class="n">01</span>Continuous Identity Risk</b><span>Every session re-scored after sign-in, with reasons.</span></div>
+      <div><b><span class="n">02</span>NHI Security</b><span>Every key and service account found and cut to what it uses.</span></div>
+      <div><b><span class="n">03</span>Automated response</b><span>Step-up, hold or revoke through the controls you already run.</span></div>
+    </div>
+    <div style="position:absolute;left:40px;right:40px;bottom:44px">
+      <div style="font-size:9px;letter-spacing:.16em;color:#8d9ab8;font-weight:600">TRUSTED BY</div>
+      <div class="logos" style="margin-top:12px"><img src="../../public/img/logos/meity-white.webp"><img src="../../public/img/logos/canara-bank-white.webp"><img src="../../public/img/logos/dcb-bank-white.webp"><img src="../../public/img/logos/ncrtc-white.webp"></div>
+    </div>
+  </div>
+
+  <!-- back: dark above the cut, contact below it -->
+  <div class="p p2 on-dk">
+    <div class="sh" style="font-size:24px;max-width:220px">Ready to see your identity risk?</div>
+    <p style="margin-top:10px;color:#c9d2e6;max-width:200px">One working session, read-only, on your own data.</p>
+  </div>
+  <div style="position:absolute;left:560px;top:470px;width:170px">
+    <div class="ct">
+      <div><svg><use href="#i-phone"/></svg>+91 77028 46856</div>
+      <div><svg><use href="#i-mail"/></svg>info@deepalgorithms.in</div>
+      <div><svg><use href="#i-web"/></svg>deepalgorithms.io</div>
+      <div><svg><use href="#i-pin"/></svg>Hyderabad · Bengaluru · Plano</div>
+    </div>
+    <div style="margin-top:20px;display:flex;gap:12px;align-items:center">
+      <img src="qr-demo.svg" style="width:78px;height:78px;image-rendering:pixelated">
+      <div class="serif" style="font-size:16px;line-height:1.1;color:var(--hd)">Scan to book a demo</div>
+    </div>
+  </div>
+
+  <!-- cover -->
+  <div class="p p3">
+    <img src="../../public/brand/logo-lockup.webp" style="height:24px">
+    <div class="serif k" style="margin-top:46px">adapID AI</div>
+    <h1 class="sh" style="margin-top:6px;font-size:36px;max-width:250px">Every identity. Every session.</h1>
+  </div>
+  <div class="circ" style="left:842px;top:300px;width:232px;height:232px"><img src="../../public/img/photos/home-team.webp" style="object-position:45% 50%"></div>
+  <div class="on-dk" style="position:absolute;right:40px;bottom:46px;width:190px;text-align:right">
+    <div class="serif" style="font-size:20px;line-height:1.1;color:#fff">See risk before it becomes a breach.</div>
+    <div style="font-size:9px;letter-spacing:.16em;color:var(--sky);margin-top:10px;font-weight:600">IDENTITY RISK · NHI SECURITY</div>
+  </div>
+</section>
+
+<!-- SHEET 2 · INSIDE: white on the left, the slab rises through the middle and takes the right panel -->
+<section class="page">
+  <svg class="slab" viewBox="0 0 1123 794"><polygon points="800,0 1123,0 1123,794 600,794" fill="url(#g)"/></svg>
+
+  <!-- why now -->
+  <div class="p p1">
+    <div class="serif k">Why now</div>
+    <div class="sh" style="margin-top:6px;font-size:26px">Attackers don't break in. They log in.</div>
+    <div class="st" style="display:grid;gap:26px;margin-top:34px">
+      <div><span class="big">71%</span><div class="mut">of organisations had an identity breach last year</div></div>
+      <div><span class="big">82 : 1</span><div class="mut">machine identities for every person</div></div>
+      <div><span class="big">₹25.5 Cr</span><div class="mut">average cost of a breach in India</div></div>
+    </div>
+    <div class="mut" style="position:absolute;left:40px;bottom:44px;font-size:8px">Sophos 2026 · CyberArk 2025 · IBM 2026</div>
+  </div>
+
+  <!-- the gap -->
+  <div class="p p2">
+    <div class="serif k">The gap</div>
+    <div class="sh" style="margin-top:6px;font-size:26px">Checked once. Trusted all session.</div>
+    <div class="path" style="margin-top:22px;max-width:262px">
+      <div><span class="a">Credential leaked</span><span class="mut">→</span><span class="d">Leak found</span></div>
+      <div><span class="a">MFA weak</span><span class="mut">→</span><span class="d">Gaps ranked</span></div>
+      <div><span class="a">Session hijacked</span><span class="mut">→</span><span class="d">Session held</span></div>
+      <div><span class="a">Access unused</span><span class="mut">→</span><span class="d">Access removed</span></div>
+    </div>
+  </div>
+  <div class="circ" style="left:478px;top:440px;width:236px;height:236px"><img src="../../public/img/photos/p-analyst.webp" style="object-position:65% 40%"></div>
+
+  <!-- how it works, on the slab -->
+  <div class="p p3 on-dk" style="padding-left:52px">
+    <div class="serif k" style="color:var(--sky);margin-top:20px">How it works</div>
+    <div class="sh" style="margin-top:6px;font-size:26px">Read-only in. Your controls out.</div>
+    <div class="prog" style="margin-top:24px">
+      <div><b><span class="n">01</span>Connect</b><span>Identity, HR, SaaS, cloud and code, read-only.</span></div>
+      <div><b><span class="n">02</span>Score</b><span>Every identity against its own normal.</span></div>
+      <div><b><span class="n">03</span>Act</b><span>By your policy, through your controls.</span></div>
+    </div>
+    <div class="band" style="margin-top:28px;gap:8px">
+      <div><i style="background:var(--ok)"></i><b>Allow</b><span class="mut">work continues</span></div>
+      <div><i style="background:var(--warn)"></i><b>Step up</b><span class="mut">stronger check</span></div>
+      <div><i style="background:var(--hold)"></i><b>Hold session</b><span class="mut">SOC notified</span></div>
+      <div><i style="background:var(--crit)"></i><b>Block, revoke</b><span class="mut">case opened</span></div>
+    </div>
+    <div style="position:absolute;left:52px;right:40px;bottom:44px;font-size:9.5px;color:#a9b4ca">ISO/IEC 27001 · SOC 2 Type II · ISO/IEC 42001 · ISO/IEC 27701</div>
+  </div>
+</section>
+</body>
+</html>

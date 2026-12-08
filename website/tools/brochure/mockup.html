@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tri-fold mockup</title>
+<!-- A presentation render of a tri-fold, for decks and review: the folded cover standing, the inside opened beside it.
+     print.mjs opens this with ?a=<outside sheet png>&b=<inside sheet png>. -->
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  body { width: 1600px; height: 1000px; overflow: hidden; background: radial-gradient(1200px 800px at 55% 35%, #e4e8ec, #b7bec6); }
+  .floor { position: absolute; border-radius: 50%; background: rgba(20,26,40,.32); filter: blur(22px); }
+  .pn { position: absolute; width: 300px; height: 637px; background-size: 900px 637px; background-repeat: no-repeat; }
+  .pn::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+  .cover { left: 130px; top: 190px; transform: perspective(2200px) rotateY(24deg); transform-origin: left center;
+           box-shadow: -2px 0 0 #d9dde2, -4px 0 0 #c6ccd3, -6px 0 0 #e6e9ec, 30px 40px 60px -30px rgba(0,0,0,.45); }
+  .cover::after { background: linear-gradient(90deg, rgba(0,0,0,.12), transparent 30%, rgba(255,255,255,.08) 80%, rgba(0,0,0,.06)); }
+  .open { position: absolute; left: 560px; top: 180px; width: 900px; height: 637px; transform-style: preserve-3d; transform: perspective(2600px) rotateX(6deg); }
+  .open .pn { top: 0; }
+  .l { left: 0; transform: rotateY(14deg); transform-origin: right center; background-position: 0 0; }
+  .m { left: 300px; background-position: -300px 0; }
+  .r { left: 600px; transform: rotateY(-14deg); transform-origin: left center; background-position: -600px 0; }
+  .l::after { background: linear-gradient(90deg, rgba(255,255,255,.06), transparent 60%, rgba(0,0,0,.16)); }
+  .m::after { background: linear-gradient(90deg, rgba(0,0,0,.1), transparent 12%, transparent 88%, rgba(0,0,0,.1)); }
+  .r::after { background: linear-gradient(90deg, rgba(0,0,0,.16), transparent 40%, rgba(255,255,255,.06)); }
+</style>
+</head>
+<body>
+  <div class="floor" style="left:150px;top:800px;width:330px;height:40px"></div>
+  <div class="floor" style="left:600px;top:806px;width:860px;height:44px"></div>
+  <div class="pn cover" id="cover"></div>
+  <div class="open"><div class="pn l"></div><div class="pn m"></div><div class="pn r"></div></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.getElementById('cover').style.cssText += `background-image:url("${q.get('a')}");background-position:-600px 0`;
+  for (const el of document.querySelectorAll('.open .pn')) el.style.backgroundImage = `url("${q.get('b')}")`;
+</script>
+</body>
+</html>

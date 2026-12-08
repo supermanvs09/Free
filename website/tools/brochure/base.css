@@ -1,0 +1,36 @@
+/* Shared by the tri-fold brochures: A4 landscape sheets (1123 x 794 px at 96 dpi), three panels each. */
+@font-face { font-family: 'Geist'; src: url('../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Geist'; src: url('../../node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+0100-02AF, U+20A0-20CF, U+2100-218F; }
+@font-face { font-family: 'Instrument Serif'; src: url('fonts/instrument-serif-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Instrument Serif'; font-style: italic; src: url('fonts/instrument-serif-latin-400-italic.woff2') format('woff2'); }
+.serif { font-family: 'Instrument Serif', serif; font-weight: 400; letter-spacing: 0; }
+.wide { font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+@page { size: 297mm 210mm; margin: 0; }
+:root { --navy: #0a1020; --deep: #0d2a6e; --blue: #2f6fec; --sky: #9ec0ff; --ink: #0e1626; --ink-2: #3d4759; --ink-3: #6b7486; --line: #e3e7ee; --soft: #f3f5f9;
+        --ok: #1f9d61; --warn: #e0a019; --hold: #ee7a3a; --crit: #e2483c; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #7d828c; }
+body { font-family: 'Geist', 'Inter', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; font-size: 11px; line-height: 1.45; }
+.page { position: relative; width: 1123px; height: 794px; overflow: hidden; background: #fff; margin: 0 auto 24px; break-after: page; }
+@media print { html, body { background: none; } .page { margin: 0; } }
+.p { position: absolute; top: 0; bottom: 0; width: 374.33px; padding: 40px 34px; }
+.p1 { left: 0; } .p2 { left: 374.33px; } .p3 { left: 748.67px; }
+.eb { font-size: 9px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--blue); }
+.on-dk { color: #e9eefa; } .on-dk .eb { color: var(--sky); }
+h1, h2, h3 { font-weight: 600; letter-spacing: -.025em; }
+h2 { font-size: 23px; line-height: 1.12; }
+.mut { color: var(--ink-3); } .on-dk .mut { color: #a9b4ca; }
+.hl { color: var(--blue); } .on-dk .hl { color: var(--sky); }
+.big { font-weight: 600; letter-spacing: -.04em; line-height: 1; }
+ul.ck { list-style: none; display: grid; gap: 9px; }
+ul.ck li { position: relative; padding-left: 20px; }
+ul.ck li::before { content: ''; position: absolute; left: 0; top: 1px; width: 13px; height: 13px; border-radius: 50%; background: #e3ecff; }
+ul.ck li::after { content: ''; position: absolute; left: 4px; top: 4.5px; width: 5px; height: 3px; border-left: 1.6px solid var(--blue); border-bottom: 1.6px solid var(--blue); transform: rotate(-45deg); }
+.on-dk ul.ck li::before { background: rgba(158,192,255,.18); } .on-dk ul.ck li::after { border-color: var(--sky); }
+.band { display: grid; gap: 7px; }
+.band div { display: flex; align-items: center; gap: 9px; }
+.band i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.band b { font-weight: 600; min-width: 92px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; } .chips span { padding: 3px 8px; border-radius: 999px; font-size: 9.5px; border: 1px solid var(--line); }
+.on-dk .chips span { border-color: rgba(158,192,255,.3); color: #dfe7f7; }
+.img { background-size: cover; background-position: center; }
