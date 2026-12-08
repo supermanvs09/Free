@@ -1,4 +1,4 @@
-// node render.mjs stills t1 t2 ... | film | vtt   (OUT: output folder; SHOTS: folder of extracted footage frames, see shots.sh)
+// node render.mjs stills t1 t2 ... | film | range a b | vtt   (OUT: output folder; SHOTS: folder of extracted footage frames, see shots.sh)
 import { chromium } from 'playwright';
 import { readFileSync, mkdirSync, writeFileSync, rmSync } from 'fs';
 import { execFileSync } from 'child_process';
@@ -15,6 +15,9 @@ if (mode === 'vtt') {
   const cues = await pg.evaluate(() => window.CUES);
   writeFileSync(join(OUT, 'sfx.json'), JSON.stringify(await pg.evaluate(() => window.SFX)));
   writeFileSync(join(OUT, 'captions.vtt'), 'WEBVTT\n\n' + cues.map((c, i) => `${i + 1}\n${ts(c.a)} --> ${ts(c.b)}\n${c.s}\n`).join('\n'));
+} else if (mode === 'range') {   // re-render frames between two times into an existing frames folder
+  const fr = join(OUT, 'frames'); const [a, b] = process.argv.slice(3).map(Number);
+  for (let i = Math.floor(a * FPS); i <= Math.ceil(b * FPS); i++) { await pg.evaluate((t) => window.seek(t), i / FPS); await pg.screenshot({ path: join(fr, `${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 92 }); }
 } else if (mode === 'stills') {
   for (const t of process.argv.slice(3)) { await pg.evaluate((t) => window.seek(t), +t); await pg.screenshot({ path: join(OUT, `still-${t}.png`) }); }
 } else {
