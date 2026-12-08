@@ -89,3 +89,18 @@ Taglines (chosen by the user):
 
 From the Canva cybersecurity brochure templates we took the "industries we serve" idea, used as
 "Trusted by banks and government" above the client logos.
+
+## Round 5: "Why adapID AI CIRM" as a bento of proof tiles (December 2026)
+
+Research: Dribbble searches for bento grids, "why choose us" sections and cybersecurity feature sections, plus the
+1Password, Wiz and Vanta home pages. On a dark background, the attractive versions use tiles, not lists. Each tile carries
+one big number or one small visual (a ring, a gauge, a line), a short title and one line of text. 1Password's "facts" and
+"everything you need" tiles are the closest model.
+
+The flap now holds five tiles:
+- A full-width 30s tile with a score line that stays flat and then spikes to "94 · held".
+- Two half-width tiles: <60s ("Takeover stopped") and Day 1 ("Instant baseline").
+- A full-width "Every identity, one view" tile with five identity-type icons.
+- A slim "Audit-ready" strip.
+
+The score line is a diagram, not a product screen.

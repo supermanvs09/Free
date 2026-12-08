@@ -81,12 +81,18 @@
   .meter .pin b::after { content: ''; position: absolute; left: 50%; bottom: -4px; margin-left: -4px; border: 4px solid transparent; border-bottom: 0; border-top-color: var(--crit); }
   .meter .lbl { display: flex; gap: 2px; margin-top: 7px; font-size: 9px; color: #8d9ab8; line-height: 1.25; }
   .meter .lbl b { display: block; font-size: 11px; color: #fff; }
-  .why { display: grid; border-top: 1px solid rgba(158,192,255,.2); }
-  .why > div { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid rgba(158,192,255,.2); }
-  .why i { width: 34px; height: 34px; border-radius: 9px; background: rgba(158,192,255,.12); border: 1px solid rgba(158,192,255,.3); display: grid; place-items: center; }
-  .why i svg { width: 17px; height: 17px; color: var(--sky); }
-  .why b { display: block; font-size: 12.5px; color: #fff; line-height: 1.25; } .why p { font-size: 10.3px; line-height: 1.4; color: #c9d2e6; margin-top: 2px; }
-  .why em { font-style: normal; font-weight: 600; color: var(--sky); }
+  .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .bento .t { background: rgba(255,255,255,.055); border: 1px solid rgba(158,192,255,.2); border-radius: 12px; padding: 14px 14px; }
+  .bento .full { grid-column: 1 / -1; }
+  .bento b { display: block; font-size: 12px; color: #fff; line-height: 1.25; } .bento p { font-size: 10px; line-height: 1.38; color: #c9d2e6; margin-top: 2px; }
+  .bento .kn { display: block; font-family: 'Instrument Serif', serif; font-size: 36px; line-height: .95; color: var(--sky); margin-bottom: 6px; }
+  .bento .tt { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; } .bento .tt .kn { margin: 0; font-size: 40px; }
+  .bento .spark { display: block; width: 100%; height: auto; margin-top: 2px; }
+  .ids { display: grid; grid-template-columns: repeat(5,1fr); gap: 4px; margin-top: 10px; }
+  .ids span { display: grid; align-content: start; justify-items: center; text-align: center; gap: 5px; font-size: 8.5px; line-height: 1.2; color: #c9d2e6; }
+  .ids svg { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: rgba(158,192,255,.14); color: var(--sky); }
+  .bento .row { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: center; padding: 10px 13px; }
+  .bento .row i svg { width: 18px; height: 18px; color: var(--sky); } .bento .row p { margin: 0; } .bento .row b { display: inline; }
 </style>
 </head>
 <body>
@@ -108,23 +114,40 @@
   <symbol id="w-act" viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="w-day" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11 13.5l1.6-1v5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="w-doc" viewBox="0 0 24 24"><path d="M6 2.5h8.5l4.5 4.5v14.5H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 13l2 2 4-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="id-emp" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 21c.8-4 3.8-6.3 7.5-6.3s6.7 2.3 7.5 6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="id-ctr" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 17c.6-2 2.1-3 4-3s3.4 1 4 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="id-svc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="id-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.3 11.7L20 3M16.5 6.5l3 3M14 9l2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="id-ai" viewBox="0 0 24 24"><rect x="4.5" y="7" width="15" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7V3.5M9 12.5v1.5M15 12.5v1.5M2 12v3M22 12v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="3" r="1.3" fill="currentColor"/></symbol>
 </svg>
 
 <!-- SHEET 1 · OUTSIDE: the slab covers the flap, is cut across the back, and returns as a wedge on the cover -->
 <section class="page">
   <svg class="slab" viewBox="0 0 1123 794"><polygon points="0,0 735,0 395,794 0,794" fill="url(#g)"/><polygon points="1123,70 1123,794 772,794" fill="url(#g)"/></svg>
 
-  <!-- inside flap: why adapID AI CIRM, as four differentiators (icon, claim, proof) in the benefit-pillar style of enterprise product pages -->
+  <!-- inside flap: why adapID AI CIRM as a bento of proof tiles, each with one number or one visual -->
   <div class="p p1 on-dk">
     <div class="serif k" style="color:var(--sky)">Why adapID AI CIRM</div>
     <div class="sh" style="margin-top:6px;font-size:24px;line-height:1.08">Protect Every Identity.<br>Secure Every Access.</div>
-    <p style="margin-top:10px;color:#c9d2e6;font-size:11px;line-height:1.45">Move from chasing alerts to preventing identity breaches. adapID AI CIRM continuously assesses every human and non-human identity, and responds to threats the moment they appear.</p>
-    <div class="why" style="margin-top:20px">
-      <div><i><svg><use href="#w-loop"/></svg></i><div><b>Always-on risk assessment</b><p>Evaluate every identity and session continuously, with a fresh risk score every <em>30 seconds</em>.</p></div></div>
-      <div><i><svg><use href="#w-both"/></svg></i><div><b>Every identity in one view</b><p>Bring employees, contractors, service accounts, API keys and AI agents into one inventory, each with an owner and a risk score.</p></div></div>
-      <div><i><svg><use href="#w-act"/></svg></i><div><b>Automated, adaptive response</b><p>Stop threats in <em>under 60 seconds</em> with step-up MFA, session holds and revocation, enforced through the controls you already run.</p></div></div>
-      <div><i><svg><use href="#w-day"/></svg></i><div><b>Protection from day one</b><p>Detect anomalies from <em>day 1</em>, without waiting 30–90 days for a behavioural baseline.</p></div></div>
-      <div><i><svg><use href="#w-doc"/></svg></i><div><b>Audit-ready evidence</b><p>Record every decision with its reason, giving your SOC and auditors a complete, defensible trail.</p></div></div>
+    <p style="margin-top:8px;color:#c9d2e6;font-size:11px;line-height:1.45">One platform that finds identity risk early<br>and stops misuse while the session is open.</p>
+    <div class="bento" style="margin-top:20px">
+      <div class="t full">
+        <div class="tt"><span class="kn">30s</span><div><b>Always-on risk scoring</b><p>Every identity re-scored, from<br>sign-in to sign-out.</p></div></div>
+        <svg class="spark" viewBox="-4 -14 258 54"><line x1="0" y1="13.6" x2="250" y2="13.6" stroke="rgba(158,192,255,.35)" stroke-dasharray="2 3"/><polyline points="0.0,29.0 22.7,28.3 45.5,29.3 68.2,28.6 90.9,29.0 113.6,28.0 136.4,28.6 159.1,29.0 181.8,28.3 204.5,28.6 227.3,27.7 250.0,5.9" fill="none" stroke="#9ec0ff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="0.0" cy="29.0" r="1.8" fill="#9ec0ff"/><circle cx="22.7" cy="28.3" r="1.8" fill="#9ec0ff"/><circle cx="45.5" cy="29.3" r="1.8" fill="#9ec0ff"/><circle cx="68.2" cy="28.6" r="1.8" fill="#9ec0ff"/><circle cx="90.9" cy="29.0" r="1.8" fill="#9ec0ff"/><circle cx="113.6" cy="28.0" r="1.8" fill="#9ec0ff"/><circle cx="136.4" cy="28.6" r="1.8" fill="#9ec0ff"/><circle cx="159.1" cy="29.0" r="1.8" fill="#9ec0ff"/><circle cx="181.8" cy="28.3" r="1.8" fill="#9ec0ff"/><circle cx="204.5" cy="28.6" r="1.8" fill="#9ec0ff"/><circle cx="227.3" cy="27.7" r="1.8" fill="#9ec0ff"/><circle cx="250.0" cy="5.9" r="3.4" fill="#e2483c"/><text x="244.0" y="0.9000000000000004" text-anchor="end" font-size="8.5" font-weight="700" fill="#ff8d83">94 · held</text></svg>
+      </div>
+      <div class="t"><span class="kn">&lt;60s</span><b>Takeover stopped</b><p>Step up, hold or revoke,<br>automatically.</p></div>
+      <div class="t"><span class="kn">Day 1</span><b>Instant baseline</b><p>No 30–90 day<br>learning period.</p></div>
+      <div class="t full">
+        <b>Every identity, one view</b>
+        <div class="ids">
+          <span><svg><use href="#id-emp"/></svg>Employees</span>
+          <span><svg><use href="#id-ctr"/></svg>Contractors</span>
+          <span><svg><use href="#id-svc"/></svg>Service<br>accounts</span>
+          <span><svg><use href="#id-key"/></svg>API keys,<br>tokens</span>
+          <span><svg><use href="#id-ai"/></svg>AI agents</span>
+        </div>
+      </div>
+      <div class="t full row"><i><svg><use href="#w-doc"/></svg></i><p><b>Audit-ready.</b> Every decision is logged with its reason, for the SOC and the auditor.</p></div>
     </div>
     <div style="position:absolute;left:40px;right:40px;bottom:44px">
       <div style="font-size:9px;letter-spacing:.16em;color:#8d9ab8;font-weight:600">TRUSTED BY BANKS AND GOVERNMENT</div>
