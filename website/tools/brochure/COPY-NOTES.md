@@ -158,3 +158,16 @@ The score line is a diagram, not a product screen.
 
   All appear on the site's customer list. IIT Kanpur and IIT Mandi were skipped: their crest logos are unreadable at 19px.
 - **Cover.** "Identity risk · NHI security" removed.
+
+## Round 11: larger type
+
+- **Small sizes raised by 0.5 to 1px:**
+  - 8 to 9px
+  - 9 to 9.5px
+  - 10.5 to 11px
+  - 11.5 to 12px
+
+  Body text is now about 8.3pt and footnotes 6.75pt.
+- **Room made for the larger type:**
+  - Assess and Detect cut to one-line copy.
+  - Spacing tightened in the flap bento and the gap stats.
