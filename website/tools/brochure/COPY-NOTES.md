@@ -149,3 +149,12 @@ The score line is a diagram, not a product screen.
 
 - **Audit card.** Reverted at the user's request to "Prove every decision. Each action is logged with its reason, ready for your SOC and auditors."
 - **Regulator chips removed.** This also removes the unverified mapping to RBI, SEBI and the DPDP Act.
+
+## Round 10
+
+- **Logos.** Now two rows under "Trusted by leading institutions":
+  - Canara Bank, Karnataka Bank, DCB Bank, MeitY
+  - NCRTC, CCoE, Bhaktivedanta, IIIT Hyderabad
+
+  All appear on the site's customer list. IIT Kanpur and IIT Mandi were skipped: their crest logos are unreadable at 19px.
+- **Cover.** "Identity risk · NHI security" removed.
