@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>adapID AI · Tri-fold B · Diagonal</title>
+<!-- Tri-fold B, after the "Coaching Trifold" layout: one deep-blue slab cut on a diagonal across the panels,
+     circular photography sitting on the cut, serif headlines, numbered programmes on the dark side.
+     Sheet 1 (outside): inside flap | back | cover.  Sheet 2 (inside): three panels, left to right. -->
+<link rel="stylesheet" href="base.css">
+<style>
+  :root { --slab: #10245e; --slab-2: #0a1020; --hd: #13296b; }
+  .slab { position: absolute; inset: 0; width: 1123px; height: 794px; }
+  .p { padding: 48px 40px; }
+  .sh { font-size:30px; line-height: 1.02; font-weight: 700; letter-spacing: -.03em; color: var(--hd); }
+  .serif.k { font-size:21px; line-height: 1.1; color: var(--hd); }
+  .on-dk .sh, .on-dk .serif.k { color: #fff; }
+  .circ { position: absolute; border-radius: 50%; overflow: hidden; border: 6px solid #fff; box-shadow: 0 24px 50px -20px rgba(6,12,30,.55); }
+  .circ img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .prog { display: grid; gap: 19px; } .prog b { display: block; font-size:12.5px; color: #fff; } .prog span { font-size:12px; color: #b6c1d8; }
+  .prog .n { font-family: 'Instrument Serif', serif; font-size:17px; color: var(--sky); margin-right: 6px; font-weight: 400; }
+  .ct { display: grid; gap: 7px; font-size:12px; } .ct div { display: flex; gap: 9px; align-items: center; } .ct svg { width: 12px; height: 12px; color: var(--hd); flex: none; }
+  .st .big { font-family: 'Instrument Serif', serif; font-weight: 400; font-size:58px; letter-spacing: -.01em; color: var(--hd); }
+  .path { display: grid; gap: 7px; }
+  .path div { display: grid; grid-template-columns: 1fr 12px 1fr; gap: 6px; font-size:11px; line-height: 1.25; align-items: center; }
+  .path .a { color: var(--ink-2); padding: 6px 0; border-bottom: 1px dashed #d5dbe6; } .path .a::before { content: '✕ '; color: var(--crit); font-weight: 700; }
+  .path .d { background: var(--hd); color: #fff; border-radius: 7px; padding: 6px 9px; }
+  .oc { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; }
+  .oc i { width: 26px; height: 26px; border-radius: 50%; background: rgba(158,192,255,.16); display: grid; place-items: center; }
+  .oc i svg { width: 13px; height: 13px; color: var(--sky); }
+  .oc b { display: block; font-size:14px; color: #fff; line-height: 1.25; } .oc span { font-size:12px; color: #b6c1d8; line-height: 1.4; }
+  .facts { display: grid; grid-template-columns: repeat(3,1fr); border-top: 1px solid rgba(158,192,255,.22); border-bottom: 1px solid rgba(158,192,255,.22); }
+  .facts div { padding: 12px 0; font-size:11px; color: #c9d2e6; line-height: 1.25; } .facts b { display: block; color: #fff; font-size:13.5px; }
+  .tl { position: relative; display: grid; gap: 26px; padding-left: 18px; }
+  .tl::before { content: ''; position: absolute; left: 4px; top: 6px; bottom: 6px; width: 1.5px; background: #d5dbe6; }
+  .tl div { position: relative; font-size:12.5px; line-height: 1.3; color: var(--ink-2); }
+  .tl div::before { content: ''; position: absolute; left: -18px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid #c3cad8; }
+  .tl div.bad::before { border-color: var(--crit); background: var(--crit); }
+  .tl time { display: block; font-size:11px; font-weight: 600; letter-spacing: .1em; color: var(--ink-3); }
+  .tl .bad time { color: var(--crit); }
+  .save { border-radius: 10px; background: var(--hd); color: #fff; padding: 14px 15px; font-size:12px; line-height: 1.35; }
+  .save b { display: block; font-size:14px; margin-bottom: 2px; }
+  .mini { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .mini .big { font-family: 'Instrument Serif', serif; font-weight: 400; font-size:35px; line-height: 1; color: var(--hd); display: block; }
+  .mini span { font-size:11px; color: var(--ink-3); line-height: 1.25; }
+  .get { list-style: none; display: grid; gap: 8px; } .get li { font-size:12.5px; color: #dfe7f7; padding-left: 14px; position: relative; }
+  .get li::before { content: ''; position: absolute; left: 0; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--sky); }
+  .cap { display: grid; gap: 4px; } .cap .tag { display: flex; align-items: baseline; gap: 8px; }
+  .cap .tag b { font-size:11px; letter-spacing: .08em; color: var(--navy); background: var(--sky); border-radius: 4px; padding: 2px 6px; }
+  .cap .tag span { font-size:13px; font-weight: 600; color: #fff; } .cap p { font-size:12px; color: #b6c1d8; line-height: 1.4; }
+  .proof { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; border-top: 1px solid rgba(158,192,255,.22); padding-top: 14px; }
+  .proof b { display: block; font-family: 'Instrument Serif', serif; font-weight: 400; font-size:30px; line-height: 1; color: #fff; }
+  .proof span { font-size:11px; color: #b6c1d8; line-height: 1.3; display: block; margin-top: 4px; }
+  .hero-st b { font-family: 'Instrument Serif', serif; font-weight: 400; font-size:66px; line-height: .9; color: var(--hd); }
+  .case { display: grid; grid-template-columns: 8px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .case i { width: 8px; height: 8px; border-radius: 50%; background: var(--crit); margin-top: 4px; }
+  .case b { display: block; font-size:12.5px; } .case small { font-size:10px; letter-spacing: .1em; color: var(--crit); font-weight: 600; }
+  .case p { font-size:12px; color: var(--ink-2); line-height: 1.35; margin-top: 2px; }
+  .ben { display: grid; gap: 9px; } .ben div { font-size:12px; color: var(--ink-3); line-height: 1.3; } .ben b { display: block; color: var(--hd); font-size:12.5px; }
+  .logos { display: flex; align-items: center; justify-content: space-between; } .logos img { height: 19px; max-width: 62px; object-fit: contain; opacity: .9; }
+  .vs { display: grid; gap: 0; border-top: 1px solid rgba(158,192,255,.22); }
+  .vs div { display: grid; grid-template-columns: 74px 1fr 1fr; gap: 10px; padding: 16px 0; border-bottom: 1px solid rgba(158,192,255,.22); font-size:12px; line-height: 1.3; color: #8d9ab8; }
+  .vs div > :nth-child(2) { color: #b6c1d8; } .vs div > :nth-child(3) { color: #fff; font-weight: 600; }
+  .vs .hd > * { font-size:10px; letter-spacing: .12em; font-weight: 600; color: #8d9ab8 !important; }
+  .cp { border-top: 1px solid var(--line); padding-top: 9px; }
+  .cp b { display: block; font-size:12.5px; line-height: 1.25; color: var(--hd); } .cp p { font-size:11px; line-height: 1.38; color: var(--ink-2); margin-top: 3px; }
+  .cp small { font-size:10px; letter-spacing: .12em; font-weight: 600; color: var(--blue); }
+  .take { display: grid; gap: 9px; } .take div { display: grid; gap: 1px; font-size:12px; line-height: 1.3; color: #fff; white-space: nowrap; }
+  .take b { font-size:10px; letter-spacing: .12em; color: var(--sky); }
+  .flow { display: grid; gap: 14px; position: relative; }
+  .flow::before { content: ''; position: absolute; left: 17px; top: 20px; bottom: 40px; width: 1.5px; background: linear-gradient(var(--sky), rgba(158,192,255,.15)); }
+  .flow > div { display: grid; grid-template-columns: 36px 1fr; gap: 11px; align-items: start; position: relative; }
+  .flow i { width: 36px; height: 36px; border-radius: 50%; background: #13296b; border: 1.5px solid var(--sky); display: grid; place-items: center; }
+  .flow i svg { width: 17px; height: 17px; color: var(--sky); }
+  .flow b { display: block; font-size:14px; color: #fff; margin-top: 1px; } .flow p { font-size:12px; line-height: 1.38; color: #c9d2e6; margin-top: 1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .chips s { text-decoration: none; font-size:10px; font-weight: 600; color: var(--sky); border: 1px solid rgba(158,192,255,.4); border-radius: 99px; padding: 1.5px 6px; }
+  .grp { background: rgba(255,255,255,.05); border: 1px solid rgba(158,192,255,.2); border-radius: 12px; padding: 10px 12px 12px; }
+  .hl { font-style: normal; color: var(--sky); }
+  .grp > small { display: block; font-size:10px; letter-spacing: .12em; font-weight: 600; color: var(--sky); margin-bottom: 7px; } .grp > small span { color: var(--sky); }
+  .grp .flow { gap: 8px; } .grp .chips s { font-size:10px; padding: 1.5px 5px; } .grp .chips { gap: 3px; } .grp .flow::before { bottom: 14px; }
+  .tiers { border: 1px solid rgba(158,192,255,.2); border-radius: 10px; overflow: hidden; }
+  .tiers > div { display: grid; grid-template-columns: 52px 50px 1fr auto; align-items: center; gap: 6px; padding: 5px 10px; font-size:11px; color: #c9d2e6; }
+  .tiers > div + div { border-top: 1px solid rgba(158,192,255,.12); }
+  .tiers em { font-style: normal; font-weight: 600; font-size:10px; color: #fff; display: flex; align-items: center; gap: 6px; } .tiers em::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+  .tiers b { font-size:12px; color: #fff; } .tiers .now { background: rgba(255,90,90,.16); } .tiers .now i { font-style: normal; font-size:10px; font-weight: 700; color: #fff; background: var(--crit); border-radius: 4px; padding: 1px 5px; }
+  .link { position: relative; margin: 0 0 0 30px; padding: 4px 0 4px 16px; font-size:10px; font-weight: 600; color: var(--sky); }
+  .link::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1.5px dashed rgba(158,192,255,.6); }
+  .link::after { content: ''; position: absolute; left: -3.5px; bottom: -1px; border: 4px solid transparent; border-bottom: 0; border-top-color: var(--sky); }
+  .case2 { position: absolute; left: 40px; right: 40px; bottom: 44px; border-radius: 12px; background: #fff; color: var(--hd); padding: 11px 14px 0; overflow: hidden; }
+  .case2 small { font-size:10px; letter-spacing: .12em; font-weight: 700; color: var(--blue); }
+  .case2 ul { list-style: none; margin: 7px 0 0; padding: 0; display: grid; gap: 5px; }
+  .case2 li { position: relative; padding-left: 18px; font-size:12px; line-height: 1.3; color: var(--ink); }
+  .case2 li::before { content: ''; position: absolute; left: 0; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--ok); }
+  .case2 li::after { content: ''; position: absolute; left: 3.5px; top: 4.5px; width: 3px; height: 5px; border: solid #fff; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .case2 .ci { display: flex; align-items: center; gap: 12px; margin: 10px -14px 0; padding: 9px 14px; background: #eef3ff; border-top: 1px solid #dbe4f7; }
+  .case2 .ci b { font-size:20px; line-height: 1; font-weight: 700; color: var(--hd); white-space: nowrap; } .case2 .ci span { font-size:11px; line-height: 1.3; color: var(--ink-2); }
+  .meter { position: relative; }
+  .meter .bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; gap: 2px; }
+  .meter .pin { position: absolute; top: -20px; transform: translateX(-50%); }
+  .meter .pin b { display: block; font-size:10px; font-weight: 700; color: #fff; background: var(--crit); border-radius: 4px; padding: 1px 5px; position: relative; }
+  .meter .pin b::after { content: ''; position: absolute; left: 50%; bottom: -4px; margin-left: -4px; border: 4px solid transparent; border-bottom: 0; border-top-color: var(--crit); }
+  .meter .lbl { display: flex; gap: 2px; margin-top: 7px; font-size:10px; color: #8d9ab8; line-height: 1.25; }
+  .meter .lbl b { display: block; font-size:12px; color: #fff; }
+  .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .bento .t { background: rgba(255,255,255,.055); border: 1px solid rgba(158,192,255,.2); border-radius: 12px; padding: 14px 14px; }
+  .bento .full { grid-column: 1 / -1; }
+  .bento b { display: block; font-size:12.5px; color: #fff; line-height: 1.25; } .bento p { font-size:11px; line-height: 1.38; color: #c9d2e6; margin-top: 2px; }
+  .bento .kn { display: block; font-family: 'Instrument Serif', serif; font-size:36px; line-height: .95; color: var(--sky); margin-bottom: 6px; }
+  .bento .tt { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; } .bento .tt .kn { margin: 0; font-size:40px; }
+  .bento .spark { display: block; width: 100%; height: auto; margin-top: 2px; }
+  .ids { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 10px; margin-top: 11px; }
+  .ids span { display: flex; align-items: center; gap: 8px; font-size:11px; line-height: 1.2; color: #dfe7f7; white-space: nowrap; }
+  .ids svg { width: 26px; height: 26px; padding: 6px; border-radius: 50%; background: rgba(158,192,255,.14); color: var(--sky); flex: none; }
+  .bento .row { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: center; }
+  .bento .row i svg { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: rgba(158,192,255,.14); color: var(--sky); display: block; } .bento .row b { display: block; }
+  .bento .fr { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center; }
+  .bento .fr i svg { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: rgba(158,192,255,.14); color: var(--sky); display: block; }
+  .bento .pill { font-size:12px; font-weight: 700; color: var(--navy); background: var(--sky); border-radius: 99px; padding: 3px 9px; white-space: nowrap; }
+  .bento .ou { display: grid; gap: 0; padding: 4px 14px; }
+  .bento .ou > div { position: relative; padding: 8px 0 8px 14px; border-bottom: 1px solid rgba(158,192,255,.16); }
+  .bento .ou > div:last-child { border-bottom: 0; }
+  .bento .ou > div::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--sky); }
+  .bento .ou small { display: block; font-size:10px; letter-spacing: .14em; font-weight: 600; color: var(--sky); margin-bottom: 3px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16307a"/><stop offset="1" stop-color="#0a1020"/></linearGradient>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" fill="currentColor"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3z" fill="currentColor"/><path d="M3 6l9 7 9-7" fill="none" stroke="#fff" stroke-width="1.8"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 12h18M12 3c3.5 3 3.5 15 0 18M12 3c-3.5 3-3.5 15 0 18" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 11l9-9M16 6l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 13l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></symbol>
+  <symbol id="f-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="f-rank" viewBox="0 0 24 24"><path d="M5 19V13M12 19V8M19 19V4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="f-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 17l4.5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="f-act" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="w-loop" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="w-both" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="14.5" y="5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 15.5h3M18 14v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="w-act" viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="w-day" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11 13.5l1.6-1v5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="w-doc" viewBox="0 0 24 24"><path d="M6 2.5h8.5l4.5 4.5v14.5H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 13l2 2 4-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="id-emp" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 21c.8-4 3.8-6.3 7.5-6.3s6.7 2.3 7.5 6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="id-ctr" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 17c.6-2 2.1-3 4-3s3.4 1 4 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="id-svc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="id-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.3 11.7L20 3M16.5 6.5l3 3M14 9l2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="id-ai" viewBox="0 0 24 24"><rect x="4.5" y="7" width="15" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7V3.5M9 12.5v1.5M15 12.5v1.5M2 12v3M22 12v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="3" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="id-srv" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="7.25" r="1.2" fill="currentColor"/><circle cx="7.5" cy="16.75" r="1.2" fill="currentColor"/></symbol>
+</svg>
+
+<!-- SHEET 1 · OUTSIDE: the slab covers the flap, is cut across the back, and returns as a wedge on the cover -->
+<section class="page">
+  <svg class="slab" viewBox="0 0 1123 794"><polygon points="0,0 735,0 395,794 0,794" fill="url(#g)"/><polygon points="1123,70 1123,794 772,794" fill="url(#g)"/></svg>
+
+  <!-- inside flap: why adapID AI CIRM as a bento of proof tiles, each with one number or one visual -->
+  <div class="p p1 on-dk">
+    <div class="serif k" style="color:var(--sky)">Why adapID AI CIRM</div>
+    <div class="sh" style="margin-top:6px;font-size:24px;line-height:1.08">Protect Every Identity.<br>Secure Every Access.</div>
+    <p style="margin-top:8px;color:#c9d2e6;font-size:12px;line-height:1.45">One platform that finds identity risk early<br>and stops misuse while the session is open.</p>
+    <div class="bento" style="margin-top:10px">
+      <div class="t full ou">
+        <div><small>BEFORE AN ATTACK</small><b>Close gaps before they're exploited.</b><p>Missing MFA, shadow admins and dormant keys,<br>ranked by the risk they carry.</p></div>
+        <div><small>DURING A SESSION</small><b>Block malicious access at runtime.</b><p>Stops threats like account takeover and token<br>replay automatically, in under 60 seconds.</p></div>
+        <div><small>ACROSS EVERY SESSION</small><b>Detect suspicious behaviour anywhere.</b><p>Each identity measured against its own<br>normal, from day 1.</p></div>
+      </div>
+      <div class="t full">
+        <b>Protect human and machine identities.</b>
+        <div class="ids">
+          <span><svg><use href="#id-emp"/></svg>Employees</span>
+          <span><svg><use href="#id-srv"/></svg>Services</span>
+          <span><svg><use href="#id-svc"/></svg>Service accounts</span>
+          <span><svg><use href="#id-key"/></svg>API keys and tokens</span>
+        </div>
+      </div>
+      <div class="t full row"><i><svg><use href="#w-doc"/></svg></i><div><b>Prove every decision.</b><p>Each action is logged with its reason,<br>ready for your SOC and auditors.</p></div></div>
+    </div>
+    <div style="position:absolute;left:40px;right:40px;bottom:44px">
+      <div style="font-size:10px;letter-spacing:.16em;color:#8d9ab8;font-weight:600">TRUSTED BY LEADING INSTITUTIONS</div>
+      <div class="logos" style="margin-top:12px"><img src="../../public/img/logos/canara-bank-white.webp"><img src="../../public/img/logos/karnataka-bank-white.webp"><img src="../../public/img/logos/dcb-bank-white.webp"><img src="../../public/img/logos/meity-white.webp"></div><div class="logos" style="margin-top:12px"><img src="../../public/img/logos/ncrtc-white.webp"><img src="../../public/img/logos/ccoe-white.webp"><img src="../../public/img/logos/bhaktivedanta-white.webp"><img src="../../public/img/logos/iiit-hyderabad-white.webp" style="height:26px"></div>
+    </div>
+  </div>
+
+  <!-- back: book a demo above the cut; how to reach us below -->
+  <div class="p p2 on-dk">
+    <div class="serif k" style="color:var(--sky)">Book a demo</div>
+    <div class="sh" style="margin-top:6px;font-size:23px;line-height:1.08;white-space:nowrap">Find your riskiest<br>identity before<br>attackers do.</div>
+    <p style="margin-top:8px;color:#c9d2e6;font-size:12px;line-height:1.45">A 30-minute session with our identity<br>engineers, tailored to your environment.</p>
+    <div style="margin-top:20px;font-size:11px;letter-spacing:.14em;color:#8d9ab8;font-weight:600">YOU LEAVE WITH</div>
+    <div class="take" style="margin-top:9px">
+      <div><b>EXPOSURE</b><span>Your most urgent identity gaps</span></div>
+      <div><b>PROOF</b><span>A takeover held in under 60s</span></div>
+      <div><b>FIT</b><span>How it fits your identity stack</span></div>
+      <div><b>EVIDENCE</b><span>Your SOC's audit trail</span></div>
+    </div>
+  </div>
+  <div style="position:absolute;left:548px;top:440px;width:200px">
+    <div style="display:flex;gap:12px;align-items:center">
+      <img src="qr-demo.svg" style="width:84px;height:84px;image-rendering:pixelated">
+      <div class="serif" style="font-size:16px;line-height:1.1;color:var(--hd);white-space:nowrap">Scan to book<br>a demo</div>
+    </div>
+    <div class="ct" style="margin-top:18px">
+      <div><svg><use href="#i-phone"/></svg>+91 77028 46856</div>
+      <div><svg><use href="#i-mail"/></svg>info@deepalgorithms.in</div>
+      <div><svg><use href="#i-web"/></svg>deepalgorithms.io</div>
+      <div><svg><use href="#i-pin"/></svg>Hyderabad · Bengaluru · Plano</div>
+    </div>
+  </div>
+  <div style="position:absolute;left:470px;right:414px;bottom:44px;font-size:10px;line-height:1.55;color:var(--ink-3);text-align:right;white-space:nowrap">ISO/IEC 27001 · SOC 2 Type II<br>ISO/IEC 42001 · ISO/IEC 27701<br><b style="color:var(--hd)">DSCI Cybersecurity Excellence Award 2025</b></div>
+
+
+  <div class="p p3">
+    <img src="../../public/brand/logo-lockup.webp" style="height:24px">
+    <div class="serif k" style="margin-top:46px">adapID AI</div>
+    <h1 class="sh" style="margin-top:6px;font-size:31px;max-width:250px">Continuous Identity Risk Management</h1>
+  </div>
+  <div class="circ" style="left:842px;top:300px;width:232px;height:232px;background:radial-gradient(circle at 50% 42%,#fff 0 45%,#e8f0ff);display:grid;place-items:center"><img src="../../public/brand/products/adapid.webp" style="width:58%;height:auto;object-fit:contain"></div>
+  <div class="on-dk" style="position:absolute;right:40px;bottom:44px;width:190px;text-align:right">
+    <div class="serif" style="font-size:20px;line-height:1.1;color:#fff">See risk before it<br>becomes a breach.</div>
+  </div>
+</section>
+
+<!-- SHEET 2 · INSIDE: white on the left, the slab rises through the middle and takes the right panel -->
+<section class="page">
+  <svg class="slab" viewBox="0 0 1123 794"><polygon points="748.67,0 1123,0 1123,794 748.67,794" fill="url(#g)"/></svg>
+
+  <!-- inside panel 1: the gap, how widespread it is, and recent proof -->
+  <div class="p p1">
+    <div class="serif k">The gap</div>
+    <div class="sh" style="margin-top:6px;font-size:27px">Identity Is the New<br>Battleground.</div>
+    <p class="mut" style="margin-top:10px;font-size:12px">Attackers no longer need to break in. With stolen credentials, session tokens and API keys, they sign in as trusted users and move undetected, because most identity checks end at login.</p>
+    <div class="hero-st" style="margin-top:22px"><b>71%</b><div style="font-size:12px;color:var(--ink-2);margin-top:4px">of organisations had an identity breach last year</div></div>
+    <div class="mini" style="margin-top:14px;grid-template-columns:1fr 1fr">
+      <div><span class="big">82:1</span><span>machine identities<br>for every human</span></div>
+      <div><span class="big"><span style="font-family:Geist;font-weight:500;font-size:.8em">₹</span>25.5 Cr</span><span>average data breach<br>cost in India</span></div>
+    </div>
+    <div style="margin-top:18px;font-size:11px;letter-spacing:.14em;color:var(--ink-3);font-weight:600">RECENT IDENTITY BREACHES</div>
+    <div style="margin-top:8px">
+      <div class="case"><i></i><div><small>NOVEMBER 2026</small><b>SAP</b><p>Attackers reportedly used stolen employee tokens to access SAP's GitHub repositories.</p></div></div>
+      <div class="case"><i></i><div><small>AUGUST 2025</small><b>Salesloft Drift</b><p>Stolen OAuth tokens were used to pull data from hundreds of companies' Salesforce instances.</p></div></div>
+    </div>
+    <div style="margin-top:14px;padding:12px 14px;border-left:3px solid var(--crit);background:#f3f6fc;border-radius:0 10px 10px 0"><div style="font-size:12.5px;line-height:1.35;color:var(--hd);font-weight:700">In both cases, attackers used valid tokens.<br>Every sign-in check would have passed.</div></div>
+    <div class="mut" style="position:absolute;left:40px;right:40px;bottom:44px;font-size:10px;line-height:1.4">Sources: Sophos 2026 · CyberArk 2025 · IBM 2026 (India) · Help&nbsp;Net&nbsp;Security, Nov 2026</div>
+  </div>
+
+  <!-- inside panel 2: the platform -->
+  <div class="p p2">
+    <div class="serif k">The platform</div>
+    <div class="sh" style="margin-top:6px;font-size:25px">Prevent identity breaches before, during and after sign-in.</div>
+  </div>
+  <img src="cirm-wheel.webp" style="position:absolute;left:432px;top:168px;width:258px;height:258px">
+  <div style="position:absolute;left:414px;right:414px;top:446px;display:grid;gap:11px">
+    <div class="cp"><small>BEFORE AN ATTACK</small><b>Continuous Identity Posture<br>Gap Assessment</b><p>Continuously scan every human and non-human identity, then prioritise gaps by impact: missing MFA, shadow admins, dormant keys and leaked secrets.</p></div>
+    <div class="cp"><small>DURING A SESSION</small><b>Runtime Identity Threat<br>Detection and Response</b><p>Monitor every session in real time after sign-in. Detect account takeover, token replay and privilege escalation, and trigger automated response.</p></div>
+    <div class="cp"><small>THE INTELLIGENCE BEHIND BOTH</small><b>Behavioural Genome</b><p>Learn how every person, key and service account behaves, so a stolen credential stands out after a valid sign-in.</p></div>
+  </div>
+
+  <!-- how it works, on the slab: a four-node pipeline, then the one score your policy acts on -->
+  <div class="p p3 on-dk">
+    <div class="serif k" style="color:var(--sky)">How it works</div>
+    <div class="sh" style="margin-top:6px;font-size:24px;line-height:1.08">Identity security<br>for the SOC.</div>
+    <p style="margin-top:8px;color:#c9d2e6;font-size:12px;line-height:1.45">Close identity gaps before attackers find them.<br>Catch the ones they use while the session is live.</p>
+    <div class="grp" style="margin-top:12px">
+      <small>BEFORE AN ATTACK</small>
+      <div class="flow">
+        <div><i><svg><use href="#f-find"/></svg></i><div><b>Discover</b><p>Map every human and machine identity, and what each one can reach.</p></div></div>
+        <div><i><svg><use href="#f-rank"/></svg></i><div><b>Assess</b><p>Rank posture gaps by impact.</p><span class="chips"><s>Missing MFA</s><s>Shadow admins</s></span></div></div>
+      </div>
+    </div>
+    <div class="link">Reach and gaps feed the live risk score</div>
+    <div class="grp">
+      <small>DURING A SESSION</small>
+      <div class="flow">
+        <div><i><svg><use href="#f-gauge"/></svg></i><div><b>Detect</b><p>Re-score every session against the identity's own normal.</p><span class="chips"><s>Takeover</s><s>Token replay</s></span></div></div>
+        <div><i><svg><use href="#f-act"/></svg></i><div><b>Respond <em class="hl">and remediate</em></b><p>Contain the threat in seconds, then remediate the gap it used.</p><span class="chips"><s>End sessions</s><s>Revoke tokens</s></span></div></div>
+      </div>
+    </div>
+    <div class="case2">
+      <small>EVERY INCIDENT ARRIVES AS A READY CASE</small>
+      <ul>
+        <li>Timeline from first signal to containment</li>
+        <li>The reason for every point of risk</li>
+        <li>Each action taken, and the policy behind it</li>
+      </ul>
+      <div class="ci"><b>6 hrs</b><span>The CERT-In reporting window.<br>The evidence is already in the case.</span></div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

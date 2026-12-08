@@ -171,3 +171,14 @@ The score line is a diagram, not a product screen.
 - **Room made for the larger type:**
   - Assess and Detect cut to one-line copy.
   - Spacing tightened in the flap bento and the gap stats.
+
+## Large-type version
+
+`trifold-b-large.html` is a second version with small text one step larger: body text 12px (9pt).
+
+To fit, it carries less than the standard version:
+- **The gap:** shorter sources line; no "Only behaviour after sign-in" line.
+- **How it works:**
+  - Assess copy is one line.
+  - Two chips per step.
+- **Back:** "Your SOC's audit trail".
