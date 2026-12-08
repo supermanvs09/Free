@@ -104,3 +104,20 @@ The flap now holds five tiles:
 - A slim "Audit-ready" strip.
 
 The score line is a diagram, not a product screen.
+
+## Round 6: SAP case, verified stats, ISPM + ITDR in How it works (December 2026)
+
+- **SAP case.** Rewritten to the November 2026 GitHub incident. Der Spiegel reported stolen employee tokens were used to copy and alter source code, an incident SAP calls "Project Granite". SAP confirmed only "suspicious activity" and has not confirmed the token theft, so the copy says "reportedly". Source: https://www.helpnetsecurity.com/2026/11/30/sap-breach-github/
+- **Stats checked:**
+  - 71%: Sophos, State of Identity Security 2026 (70.9%, n=5,000).
+    https://www.sophos.com/en-us/press/press-releases/2026/05/71-percent-organizations-suffered-identity-breach-state-of-identity-security-2026
+  - 82:1: CyberArk, 2025 Identity Security Landscape.
+    https://www.businesswire.com/news/home/20250423817886/en/Machine-Identities-Outnumber-Humans-by-More-Than-80-to-1-New-Report-Exposes-the-Exponential-Threats-of-Fragmented-Identity-Security
+  - ₹25.5 Cr: IBM, Cost of a Data Breach 2026, India (up from ₹22 Cr in 2025). Checked against press coverage only, not the IBM newsroom page.
+    https://www.business-standard.com/technology/tech-news/india-s-average-data-breach-cost-hits-record-25-5-cr-in-2026-ibm-report-126080301193_1.html
+- **How it works.** Now two groups:
+  - ISPM (Discover, Assess)
+  - ITDR (Detect, Respond)
+
+  The meter labels were replaced with four response tiers: Trusted, Verify, Contain and Cut off. The live 94 session is highlighted in the Cut off tier.
+- **Why card.** "Stops threats like account takeover and token replay automatically." The audit card now reads "Answer every audit with evidence", with Who, What, When, Why and Action taken chips.

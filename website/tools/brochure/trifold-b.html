@@ -74,6 +74,14 @@
   .flow b { display: block; font-size: 13.5px; color: #fff; margin-top: 1px; } .flow p { font-size: 10.5px; line-height: 1.38; color: #c9d2e6; margin-top: 1px; }
   .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
   .chips s { text-decoration: none; font-size: 8.5px; font-weight: 600; color: var(--sky); border: 1px solid rgba(158,192,255,.4); border-radius: 99px; padding: 1.5px 6px; }
+  .grp { background: rgba(255,255,255,.05); border: 1px solid rgba(158,192,255,.2); border-radius: 12px; padding: 10px 12px 12px; }
+  .grp > small { display: block; font-size: 8.5px; letter-spacing: .12em; font-weight: 600; color: #8d9ab8; margin-bottom: 9px; } .grp > small span { color: var(--sky); }
+  .grp .flow { gap: 8px; } .grp .flow::before { bottom: 14px; }
+  .tiers { border: 1px solid rgba(158,192,255,.2); border-radius: 10px; overflow: hidden; }
+  .tiers > div { display: grid; grid-template-columns: 52px 50px 1fr auto; align-items: center; gap: 6px; padding: 5px 10px; font-size: 9.5px; color: #c9d2e6; }
+  .tiers > div + div { border-top: 1px solid rgba(158,192,255,.12); }
+  .tiers em { font-style: normal; font-weight: 600; font-size: 9px; color: #fff; display: flex; align-items: center; gap: 6px; } .tiers em::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+  .tiers b { font-size: 11px; color: #fff; } .tiers .now { background: rgba(255,90,90,.16); } .tiers .now i { font-style: normal; font-size: 9px; font-weight: 700; color: #fff; background: var(--crit); border-radius: 4px; padding: 1px 5px; }
   .meter { position: relative; }
   .meter .bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; gap: 2px; }
   .meter .pin { position: absolute; top: -20px; transform: translateX(-50%); }
@@ -142,7 +150,7 @@
     <div class="bento" style="margin-top:20px">
       <div class="t full ou">
         <div><small>BEFORE AN ATTACK</small><b>Close gaps before they're exploited.</b><p>Missing MFA, shadow admins and dormant keys,<br>ranked by the risk they carry.</p></div>
-        <div><small>DURING A SESSION</small><b>Block malicious access at runtime.</b><p>Account takeover and token replay, held<br>automatically in under 60 seconds.</p></div>
+        <div><small>DURING A SESSION</small><b>Block malicious access at runtime.</b><p>Stops threats like account takeover and token<br>replay automatically, in under 60 seconds.</p></div>
         <div><small>ACROSS EVERY SESSION</small><b>Detect suspicious behaviour anywhere.</b><p>Each identity measured against its own<br>normal, from day 1.</p></div>
       </div>
       <div class="t full">
@@ -154,7 +162,7 @@
           <span><svg><use href="#id-key"/></svg>API keys and tokens</span>
         </div>
       </div>
-      <div class="t full row"><i><svg><use href="#w-doc"/></svg></i><div><b>Prove every decision.</b><p>Each action is logged with its reason,<br>for the SOC and auditors.</p></div></div>
+      <div class="t full row"><i><svg><use href="#w-doc"/></svg></i><div><b>Answer every audit with evidence.</b><p>Every alert and action is recorded<br>with its reason.</p><span class="chips"><s>Who</s><s>What</s><s>When</s><s>Why</s><s>Action taken</s></span></div></div>
     </div>
     <div style="position:absolute;left:40px;right:40px;bottom:44px">
       <div style="font-size:9px;letter-spacing:.16em;color:#8d9ab8;font-weight:600">TRUSTED BY BANKS AND GOVERNMENT</div>
@@ -218,11 +226,11 @@
     </div>
     <div style="margin-top:26px;font-size:9.5px;letter-spacing:.14em;color:var(--ink-3);font-weight:600">RECENT IDENTITY BREACHES</div>
     <div style="margin-top:8px">
-      <div class="case"><i></i><div><small>APRIL 2026</small><b>SAP</b><p>Official SAP npm packages were backdoored to steal developers' GitHub, npm and cloud tokens.</p></div></div>
+      <div class="case"><i></i><div><small>NOVEMBER 2026</small><b>SAP</b><p>Attackers reportedly used stolen employee tokens to enter SAP's GitHub and copy and alter source code.</p></div></div>
       <div class="case"><i></i><div><small>AUGUST 2025</small><b>Salesloft Drift</b><p>Stolen OAuth tokens were used to pull data from hundreds of companies' Salesforce instances.</p></div></div>
     </div>
     <p style="margin-top:8px;font-size:10.5px;line-height:1.4;color:var(--hd);font-weight:600">In both cases, attackers used valid tokens.<br>Every sign-in check would have passed.</p>
-    <div class="mut" style="position:absolute;left:40px;right:40px;bottom:44px;font-size:8px;line-height:1.4">Sophos 2026 · CyberArk 2025 · IBM 2026 · public incident reports</div>
+    <div class="mut" style="position:absolute;left:40px;right:40px;bottom:44px;font-size:8px;line-height:1.4">71%: Sophos State of Identity Security 2026 · 82:1: CyberArk Identity Security Landscape 2025 · ₹25.5 Cr: IBM Cost of a Data Breach 2026 (India) · SAP: Der Spiegel via Help Net Security, Nov 2026</div>
   </div>
 
   <!-- inside panel 2: the platform -->
@@ -241,20 +249,28 @@
   <div class="p p3 on-dk">
     <div class="serif k" style="color:var(--sky)">How it works</div>
     <div class="sh" style="margin-top:6px;font-size:24px;line-height:1.08">Identity security<br>for the SOC.</div>
-    <p style="margin-top:8px;color:#c9d2e6;font-size:11px;line-height:1.45">High-fidelity identity signals, one live risk score for every identity, and automated response your SOC can trust.</p>
-    <div class="flow" style="margin-top:18px">
-      <div><i><svg><use href="#f-find"/></svg></i><div><b>Discover</b><p>Connect your identity sources to build a complete inventory of every human and machine identity.</p><span class="chips"><s>Directory</s><s>Cloud</s><s>SaaS</s><s>Code</s><s>HR</s></span></div></div>
-      <div><i><svg><use href="#f-rank"/></svg></i><div><b>Assess</b><p>Map each identity to its permissions and rank posture gaps by what an attacker could reach.</p><span class="chips"><s>MFA gaps</s><s>Shadow admins</s><s>Dormant keys</s></span></div></div>
-      <div><i><svg><use href="#f-gauge"/></svg></i><div><b>Score</b><p>Score every session from 0 to 100, with the reason behind every point.</p><span class="chips"><s>Behaviour</s><s>Device</s><s>Location</s><s>Time</s></span></div></div>
-      <div><i><svg><use href="#f-act"/></svg></i><div><b>Respond</b><p>Act automatically in seconds, and open a case for your SOC with full context.</p><span class="chips"><s>Step up</s><s>Hold session</s><s>Revoke</s><s>Open a case</s></span></div></div>
+    <p style="margin-top:8px;color:#c9d2e6;font-size:11px;line-height:1.45">Close identity gaps before attackers find them.<br>Catch the ones they use while the session is live.</p>
+    <div class="grp" style="margin-top:12px">
+      <small><span>ISPM</span> · POSTURE GAP ASSESSMENT</small>
+      <div class="flow">
+        <div><i><svg><use href="#f-find"/></svg></i><div><b>Discover</b><p>Build one inventory of every human and machine identity, and what each can reach.</p></div></div>
+        <div><i><svg><use href="#f-rank"/></svg></i><div><b>Assess</b><p>Rank posture gaps by impact, so the riskiest are fixed first.</p><span class="chips"><s>Missing MFA</s><s>Shadow admins</s><s>Dormant keys</s><s>Leaked secrets</s></span></div></div>
+      </div>
     </div>
-    <div style="margin-top:20px;font-size:9px;letter-spacing:.14em;color:#8d9ab8;font-weight:600">ONE SCORE. YOUR POLICY.</div>
-    <div class="meter" style="margin-top:22px">
-      <div class="pin" style="left:94%"><b>94</b></div>
-      <div class="bar"><span style="background:var(--ok);flex:40"></span><span style="background:var(--warn);flex:30"></span><span style="background:var(--hold);flex:20"></span><span style="background:var(--crit);flex:10"></span></div>
-      <div class="lbl"><span style="flex:40"><b>Allow</b>work continues</span><span style="flex:30"><b>Step up</b>prove it</span><span style="flex:20"><b>Hold</b>SOC alerted</span><span style="flex:10;text-align:right"><b>Revoke</b>case</span></div>
+    <div class="grp" style="margin-top:8px">
+      <small><span>ITDR</span> · RUNTIME DETECTION &amp; RESPONSE</small>
+      <div class="flow">
+        <div><i><svg><use href="#f-gauge"/></svg></i><div><b>Detect</b><p>Score every session 0–100 against the identity's own normal, with the reason.</p><span class="chips"><s>Takeover</s><s>Token replay</s><s>Privilege escalation</s></span></div></div>
+        <div><i><svg><use href="#f-act"/></svg></i><div><b>Respond</b><p>Contain the threat in seconds and hand your SOC a case with full context.</p></div></div>
+      </div>
     </div>
-    <div style="margin-top:8px;font-size:8px;color:#8d9ab8">Example thresholds. Every action is logged for the SOC and auditor.</div>
+    <div style="margin-top:12px;font-size:9px;letter-spacing:.14em;color:#8d9ab8;font-weight:600">ONE LIVE SCORE. YOUR POLICY DECIDES.</div>
+    <div class="tiers" style="margin-top:7px">
+      <div><em style="--c:var(--ok)">0–39</em><b>Trusted</b><span>Work continues, no friction</span></div>
+      <div><em style="--c:var(--warn)">40–69</em><b>Verify</b><span>Extra check only when risk rises</span></div>
+      <div><em style="--c:var(--hold)">70–89</em><b>Contain</b><span>Session paused, SOC alerted</span></div>
+      <div class="now"><em style="--c:var(--crit)">90–100</em><b>Cut off</b><span>Access revoked, case opened</span><i>94</i></div>
+    </div>
     <div style="position:absolute;left:40px;right:40px;bottom:44px;font-size:8.5px;color:#a9b4ca;line-height:1.5"><b style="color:#fff;font-weight:600">Works with the identity stack you already run.</b><br>ISO/IEC 27001 · SOC 2 Type II · ISO/IEC 42001 · ISO/IEC 27701</div>
   </div>
 </section>
