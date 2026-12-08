@@ -75,13 +75,24 @@
   .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
   .chips s { text-decoration: none; font-size: 8.5px; font-weight: 600; color: var(--sky); border: 1px solid rgba(158,192,255,.4); border-radius: 99px; padding: 1.5px 6px; }
   .grp { background: rgba(255,255,255,.05); border: 1px solid rgba(158,192,255,.2); border-radius: 12px; padding: 10px 12px 12px; }
-  .grp > small { display: block; font-size: 8.5px; letter-spacing: .12em; font-weight: 600; color: #8d9ab8; margin-bottom: 9px; } .grp > small span { color: var(--sky); }
+  .grp > small { display: block; font-size: 8.5px; letter-spacing: .12em; font-weight: 600; color: #8d9ab8; margin-bottom: 7px; } .grp > small span { color: var(--sky); }
   .grp .flow { gap: 8px; } .grp .flow::before { bottom: 14px; }
   .tiers { border: 1px solid rgba(158,192,255,.2); border-radius: 10px; overflow: hidden; }
   .tiers > div { display: grid; grid-template-columns: 52px 50px 1fr auto; align-items: center; gap: 6px; padding: 5px 10px; font-size: 9.5px; color: #c9d2e6; }
   .tiers > div + div { border-top: 1px solid rgba(158,192,255,.12); }
   .tiers em { font-style: normal; font-weight: 600; font-size: 9px; color: #fff; display: flex; align-items: center; gap: 6px; } .tiers em::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
   .tiers b { font-size: 11px; color: #fff; } .tiers .now { background: rgba(255,90,90,.16); } .tiers .now i { font-style: normal; font-size: 9px; font-weight: 700; color: #fff; background: var(--crit); border-radius: 4px; padding: 1px 5px; }
+  .link { position: relative; margin: 0 0 0 30px; padding: 4px 0 4px 16px; font-size: 9px; font-weight: 600; color: var(--sky); }
+  .link::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1.5px dashed rgba(158,192,255,.6); }
+  .link::after { content: ''; position: absolute; left: -3.5px; bottom: -1px; border: 4px solid transparent; border-bottom: 0; border-top-color: var(--sky); }
+  .case2 { position: absolute; left: 40px; right: 40px; bottom: 44px; border-radius: 12px; background: #fff; color: var(--hd); padding: 11px 14px 0; overflow: hidden; }
+  .case2 small { font-size: 8.5px; letter-spacing: .12em; font-weight: 700; color: var(--blue); }
+  .case2 ul { list-style: none; margin: 7px 0 0; padding: 0; display: grid; gap: 5px; }
+  .case2 li { position: relative; padding-left: 18px; font-size: 10.5px; line-height: 1.3; color: var(--ink); }
+  .case2 li::before { content: ''; position: absolute; left: 0; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--ok); }
+  .case2 li::after { content: ''; position: absolute; left: 3.5px; top: 4.5px; width: 3px; height: 5px; border: solid #fff; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .case2 .ci { display: flex; align-items: center; gap: 12px; margin: 10px -14px 0; padding: 9px 14px; background: #eef3ff; border-top: 1px solid #dbe4f7; }
+  .case2 .ci b { font-size: 20px; line-height: 1; font-weight: 700; color: var(--hd); white-space: nowrap; } .case2 .ci span { font-size: 9.5px; line-height: 1.3; color: var(--ink-2); }
   .meter { position: relative; }
   .meter .bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; gap: 2px; }
   .meter .pin { position: absolute; top: -20px; transform: translateX(-50%); }
@@ -162,7 +173,7 @@
           <span><svg><use href="#id-key"/></svg>API keys and tokens</span>
         </div>
       </div>
-      <div class="t full row"><i><svg><use href="#w-doc"/></svg></i><div><b>Answer every audit with evidence.</b><p>Every alert and action is recorded<br>with its reason.</p><span class="chips"><s>Who</s><s>What</s><s>When</s><s>Why</s><s>Action taken</s></span></div></div>
+      <div class="t full row" style="align-items:start"><i style="margin-top:2px"><svg><use href="#w-doc"/></svg></i><div><b>Answer every audit with evidence.</b><p>Every alert and action is recorded<br>with its reason.</p><span class="chips"><s>Who</s><s>What</s><s>When</s><s>Why</s><s>Action taken</s></span></div></div>
     </div>
     <div style="position:absolute;left:40px;right:40px;bottom:44px">
       <div style="font-size:9px;letter-spacing:.16em;color:#8d9ab8;font-weight:600">TRUSTED BY BANKS AND GOVERNMENT</div>
@@ -229,7 +240,7 @@
       <div class="case"><i></i><div><small>NOVEMBER 2026</small><b>SAP</b><p>Attackers reportedly used stolen employee tokens to enter SAP's GitHub and copy and alter source code.</p></div></div>
       <div class="case"><i></i><div><small>AUGUST 2025</small><b>Salesloft Drift</b><p>Stolen OAuth tokens were used to pull data from hundreds of companies' Salesforce instances.</p></div></div>
     </div>
-    <p style="margin-top:8px;font-size:10.5px;line-height:1.4;color:var(--hd);font-weight:600">In both cases, attackers used valid tokens.<br>Every sign-in check would have passed.</p>
+    <div style="margin-top:14px;padding:12px 14px;border-left:3px solid var(--crit);background:#f3f6fc;border-radius:0 10px 10px 0"><div style="font-size:12px;line-height:1.35;color:var(--hd);font-weight:700">In both cases, attackers used valid tokens.<br>Every sign-in check would have passed.</div><div style="font-size:10px;line-height:1.4;color:var(--ink-2);margin-top:4px">Only behaviour after sign-in gives them away.</div></div>
     <div class="mut" style="position:absolute;left:40px;right:40px;bottom:44px;font-size:8px;line-height:1.4">71%: Sophos State of Identity Security 2026 · 82:1: CyberArk Identity Security Landscape 2025 · ₹25.5 Cr: IBM Cost of a Data Breach 2026 (India) · SAP: Der Spiegel via Help Net Security, Nov 2026</div>
   </div>
 
@@ -253,25 +264,27 @@
     <div class="grp" style="margin-top:12px">
       <small><span>ISPM</span> · POSTURE GAP ASSESSMENT</small>
       <div class="flow">
-        <div><i><svg><use href="#f-find"/></svg></i><div><b>Discover</b><p>Build one inventory of every human and machine identity, and what each can reach.</p></div></div>
+        <div><i><svg><use href="#f-find"/></svg></i><div><b>Discover</b><p>Map every human and machine identity, and what each one can reach.</p><span class="chips"><s>Identity provider</s><s>HR</s><s>Cloud</s><s>SaaS</s></span></div></div>
         <div><i><svg><use href="#f-rank"/></svg></i><div><b>Assess</b><p>Rank posture gaps by impact, so the riskiest are fixed first.</p><span class="chips"><s>Missing MFA</s><s>Shadow admins</s><s>Dormant keys</s><s>Leaked secrets</s></span></div></div>
       </div>
     </div>
-    <div class="grp" style="margin-top:8px">
+    <div class="link">Reach and gaps feed the live risk score</div>
+    <div class="grp">
       <small><span>ITDR</span> · RUNTIME DETECTION &amp; RESPONSE</small>
       <div class="flow">
-        <div><i><svg><use href="#f-gauge"/></svg></i><div><b>Detect</b><p>Score every session 0–100 against the identity's own normal, with the reason.</p><span class="chips"><s>Takeover</s><s>Token replay</s><s>Privilege escalation</s></span></div></div>
-        <div><i><svg><use href="#f-act"/></svg></i><div><b>Respond</b><p>Contain the threat in seconds and hand your SOC a case with full context.</p></div></div>
+        <div><i><svg><use href="#f-gauge"/></svg></i><div><b>Detect</b><p>Re-score every session as it happens, against the identity's own normal.</p><span class="chips"><s>Takeover</s><s>Token replay</s><s>Privilege escalation</s></span></div></div>
+        <div><i><svg><use href="#f-act"/></svg></i><div><b>Respond</b><p>Contain the threat in seconds, through the identity provider you already run.</p></div></div>
       </div>
     </div>
-    <div style="margin-top:12px;font-size:9px;letter-spacing:.14em;color:#8d9ab8;font-weight:600">ONE LIVE SCORE. YOUR POLICY DECIDES.</div>
-    <div class="tiers" style="margin-top:7px">
-      <div><em style="--c:var(--ok)">0–39</em><b>Trusted</b><span>Work continues, no friction</span></div>
-      <div><em style="--c:var(--warn)">40–69</em><b>Verify</b><span>Extra check only when risk rises</span></div>
-      <div><em style="--c:var(--hold)">70–89</em><b>Contain</b><span>Session paused, SOC alerted</span></div>
-      <div class="now"><em style="--c:var(--crit)">90–100</em><b>Cut off</b><span>Access revoked, case opened</span><i>94</i></div>
+    <div class="case2">
+      <small>EVERY INCIDENT ARRIVES AS A READY CASE</small>
+      <ul>
+        <li>Timeline from first signal to containment</li>
+        <li>The reason for every point of risk</li>
+        <li>Each action taken, and the policy behind it</li>
+      </ul>
+      <div class="ci"><b>6 hrs</b><span>The CERT-In reporting window.<br>The evidence is already in the case.</span></div>
     </div>
-    <div style="position:absolute;left:40px;right:40px;bottom:44px;font-size:8.5px;color:#a9b4ca;line-height:1.5"><b style="color:#fff;font-weight:600">Works with the identity stack you already run.</b><br>ISO/IEC 27001 · SOC 2 Type II · ISO/IEC 42001 · ISO/IEC 27701</div>
   </div>
 </section>
 </body>

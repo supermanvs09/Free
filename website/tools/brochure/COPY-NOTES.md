@@ -121,3 +121,16 @@ The score line is a diagram, not a product screen.
 
   The meter labels were replaced with four response tiers: Trusted, Verify, Contain and Cut off. The live 94 session is highlighted in the Cut off tier.
 - **Why card.** "Stops threats like account takeover and token replay automatically." The audit card now reads "Answer every audit with evidence", with Who, What, When, Why and Action taken chips.
+
+## Round 7: How it works, live score replaced (December 2026)
+
+- **What replaced the score table.** A white "case" card, the only light surface on the panel, so it reads first after the headline. It shows what the SOC receives with every incident: the timeline, the reason for each point of risk, and each action with its policy. Below that is a CERT-In "6 hrs" band.
+  - Why: practitioner research shows the SOC's bottleneck is investigation and "time-to-context", not detection.
+  - The CERT-In directions of 28 April 2022 require incidents to be reported within six hours. This is the India-specific pressure our bank and government buyers feel. Our own CIRM product page already says the case evidence shortens this report.
+- **ISPM linked to ITDR.** A dashed connector between the two groups reads "Reach and gaps feed the live risk score". This shows one system rather than two lists, and the CIRM page supports it ("what each identity can reach ... new privilege it has gained" is a scoring signal).
+- **Discover.** Now names its sources: identity provider, HR, cloud, SaaS.
+- **Respond.** Now reads "through the identity provider you already run". The footer line was dropped because this says it.
+- **Gap panel.** The conclusion is now a callout with the line "Only behaviour after sign-in gives them away", which sets up the inside panels.
+- **Sign-off needed.**
+  - That the case contents (timeline, reasons, actions with policy) exist in the product today.
+  - The CERT-In wording.
