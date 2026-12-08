@@ -43,3 +43,19 @@ BeyondTrust, Proofpoint, Microsoft Entra, Ping and Reco, and their LinkedIn Ad L
 - "Takeover held in under 60s" in the demo assumes the demo shows this live.
 - "After 30–90 days of tuning" for alert-only tools is a characterisation of the category, not a cited figure.
 - 71% (Sophos 2026), 82:1 (CyberArk 2025) and ₹25.5 Cr (IBM 2026) are cited on the panel.
+
+## Round 2: "Why adapID" and "How it works" rebuilt (December 2026)
+
+Design patterns taken from competitor sections:
+- Silverfort's "Why Silverfort is different" puts the winning column in a tinted, highlighted card.
+- CrowdStrike and Silverfort show "How it works" as a connected flow of icons and verbs (Observe, Analyze, Respond).
+- Ping shows the decision itself: allowed with a green tick, denied with a red cross.
+
+What we built:
+- **Flap.** "One stolen password. Two endings." The same session drawn as two timelines, taken from the adapID product page:
+  47 days inside without adapID, 2 minutes with it. The adapID lane is the highlighted card, and the key moments are coloured.
+- **How it works.** A four-node pipeline (Discover, Assess, Score, Respond). Each node has chips naming its real inputs or
+  actions. Underneath sits one risk meter with the policy bands and a 94 marker, the same score as the flap story.
+- **Back.** "Find your riskiest identity before attackers do."
+
+The flap story is labelled as an illustration with sample times. The meter thresholds are labelled as an example.
