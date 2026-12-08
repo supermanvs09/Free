@@ -88,11 +88,14 @@
   .bento .kn { display: block; font-family: 'Instrument Serif', serif; font-size: 36px; line-height: .95; color: var(--sky); margin-bottom: 6px; }
   .bento .tt { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; } .bento .tt .kn { margin: 0; font-size: 40px; }
   .bento .spark { display: block; width: 100%; height: auto; margin-top: 2px; }
-  .ids { display: grid; grid-template-columns: repeat(5,1fr); gap: 4px; margin-top: 10px; }
+  .ids { display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; margin-top: 10px; }
   .ids span { display: grid; align-content: start; justify-items: center; text-align: center; gap: 5px; font-size: 8.5px; line-height: 1.2; color: #c9d2e6; }
   .ids svg { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: rgba(158,192,255,.14); color: var(--sky); }
-  .bento .row { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: center; padding: 10px 13px; }
-  .bento .row i svg { width: 18px; height: 18px; color: var(--sky); } .bento .row p { margin: 0; } .bento .row b { display: inline; }
+  .bento .row { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: center; }
+  .bento .row i svg { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: rgba(158,192,255,.14); color: var(--sky); display: block; } .bento .row p { margin: 0; } .bento .row b { display: inline; }
+  .bento .fr { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center; }
+  .bento .fr i svg { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: rgba(158,192,255,.14); color: var(--sky); display: block; }
+  .bento .pill { font-size: 11px; font-weight: 700; color: var(--navy); background: var(--sky); border-radius: 99px; padding: 3px 9px; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -131,20 +134,16 @@
     <div class="sh" style="margin-top:6px;font-size:24px;line-height:1.08">Protect Every Identity.<br>Secure Every Access.</div>
     <p style="margin-top:8px;color:#c9d2e6;font-size:11px;line-height:1.45">One platform that finds identity risk early<br>and stops misuse while the session is open.</p>
     <div class="bento" style="margin-top:20px">
-      <div class="t full">
-        <div class="tt"><span class="kn">30s</span><div><b>Always-on risk scoring</b><p>Every identity re-scored, from<br>sign-in to sign-out.</p></div></div>
-        <svg class="spark" viewBox="-4 -14 258 54"><line x1="0" y1="13.6" x2="250" y2="13.6" stroke="rgba(158,192,255,.35)" stroke-dasharray="2 3"/><polyline points="0.0,29.0 22.7,28.3 45.5,29.3 68.2,28.6 90.9,29.0 113.6,28.0 136.4,28.6 159.1,29.0 181.8,28.3 204.5,28.6 227.3,27.7 250.0,5.9" fill="none" stroke="#9ec0ff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="0.0" cy="29.0" r="1.8" fill="#9ec0ff"/><circle cx="22.7" cy="28.3" r="1.8" fill="#9ec0ff"/><circle cx="45.5" cy="29.3" r="1.8" fill="#9ec0ff"/><circle cx="68.2" cy="28.6" r="1.8" fill="#9ec0ff"/><circle cx="90.9" cy="29.0" r="1.8" fill="#9ec0ff"/><circle cx="113.6" cy="28.0" r="1.8" fill="#9ec0ff"/><circle cx="136.4" cy="28.6" r="1.8" fill="#9ec0ff"/><circle cx="159.1" cy="29.0" r="1.8" fill="#9ec0ff"/><circle cx="181.8" cy="28.3" r="1.8" fill="#9ec0ff"/><circle cx="204.5" cy="28.6" r="1.8" fill="#9ec0ff"/><circle cx="227.3" cy="27.7" r="1.8" fill="#9ec0ff"/><circle cx="250.0" cy="5.9" r="3.4" fill="#e2483c"/><text x="244.0" y="0.9000000000000004" text-anchor="end" font-size="8.5" font-weight="700" fill="#ff8d83">94 · held</text></svg>
-      </div>
-      <div class="t"><span class="kn">&lt;60s</span><b>Takeover stopped</b><p>Step up, hold or revoke,<br>automatically.</p></div>
-      <div class="t"><span class="kn">Day 1</span><b>Instant baseline</b><p>No 30–90 day<br>learning period.</p></div>
+      <div class="t full fr"><i><svg><use href="#w-loop"/></svg></i><div><b>Continuous risk scoring</b><p>Every identity and session, re-scored<br>from sign-in to sign-out.</p></div><span class="pill">30s</span></div>
+      <div class="t full fr"><i><svg><use href="#w-act"/></svg></i><div><b>Automated response</b><p>Step up, hold or revoke, without<br>waiting on an analyst.</p></div><span class="pill">&lt;60s</span></div>
+      <div class="t full fr"><i><svg><use href="#w-day"/></svg></i><div><b>Protection from day one</b><p>No 30–90 day learning period<br>before detection starts.</p></div><span class="pill">Day 1</span></div>
       <div class="t full">
         <b>Every identity, one view</b>
         <div class="ids">
           <span><svg><use href="#id-emp"/></svg>Employees</span>
           <span><svg><use href="#id-ctr"/></svg>Contractors</span>
           <span><svg><use href="#id-svc"/></svg>Service<br>accounts</span>
-          <span><svg><use href="#id-key"/></svg>API keys,<br>tokens</span>
-          <span><svg><use href="#id-ai"/></svg>AI agents</span>
+          <span><svg><use href="#id-key"/></svg>API keys<br>and tokens</span>
         </div>
       </div>
       <div class="t full row"><i><svg><use href="#w-doc"/></svg></i><p><b>Audit-ready.</b> Every decision is logged with its reason, for the SOC and the auditor.</p></div>
