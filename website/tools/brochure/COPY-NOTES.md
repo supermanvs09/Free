@@ -1,0 +1,45 @@
+# Brochure copy notes (adapID AI CIRM tri-fold)
+
+How the copy was audited and rewritten (December 2026). Use this as the checklist for the next edit.
+
+## What the identity-security market does (researched December 2026)
+
+Sources: the product pages of CrowdStrike, Silverfort, CyberArk, SailPoint, Semperis, Saviynt, Veza, Oasis, Push, Zscaler,
+BeyondTrust, Proofpoint, Microsoft Entra, Ping and Reco, and their LinkedIn Ad Library entries.
+
+1. **The hero is a verb, an outcome and a time.** "Stop identity threats before they become breaches." "Stop modern
+   identity-based attacks in real time." "See the risk. Take back control."
+2. **The problem is told from the attacker's side, with sourced numbers.** For example, "Attackers don't break in, they log in"
+   plus three cited statistics. One vendor cites the same Sophos 2026 figure we use: 71% of organisations had at least one
+   identity-related breach in the past year.
+3. **Capabilities name real things.** Shadow admins, dormant accounts, Kerberoasting, token replay. The response verbs are
+   concrete: block, challenge with MFA, terminate the session.
+4. **The category is set by contrast.** "Detection without action isn't security." "From reactive alerts to inline protection."
+5. **Effort and speed are promised:** "up and running in under an hour", "findings within a day", "in just 2 days",
+   "no rip-and-replace".
+6. **The call to action offers something the buyer receives, not a meeting.** "A detailed report and a 1:1 session." "See your
+   true privileges for the first time." "A live, personalised walkthrough built around your environment."
+7. **Ads use one tension line, one number and one offer.** "When AI goes rogue, do you have a plug to pull?" "Over-privileged
+   non-human credentials turn minor token leaks into major breaches." "3:07am. Active Directory is down."
+8. **Proof is shown at scale.** "Trusted by 1,000+ organizations", "150+ million identities protected", named analyst reports.
+
+## Weak points found, and what replaced them
+
+| Where | Was | Why weak | Now |
+|---|---|---|---|
+| Flap headline | Every identity. Continuously verified. | Any vendor could say it | Detection raises an alert. adapID changes the outcome. (adapID product page) |
+| Flap body | continuously discovers, assesses and protects every identity | Three vague verbs | Keeps a live risk score for every identity and acts while the session is still open |
+| Flap | ISPM / ITDR acronyms | Acronyms, not our names | Moved to inside panel 2 with full names; the flap now holds the comparison table |
+| Back | See adapID on your own identity data / In the demo: three features | A feature list, no reason to book | Watch a stolen session get caught. Live. You leave with: exposure, proof, fit, evidence |
+| Inside 1 sub | Attackers no longer break in. They sign in... | The industry cliché | MFA passes, the session is trusted, and a stolen token or key carries on unchecked |
+| Inside 1 breaches | Two cases, no conclusion | The reader has to draw it | In both, attackers held valid tokens. Every sign-in check would have passed. |
+| Inside 2 headline | One platform. Every identity type. | Generic | Close the gap before it is used. Stop the session when it is. |
+| Inside 2 benefits | Unified visibility, Smarter decisions, Automated response, Stronger posture | Buzzwords with no nouns | Continuous Identity Posture Gap Assessment, Runtime Identity Threat Detection and Response, Behavioural Genome |
+| Inside 3 steps | Rank: every gap, ranked by impact | Says nothing about what is ranked | Assess: posture gaps ranked by what an attacker could reach |
+
+## Claims that need sign-off before print
+
+- 30s, <60s and Day 1 come from the DAS brochure and need engineering confirmation.
+- "Takeover held in under 60s" in the demo assumes the demo shows this live.
+- "After 30–90 days of tuning" for alert-only tools is a characterisation of the category, not a cited figure.
+- 71% (Sophos 2026), 82:1 (CyberArk 2025) and ₹25.5 Cr (IBM 2026) are cited on the panel.
