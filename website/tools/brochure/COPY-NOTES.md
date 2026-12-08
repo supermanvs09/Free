@@ -59,3 +59,16 @@ What we built:
 - **Back.** "Find your riskiest identity before attackers do."
 
 The flap story is labelled as an illustration with sample times. The meter thresholds are labelled as an example.
+
+## Round 3: "Why adapID AI CIRM" rebuilt as differentiator pillars (December 2026)
+
+References:
+- Okta's identity security posture page: "Take control of your identity sprawl"; "Continuously scan for risks... then prioritize by impact."
+- Okta's identity threat protection page: three benefit pillars, "Always on protection", "Automated threat response" and
+  "Connected security intelligence", each an icon, a short claim and one line of proof.
+- JupiterOne: "Why graph-native beats every point-tool stack", using the same claim-plus-proof rows.
+- Dribbble cybersecurity and "why choose us" brochures: one accent colour, icon tiles and lots of whitespace.
+
+The flap headline is now "Identity security that doesn't stop at sign-in." It is followed by five rows of icon, claim and one
+line of proof: continuous scoring (30 seconds), people and machines in one view, acting not just alerting (under 60 seconds),
+protection from day one, and evidence for every decision.

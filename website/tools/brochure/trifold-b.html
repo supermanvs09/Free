@@ -66,23 +66,6 @@
   .cp small { font-size: 8.5px; letter-spacing: .12em; font-weight: 600; color: var(--blue); }
   .take { display: grid; gap: 9px; } .take div { display: grid; gap: 1px; font-size: 11px; line-height: 1.3; color: #fff; white-space: nowrap; }
   .take b { font-size: 8.5px; letter-spacing: .12em; color: var(--sky); }
-  .lane { border-radius: 10px; padding: 12px 12px 13px; }
-  .lane.bad { background: rgba(226,72,60,.08); border: 1px solid rgba(226,72,60,.28); }
-  .lane.good { background: rgba(158,192,255,.13); border: 1px solid rgba(158,192,255,.55); box-shadow: 0 10px 26px -14px rgba(158,192,255,.6); }
-  .lh { display: flex; justify-content: space-between; align-items: baseline; font-size: 8.5px; letter-spacing: .12em; font-weight: 700; }
-  .bad .lh > span:first-child { color: #ff8d83; } .good .lh > span:first-child { color: var(--sky); }
-  .lh .end { letter-spacing: 0; font-weight: 500; font-size: 9.5px; color: #c9d2e6; }
-  .lh .end b { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 19px; color: #fff; margin-right: 2px; }
-  .bad .lh .end b { color: #ff8d83; }
-  .lane ol { list-style: none; margin-top: 9px; position: relative; display: grid; gap: 8px; }
-  .lane ol::before { content: ''; position: absolute; left: 3px; top: 4px; bottom: 4px; width: 1px; background: currentColor; opacity: .35; }
-  .bad ol { color: #ff8d83; } .good ol { color: var(--sky); }
-  .lane li { position: relative; padding-left: 14px; display: grid; grid-template-columns: 46px 1fr; font-size: 10.3px; line-height: 1.3; color: #c9d2e6; white-space: nowrap; }
-  .lane li::before { content: ''; position: absolute; left: 0; top: 3.5px; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .bad li::before { color: #ff8d83; } .good li::before { color: var(--sky); }
-  .lane time { font-weight: 600; font-size: 9px; }
-  .bad time { color: #ff8d83; } .good time { color: var(--sky); } .good li { color: #fff; }
-  .lane em { font-style: normal; font-weight: 700; color: var(--sky); }
   .flow { display: grid; gap: 19px; position: relative; }
   .flow::before { content: ''; position: absolute; left: 17px; top: 20px; bottom: 40px; width: 1.5px; background: linear-gradient(var(--sky), rgba(158,192,255,.15)); }
   .flow > div { display: grid; grid-template-columns: 36px 1fr; gap: 11px; align-items: start; position: relative; }
@@ -98,6 +81,12 @@
   .meter .pin b::after { content: ''; position: absolute; left: 50%; bottom: -4px; margin-left: -4px; border: 4px solid transparent; border-bottom: 0; border-top-color: var(--crit); }
   .meter .lbl { display: flex; gap: 2px; margin-top: 7px; font-size: 9px; color: #8d9ab8; line-height: 1.25; }
   .meter .lbl b { display: block; font-size: 11px; color: #fff; }
+  .why { display: grid; border-top: 1px solid rgba(158,192,255,.2); }
+  .why > div { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 16px 0; border-bottom: 1px solid rgba(158,192,255,.2); }
+  .why i { width: 34px; height: 34px; border-radius: 9px; background: rgba(158,192,255,.12); border: 1px solid rgba(158,192,255,.3); display: grid; place-items: center; }
+  .why i svg { width: 17px; height: 17px; color: var(--sky); }
+  .why b { display: block; font-size: 12.5px; color: #fff; line-height: 1.25; } .why p { font-size: 10.3px; line-height: 1.4; color: #c9d2e6; margin-top: 2px; }
+  .why em { font-style: normal; font-weight: 600; color: var(--sky); }
 </style>
 </head>
 <body>
@@ -114,40 +103,28 @@
   <symbol id="f-rank" viewBox="0 0 24 24"><path d="M5 19V13M12 19V8M19 19V4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="f-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 17l4.5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.8" fill="currentColor"/></symbol>
   <symbol id="f-act" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="w-loop" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="w-both" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="14.5" y="5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 15.5h3M18 14v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="w-act" viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="w-day" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11 13.5l1.6-1v5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="w-doc" viewBox="0 0 24 24"><path d="M6 2.5h8.5l4.5 4.5v14.5H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 13l2 2 4-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <!-- SHEET 1 · OUTSIDE: the slab covers the flap, is cut across the back, and returns as a wedge on the cover -->
 <section class="page">
   <svg class="slab" viewBox="0 0 1123 794"><polygon points="0,0 735,0 395,794 0,794" fill="url(#g)"/><polygon points="1123,70 1123,794 772,794" fill="url(#g)"/></svg>
 
-  <!-- inside flap: why adapID, told as one stolen session with two endings (adapID product page, "Two endings") -->
+  <!-- inside flap: why adapID AI CIRM, as four differentiators (icon, claim, proof) in the benefit-pillar style of enterprise product pages -->
   <div class="p p1 on-dk">
     <div class="serif k" style="color:var(--sky)">Why adapID AI CIRM</div>
-    <div class="sh" style="margin-top:6px;font-size:24px;line-height:1.08">One stolen password.<br>Two endings.</div>
-    <p style="margin-top:8px;color:#c9d2e6;font-size:11px;line-height:1.45">The password and MFA both pass.<br>What happens next is the difference.</p>
-    <div class="lane bad" style="margin-top:20px">
-      <div class="lh"><span>WITHOUT ADAPID</span><span class="end"><b>47 days</b> inside · 0 alerts</span></div>
-      <ol>
-        <li><time>Day 0</time><span>Login from a new device. MFA passes.</span></li>
-        <li><time>Day 3</time><span>A mail rule forwards invoices outside.</span></li>
-        <li><time>Day 12</time><span>Three years of finance files exported.</span></li>
-        <li><time>Day 47</time><span>Found in an audit. The data is gone.</span></li>
-      </ol>
-    </div>
-    <div class="lane good" style="margin-top:12px">
-      <div class="lh"><span>WITH ADAPID AI CIRM</span><span class="end"><b>2 minutes</b> · nothing lost</span></div>
-      <ol>
-        <li><time>02:14:00</time><span>Same login. Risk jumps to <em>94</em>.</span></li>
-        <li><time>02:14:01</time><span>Session <em>held</em>. Step-up sent to the user.</span></li>
-        <li><time>02:15</time><span>User says it wasn't them. <em>Revoked</em>.</span></li>
-        <li><time>02:16</time><span>SOC gets the case, every reason attached.</span></li>
-      </ol>
-    </div>
-    <div style="margin-top:6px;font-size:8px;color:#8d9ab8">An illustration of one session, with sample times.</div>
-    <div class="proof" style="position:absolute;left:40px;right:40px;bottom:128px">
-      <div><b>30s</b><span>re-evaluation of<br>every identity</span></div>
-      <div><b>&lt;60s</b><span>to catch a<br>session takeover</span></div>
-      <div><b>Day 1</b><span>detection, no 30–90<br>day baseline</span></div>
+    <div class="sh" style="margin-top:6px;font-size:24px;line-height:1.08">Identity security<br>that doesn't stop<br>at sign-in.</div>
+    <p style="margin-top:10px;color:#c9d2e6;font-size:11px;line-height:1.45">adapID AI CIRM finds identity gaps before attackers do, and stops misuse while the session is still open, for people and machines alike.</p>
+    <div class="why" style="margin-top:20px">
+      <div><i><svg><use href="#w-loop"/></svg></i><div><b>Continuous, not once at login</b><p>Every identity re-scored every <em>30 seconds</em>,<br>for the whole session.</p></div></div>
+      <div><i><svg><use href="#w-both"/></svg></i><div><b>People and machines, one view</b><p>Employees, service accounts, API keys<br>and tokens, scored the same way.</p></div></div>
+      <div><i><svg><use href="#w-act"/></svg></i><div><b>Acts, not just alerts</b><p>Steps up, holds or revokes in <em>under 60 seconds</em>, through the controls you run.</p></div></div>
+      <div><i><svg><use href="#w-day"/></svg></i><div><b>Protection from day one</b><p>Ready on <em>day 1</em>, with no 30–90 day learning period.</p></div></div>
+      <div><i><svg><use href="#w-doc"/></svg></i><div><b>Evidence for every decision</b><p>Each action logged with its reason,<br>for the SOC and the auditor.</p></div></div>
     </div>
     <div style="position:absolute;left:40px;right:40px;bottom:44px">
       <div style="font-size:9px;letter-spacing:.16em;color:#8d9ab8;font-weight:600">TRUSTED BY</div>
