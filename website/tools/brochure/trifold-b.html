@@ -66,7 +66,7 @@
   .cp small { font-size: 8.5px; letter-spacing: .12em; font-weight: 600; color: var(--blue); }
   .take { display: grid; gap: 9px; } .take div { display: grid; gap: 1px; font-size: 11px; line-height: 1.3; color: #fff; white-space: nowrap; }
   .take b { font-size: 8.5px; letter-spacing: .12em; color: var(--sky); }
-  .flow { display: grid; gap: 19px; position: relative; }
+  .flow { display: grid; gap: 14px; position: relative; }
   .flow::before { content: ''; position: absolute; left: 17px; top: 20px; bottom: 40px; width: 1.5px; background: linear-gradient(var(--sky), rgba(158,192,255,.15)); }
   .flow > div { display: grid; grid-template-columns: 36px 1fr; gap: 11px; align-items: start; position: relative; }
   .flow i { width: 36px; height: 36px; border-radius: 50%; background: #13296b; border: 1.5px solid var(--sky); display: grid; place-items: center; }
@@ -82,7 +82,7 @@
   .meter .lbl { display: flex; gap: 2px; margin-top: 7px; font-size: 9px; color: #8d9ab8; line-height: 1.25; }
   .meter .lbl b { display: block; font-size: 11px; color: #fff; }
   .why { display: grid; border-top: 1px solid rgba(158,192,255,.2); }
-  .why > div { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 16px 0; border-bottom: 1px solid rgba(158,192,255,.2); }
+  .why > div { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid rgba(158,192,255,.2); }
   .why i { width: 34px; height: 34px; border-radius: 9px; background: rgba(158,192,255,.12); border: 1px solid rgba(158,192,255,.3); display: grid; place-items: center; }
   .why i svg { width: 17px; height: 17px; color: var(--sky); }
   .why b { display: block; font-size: 12.5px; color: #fff; line-height: 1.25; } .why p { font-size: 10.3px; line-height: 1.4; color: #c9d2e6; margin-top: 2px; }
@@ -117,17 +117,17 @@
   <!-- inside flap: why adapID AI CIRM, as four differentiators (icon, claim, proof) in the benefit-pillar style of enterprise product pages -->
   <div class="p p1 on-dk">
     <div class="serif k" style="color:var(--sky)">Why adapID AI CIRM</div>
-    <div class="sh" style="margin-top:6px;font-size:24px;line-height:1.08">Identity security<br>that doesn't stop<br>at sign-in.</div>
-    <p style="margin-top:10px;color:#c9d2e6;font-size:11px;line-height:1.45">adapID AI CIRM finds identity gaps before attackers do, and stops misuse while the session is still open, for people and machines alike.</p>
+    <div class="sh" style="margin-top:6px;font-size:24px;line-height:1.08">Protect Every Identity.<br>Secure Every Access.</div>
+    <p style="margin-top:10px;color:#c9d2e6;font-size:11px;line-height:1.45">Move from chasing alerts to preventing identity breaches. adapID AI CIRM continuously assesses every human and non-human identity, and responds to threats the moment they appear.</p>
     <div class="why" style="margin-top:20px">
-      <div><i><svg><use href="#w-loop"/></svg></i><div><b>Continuous, not once at login</b><p>Every identity re-scored every <em>30 seconds</em>,<br>for the whole session.</p></div></div>
-      <div><i><svg><use href="#w-both"/></svg></i><div><b>People and machines, one view</b><p>Employees, service accounts, API keys<br>and tokens, scored the same way.</p></div></div>
-      <div><i><svg><use href="#w-act"/></svg></i><div><b>Acts, not just alerts</b><p>Steps up, holds or revokes in <em>under 60 seconds</em>, through the controls you run.</p></div></div>
-      <div><i><svg><use href="#w-day"/></svg></i><div><b>Protection from day one</b><p>Ready on <em>day 1</em>, with no 30–90 day learning period.</p></div></div>
-      <div><i><svg><use href="#w-doc"/></svg></i><div><b>Evidence for every decision</b><p>Each action logged with its reason,<br>for the SOC and the auditor.</p></div></div>
+      <div><i><svg><use href="#w-loop"/></svg></i><div><b>Always-on risk assessment</b><p>Evaluate every identity and session continuously, with a fresh risk score every <em>30 seconds</em>.</p></div></div>
+      <div><i><svg><use href="#w-both"/></svg></i><div><b>Every identity in one view</b><p>Bring employees, contractors, service accounts, API keys and AI agents into one inventory, each with an owner and a risk score.</p></div></div>
+      <div><i><svg><use href="#w-act"/></svg></i><div><b>Automated, adaptive response</b><p>Stop threats in <em>under 60 seconds</em> with step-up MFA, session holds and revocation, enforced through the controls you already run.</p></div></div>
+      <div><i><svg><use href="#w-day"/></svg></i><div><b>Protection from day one</b><p>Detect anomalies from <em>day 1</em>, without waiting 30–90 days for a behavioural baseline.</p></div></div>
+      <div><i><svg><use href="#w-doc"/></svg></i><div><b>Audit-ready evidence</b><p>Record every decision with its reason, giving your SOC and auditors a complete, defensible trail.</p></div></div>
     </div>
     <div style="position:absolute;left:40px;right:40px;bottom:44px">
-      <div style="font-size:9px;letter-spacing:.16em;color:#8d9ab8;font-weight:600">TRUSTED BY</div>
+      <div style="font-size:9px;letter-spacing:.16em;color:#8d9ab8;font-weight:600">TRUSTED BY BANKS AND GOVERNMENT</div>
       <div class="logos" style="margin-top:12px"><img src="../../public/img/logos/meity-white.webp"><img src="../../public/img/logos/canara-bank-white.webp"><img src="../../public/img/logos/dcb-bank-white.webp"><img src="../../public/img/logos/ncrtc-white.webp"></div>
     </div>
   </div>
@@ -136,13 +136,13 @@
   <div class="p p2 on-dk">
     <div class="serif k" style="color:var(--sky)">Book a demo</div>
     <div class="sh" style="margin-top:6px;font-size:23px;line-height:1.08;white-space:nowrap">Find your riskiest<br>identity before<br>attackers do.</div>
-    <p style="margin-top:8px;color:#c9d2e6;font-size:11px;line-height:1.45">30 minutes with our engineers,<br>built around your identity stack.</p>
+    <p style="margin-top:8px;color:#c9d2e6;font-size:11px;line-height:1.45">A 30-minute session with our identity<br>engineers, tailored to your environment.</p>
     <div style="margin-top:20px;font-size:9.5px;letter-spacing:.14em;color:#8d9ab8;font-weight:600">YOU LEAVE WITH</div>
     <div class="take" style="margin-top:9px">
-      <div><b>EXPOSURE</b><span>Your riskiest identity gaps</span></div>
+      <div><b>EXPOSURE</b><span>Your most urgent identity gaps</span></div>
       <div><b>PROOF</b><span>A takeover held in under 60s</span></div>
-      <div><b>FIT</b><span>How it plugs into your stack</span></div>
-      <div><b>EVIDENCE</b><span>The audit trail you receive</span></div>
+      <div><b>FIT</b><span>How it fits your identity stack</span></div>
+      <div><b>EVIDENCE</b><span>The audit trail your SOC gets</span></div>
     </div>
   </div>
   <div style="position:absolute;left:556px;top:440px;width:180px">
@@ -179,8 +179,8 @@
   <!-- inside panel 1: the gap, how widespread it is, and recent proof -->
   <div class="p p1">
     <div class="serif k">The gap</div>
-    <div class="sh" style="margin-top:6px;font-size:25px">Identity is checked once, then trusted all session.</div>
-    <p class="mut" style="margin-top:10px;font-size:11px">MFA passes, the session is trusted, and a stolen token or key carries on unchecked.</p>
+    <div class="sh" style="margin-top:6px;font-size:27px">Identity Is the New<br>Battleground.</div>
+    <p class="mut" style="margin-top:10px;font-size:11px">Attackers no longer need to break in. With stolen credentials, session tokens and API keys, they sign in as trusted users and move undetected, because most identity checks end at login.</p>
     <div class="hero-st" style="margin-top:22px"><b>71%</b><div style="font-size:11px;color:var(--ink-2);margin-top:4px">of organisations had an identity-related breach last year</div></div>
     <div class="mini" style="margin-top:20px;grid-template-columns:1fr 1fr">
       <div><span class="big">82:1</span><span>machine identities<br>for every human</span></div>
@@ -191,33 +191,34 @@
       <div class="case"><i></i><div><small>APRIL 2026</small><b>SAP</b><p>Official SAP npm packages were backdoored to steal developers' GitHub, npm and cloud tokens.</p></div></div>
       <div class="case"><i></i><div><small>AUGUST 2025</small><b>Salesloft Drift</b><p>Stolen OAuth tokens were used to pull data from hundreds of companies' Salesforce instances.</p></div></div>
     </div>
-    <p style="margin-top:8px;font-size:10.5px;line-height:1.4;color:var(--hd);font-weight:600">In both, attackers held valid tokens.<br>Every sign-in check would have passed.</p>
+    <p style="margin-top:8px;font-size:10.5px;line-height:1.4;color:var(--hd);font-weight:600">In both cases, attackers used valid tokens.<br>Every sign-in check would have passed.</p>
     <div class="mut" style="position:absolute;left:40px;right:40px;bottom:44px;font-size:8px;line-height:1.4">Sophos 2026 · CyberArk 2025 · IBM 2026 · public incident reports</div>
   </div>
 
   <!-- inside panel 2: the platform -->
   <div class="p p2">
     <div class="serif k">The platform</div>
-    <div class="sh" style="margin-top:6px;font-size:25px">Close the gap before it is used. Stop the session when it is.</div>
+    <div class="sh" style="margin-top:6px;font-size:25px">Prevent identity breaches before, during and after sign-in.</div>
   </div>
   <img src="cirm-wheel.webp" style="position:absolute;left:432px;top:168px;width:258px;height:258px">
   <div style="position:absolute;left:414px;right:414px;top:446px;display:grid;gap:11px">
-    <div class="cp"><small>BEFORE AN ATTACK</small><b>Continuous Identity Posture<br>Gap Assessment</b><p>Finds and ranks the gaps attackers use first: missing MFA, shadow admins, dormant keys and leaked secrets.</p></div>
-    <div class="cp"><small>DURING A SESSION</small><b>Runtime Identity Threat<br>Detection and Response</b><p>Keeps scoring every session after sign-in, catches account takeover and token replay, and acts in seconds.</p></div>
-    <div class="cp"><small>UNDER BOTH</small><b>Behavioural Genome</b><p>Learns how each person, key and service account behaves, so a stolen credential stands out even when it signs in correctly.</p></div>
+    <div class="cp"><small>BEFORE AN ATTACK</small><b>Continuous Identity Posture<br>Gap Assessment</b><p>Continuously scan every human and non-human identity, then prioritise gaps by impact: missing MFA, shadow admins, dormant keys and leaked secrets.</p></div>
+    <div class="cp"><small>DURING A SESSION</small><b>Runtime Identity Threat<br>Detection and Response</b><p>Monitor every session in real time after sign-in. Detect account takeover, token replay and privilege escalation, and trigger automated response.</p></div>
+    <div class="cp"><small>THE INTELLIGENCE BEHIND BOTH</small><b>Behavioural Genome</b><p>Learn how every person, key and service account behaves, so a stolen credential stands out after a valid sign-in.</p></div>
   </div>
 
   <!-- how it works, on the slab: a four-node pipeline, then the one score your policy acts on -->
   <div class="p p3 on-dk">
     <div class="serif k" style="color:var(--sky)">How it works</div>
-    <div class="sh" style="margin-top:6px;font-size:24px;line-height:1.08">A live risk score for<br>every identity.<br>Your policy acts on it.</div>
-    <div class="flow" style="margin-top:24px">
-      <div><i><svg><use href="#f-find"/></svg></i><div><b>Discover</b><p>Every human and machine identity</p><span class="chips"><s>Directory</s><s>Cloud</s><s>SaaS</s><s>Code</s><s>HR</s></span></div></div>
-      <div><i><svg><use href="#f-rank"/></svg></i><div><b>Assess</b><p>Posture gaps ranked by what<br>an attacker could reach</p><span class="chips"><s>MFA gaps</s><s>Shadow admins</s><s>Dormant keys</s></span></div></div>
-      <div><i><svg><use href="#f-gauge"/></svg></i><div><b>Score</b><p>Every session scored 0–100,<br>with the reason for every point</p><span class="chips"><s>Behaviour</s><s>Device</s><s>Location</s><s>Time</s></span></div></div>
-      <div><i><svg><use href="#f-act"/></svg></i><div><b>Respond</b><p>Your policy acts in seconds, through<br>the controls you already run</p><span class="chips"><s>Step up</s><s>Hold session</s><s>Revoke</s><s>Open a case</s></span></div></div>
+    <div class="sh" style="margin-top:6px;font-size:24px;line-height:1.08">Identity security<br>for the SOC.</div>
+    <p style="margin-top:8px;color:#c9d2e6;font-size:11px;line-height:1.45">High-fidelity identity signals, one live risk score for every identity, and automated response your SOC can trust.</p>
+    <div class="flow" style="margin-top:18px">
+      <div><i><svg><use href="#f-find"/></svg></i><div><b>Discover</b><p>Connect your identity sources to build a complete inventory of every human and machine identity.</p><span class="chips"><s>Directory</s><s>Cloud</s><s>SaaS</s><s>Code</s><s>HR</s></span></div></div>
+      <div><i><svg><use href="#f-rank"/></svg></i><div><b>Assess</b><p>Map each identity to its permissions and rank posture gaps by what an attacker could reach.</p><span class="chips"><s>MFA gaps</s><s>Shadow admins</s><s>Dormant keys</s></span></div></div>
+      <div><i><svg><use href="#f-gauge"/></svg></i><div><b>Score</b><p>Score every session from 0 to 100, with the reason behind every point.</p><span class="chips"><s>Behaviour</s><s>Device</s><s>Location</s><s>Time</s></span></div></div>
+      <div><i><svg><use href="#f-act"/></svg></i><div><b>Respond</b><p>Act automatically in seconds, and open a case for your SOC with full context.</p><span class="chips"><s>Step up</s><s>Hold session</s><s>Revoke</s><s>Open a case</s></span></div></div>
     </div>
-    <div style="margin-top:30px;font-size:9px;letter-spacing:.14em;color:#8d9ab8;font-weight:600">ONE SCORE. YOUR POLICY.</div>
+    <div style="margin-top:20px;font-size:9px;letter-spacing:.14em;color:#8d9ab8;font-weight:600">ONE SCORE. YOUR POLICY.</div>
     <div class="meter" style="margin-top:22px">
       <div class="pin" style="left:94%"><b>94</b></div>
       <div class="bar"><span style="background:var(--ok);flex:40"></span><span style="background:var(--warn);flex:30"></span><span style="background:var(--hold);flex:20"></span><span style="background:var(--crit);flex:10"></span></div>

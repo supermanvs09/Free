@@ -72,3 +72,20 @@ References:
 The flap headline is now "Identity security that doesn't stop at sign-in." It is followed by five rows of icon, claim and one
 line of proof: continuous scoring (30 seconds), people and machines in one view, acting not just alerting (under 60 seconds),
 protection from day one, and evidence for every decision.
+
+## Round 4: statements rewritten in the enterprise style (December 2026)
+
+The model is Okta's posture management and threat protection pages, which the user supplied. Their statements are complete
+sentences that open with a verb and say what happens, to what, across what scope. For example: "Continuously scan for risks
+across all human and non-human identities. Then, prioritize vulnerabilities by impact and streamline remediation."
+
+We wrote our own sentences in that style and did not copy Okta's wording.
+
+Taglines (chosen by the user):
+- Flap: Protect Every Identity. Secure Every Access.
+- The gap: Identity Is the New Battleground.
+- How it works: Identity security for the SOC.
+- Platform: Prevent identity breaches before, during and after sign-in.
+
+From the Canva cybersecurity brochure templates we took the "industries we serve" idea, used as
+"Trusted by banks and government" above the client logos.
