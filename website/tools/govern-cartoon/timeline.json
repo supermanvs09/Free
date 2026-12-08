@@ -1,0 +1,29 @@
+{
+ "total": 36.75,
+ "lines": [
+  {
+   "k": "open",
+   "text": "AI agents have stopped waiting for questions. They pay invoices, change code and read customer records, all on their own.",
+   "at": 2.2,
+   "end": 9.75
+  },
+  {
+   "k": "scale",
+   "text": "And they're multiplying. Every team is building them, often without security knowing they exist.",
+   "at": 10.65,
+   "end": 16.2
+  },
+  {
+   "k": "risk",
+   "text": "Then one hidden instruction slips in, and a helpful agent becomes your most dangerous insider.",
+   "at": 17.2,
+   "end": 22.85
+  },
+  {
+   "k": "name",
+   "text": "Meet Zenstra AI, Deep Govern. Every agent gets an identity, an owner and a limit, and every action is checked before it runs.",
+   "at": 24.45,
+   "end": 32.75
+  }
+ ]
+}
