@@ -88,11 +88,11 @@
   .bento .kn { display: block; font-family: 'Instrument Serif', serif; font-size: 36px; line-height: .95; color: var(--sky); margin-bottom: 6px; }
   .bento .tt { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; } .bento .tt .kn { margin: 0; font-size: 40px; }
   .bento .spark { display: block; width: 100%; height: auto; margin-top: 2px; }
-  .ids { display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; margin-top: 10px; }
-  .ids span { display: grid; align-content: start; justify-items: center; text-align: center; gap: 5px; font-size: 8.5px; line-height: 1.2; color: #c9d2e6; }
-  .ids svg { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: rgba(158,192,255,.14); color: var(--sky); }
+  .ids { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 10px; margin-top: 11px; }
+  .ids span { display: flex; align-items: center; gap: 8px; font-size: 10px; line-height: 1.2; color: #dfe7f7; white-space: nowrap; }
+  .ids svg { width: 26px; height: 26px; padding: 6px; border-radius: 50%; background: rgba(158,192,255,.14); color: var(--sky); flex: none; }
   .bento .row { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: center; }
-  .bento .row i svg { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: rgba(158,192,255,.14); color: var(--sky); display: block; } .bento .row p { margin: 0; } .bento .row b { display: inline; }
+  .bento .row i svg { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: rgba(158,192,255,.14); color: var(--sky); display: block; } .bento .row b { display: block; }
   .bento .fr { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center; }
   .bento .fr i svg { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: rgba(158,192,255,.14); color: var(--sky); display: block; }
   .bento .pill { font-size: 11px; font-weight: 700; color: var(--navy); background: var(--sky); border-radius: 99px; padding: 3px 9px; white-space: nowrap; }
@@ -141,20 +141,20 @@
     <p style="margin-top:8px;color:#c9d2e6;font-size:11px;line-height:1.45">One platform that finds identity risk early<br>and stops misuse while the session is open.</p>
     <div class="bento" style="margin-top:20px">
       <div class="t full ou">
-        <div><small>BEFORE AN ATTACK</small><b>Find gaps before attackers do</b><p>Missing MFA, shadow admins and dormant keys, ranked by the risk they carry.</p></div>
-        <div><small>DURING A SESSION</small><b>Stop threats after sign-in</b><p>Account takeover and token replay, held<br>automatically in under 60 seconds.</p></div>
-        <div><small>FROM DAY ONE</small><b>Protection without the wait</b><p>Detection starts on day 1, with no<br>30–90 day learning period.</p></div>
+        <div><small>BEFORE AN ATTACK</small><b>Close gaps before they're exploited.</b><p>Missing MFA, shadow admins and dormant keys,<br>ranked by the risk they carry.</p></div>
+        <div><small>DURING A SESSION</small><b>Block malicious access at runtime.</b><p>Account takeover and token replay, held<br>automatically in under 60 seconds.</p></div>
+        <div><small>ACROSS EVERY SESSION</small><b>Detect suspicious behaviour anywhere.</b><p>Each identity measured against its own<br>normal, from day 1.</p></div>
       </div>
       <div class="t full">
-        <b>Every identity, one view</b>
+        <b>Protect human and machine identities.</b>
         <div class="ids">
           <span><svg><use href="#id-emp"/></svg>Employees</span>
           <span><svg><use href="#id-srv"/></svg>Services</span>
-          <span><svg><use href="#id-svc"/></svg>Service<br>accounts</span>
-          <span><svg><use href="#id-key"/></svg>API keys<br>and tokens</span>
+          <span><svg><use href="#id-svc"/></svg>Service accounts</span>
+          <span><svg><use href="#id-key"/></svg>API keys and tokens</span>
         </div>
       </div>
-      <div class="t full row"><i><svg><use href="#w-doc"/></svg></i><p><b>Audit-ready.</b> Every decision is logged with its reason, for the SOC and the auditor.</p></div>
+      <div class="t full row"><i><svg><use href="#w-doc"/></svg></i><div><b>Prove every decision.</b><p>Each action is logged with its reason,<br>for the SOC and auditors.</p></div></div>
     </div>
     <div style="position:absolute;left:40px;right:40px;bottom:44px">
       <div style="font-size:9px;letter-spacing:.16em;color:#8d9ab8;font-weight:600">TRUSTED BY BANKS AND GOVERNMENT</div>
