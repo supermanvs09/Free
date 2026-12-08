@@ -44,6 +44,18 @@
   .mini span { font-size: 9.5px; color: var(--ink-3); line-height: 1.25; }
   .get { list-style: none; display: grid; gap: 8px; } .get li { font-size: 11.5px; color: #dfe7f7; padding-left: 14px; position: relative; }
   .get li::before { content: ''; position: absolute; left: 0; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--sky); }
+  .cap { display: grid; gap: 4px; } .cap .tag { display: flex; align-items: baseline; gap: 8px; }
+  .cap .tag b { font-size: 10px; letter-spacing: .08em; color: var(--navy); background: var(--sky); border-radius: 4px; padding: 2px 6px; }
+  .cap .tag span { font-size: 12.5px; font-weight: 600; color: #fff; } .cap p { font-size: 10.5px; color: #b6c1d8; line-height: 1.4; }
+  .proof { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; border-top: 1px solid rgba(158,192,255,.22); padding-top: 14px; }
+  .proof b { display: block; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 30px; line-height: 1; color: #fff; }
+  .proof span { font-size: 9.5px; color: #b6c1d8; line-height: 1.3; display: block; margin-top: 4px; }
+  .hero-st b { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 66px; line-height: .9; color: var(--hd); }
+  .case { display: grid; grid-template-columns: 8px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .case i { width: 8px; height: 8px; border-radius: 50%; background: var(--crit); margin-top: 4px; }
+  .case b { display: block; font-size: 11.5px; } .case small { font-size: 9px; letter-spacing: .1em; color: var(--crit); font-weight: 600; }
+  .case p { font-size: 10.5px; color: var(--ink-2); line-height: 1.35; margin-top: 2px; }
+  .ben { display: grid; gap: 9px; } .ben div { font-size: 10.5px; color: var(--ink-3); line-height: 1.3; } .ben b { display: block; color: var(--hd); font-size: 11.5px; }
   .logos { display: flex; align-items: center; justify-content: space-between; } .logos img { height: 19px; max-width: 62px; object-fit: contain; opacity: .9; }
 </style>
 </head>
@@ -63,40 +75,44 @@
 <section class="page">
   <svg class="slab" viewBox="0 0 1123 794"><polygon points="0,0 735,0 395,794 0,794" fill="url(#g)"/><polygon points="1123,70 1123,794 772,794" fill="url(#g)"/></svg>
 
-  <!-- inside flap: what the buyer gets -->
+  <!-- inside flap: what adapID AI CIRM is, and its core capabilities -->
   <div class="p p1 on-dk">
-    <div class="serif k" style="color:var(--sky)">About adapID</div>
-    <div class="sh" style="margin-top:6px;font-size:23px;line-height:1.1">Know which identities are risky right now, and why.</div>
-    <div style="display:grid;gap:30px;margin-top:36px">
-      <div class="oc"><i><svg><use href="#i-eye"/></svg></i><div><b>Catch the login that isn't who it claims</b><span>Every session re-scored after sign-in, not just at the door.</span></div></div>
-      <div class="oc"><i><svg><use href="#i-key"/></svg></i><div><b>Shrink your machine-identity attack surface</b><span>Unused access and stray keys found, removed on your approval.</span></div></div>
-      <div class="oc"><i><svg><use href="#i-doc"/></svg></i><div><b>Answer the auditor in minutes</b><span>Every decision logged with its reasons, ready for CERT-In.</span></div></div>
+    <div class="serif k" style="color:var(--sky)">About adapID AI CIRM</div>
+    <div class="sh" style="margin-top:6px;font-size:24px;line-height:1.08">Every identity. Continuously verified.</div>
+    <p style="margin-top:10px;color:#c9d2e6;font-size:11px;line-height:1.45">adapID AI CIRM continuously discovers, assesses and protects every identity, human and non-human, from first sign-in to every session, API call and credential.</p>
+    <div style="margin-top:22px;font-size:9.5px;letter-spacing:.14em;color:#8d9ab8;font-weight:600">CORE CAPABILITIES</div>
+    <div style="display:grid;gap:15px;margin-top:12px">
+      <div class="cap"><div class="tag"><b>ISPM</b><span>Posture management</span></div><p>Finds and ranks identity gaps before attackers use them: missing MFA, shadow admins, stale keys and leaked secrets.</p></div>
+      <div class="cap"><div class="tag"><b>ITDR</b><span>Threat detection and response</span></div><p>Re-scores every session after sign-in, catches takeover and token replay, and steps up, holds or revokes through your IdP.</p></div>
+      <div class="cap"><div class="tag"><b>GENOME</b><span>Behavioural Genome</span></div><p>A behavioural model for every person, key, token and service account, so drift shows from day zero.</p></div>
     </div>
     <div style="position:absolute;left:40px;right:40px;bottom:44px">
-      <div class="facts" style="margin-bottom:34px">
-        <div><b>Read-only</b>connectors</div><div><b>Nothing</b>installed</div><div><b>Day one</b>scoring</div>
+      <div class="proof" style="margin-bottom:28px">
+        <div><b>30s</b><span>every identity re-evaluated</span></div>
+        <div><b>&lt;60s</b><span>to catch a session takeover</span></div>
+        <div><b>Day 0</b><span>detection, no 30 to 90 day baseline</span></div>
       </div>
       <div style="font-size:9px;letter-spacing:.16em;color:#8d9ab8;font-weight:600">TRUSTED BY</div>
       <div class="logos" style="margin-top:12px"><img src="../../public/img/logos/meity-white.webp"><img src="../../public/img/logos/canara-bank-white.webp"><img src="../../public/img/logos/dcb-bank-white.webp"><img src="../../public/img/logos/ncrtc-white.webp"></div>
     </div>
   </div>
 
-  <!-- back: a concrete, low-risk offer above the cut; how to take it below -->
+  <!-- back: request a demo above the cut; how to reach us below -->
   <div class="p p2 on-dk">
-    <div class="serif k" style="color:var(--sky);font-size:18px">Free assessment</div>
-    <div class="sh" style="margin-top:6px;font-size:24px;max-width:240px;line-height:1.1">See your own identity risk in one session.</div>
-    <p style="margin-top:10px;color:#c9d2e6;max-width:210px;font-size:11.5px">On your data. Read-only. No install.</p>
-    <div style="margin-top:22px;font-size:9.5px;letter-spacing:.14em;color:#8d9ab8;font-weight:600">YOU LEAVE WITH</div>
+    <div class="serif k" style="color:var(--sky);font-size:18px">Request a demo</div>
+    <div class="sh" style="margin-top:6px;font-size:24px;max-width:240px;line-height:1.1">See adapID on your own identity data.</div>
+    <p style="margin-top:10px;color:#c9d2e6;max-width:210px;font-size:11.5px">30 minutes with our engineers.</p>
+    <div style="margin-top:22px;font-size:9.5px;letter-spacing:.14em;color:#8d9ab8;font-weight:600">IN THE DEMO</div>
     <ul class="get" style="margin-top:10px;max-width:200px">
-      <li>Your riskiest identities, ranked</li>
-      <li>Admin access nobody uses</li>
-      <li>Keys exposed in code</li>
+      <li>Your identities, ranked by risk</li>
+      <li>Sessions re-scored after sign-in</li>
+      <li>Machine identities and their reach</li>
     </ul>
   </div>
   <div style="position:absolute;left:556px;top:440px;width:180px">
     <div style="display:flex;gap:12px;align-items:center">
       <img src="qr-demo.svg" style="width:84px;height:84px;image-rendering:pixelated">
-      <div class="serif" style="font-size:17px;line-height:1.1;color:var(--hd)">Scan to book<br>your session</div>
+      <div class="serif" style="font-size:16px;line-height:1.1;color:var(--hd);white-space:nowrap">Scan to request<br>a demo</div>
     </div>
     <div class="ct" style="margin-top:18px">
       <div><svg><use href="#i-phone"/></svg>+91 77028 46856</div>
@@ -124,40 +140,37 @@
 <section class="page">
   <svg class="slab" viewBox="0 0 1123 794"><polygon points="800,0 1123,0 1123,794 600,794" fill="url(#g)"/></svg>
 
-  <!-- inside panel 1: what the reader sees first when the cover opens -->
+  <!-- inside panel 1: the gap, how widespread it is, and recent proof -->
   <div class="p p1">
-    <div class="serif k">A typical identity attack</div>
-    <div class="sh" style="margin-top:6px;font-size:25px">MFA passed. The attacker was already in.</div>
-    <div class="tl" style="margin-top:32px">
-      <div><time>09:02</time>Sign-in from a known laptop. MFA passed. Access allowed.</div>
-      <div class="bad"><time>09:07</time>The session token is replayed from another city.</div>
-      <div class="bad"><time>09:15</time>4,000 customer records exported. No alert raised.</div>
+    <div class="serif k">The gap</div>
+    <div class="sh" style="margin-top:6px;font-size:25px">Identity is checked once, then trusted all session.</div>
+    <p class="mut" style="margin-top:10px;font-size:11px">Attackers no longer break in. They sign in with valid credentials and tokens.</p>
+    <div class="hero-st" style="margin-top:22px"><b>90%</b><div style="font-size:11px;color:var(--ink-2);margin-top:4px">of organisations had an identity-related incident in the past year</div></div>
+    <div class="mini" style="margin-top:20px">
+      <div><span class="big" style="font-size:30px">144:1</span><span>non-human identities per human</span></div>
+      <div><span class="big" style="font-size:30px">46%</span><span>still use long-lived cloud credentials</span></div>
+      <div><span class="big" style="font-size:30px">₹25.5Cr</span><span>average breach cost in India</span></div>
     </div>
-    <div class="save" style="margin-top:30px"><b>With adapID: stopped at 09:07</b>Risk jumped on the replay. Session held, step-up sent, SOC told. Nothing left.</div>
-    <div class="mut" style="font-size:8.5px;margin-top:6px">Illustrative scenario.</div>
-    <div style="position:absolute;left:40px;right:40px;bottom:44px">
-      <div style="font-size:9.5px;letter-spacing:.14em;color:var(--ink-3);font-weight:600;margin-bottom:12px;padding-top:14px;border-top:1px solid var(--line)">THE BIGGER PICTURE</div>
-      <div class="mini">
-        <div><span class="big">71%</span><span>had an identity breach last year</span></div>
-        <div><span class="big">82:1</span><span>machine identities per person</span></div>
-        <div><span class="big">₹25.5Cr</span><span>average breach cost, India</span></div>
-      </div>
-      <div class="mut" style="font-size:8px;margin-top:10px">Sophos 2026 · CyberArk 2025 · IBM 2026</div>
+    <div style="margin-top:26px;font-size:9.5px;letter-spacing:.14em;color:var(--ink-3);font-weight:600">RECENT IDENTITY BREACHES</div>
+    <div style="margin-top:8px">
+      <div class="case"><i></i><div><small>APRIL 2026</small><b>SAP</b><p>Official SAP npm packages were backdoored to steal developers' GitHub, npm and cloud tokens.</p></div></div>
+      <div class="case"><i></i><div><small>AUGUST 2025</small><b>Salesloft Drift</b><p>Stolen OAuth tokens were used to pull data from hundreds of companies' Salesforce instances.</p></div></div>
     </div>
+    <div class="mut" style="position:absolute;left:40px;right:40px;bottom:40px;font-size:7.5px;line-height:1.4">IDSA 2024 · Entro Security 2025 · Datadog 2024 · IBM 2026 · public incident reports</div>
   </div>
 
-  <!-- the gap -->
+  <!-- inside panel 2: the platform -->
   <div class="p p2">
-    <div class="serif k">The gap</div>
-    <div class="sh" style="margin-top:6px;font-size:26px">Checked once. Trusted all session.</div>
-    <div class="path" style="margin-top:22px;max-width:262px">
-      <div><span class="a">Credential leaked</span><span class="mut">→</span><span class="d">Leak found</span></div>
-      <div><span class="a">MFA weak</span><span class="mut">→</span><span class="d">Gaps ranked</span></div>
-      <div><span class="a">Session hijacked</span><span class="mut">→</span><span class="d">Session held</span></div>
-      <div><span class="a">Access unused</span><span class="mut">→</span><span class="d">Access removed</span></div>
-    </div>
+    <div class="serif k">The platform</div>
+    <div class="sh" style="margin-top:6px;font-size:25px">One platform. Every identity type.</div>
   </div>
-  <div class="circ" style="left:478px;top:440px;width:236px;height:236px"><img src="../../public/img/photos/p-analyst.webp" style="object-position:65% 40%"></div>
+  <img src="cirm-wheel.webp" style="position:absolute;left:398px;top:150px;width:326px;height:326px">
+  <div class="ben" style="position:absolute;left:414px;top:500px;width:210px">
+    <div><b>Unified visibility</b>Every identity and its risk, in one view.</div>
+    <div><b>Smarter decisions</b>AI-driven insight for real-time access control.</div>
+    <div><b>Automated response</b>Policy-driven actions that cut risk instantly.</div>
+    <div><b>Stronger posture</b>Lower identity risk across your whole estate.</div>
+  </div>
 
   <!-- how it works, on the slab -->
   <div class="p p3 on-dk" style="padding-left:52px">
