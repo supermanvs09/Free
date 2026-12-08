@@ -1,0 +1,17 @@
+[
+ ["open", "AI agents have stopped waiting to be asked. They pay vendors, change code and open customer records, on their own, at machine speed."],
+ ["scale", "And they are multiplying. Every team ships its own, on every platform, many running on borrowed keys that never expire, and no one in security can see them all."],
+ ["risk", "Then one hidden instruction slips into an ordinary task. A trusted agent follows it, and becomes your most dangerous insider."],
+ ["turn", "To let AI act, you have to govern how it acts."],
+ ["name", "Introducing Zenstra AI, Deep Govern, from Deep Algorithms. Governance that goes past the login, all the way down to every action an agent takes."],
+ ["meet", "Meet Ledger. It reconciles invoices and pays vendors for a bank's finance team."],
+ ["discover", "First, Zenstra finds every agent across your clouds, automation tools and devices, including the ones nobody registered, and gives each one an identity and an accountable owner."],
+ ["grant", "Ledger never holds a standing key. For each task, Zenstra issues the narrowest grant it needs, and that grant expires the moment the task is done."],
+ ["check", "Every tool call passes through the Zenstra gateway, inside your own cloud, and is checked against the task and policy in milliseconds. Only approved MCP servers and tools are within reach."],
+ ["inject", "So when an invoice arrives carrying a hidden instruction to export every customer record, the call falls outside Ledger's task. It is blocked before it runs."],
+ ["human", "High-impact actions wait for a person. When Ledger needs to move eighteen lahk rupees, the payment is held until its owner approves it from her phone, with the full context in front of her."],
+ ["contain", "And if an agent ever steps outside its baseline, even with valid credentials, Zenstra contains it instantly and revokes its access everywhere."],
+ ["prove", "Every decision becomes one tamper-evident record: the agent, its task, the policy and the outcome. Ready for SOC 2, ISO forty-two thousand and one, and the D P D P Act."],
+ ["close", "With Zenstra, your teams can put AI to work at full speed. Every agent owned. Every grant scoped. Every action checked. Every decision on record."],
+ ["tag", "Zenstra AI. Deep Govern. From Deep Algorithms."]
+]
