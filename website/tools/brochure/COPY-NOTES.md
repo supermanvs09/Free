@@ -134,3 +134,13 @@ The score line is a diagram, not a product screen.
 - **Sign-off needed.**
   - That the case contents (timeline, reasons, actions with policy) exist in the product today.
   - The CERT-In wording.
+
+## Round 8 (December 2026)
+
+- **SAP.** Copy now reads "...stolen employee tokens to access SAP's GitHub repositories". The source-code alteration claim was removed.
+- **Audit card.** Now "Stay audit-ready, every day." with chips for RBI, SEBI, CERT-In and the DPDP Act.
+  - The pattern follows how ISPM vendors (Delinea, Omada, Rapid7) talk about compliance: continuous evidence, mapped to named regulations.
+  - The regulators come from our own Why page ("Regulatory evidence for RBI, SEBI and the DPDP Act"). Sign-off needed that this applies to adapID.
+- **How it works.**
+  - The ISPM/ITDR acronyms were removed. The group labels are now "Before an attack" and "During a session", the same wording as the Why and Platform panels.
+  - The Respond step is now "Respond and remediate", with "and remediate" in accent. Its chips (end sessions, revoke tokens, disable keys) come from the CIRM page.
