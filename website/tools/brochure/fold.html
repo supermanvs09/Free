@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tri-fold fold sequence</title>
+<!-- How a reader meets the tri-fold, cut from the print sheets (?a=<outside png>&b=<inside png>):
+     closed (cover), turned over (back), cover opened (inside panel 1 + the tucked flap), fully open (inside 1-3).
+     Roll fold: the cover backs inside panel 1, the back backs inside panel 2, the flap backs inside panel 3. -->
+<link rel="stylesheet" href="base.css">
+<style>
+  html, body { background: radial-gradient(1400px 800px at 50% 30%, #e6e9ed, #bcc3ca); }
+  body { width: 2000px; height: 900px; overflow: hidden; }
+  .st { position: absolute; top: 150px; }
+  .st h3 { position: absolute; top: -78px; left: 0; white-space: nowrap; font-size: 22px; color: #1b2440; }
+  .st h3 span { display: block; font-size: 14px; font-weight: 400; color: #5b6476; letter-spacing: 0; margin-top: 4px; }
+  .pn { position: absolute; top: 0; width: 240px; height: 509px; background-size: 720px 509px; box-shadow: 0 30px 50px -28px rgba(10,16,32,.55); }
+  .pn::after { content: ''; position: absolute; inset: 0; }
+  .floor { position: absolute; top: 650px; height: 26px; border-radius: 50%; background: rgba(20,26,40,.28); filter: blur(14px); }
+  .tuck { transform: perspective(1400px) rotateY(-18deg); transform-origin: left center; }
+  .tuck::after { background: linear-gradient(90deg, rgba(0,0,0,.18), transparent 35%); }
+  .lft::after { background: linear-gradient(90deg, transparent 75%, rgba(0,0,0,.1)); }
+  .mid::after { background: linear-gradient(90deg, rgba(0,0,0,.08), transparent 10%, transparent 90%, rgba(0,0,0,.08)); }
+  .rgt::after { background: linear-gradient(90deg, rgba(0,0,0,.1), transparent 25%); }
+</style>
+</head>
+<body>
+  <!-- 1 closed -->
+  <div class="st" style="left:110px">
+    <h3>1 · Closed<span>The cover</span></h3>
+    <div class="pn" data-s="a" data-p="2" style="left:0"></div><div class="floor" style="left:10px;width:230px;top:500px"></div>
+  </div>
+  <!-- 2 back -->
+  <div class="st" style="left:450px">
+    <h3>2 · Turned over<span>The back</span></h3>
+    <div class="pn" data-s="a" data-p="1" style="left:0"></div><div class="floor" style="left:10px;width:230px;top:500px"></div>
+  </div>
+  <!-- 3 cover opened: inside panel 1 on the left, the tucked flap on the right -->
+  <div class="st" style="left:790px">
+    <h3>3 · Cover opened<span>Inside panel 1 and the flap</span></h3>
+    <div class="pn lft" data-s="b" data-p="0" style="left:0"></div>
+    <div class="pn tuck" data-s="a" data-p="0" style="left:240px"></div><div class="floor" style="left:10px;width:470px;top:500px"></div>
+  </div>
+  <!-- 4 fully open -->
+  <div class="st" style="left:1300px">
+    <h3>4 · Fully open<span>The inside spread</span></h3>
+    <div class="pn lft" data-s="b" data-p="0" style="left:0;width:200px;height:424px;background-size:600px 424px"></div>
+    <div class="pn mid" data-s="b" data-p="1" style="left:200px;width:200px;height:424px;background-size:600px 424px"></div>
+    <div class="pn rgt" data-s="b" data-p="2" style="left:400px;width:200px;height:424px;background-size:600px 424px"></div>
+    <div class="floor" style="left:10px;width:590px;top:415px"></div>
+  </div>
+<script>
+  const q = new URLSearchParams(location.search);
+  for (const el of document.querySelectorAll('.pn')) {
+    const w = parseFloat(el.style.width) || 240;
+    el.style.backgroundImage = `url("${q.get(el.dataset.s)}")`;
+    el.style.backgroundPosition = `${-w * +el.dataset.p}px 0`;
+  }
+</script>
+</body>
+</html>

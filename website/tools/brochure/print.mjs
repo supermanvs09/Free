@@ -1,5 +1,5 @@
 // Prints a brochure to PDF plus a PNG per sheet (for review). The sheet size comes from the first .page.
-//   node tools/brochure/print.mjs <name> [out_dir]   -> <name>.pdf, <name>-1.png ..., <name>-mockup.png
+//   node tools/brochure/print.mjs <name> [out_dir]   -> <name>.pdf, <name>-1.png ..., <name>-mockup.png, <name>-fold.png
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -20,5 +20,8 @@ if (pages.length === 2) {
   const u = (i) => pathToFileURL(join(out, `${name}-${i}.png`)).href;
   await m.goto(`${pathToFileURL(join(here, 'mockup.html')).href}?a=${encodeURIComponent(u(1))}&b=${encodeURIComponent(u(2))}`);
   await m.waitForTimeout(500); await m.screenshot({ path: join(out, `${name}-mockup.png`) });
+  await m.setViewportSize({ width: 2000, height: 900 });   // and the fold sequence: closed, back, cover opened, fully open
+  await m.goto(`${pathToFileURL(join(here, 'fold.html')).href}?a=${encodeURIComponent(u(1))}&b=${encodeURIComponent(u(2))}`);
+  await m.evaluate(() => document.fonts.ready); await m.waitForTimeout(500); await m.screenshot({ path: join(out, `${name}-fold.png`) });
 }
 await br.close(); console.log('done', out, pages.length, 'sheets');
