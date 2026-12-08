@@ -144,3 +144,8 @@ The score line is a diagram, not a product screen.
 - **How it works.**
   - The ISPM/ITDR acronyms were removed. The group labels are now "Before an attack" and "During a session", the same wording as the Why and Platform panels.
   - The Respond step is now "Respond and remediate", with "and remediate" in accent. Its chips (end sessions, revoke tokens, disable keys) come from the CIRM page.
+
+## Round 9
+
+- **Audit card.** Reverted at the user's request to "Prove every decision. Each action is logged with its reason, ready for your SOC and auditors."
+- **Regulator chips removed.** This also removes the unverified mapping to RBI, SEBI and the DPDP Act.
