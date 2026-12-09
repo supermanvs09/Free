@@ -229,7 +229,7 @@ function zAssemble(z, k) { z.shards.forEach((s, j) => { const d = (1 - k) * 1600
 // ---------- sets (one per shot) ----------
 const SETS = [];
 function set(name, a, b, build) { const [bg, mid, el] = [0, 0, 0].map(() => $('view').appendChild(div('set'))); const st = { name, a, b, el, bg, mid, items: [] }; el.items = bg.items = mid.items = st.items; build(st); SETS.push(st); return st; }
-function floorIn(st, x = 0, z = 0, o = {}) { const f = div('floor'); if (o.tint) f.style.filter = o.tint; const it = obj(st.bg, f, x, 0, z, { rx: 90, dof: false }); it.cull = 3800; if (o.line) { const l = obj(st.bg, div('line', ''), x, -2, 0, { rx: 90, dof: false }); l.el.style.width = '3400px'; l.cull = 3800; } return it; }
+function floorIn(st, x = 0, z = 0, o = {}) { const f = div('floor'); if (o.tint) f.style.filter = o.tint; if (o.size) f.style.width = f.style.height = o.size + 'px'; const it = obj(st.bg, f, x, 0, z, { rx: 90, dof: false }); it.cull = 3800; if (o.line) { const l = obj(st.bg, div('line', ''), x, -2, 0, { rx: 90, dof: false }); l.el.style.width = '3400px'; l.cull = 3800; } return it; }
 
 // ---------- captions ----------
 const FIX = [[/lahk/g, 'lakh'], [/eighteen lakh rupees/g, '₹18 lakh'], [/D P D P/g, 'DPDP'], [/ISO forty-two thousand and one/g, 'ISO/IEC 42001']];
@@ -456,7 +456,7 @@ function build() {
   const X = { D: 0, G: 3400, C: 6800, H: 10200, R2: 13600, Rp: 17000 };
   set('world', cutWorld, cutEnd + .2, (st) => {
     const el = st.el;
-    for (const k in X) floorIn(st, X[k], 0, { line: true });
+    for (const k in X) floorIn(st, X[k], 0, { line: true, size: 4800 }); // ponytail: small floors so none reaches behind the high discover camera
     // ---- Ledger, the protagonist ----
     const led = robot({ size: 1.9 }); const LR = obj(el, led.box, -380, 0, 120, { bill: true, anchor: 'b' });
     const idc = obj(el, div('', `<div class="in glass" style="width:900px;padding:44px 50px"><div class="row" style="gap:30px"><div style="width:120px;height:120px;border-radius:34px;background:linear-gradient(135deg,#74a3ff,#2f6fec);display:grid;place-items:center"><span style="width:70px;height:70px;display:block">${ic('user', '#fff', 2)}</span></div><div class="col" style="gap:6px"><div style="font-size:84px;font-weight:700;letter-spacing:-.02em">Ledger</div><div class="h2 dim">Accounts payable agent</div></div></div><div class="row" style="margin-top:30px;gap:18px">${tileH('sap', '', 96)}${tileH('stripe', '', 96)}${tileH('gmail', '', 96)}</div><div id="idU" style="margin-top:30px">${chipH('Identity unknown · no owner', 'warn', 'alert')}</div><div id="idV" style="margin-top:-56px;opacity:0">${chipH('Verified · agt-7F3A · owner: Finance Ops', 'ok', 'shield')}</div></div>`), 520, -620, -80, { ry: -14 });
