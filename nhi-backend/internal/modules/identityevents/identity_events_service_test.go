@@ -3,6 +3,7 @@ package identityevents
 import (
 	"context"
 	"errors"
+	"sync"
 	"testing"
 	"time"
 
@@ -37,14 +38,19 @@ type fakeEventStore struct {
 	gotHome   string
 	gotLimit  int
 	gotOffset int
+	mu        sync.Mutex // the service reads sections concurrently
 }
 
 func (f *fakeEventStore) rec(sub eventstore.Subject, sc eventstore.Scope, fl eventstore.EventFilter) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	f.gotSub, f.gotScope, f.gotFilter = sub, sc, fl
 }
 func (f *fakeEventStore) EventsPage(_ context.Context, sub eventstore.Subject, sc eventstore.Scope, fl eventstore.EventFilter, limit, offset int) ([]eventstore.Event, error) {
 	f.rec(sub, sc, fl)
+	f.mu.Lock()
 	f.gotLimit, f.gotOffset = limit, offset
+	f.mu.Unlock()
 	return f.events, f.err
 }
 func (f *fakeEventStore) CountFiltered(_ context.Context, sub eventstore.Subject, sc eventstore.Scope, fl eventstore.EventFilter) (uint64, error) {

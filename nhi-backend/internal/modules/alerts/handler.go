@@ -42,6 +42,10 @@ const exposureLimit = 200
 // pages of 100).
 const genomeLimit = 1000
 
+// genomeBudget caps the genome read of one inbox, well inside the console's
+// 30 s request timeout.
+const genomeBudget = 15 * time.Second
+
 var identityIDRe = regexp.MustCompile(`^[A-Za-z0-9:/_.@+=,-]{1,512}$`)
 
 func fail(w http.ResponseWriter, status int, msg, code string) {

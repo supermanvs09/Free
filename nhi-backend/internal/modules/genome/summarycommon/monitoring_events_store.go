@@ -75,7 +75,7 @@ func (
 
 	query := `
 		SELECT
-			event_id,
+			toString(eid) AS event_id,
 
 			tupleElement(
 				latest,
@@ -90,8 +90,7 @@ func (
 		FROM
 		(
 			SELECT
-				toString(event_id)
-					AS event_id,
+				event_id AS eid, -- not aliased event_id: WHERE would resolve to the alias and miss the key
 
 				argMax(
 					tuple(
@@ -114,7 +113,7 @@ func (
 
 			FROM ` + e.tbl(queryCtx) + `
 
-			WHERE toString(event_id) IN {event_ids:Array(String)}
+			WHERE event_id IN {event_ids:Array(String)} -- the column itself: log_events is ORDER BY (account_id, event_id), so the key prunes the read
 
 			GROUP BY
 				event_id

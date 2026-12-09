@@ -234,8 +234,15 @@ func factsForKeys(groups []workloadGroup, keys []string) []WorkloadFacts {
 	return out
 }
 
-// workloadGroupsTTL is how long one scan's folded rows serve a tenant.
-const workloadGroupsTTL = 2 * time.Minute
+// workloadGroupsTTL is how long one scan's folded rows serve a tenant;
+// workloadGroupsStale how long they still answer while a newer scan runs;
+// workloadGroupsRead bounds that scan, which runs detached from the request
+// that started it so a closed tab does not cancel it for everyone waiting.
+const (
+	workloadGroupsTTL   = 2 * time.Minute
+	workloadGroupsStale = 30 * time.Minute
+	workloadGroupsRead  = 2 * time.Minute
+)
 
 type groupsEntry struct {
 	done   chan struct{} // closed once groups/err/at are set
@@ -246,58 +253,81 @@ type groupsEntry struct {
 
 var groupsCache = struct {
 	sync.Mutex
-	m map[string]*groupsEntry
-}{m: map[string]*groupsEntry{}}
+	m    map[string]*groupsEntry // the latest read per key, maybe in flight
+	good map[string]*groupsEntry // the latest successful read per key
+}{m: map[string]*groupsEntry{}, good: map[string]*groupsEntry{}}
 
 // cachedWorkloadGroups returns the folded rows of (table, accounts): from a
-// read made less than workloadGroupsTTL ago, from the read in flight (callers
-// arriving during a scan wait for it instead of starting another), or from a
-// new read. The table names the tenant's database, so tenants never share
-// rows. Errors are not kept.
+// read made less than workloadGroupsTTL ago; else from an older successful
+// read (up to workloadGroupsStale) while a new read refreshes it; else from
+// the read in flight, which callers share. The table names the tenant's
+// database, so tenants never share rows. Errors are not kept.
 // ponytail: per-process cache, so each API replica scans once per TTL; the
 // lasting fix is a pipeline-side table ordered or aggregated by identity.
 func cachedWorkloadGroups(ctx context.Context, conn driver.Conn, table string, accounts []string) ([]workloadGroup, error) {
 	sorted := append([]string(nil), accounts...)
 	sort.Strings(sorted)
 	id := table + "\x00" + strings.Join(sorted, ",")
+	return sharedGroups(ctx, id, func(rctx context.Context) ([]workloadGroup, error) {
+		return readWorkloadGroups(rctx, conn, table, sorted)
+	})
+}
+
+func sharedGroups(ctx context.Context, id string, read func(context.Context) ([]workloadGroup, error)) ([]workloadGroup, error) {
 	now := time.Now()
 	groupsCache.Lock()
-	e, ok := groupsCache.m[id]
-	if ok {
+	good := groupsCache.good[id]
+	if good != nil && now.Sub(good.at) < workloadGroupsTTL {
+		groupsCache.Unlock()
+		return good.groups, nil
+	}
+	e := groupsCache.m[id]
+	inFlight := false
+	if e != nil {
 		select {
 		case <-e.done:
-			ok = e.err == nil && now.Sub(e.at) < workloadGroupsTTL
-		default: // being read: wait for it
+		default:
+			inFlight = true
 		}
 	}
-	if !ok {
+	if !inFlight {
+		for k, old := range groupsCache.good {
+			if now.Sub(old.at) >= workloadGroupsStale {
+				delete(groupsCache.good, k)
+			}
+		}
 		for k, old := range groupsCache.m {
 			select {
 			case <-old.done:
-				if now.Sub(old.at) >= workloadGroupsTTL {
-					delete(groupsCache.m, k)
-				}
+				delete(groupsCache.m, k)
 			default:
 			}
 		}
 		e = &groupsEntry{done: make(chan struct{})}
 		groupsCache.m[id] = e
-		groupsCache.Unlock()
-		e.groups, e.err = readWorkloadGroups(ctx, conn, table, sorted)
-		e.at = time.Now()
-		close(e.done)
-		return e.groups, e.err
+		go func() {
+			rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), workloadGroupsRead)
+			defer cancel()
+			groups, err := read(rctx)
+			groupsCache.Lock()
+			e.groups, e.err, e.at = groups, err, time.Now()
+			if err == nil {
+				groupsCache.good[id] = e
+			}
+			groupsCache.Unlock()
+			close(e.done)
+		}()
 	}
 	groupsCache.Unlock()
+	if good != nil && now.Sub(good.at) < workloadGroupsStale {
+		return good.groups, nil
+	}
 	select {
 	case <-e.done:
+		return e.groups, e.err
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
-	if e.err != nil { // the reader's own request failed or was cancelled: read for this one
-		return readWorkloadGroups(ctx, conn, table, sorted)
-	}
-	return e.groups, nil
 }
 
 // readWorkloadGroups folds every event of the accounts into one row per
@@ -314,7 +344,7 @@ func readWorkloadGroups(ctx context.Context, conn driver.Conn, table string, acc
 			argMax(service_name, event_time),
 			argMax(cluster_name, event_time)
 		FROM ` + table + `
-		WHERE has({accounts:Array(String)}, account_id)
+		WHERE account_id IN {accounts:Array(String)}
 		GROUP BY source_type, instance_arn, workload_key, identity_name`
 	rows, err := conn.Query(ctx, q, ch.Named("accounts", accounts))
 	if err != nil {

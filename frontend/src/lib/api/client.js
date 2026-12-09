@@ -14,7 +14,9 @@ import { clearSession, readStoredUser, readToken, writeSession } from './session
  */
 const client = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '',
-  timeout: 20000,
+  /* The API's own budget is 25-30 s (genome RequestBudget, server WriteTimeout);
+     a shorter client timeout gave up on answers that were about to arrive. */
+  timeout: 30000,
   headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
 });
 /* First, so every other interceptor sees plain requests and responses. */

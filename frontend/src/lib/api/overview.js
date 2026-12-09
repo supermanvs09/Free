@@ -69,6 +69,9 @@ function shapeOverview(d) {
       credentialUtilization: listOrNull(c.credential_utilization, (r) => ({ key: r.bucket, value: num(r.count) })),
     },
     activityDataAvailable: Boolean(d.activity_data_available),
+    /* The CloudTrail figures overran the API's wait and use creation dates for
+       now; they finish in the background, so a reload shortly after has them. */
+    activityPending: Boolean(d.activity_pending),
     recentChanges: shapeRecentChanges(d.recent_changes),
     /* When the latest scan landed. Read here, not from recentChanges, which is
        null until a scan has an id to compare against. */

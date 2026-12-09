@@ -73,6 +73,20 @@ function OrganisationDashboard({ exposure, offerExposureSetup }) {
 
   const findingSummary = useMemo(() => summariseFindings(findingsQuery.data?.findings), [findingsQuery.data]);
 
+  /* Activity still being read: reload the figures by themselves a few times
+     while the API finishes reading CloudTrail in the background. */
+  const pendingReloads = useRef(0);
+  const activityPending = Boolean(overview?.activityPending);
+  const { refetch: refetchOverview } = overviewQuery;
+  useEffect(() => {
+    if (!activityPending || pendingReloads.current >= 4) return undefined;
+    const timer = setTimeout(() => {
+      pendingReloads.current += 1;
+      refetchOverview();
+    }, 30000);
+    return () => clearTimeout(timer);
+  }, [activityPending, overview, refetchOverview]);
+
   /* Refresh says it worked: the button spins while the figures reload (they
      stay on screen, dimmed), then a note confirms the time they were read. */
   const { notify } = useToast();
@@ -161,7 +175,15 @@ function OrganisationDashboard({ exposure, offerExposureSetup }) {
       ) : overviewFailed ? (
         <InlineError error={overviewQuery.error} onRetry={overviewQuery.refetch} label="Inventory figures could not be loaded" />
       ) : (
-        <HeadlineTiles kpis={kpis} activity={overview.activityDataAvailable} exposure={exposure} findingsQuery={findingsQuery} findingSummary={findingSummary} />
+        <>
+          {activityPending ? (
+            <p className="rounded-md border border-line bg-surface px-3 py-2 text-[12.5px] text-ink-2" role="status">
+              Still reading the AWS activity log. Stale, shadow and usage figures count creation dates until it finishes; this page
+              updates by itself.
+            </p>
+          ) : null}
+          <HeadlineTiles kpis={kpis} activity={overview.activityDataAvailable} exposure={exposure} findingsQuery={findingsQuery} findingSummary={findingSummary} />
+        </>
       )}
 
       {/* ── Why: the exposure signals, next to what the estate is made of ── */}

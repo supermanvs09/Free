@@ -230,14 +230,14 @@ func (e *MonitoringEvents) AlertRiskEvents(
 
 	query := `
 		SELECT
-			event_id,
+			toString(eid) AS event_id,
 			tupleElement(latest, 1) AS risk_status,
 			tupleElement(latest, 2) AS event_risk_severity,
 			tupleElement(latest, 3) AS region
 		FROM
 		(
 			SELECT
-				toString(event_id) AS event_id,
+				event_id AS eid, -- not aliased event_id: WHERE would resolve to the alias and miss the key
 
 				argMax(
 					tuple(
@@ -253,7 +253,7 @@ func (e *MonitoringEvents) AlertRiskEvents(
 
 			FROM ` + e.tbl(queryCtx) + `
 
-			WHERE toString(event_id) IN {event_ids:Array(String)}
+			WHERE event_id IN {event_ids:Array(String)} -- the column itself: log_events is ORDER BY (account_id, event_id), so the key prunes the read
 
 			GROUP BY
 				event_id
@@ -1074,14 +1074,14 @@ func (e *MonitoringEvents) AlertRiskEventsForAccount(
 
 	query := `
 		SELECT
-			event_id,
+			toString(eid) AS event_id,
 			tupleElement(latest, 1) AS risk_status,
 			tupleElement(latest, 2) AS event_risk_severity,
 			tupleElement(latest, 3) AS region
 		FROM
 		(
 			SELECT
-				toString(event_id) AS event_id,
+				event_id AS eid, -- not aliased event_id: WHERE would resolve to the alias and miss the key
 
 				argMax(
 					tuple(
@@ -1097,7 +1097,7 @@ func (e *MonitoringEvents) AlertRiskEventsForAccount(
 
 			FROM ` + e.tbl(queryCtx) + `
 
-			WHERE toString(event_id) IN {event_ids:Array(String)}
+			WHERE event_id IN {event_ids:Array(String)} -- the column itself: log_events is ORDER BY (account_id, event_id), so the key prunes the read
 
 			AND account_id = {account_id:String}
 

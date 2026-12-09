@@ -38,6 +38,7 @@ func NewManager(cfg *config.Config) (*Manager, error) {
 	if err != nil {
 		return nil, fmt.Errorf("connect database: %w", err)
 	}
+	watchPool(pool, 30*time.Second)
 	return &Manager{pool: pool, cfg: cfg.Database}, nil
 }
 

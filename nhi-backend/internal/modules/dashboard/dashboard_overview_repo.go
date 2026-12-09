@@ -92,7 +92,7 @@ func (r *DashboardOverviewRepository) GetOverview(ctx context.Context, resolved 
 			return nil, err
 		}
 	}
-	resp.ActivityDataAvailable = src.Available() && !src.Degraded()
+	resp.ActivityDataAvailable = src.Available() && !src.Degraded() && !resp.ActivityPending
 	return resp, nil
 }
 
@@ -148,15 +148,12 @@ func (r *DashboardOverviewRepository) loadKPIs(ctx context.Context, resolved *sc
 
 	// stale_identities and shadow_identities need CloudTrail: last activity per
 	// identity (its ARN, bound credential ARNs, bound access keys) and the
-	// creator of owner-less identities.
+	// creator of owner-less identities. Classified below, after every
+	// Postgres read, so a slow CloudTrail read cannot starve them.
 	idRows, err := r.loadIdentityActivityRows(ctx, tenantDB, resolved.QSchema(), queryArgs)
 	if err != nil {
 		return err
 	}
-	staleIdentities, shadowCount := classifyIdentities(ctx, idRows, src, now)
-	resp.KPIs.StaleIdentities = staleIdentities
-	resp.KPIs.ShadowIdentities = shadowCount
-	resp.Charts.StaleVsActive = StaleVsActive{Active: totalIdentities - staleIdentities, Stale: staleIdentities}
 
 	// total_credentials, orphaned_credentials (plain Postgres counts)
 	credQuery := fmt.Sprintf(`
@@ -183,10 +180,6 @@ func (r *DashboardOverviewRepository) loadKPIs(ctx context.Context, resolved *sc
 	if err != nil {
 		return err
 	}
-	staleCredentials, usedActions, utilization := classifyCredentials(ctx, credRows, src, now)
-	resp.KPIs.StaleCredentials = staleCredentials
-	resp.KPIs.ActiveCredentials = totalCredentials - staleCredentials
-	resp.Charts.CredentialUtilization = utilization
 
 	// accounts_scanned: distinct accounts across both identities and credentials.
 	acctQuery := fmt.Sprintf(`
@@ -214,11 +207,65 @@ func (r *DashboardOverviewRepository) loadKPIs(ctx context.Context, resolved *sc
 	if err := tenantDB.QueryRowContext(ctx, permQuery, queryArgs...).Scan(&granted); err != nil {
 		return fmt.Errorf("query permission_utilization_pct: %w", err)
 	}
-	if granted > 0 {
-		resp.KPIs.PermissionUtilizationPct = identitygraph.Round1(float64(usedActions) / float64(granted) * 100)
-	}
 
+	act, pending := activityWithin(ctx, activityWait, src, func(actx context.Context, src identitygraph.ActivitySource) activityKPIs {
+		var a activityKPIs
+		a.staleIDs, a.shadow = classifyIdentities(actx, idRows, src, now)
+		a.staleCreds, a.usedActions, a.utilization = classifyCredentials(actx, credRows, src, now)
+		return a
+	})
+	resp.ActivityPending = pending
+	resp.KPIs.StaleIdentities = act.staleIDs
+	resp.KPIs.ShadowIdentities = act.shadow
+	resp.Charts.StaleVsActive = StaleVsActive{Active: totalIdentities - act.staleIDs, Stale: act.staleIDs}
+	resp.KPIs.StaleCredentials = act.staleCreds
+	resp.KPIs.ActiveCredentials = totalCredentials - act.staleCreds
+	resp.Charts.CredentialUtilization = act.utilization
+	if granted > 0 {
+		resp.KPIs.PermissionUtilizationPct = identitygraph.Round1(float64(act.usedActions) / float64(granted) * 100)
+	}
 	return nil
+}
+
+// activityKPIs are the figures that need CloudTrail.
+type activityKPIs struct {
+	staleIDs, shadow, staleCreds, usedActions int
+	utilization                               []BucketCount
+}
+
+// activityWait is how long the overview waits for its CloudTrail reads;
+// activityDetached how long they may keep running after it stops waiting.
+// ponytail: fixed budgets; tune with the frontend's 30 s request timeout.
+var activityWait, activityDetached = 10 * time.Second, 2 * time.Minute
+
+// activityWithin runs fn with src detached from the request, so the reads
+// finish and fill the activity cache even when the overview stops waiting.
+// After wait it answers from Postgres alone (creation dates, missing owners)
+// and reports pending; the next load reads the cache.
+func activityWithin(ctx context.Context, wait time.Duration, src identitygraph.ActivitySource, fn func(context.Context, identitygraph.ActivitySource) activityKPIs) (activityKPIs, bool) {
+	if !src.Available() {
+		return fn(ctx, src), false
+	}
+	done := make(chan activityKPIs, 1)
+	go func() {
+		dctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), activityDetached)
+		defer cancel()
+		defer func() {
+			if rec := recover(); rec != nil {
+				logging.FromContext(ctx).Error("dashboard activity panic", "panic", rec, "stack", string(debug.Stack()))
+			}
+		}()
+		done <- fn(dctx, src)
+	}()
+	timer := time.NewTimer(wait)
+	defer timer.Stop()
+	select {
+	case a := <-done:
+		return a, false
+	case <-timer.C:
+	case <-ctx.Done():
+	}
+	return fn(ctx, identitygraph.NoActivity{}), true
 }
 
 // boundKeysCTE yields, per identity, the ARNs of its bound credentials and the
@@ -502,6 +549,9 @@ func (r *DashboardOverviewRepository) loadEventVolume(ctx context.Context, resol
 	if !src.Available() || len(resolved.AccountIDs) == 0 {
 		return
 	}
+	// The response waits for every loader: a slow chart must not hold it.
+	ctx, cancel := context.WithTimeout(ctx, activityWait)
+	defer cancel()
 	today := time.Now().UTC().Truncate(24 * time.Hour)
 	start := today.AddDate(0, 0, -(eventVolumeDays - 1))
 	points, ok := src.AccountVolume(ctx, resolved.AccountIDs, start)

@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"nhi-backend-api/internal/modules/genome/common"
@@ -25,6 +27,7 @@ type Service struct {
 	lookup *common.MonitoredIdentityLookup
 	repo   *Repository
 	events *common.MonitoringEvents
+	groups groupCache
 }
 
 func NewService(l *common.MonitoredIdentityLookup, r *Repository, e *common.MonitoringEvents) *Service {
@@ -115,7 +118,15 @@ func (s *Service) Summarize(ctx context.Context, userID, tenantID, dbName string
 	return out, nil
 }
 
+// groupAlerts is readGroups shared: the list, its count badge, the alerts
+// inbox and the dashboard ask for the same window within seconds.
 func (s *Service) groupAlerts(ctx context.Context, userID, tenantID, dbName string, p Params) (map[groupedKey]*aggregate, error) {
+	return s.groups.get(ctx, groupCacheKey(userID, tenantID, dbName, p), func(c context.Context) (map[groupedKey]*aggregate, error) {
+		return s.readGroups(c, userID, tenantID, dbName, p)
+	})
+}
+
+func (s *Service) readGroups(ctx context.Context, userID, tenantID, dbName string, p Params) (map[groupedKey]*aggregate, error) {
 	sc, fleet, err := s.lookup.Fleet(ctx, userID, tenantID, dbName)
 	if err != nil {
 		return nil, err
@@ -140,7 +151,6 @@ func (s *Service) groupAlerts(ctx context.Context, userID, tenantID, dbName stri
 	type pending struct {
 		staged []stagedAlert
 		events map[string]map[string]common.AlertRiskEvent
-		err    error
 		done   chan struct{}
 	}
 	ctx, cancel := context.WithCancel(ctx)
@@ -148,6 +158,7 @@ func (s *Service) groupAlerts(ctx context.Context, userID, tenantID, dbName stri
 	queue := make(chan *pending, lookupsInFlight)
 	sem := make(chan struct{}, lookupsInFlight)
 	var readErr error // written before close(queue), read after it
+	var severityDown atomic.Bool
 	// ScopedKeys is applied here, not in SQL: as an IN (unnest ...) filter
 	// Postgres ran one index scan per key over every remaining alert for each
 	// batch (0.4 s a batch, 82 s for a 30-day dashboard summary). Unscoped,
@@ -190,9 +201,12 @@ func (s *Service) groupAlerts(ctx context.Context, userID, tenantID, dbName stri
 				readErr = &common.StoreUnavailableError{Op: "decode alert observed value", Err: err}
 				return
 			}
-			if len(ids) > 0 && (s.events == nil || !s.events.Enabled()) {
-				readErr = &common.StoreUnavailableError{Op: "read ClickHouse anomaly severity", Err: fmt.Errorf("ClickHouse unavailable")}
-				return
+			// Severity is decoration on groups Postgres already counted: without
+			// ClickHouse, or once one lookup fails, the rest show Unknown rather
+			// than the whole list failing (a 9 s ClickHouse timeout used to
+			// turn the anomalies tab into a 503).
+			if len(ids) > 0 && (s.events == nil || !s.events.Enabled() || severityDown.Load()) {
+				ids = nil
 			}
 			p := &pending{staged: staged, events: map[string]map[string]common.AlertRiskEvent{}, done: make(chan struct{})}
 			select {
@@ -203,9 +217,14 @@ func (s *Service) groupAlerts(ctx context.Context, userID, tenantID, dbName stri
 			go func() {
 				defer func() { <-sem; close(p.done) }()
 				for account, eventIDs := range ids {
+					if severityDown.Load() {
+						return
+					}
 					ev, err := s.events.AlertRiskEventsForAccount(ctx, account, eventIDs)
 					if err != nil {
-						p.err = err
+						if ctx.Err() == nil && severityDown.CompareAndSwap(false, true) {
+							slog.WarnContext(ctx, "anomaly list: ClickHouse severity lookup failed, severity shown as unknown", "tenant_id", tenantID, "err", err)
+						}
 						return
 					}
 					p.events[account] = ev
@@ -225,9 +244,6 @@ func (s *Service) groupAlerts(ctx context.Context, userID, tenantID, dbName stri
 	groups := map[groupedKey]*aggregate{}
 	for p := range queue {
 		<-p.done
-		if p.err != nil {
-			return nil, &common.StoreUnavailableError{Op: "read ClickHouse anomaly severity", Err: p.err}
-		}
 		for _, entry := range p.staged {
 			var sev *string
 			if entry.needsSeverity {

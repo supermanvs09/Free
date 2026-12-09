@@ -72,6 +72,7 @@ type ActivityService struct {
 	lookup   *IdentityLookupRepository
 	seen     *ttlCache[seenEntry]
 	creators *ttlCache[string]
+	used     *ttlCache[[]eventstore.UsedAction] // per key and hour-truncated window start
 	accounts *ttlCache[[]string]
 	// scans holds one slot per tenant: one request at a time scans for
 	// missing last-seen times, so a concurrent request with the same keys
@@ -93,6 +94,7 @@ func NewActivityService(ch *eventstore.Repository, lookup *IdentityLookupReposit
 		lookup:   lookup,
 		seen:     newTTLCache[seenEntry](activityCacheTTL, activityCacheSize, now),
 		creators: newTTLCache[string](activityCacheTTL, activityCacheSize, now),
+		used:     newTTLCache[[]eventstore.UsedAction](activityCacheTTL, activityCacheSize, now),
 		accounts: newTTLCache[[]string](activityCacheTTL, 1000, now),
 	}
 }
@@ -285,19 +287,58 @@ func (r *RequestActivity) Creators(ctx context.Context, arns []string) map[strin
 	return out
 }
 
+// UsedActionSets is cached per key like last-seen, and scans in the tenant's
+// scan slot: the dashboard, identities list and detail pages all ask for it,
+// and each read is a scan of the usage window.
 func (r *RequestActivity) UsedActionSets(ctx context.Context, keys []string, since time.Time) map[string][]eventstore.UsedAction {
 	keys = dedupeKeys(keys)
 	if len(keys) == 0 || !r.Available() {
 		return nil
 	}
+	since = since.Truncate(time.Hour) // a stable window, so the next request hits the cache
+	out := map[string][]eventstore.UsedAction{}
+	cacheKey := func(k string) string { return r.tenantID + "|" + since.Format(time.RFC3339) + "|" + k }
+	cached := func() (miss []string) {
+		for _, k := range keys {
+			if v, ok := r.svc.used.get(cacheKey(k)); ok {
+				if len(v) > 0 {
+					out[k] = v
+				}
+				continue
+			}
+			miss = append(miss, k)
+		}
+		return miss
+	}
+	if len(cached()) == 0 {
+		return out
+	}
+	slot, _ := r.svc.scans.LoadOrStore(r.tenantID, make(chan struct{}, 1))
+	select {
+	case slot.(chan struct{}) <- struct{}{}:
+		defer func() { <-slot.(chan struct{}) }()
+	case <-ctx.Done():
+		r.fail("used actions", ctx.Err())
+		return nil
+	}
+	miss := cached() // the request we waited for may have filled them
+	if len(miss) == 0 {
+		return out
+	}
 	accounts := r.TenantAccounts(ctx)
 	if len(accounts) == 0 {
 		return nil
 	}
-	out, err := r.svc.Ch.UsedActionsByKeys(ctx, keys, accounts, since)
+	found, err := r.svc.Ch.UsedActionsByKeys(ctx, miss, accounts, since)
 	if err != nil {
 		r.fail("used actions", err)
 		return nil
+	}
+	for _, k := range miss {
+		r.svc.used.set(cacheKey(k), found[k])
+		if len(found[k]) > 0 {
+			out[k] = found[k]
+		}
 	}
 	return out
 }

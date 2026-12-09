@@ -476,12 +476,17 @@ func (r *DashboardSummaryRepository) LatestRiskScores(ctx context.Context, resol
 		return out, nil
 	}
 	types, names := KeyArrays(keys)
-	q := `SELECT DISTINCT ON (s.source_type, s.identity_name)
-	             s.source_type, s.identity_name, s.risk_score, s.severity, s.score_status,
+	// One probe of identity_risk_scores_lookup_idx per key: DISTINCT ON read
+	// and sorted every snapshot each key ever had to keep the newest.
+	q := `SELECT s.source_type, s.identity_name, s.risk_score, s.severity, s.score_status,
 	             s.event_count, s.anomalous_event_count, s.window_start, s.window_end, s.computed_at
-	      FROM ` + resolved.Table("identity_risk_scores") + ` s` + KeyJoin("s") + `
-	      WHERE s.window_end <= now() AND s.account_id = ANY($3::text[])
-	      ORDER BY s.source_type, s.identity_name, s.window_end DESC, s.computed_at DESC`
+	      FROM (SELECT DISTINCT * FROM unnest($1::text[], $2::text[]) AS u(source_type, identity_name)) k
+	      CROSS JOIN LATERAL (
+	        SELECT s.* FROM ` + resolved.Table("identity_risk_scores") + ` s
+	        WHERE s.source_type = k.source_type AND s.identity_name = k.identity_name
+	          AND s.window_end <= now() AND s.account_id = ANY($3::text[])
+	        ORDER BY s.window_end DESC, s.computed_at DESC
+	        LIMIT 1) s`
 	rows, err := resolved.DB.QueryContext(ctx, q, types, names, pq.Array(accounts))
 	if err != nil {
 		return nil, WrapMonitoringErr("identity risk scores", err)

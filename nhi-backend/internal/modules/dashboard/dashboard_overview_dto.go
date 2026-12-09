@@ -17,6 +17,10 @@ type DashboardOverviewResponse struct {
 	// ActivityDataAvailable is false when CloudTrail data could not be read;
 	// stale counts then fall back to creation dates only.
 	ActivityDataAvailable bool `json:"activity_data_available"`
+	// ActivityPending: the CloudTrail reads overran the wait and the figures
+	// that need them fell back to creation dates; they finish in the
+	// background, so a reload shortly after has them.
+	ActivityPending bool `json:"activity_pending"`
 	// RecentChanges is what the latest discovery scan changed, within the
 	// caller's scope; null before the first scan.
 	RecentChanges *identitygraph.RecentChanges `json:"recent_changes"`

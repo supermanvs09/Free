@@ -189,7 +189,11 @@ func (h *Handler) inbox(ctx context.Context, ds *scope.DataScope, userID, tenant
 		   call, so ten pages of 100 cost ten fleet builds; one page of 1000
 		   costs one. */
 		ok := true
-		res, _, err := h.genome.List(ctx, userID, tenantID, dbName, anomalylist.Params{State: "open", Limit: genomeLimit})
+		// Its own budget: when the event store is slow, the inbox answers
+		// with posture and exposure instead of waiting for it.
+		gctx, gcancel := context.WithTimeout(ctx, genomeBudget)
+		res, err := genomeOpen(gctx, h.genome, userID, tenantID, dbName)
+		gcancel()
 		if err != nil {
 			slog.Default().Info("alerts: genome anomalies unavailable", "err", err)
 			ok = false
@@ -282,6 +286,29 @@ func (h *Handler) inbox(ctx context.Context, ds *scope.DataScope, userID, tenant
 		s.BySeverity[a.Severity]++
 	}
 	s.Badge = s.Total
+	return out, nil
+}
+
+// genomeOpen reads every page of open anomalies, up to genomeLimit
+// identities: the list serves at most 100 a page (asking for 1000 returned
+// 100, so the badge missed the rest). Pages after the first reuse the list's
+// grouped read.
+func genomeOpen(ctx context.Context, g GenomeLister, userID, tenantID, dbName string) (*anomalylist.Response, error) {
+	out := &anomalylist.Response{}
+	// The last 24 h ending at the next whole minute, as the console's genome
+	// page asks: every page, and that page, share one grouped read.
+	to := time.Now().UTC().Truncate(time.Minute).Add(time.Minute)
+	from := to.Add(-24 * time.Hour)
+	for page := 1; len(out.Items) < genomeLimit; page++ {
+		res, _, err := g.List(ctx, userID, tenantID, dbName, anomalylist.Params{State: "open", Page: page, Limit: 100, From: &from, To: &to})
+		if err != nil {
+			return nil, err
+		}
+		out.Items = append(out.Items, res.Items...)
+		if page >= res.PageCount || len(res.Items) == 0 {
+			break
+		}
+	}
 	return out, nil
 }
 
