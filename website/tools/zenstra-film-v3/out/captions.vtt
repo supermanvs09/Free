@@ -45,149 +45,161 @@ A login is not enough.
 To let AI act, you have to govern every action it takes.
 
 12
-00:00:38.980 --> 00:00:40.620
+00:00:38.980 --> 00:00:40.650
 Introducing Zenstra AI.
 
 13
-00:00:41.820 --> 00:00:44.660
-One control layer that discovers every agent,
+00:00:40.650 --> 00:00:41.520
+Deep Govern.
 
 14
-00:00:44.660 --> 00:00:47.180
-scopes every grant, checks every action,
+00:00:42.720 --> 00:00:45.560
+One control layer that discovers every agent,
 
 15
-00:00:47.180 --> 00:00:48.820
-and proves every decision.
+00:00:45.560 --> 00:00:48.080
+scopes every grant, checks every action,
 
 16
-00:00:50.420 --> 00:00:52.240
-Here is how it works for Ledger,
+00:00:48.080 --> 00:00:49.720
+and proves every decision.
 
 17
-00:00:52.240 --> 00:00:55.260
-an agent that pays vendors for a bank's finance team.
+00:00:51.320 --> 00:00:53.140
+Here is how it works for Ledger,
 
 18
-00:00:56.260 --> 00:00:59.320
-Zenstra finds every agent across your clouds,
+00:00:53.140 --> 00:00:56.160
+an agent that pays vendors for a bank's finance team.
 
 19
-00:00:59.320 --> 00:01:01.290
-automation tools and devices,
+00:00:57.160 --> 00:01:00.220
+Zenstra finds every agent across your clouds,
 
 20
-00:01:01.290 --> 00:01:03.810
-including the ones nobody registered.
+00:01:00.220 --> 00:01:02.190
+automation tools and devices,
 
 21
-00:01:03.810 --> 00:01:07.820
-Each one gets a verified identity and an accountable owner.
+00:01:02.190 --> 00:01:04.709
+including the ones nobody registered.
 
 22
-00:01:08.920 --> 00:01:11.060
-Ledger never holds a standing key.
+00:01:04.709 --> 00:01:08.720
+Each one gets a verified identity and an accountable owner.
 
 23
-00:01:11.060 --> 00:01:11.930
-For each task,
+00:01:09.820 --> 00:01:11.960
+Ledger never holds a standing key.
 
 24
-00:01:11.930 --> 00:01:14.700
-Zenstra issues the narrowest grant it needs,
+00:01:11.960 --> 00:01:12.830
+For each task,
 
 25
-00:01:14.700 --> 00:01:17.900
-and that grant expires the moment the task is done.
+00:01:12.830 --> 00:01:15.600
+Zenstra issues the narrowest grant it needs,
 
 26
-00:01:19.000 --> 00:01:22.100
-Every tool call passes through the Zenstra gateway,
+00:01:15.600 --> 00:01:18.800
+and that grant expires the moment the task is done.
 
 27
-00:01:22.100 --> 00:01:23.430
-inside your own cloud,
+00:01:19.900 --> 00:01:23.000
+Every tool call passes through the Zenstra gateway,
 
 28
-00:01:23.430 --> 00:01:27.010
-and is checked against the task and policy in milliseconds.
+00:01:23.000 --> 00:01:24.330
+inside your own cloud,
 
 29
-00:01:27.010 --> 00:01:29.260
-Only approved tools are within reach.
+00:01:24.330 --> 00:01:27.910
+and is checked against the task and policy in milliseconds.
 
 30
-00:01:30.460 --> 00:01:32.910
-So when an invoice hides an instruction
+00:01:27.910 --> 00:01:30.160
+Only approved tools are within reach.
 
 31
-00:01:32.910 --> 00:01:34.930
-to export every customer record,
+00:01:31.360 --> 00:01:33.810
+So when an invoice hides an instruction
 
 32
-00:01:34.930 --> 00:01:37.260
-the call falls outside Ledger's task.
+00:01:33.810 --> 00:01:35.830
+to export every customer record,
 
 33
-00:01:37.260 --> 00:01:39.080
-It is blocked before it runs.
+00:01:35.830 --> 00:01:38.160
+the call falls outside Ledger's task.
 
 34
-00:01:40.480 --> 00:01:43.050
-High-impact actions wait for a person.
+00:01:38.160 --> 00:01:39.980
+It is blocked before it runs.
 
 35
-00:01:43.050 --> 00:01:45.420
-A payment of ₹18 lakh is held until
+00:01:41.380 --> 00:01:43.950
+High-impact actions wait for a person.
 
 36
-00:01:45.420 --> 00:01:48.260
-Ledger's owner approves it from her phone,
+00:01:43.950 --> 00:01:46.320
+A payment of ₹18 lakh is held until
 
 37
-00:01:48.260 --> 00:01:50.830
-with the full context in front of her.
+00:01:46.320 --> 00:01:49.160
+Ledger's owner approves it from her phone,
 
 38
-00:01:52.130 --> 00:01:54.800
-If an agent ever drifts from its baseline,
+00:01:49.160 --> 00:01:51.730
+with the full context in front of her.
 
 39
-00:01:54.800 --> 00:01:57.910
-even with valid credentials, Zenstra contains it,
+00:01:53.030 --> 00:01:55.700
+If an agent ever drifts from its baseline,
 
 40
-00:01:57.910 --> 00:02:00.770
-and revokes its access everywhere, instantly.
+00:01:55.700 --> 00:01:58.810
+even with valid credentials, Zenstra contains it,
 
 41
-00:02:02.070 --> 00:02:06.200
-Every decision becomes one tamper-evident record:
+00:01:58.810 --> 00:02:01.670
+and revokes its access everywhere, instantly.
 
 42
-00:02:06.200 --> 00:02:10.240
-the agent, its task, the policy and the outcome.
+00:02:02.970 --> 00:02:07.100
+Every decision becomes one tamper-evident record:
 
 43
-00:02:10.240 --> 00:02:13.610
-Evidence ready for SOC 2, ISO/IEC 42001,
+00:02:07.100 --> 00:02:11.140
+the agent, its task, the policy and the outcome.
 
 44
-00:02:13.610 --> 00:02:15.040
-and the DPDP Act.
+00:02:11.140 --> 00:02:14.510
+Evidence ready for SOC 2, ISO/IEC 42001,
 
 45
-00:02:16.640 --> 00:02:17.460
-With Zenstra,
+00:02:14.510 --> 00:02:15.940
+and the DPDP Act.
 
 46
-00:02:17.460 --> 00:02:20.230
-your teams can put AI to work at full speed,
+00:02:17.540 --> 00:02:18.360
+With Zenstra,
 
 47
-00:02:20.230 --> 00:02:22.490
-and stay in control of every action.
+00:02:18.360 --> 00:02:21.130
+your teams can put AI to work at full speed,
 
 48
-00:02:23.890 --> 00:02:25.020
+00:02:21.130 --> 00:02:23.390
+and stay in control of every action.
+
+49
+00:02:24.790 --> 00:02:25.650
 Zenstra AI.
+
+50
+00:02:25.650 --> 00:02:26.590
+Deep Govern.
+
+51
+00:02:26.590 --> 00:02:28.080
+By Deep Algorithms.

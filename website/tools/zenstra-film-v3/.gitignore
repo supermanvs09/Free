@@ -1,3 +1,5 @@
 out/*.mp4
 out/frames/
 out/silent.mp4
+out/sfx.json
+out/premix.wav
