@@ -145,7 +145,7 @@ function place(it) {
   const rot = it.bill ? `rotateY(${CAM.yaw}deg) rotateX(${CAM.tilt}deg)` : `rotateY(${it.ry}deg) rotateX(${it.rx}deg) rotateZ(${it.rz}deg)`;
   const pop = lerp(it.s0, 1, it.k);
   it.w.style.transform = `translate3d(${it.x}px,${it.y + (1 - clamp(it.k)) * it.dy}px,${it.z}px) ${rot} scale(${it.s * pop}) ${an}`;
-  if (it.anchor === 'b') it.w.style.transformOrigin = '0 0';
+  it.w.style.transformOrigin = '0 0';   // scale about the anchor point, not the box corner
   it.w.style.opacity = clamp(it.k * 1.4) * it.op;
   let b = it.blur + (1 - clamp(it.k)) * 12;
   if (it.dof) b += Math.min(16, Math.abs(depth(it.x, it.y, it.z) - CAM.d) * 0.0065 * (1400 / CAM.d) * FOCUS.k);
@@ -225,6 +225,17 @@ function zmark(size) {
 }
 function zDirs(z) { z.shards.forEach((s) => { const b = s.a.getBBox(); const cx = (b.x + b.width / 2) * .1, cy = 2048 - (b.y + b.height / 2) * .1; const dx = cx - 1024, dy = cy - 1024, n = Math.hypot(dx, dy); s.dx = dx / n; s.dy = dy / n; }); }
 function zAssemble(z, k) { z.shards.forEach((s, j) => { const d = (1 - k) * 1600; const a = (1 - k) * (j % 2 ? -70 : 70); s.setAttribute('transform', `translate(${1024 + s.dx * d},${1024 + s.dy * d}) rotate(${a}) translate(-1024,-1024)`); s.setAttribute('opacity', clamp(k * 2.5)); }); }
+
+// ---------- the Zenstra AI lockup: mark on the left, the official wordmark on the right ----------
+// G = mark glyph height (world px). Glyph = .84 x .91 of the zmark box; wordmark cap height = .44 G (from the supplied files); gap = .32 G.
+function lockup(st, G, y) {
+  const S = G / .84, gw = S * .91, wh = G * .44, ww = wh * 5256 / 440, gap = G * .32, tot = gw + gap + ww;
+  const z = zmark(S); const M = obj(st.el, z, -tot / 2 + gw / 2, y, 0, { dof: false }); zDirs(z);
+  const wd = div('', `<img src="assets/zenstra-wordmark.svg" style="display:block;width:${ww}px;height:${wh}px">`);
+  const W = obj(st.el, wd, -tot / 2 + gw + gap + ww / 2, y, 0, { dof: false });
+  return { z, M, W, wd, S, G, mx: -tot / 2 + gw / 2, wx: -tot / 2 + gw + gap + ww / 2,
+    wipe(k) { wd.style.clipPath = `inset(-10% ${(1 - k) * 100}% -10% 0)`; W.x = this.wx - (1 - k) * 60; show(W, k > 0 ? 1 : 0, { dy: 0, s0: 1, b: (1 - k) * 6 }); } };
+}
 
 // ---------- sets (one per shot) ----------
 const SETS = [];
@@ -419,16 +430,18 @@ function build() {
   // ---------------- NAME: the drop ----------------
   const tDrop = beat(38.0);
   set('name', cutName, cutPil + .2, (st) => {
-    const z = zmark(760); const M = obj(st.el, z, 0, -120, 0, { dof: false }); zDirs(z);
-    const word = obj(st.el, div('', `<div style="font-size:190px;font-weight:700;letter-spacing:-.035em;white-space:nowrap">Zenstra AI</div>`), 0, 420, 0, { dof: false });
-    const ring = obj(st.el, div('ring', ''), 0, -120, -10, { dof: false }); ring.el.style.width = ring.el.style.height = '900px';
-    S(tDrop - 1.6, FX.rise, .55); S(tDrop, FX.impact, .9); S(tDrop + .05, FX.boom, .5); S(Wd('name', 'Zenstra AI'), FX.chime, .3);
-    const cam = camKeys([[cutName, { tx: 0, ty: 0, tz: 0, d: 2300, yaw: 0, tilt: 0 }], [tDrop + .4, { d: 2050 }], [cutPil, { d: 1900, yaw: 3 }]]);
+    const lk = lockup(st, 300, 0); const z = lk.z, M = lk.M; const big = 600 / 300;   // glyph 640 px while it stands alone
+    const ring = obj(st.el, div('ring', ''), 0, 0, -10, { dof: false }); ring.el.style.width = ring.el.style.height = '900px';
+    const tW = Wd('name', 'Zenstra AI');
+    S(tDrop - 1.6, FX.rise, .55); S(tDrop, FX.impact, .9); S(tDrop + .05, FX.boom, .5); S(tW - .15, FX.swish, .3); S(tW + .35, FX.chime, .3);
+    const cam = camKeys([[cutName, { tx: 0, ty: 0, tz: 0, d: 2300, yaw: 0, tilt: 0 }], [tDrop + .4, { d: 2050 }], [cutPil, { d: 1950, yaw: 2 }]]);
     st.draw = (t) => {
       cam(t); const ak = E.out5(P(t, tDrop - .55, tDrop + .05)); zAssemble(z, ak); show(M, ak > 0 ? 1 : 0, { dy: 0, s0: 1 });
+      const sl = E.io(P(t, tW - .25, tW + .45));                       // mark: centre & large -> its place in the lockup
+      M.x = lerp(0, lk.mx, sl); M.s = lerp(big, 1, sl);
       const rk = P(t, tDrop, tDrop + .9); show(ring, rk > 0 && rk < 1 ? 1 - rk : 0, { dy: 0, s0: 1 }); ring.s = .4 + rk * 1.6;
-      show(word, IN(t, Wd('name', 'Zenstra AI') - .1, .7), { dy: 50, s0: .96 });
-      const up = E.io(P(t, cutPil - .6, cutPil + .2)); M.y = lerp(-120, -900, up); M.s = lerp(1, .3, up); word.op = 1 - up;
+      lk.wipe(E.out(P(t, tW + .05, tW + .75)));
+      const out = E.io(P(t, cutPil - .6, cutPil + .2)); M.y = lk.W.y = -out * 220; M.op = lk.W.op = 1 - out; if (out > 0) { M.blur = lk.W.blur = out * 10; }
     };
   });
 
@@ -610,12 +623,15 @@ function build() {
 
   // ---------------- END CARD: Zenstra AI; the Deep Algorithms lockup comes down to centre ----------------
   set('end', cutEnd - .2, T, (st) => {
-    const z = zmark(560); const M = obj(st.el, z, 0, -230, 0, { dof: false }); zDirs(z);
-    const word = obj(st.el, div('', `<div style="font-size:170px;font-weight:700;letter-spacing:-.035em;white-space:nowrap">Zenstra AI</div>`), 0, 200, 0, { dof: false });
-    const tg = A('tag'); DAMOVE.a = tg + 1.4; DAMOVE.b = tg + 3.2; S(DAMOVE.a + .2, FX.swish, .35); S(DAMOVE.b - .1, FX.chime, .35); S(tg - .9, FX.rise, .45); S(tg, FX.boom, .5); 
+    const lk = lockup(st, 264, 0); const z = lk.z, M = lk.M;
+    const tg = A('tag'); DAMOVE.a = tg + 1.4; DAMOVE.b = tg + 3.2; S(DAMOVE.a + .2, FX.swish, .35); S(DAMOVE.b - .1, FX.chime, .35); S(tg - .9, FX.rise, .45); S(tg, FX.boom, .5); S(tg - .1, FX.swish, .25);
     const cam = camKeys([[cutEnd, { tx: 0, ty: 0, tz: 0, d: 1700, yaw: 0, tilt: 0, roll: 0 }], [T, { d: 1500, yaw: 0 }]], (k) => E.out(k));
-    st.draw = (t) => { cam(t); zAssemble(z, E.out5(P(t, cutEnd, cutEnd + .9))); show(M, 1, { dy: 0, s0: 1 }); show(word, IN(t, tg - .1, .7), { dy: 50, s0: .96 });
-      const up = E.io(P(t, DAMOVE.a, DAMOVE.a + 1.1)); M.y = -230 - up * 170; M.s = 1 - up * .42; word.y = 200 - up * 240; word.s = 1 - up * .3; };
+    st.draw = (t) => {
+      cam(t); zAssemble(z, E.out5(P(t, cutEnd, cutEnd + .9))); show(M, 1, { dy: 0, s0: 1 });
+      lk.wipe(E.out(P(t, tg - .2, tg + .6)));
+      const up = E.io(P(t, DAMOVE.a, DAMOVE.a + 1.1)); M.y = lk.W.y = -up * 190;
+      const sc = 1 - up * .18; M.s = lk.W.s = sc; M.x = lk.mx * sc; lk.W.x = (lk.wx - (1 - E.out(P(t, tg - .2, tg + .6))) * 60) * sc;
+    };
   });
 
   S(0, FX.soft, .25);
