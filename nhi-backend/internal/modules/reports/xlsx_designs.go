@@ -56,14 +56,20 @@ func identityRow(rep *PostureReport, id ReportIdentity) []interface{} {
 	if band == "" && id.Score != nil {
 		band = bandFor(*id.Score)
 	}
-	return []interface{}{id.Name, typeLabel(id.Type), classOf(id.Human), orDash(id.Account), id.AccountID, id.Score, bandLabel(band),
-		len(checks), counts["critical"], counts["high"], counts["medium"], counts["low"], worst, id.ARN}
+	return []interface{}{id.Name, typeLabel(id.Type), classOf(id.Human), id.State, orDash(id.Account), id.AccountID, id.Score, bandLabel(band),
+		len(checks), counts["critical"], counts["high"], counts["medium"], counts["low"], worst, strings.Join(id.Roles, ", "), id.ARN}
 }
+
+const (
+	stateMeaning = "The resource's state in discovery: Running, Stopped, Terminated, Active, ..., or Deleted when discovery no longer finds it. Blank when discovery has no record."
+	rolesMeaning = "IAM roles bound to the identity in discovery, with how each is bound (task_role, execution_role, instance profile, ...). Blank when none."
+)
 
 var identityCols = []xcol{
 	{"Identity", 34, kBold, "The identity's name in AWS."},
 	{"Type", 18, kText, "What kind of identity it is (IAM role, Lambda function, ...)."},
 	{"Class", 12, kText, "Human or non-human."},
+	{"Resource state", 12, kText, stateMeaning},
 	{"Account", 26, kText, "The AWS account's name."},
 	{"Account ID", 15, kMono, "The 12-digit AWS account ID."},
 	{"Score", 9, kDec1, "Security score, 0 to 100: 100 minus the points its failing checks take off."},
@@ -74,6 +80,7 @@ var identityCols = []xcol{
 	{"Medium", 9, kInt, "Failing checks rated Medium."},
 	{"Low", 7, kInt, "Failing checks rated Low."},
 	{"Worst severity", 12, kSev, "The most severe failing check."},
+	{"Roles held", 40, kWrap, rolesMeaning},
 	{"ARN", 60, kMono, "The identity's Amazon Resource Name."},
 }
 
@@ -89,7 +96,7 @@ func (x *wb) identitiesSheet(name, table string) (int, error) {
 	})
 	if err == nil && n > 0 {
 		// Score colour scale: red low, green high.
-		_ = x.f.SetConditionalFormat(name, fmt.Sprintf("F2:F%d", n+1), []excelize.ConditionalFormatOptions{
+		_ = x.f.SetConditionalFormat(name, fmt.Sprintf("G2:G%d", n+1), []excelize.ConditionalFormatOptions{
 			{Type: "3_color_scale", MinType: "num", MinValue: "0", MinColor: "#F4B6B0", MidType: "num", MidValue: "60", MidColor: "#FBE7A1", MaxType: "num", MaxValue: "100", MaxColor: "#B7E1CD"},
 		})
 	}
@@ -108,6 +115,7 @@ func WriteExecutiveXLSX(w io.Writer, rep *PostureReport) error {
 	defer x.f.Close()
 	sheets := []sheetInfo{
 		{"Dashboard", "Score, trend, severities, accounts and OWASP NHI Top 10"},
+		{"Rules by severity", "Every failing rule by severity: identities affected, human and non-human"},
 		{"Remediation", "Open, overdue and fixed by severity, against targets"},
 		{"Findings", "Every failing check: priority, owners, how to fix"},
 		{"Identity findings", "Every failing check on every identity: what is wrong and how to fix it"},
@@ -120,6 +128,9 @@ func WriteExecutiveXLSX(w io.Writer, rep *PostureReport) error {
 		return err
 	}
 	if err := x.dashboard(); err != nil {
+		return err
+	}
+	if err := x.rulesSheet("Rules by severity"); err != nil {
 		return err
 	}
 	if err := x.remediationSheet("Remediation", "Remediation"); err != nil {
@@ -736,6 +747,7 @@ var identityFindingCols = []xcol{
 	{"Ref", 13, kMono, "The finding (F-001 is the most severe check) and the identity's place under it."},
 	{"Identity", 30, kBold, "The identity that fails the check."},
 	{"Type", 16, kText, "The identity's type."},
+	{"Resource state", 12, kText, stateMeaning},
 	{"Account", 24, kText, "The AWS account it is in."},
 	{"Score", 8, kInt, "The identity's posture score, 0 to 100."},
 	{"Check", 38, kText, "The posture check that fails."},
@@ -745,6 +757,7 @@ var identityFindingCols = []xcol{
 	{"How to fix", 56, kWrap, "What to change on this identity."},
 	{"Owner", 20, kText, "Who it is assigned to in the console; blank when unassigned."},
 	{"Failing since", 12, kDate, "When this identity started failing the check."},
+	{"Roles held", 40, kWrap, rolesMeaning},
 	{"ARN", 60, kMono, "The identity's ARN."},
 }
 
@@ -767,8 +780,8 @@ func (x *wb) identityFindingsSheet() (int, error) {
 						break
 					}
 				}
-				if err := emit([]interface{}{fmt.Sprintf("%s-%04d", FindingRef(gi), j+1), id.Name, typeLabel(id.Type), accountLabel(id), id.Score, g.Title, g.Severity,
-					wrong, it.Found, it.Fix, owner, since, id.ARN}); err != nil {
+				if err := emit([]interface{}{fmt.Sprintf("%s-%04d", FindingRef(gi), j+1), id.Name, typeLabel(id.Type), id.State, accountLabel(id), id.Score, g.Title, g.Severity,
+					wrong, it.Found, it.Fix, owner, since, strings.Join(id.Roles, ", "), id.ARN}); err != nil {
 					return err
 				}
 			}

@@ -99,6 +99,7 @@ func (x *wb) styles() error {
 	mk("wrap", &excelize.Style{Font: font(10.5, false, xInk2), Alignment: topWrap})
 	mk("mono", &excelize.Style{Font: &excelize.Font{Family: "Consolas", Size: 9.5, Color: xInk2}, Alignment: top})
 	mk("bold", &excelize.Style{Font: font(10.5, true, xInk), Alignment: top})
+	mk("indent", &excelize.Style{Font: font(10.5, false, xInk), Alignment: &excelize.Alignment{Vertical: "top", Indent: 2, WrapText: true}})
 	mk("int", &excelize.Style{Font: font(10.5, false, xInk), NumFmt: 3, Alignment: top})
 	mk("dec1", &excelize.Style{Font: font(10.5, true, xInk), CustomNumFmt: strPtr("0.0"), Alignment: top})
 	mk("pct", &excelize.Style{Font: font(10.5, false, xInk), CustomNumFmt: strPtr("0.0%"), Alignment: top})

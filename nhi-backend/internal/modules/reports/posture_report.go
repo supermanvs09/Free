@@ -151,7 +151,9 @@ type ReportIdentity struct {
 	Score     *float64
 	Band      string
 	Checks    []ReportCheck
-	Reach     *Reach // what the identity can get to, from blast radius
+	Reach     *Reach   // what the identity can get to, from blast radius
+	State     string   // lifecycle from discovery: Running, Stopped, Terminated, Deleted, ...; "" when unknown
+	Roles     []string // IAM roles bound to it in discovery, "name (binding)"
 }
 
 // Reach is an identity's blast radius: what an attacker holding it could use.
@@ -357,6 +359,9 @@ func LoadPosture(ctx context.Context, s *scope.DataScope, o PostureOptions) (*Po
 		if err := loadPopulation(ctx, s, rep, classWhere); err != nil {
 			return nil, err
 		}
+	}
+	if err := loadDiscovery(ctx, s, rep); err != nil {
+		return nil, err
 	}
 	return rep, nil
 }
