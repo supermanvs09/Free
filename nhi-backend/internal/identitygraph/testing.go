@@ -23,11 +23,15 @@ type FakeActivity struct {
 
 func (f *FakeActivity) Available() bool { return f.IsAvailable }
 func (f *FakeActivity) Degraded() bool  { return f.degraded }
-func (f *FakeActivity) LastSeen(_ context.Context, keys []string) map[string]time.Time {
+func (f *FakeActivity) LastSeen(ctx context.Context, keys []string) map[string]time.Time {
+	return f.LastSeenSince(ctx, keys, time.Time{})
+}
+func (f *FakeActivity) LastSeenSince(_ context.Context, keys []string, since time.Time) map[string]time.Time {
 	f.SeenCalls++
+	f.LastSince = since
 	out := map[string]time.Time{}
 	for _, k := range keys {
-		if t, ok := f.Seen[k]; ok {
+		if t, ok := f.Seen[k]; ok && !t.Before(since) {
 			out[k] = t
 		}
 	}

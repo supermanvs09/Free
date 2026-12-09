@@ -21,8 +21,9 @@ func TestClassifyIdentitiesStaleUsesActivityThenCreationDate(t *testing.T) {
 		{arn: "arn:i/never", baseline: tp(old), keys: []string{"arn:i/never"}},
 		// new, never active -> not stale
 		{arn: "arn:i/new", baseline: tp(recent), keys: []string{"arn:i/new"}},
-		// last activity long ago -> stale even though created recently is impossible; use old activity
-		{arn: "arn:i/dormant", baseline: tp(recent), keys: []string{"arn:i/dormant"}},
+		// discovery first saw it recently (no AWS creation time) but its last
+		// activity is 120 days old -> stale; found by the full-history pass
+		{arn: "arn:i/dormant", baseline: tp(recent), sighting: true, keys: []string{"arn:i/dormant"}},
 		// no timestamp at all -> never asserted stale
 		{arn: "arn:i/unknown", keys: []string{"arn:i/unknown"}},
 	}
@@ -33,6 +34,10 @@ func TestClassifyIdentitiesStaleUsesActivityThenCreationDate(t *testing.T) {
 	stale, _ := classifyIdentities(context.Background(), rows, src, identitygraph.TestNow)
 	if stale != 2 { // never + dormant
 		t.Fatalf("stale = %d, want 2", stale)
+	}
+	// one windowed read, then full history only for the unsure row
+	if src.SeenCalls != 2 || !src.LastSince.IsZero() {
+		t.Fatalf("seen calls = %d (last since %v), want the window then full history", src.SeenCalls, src.LastSince)
 	}
 }
 

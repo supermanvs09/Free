@@ -26,6 +26,9 @@ type ActivitySource interface {
 	// LastSeen returns the most recent event time per key; keys with no events
 	// are absent.
 	LastSeen(ctx context.Context, keys []string) map[string]time.Time
+	// LastSeenSince is LastSeen over events at or after since only, for
+	// callers that just need "active within N days": it reads far less.
+	LastSeenSince(ctx context.Context, keys []string, since time.Time) map[string]time.Time
 	// Creators returns the creator ARN per resource ARN; unknown ARNs are absent.
 	Creators(ctx context.Context, arns []string) map[string]string
 	// UsedActionSets returns the distinct successful actions per key since the
@@ -56,7 +59,10 @@ type NoActivity struct{}
 func (NoActivity) Available() bool                                         { return false }
 func (NoActivity) Degraded() bool                                          { return false }
 func (NoActivity) LastSeen(context.Context, []string) map[string]time.Time { return nil }
-func (NoActivity) Creators(context.Context, []string) map[string]string    { return nil }
+func (NoActivity) LastSeenSince(context.Context, []string, time.Time) map[string]time.Time {
+	return nil
+}
+func (NoActivity) Creators(context.Context, []string) map[string]string { return nil }
 func (NoActivity) UsedActionSets(context.Context, []string, time.Time) map[string][]eventstore.UsedAction {
 	return nil
 }

@@ -234,10 +234,35 @@ const boundKeysCTE = `
 		GROUP BY ic.identity_id
 	)`
 
+// staleWindowSeen reads last-seen times for the stale window only: a key with
+// no events since cutoff is stale exactly when its baseline is older than
+// cutoff, so older history is not needed. unsure names the keys where it is:
+// rows whose baseline is only discovery's first sighting (no AWS creation
+// time) inside the window may still have older activity. Those are read over
+// full history; the activity cache keeps that read to the part before cutoff.
+func staleWindowSeen(ctx context.Context, src identitygraph.ActivitySource, keys []string, cutoff time.Time, unsure func(map[string]time.Time) []string) map[string]time.Time {
+	seen := src.LastSeenSince(ctx, keys, cutoff)
+	if seen == nil {
+		seen = map[string]time.Time{}
+	}
+	if more := unsure(seen); len(more) > 0 {
+		for k, t := range src.LastSeen(ctx, more) {
+			seen[k] = t
+		}
+	}
+	return seen
+}
+
+// windowUnsure: no activity in the window and a baseline inside it.
+func windowUnsure(seen map[string]time.Time, keys []string, baseline *time.Time, cutoff time.Time) bool {
+	return baseline != nil && !baseline.Before(cutoff) && identitygraph.LatestOf(seen, keys) == nil
+}
+
 // identityActivityRow is what stale/shadow classification needs per identity.
 type identityActivityRow struct {
 	arn        string
 	baseline   *time.Time // creation time, used when no activity was ever seen
+	sighting   bool       // baseline is discovery's first sighting, not the AWS creation time
 	ownerBlank bool
 	keys       []string // identity ARN, bound credential ARNs, bound access keys
 }
@@ -245,7 +270,7 @@ type identityActivityRow struct {
 func (r *DashboardOverviewRepository) loadIdentityActivityRows(ctx context.Context, tenantDB *sql.DB, schema string, queryArgs []any) ([]identityActivityRow, error) {
 	query := fmt.Sprintf(`
 		WITH `+boundKeysCTE+`
-		SELECT COALESCE(i.arn, ''), COALESCE(i.created_at_aws, i.first_seen_at),
+		SELECT COALESCE(i.arn, ''), COALESCE(i.created_at_aws, i.first_seen_at), i.created_at_aws IS NULL,
 		       (i.owner IS NULL OR BTRIM(i.owner) = ''),
 		       COALESCE(bk.arns, '{}'::text[]), COALESCE(bk.access_keys, '{}'::text[])
 		FROM %[1]s.identities i
@@ -262,7 +287,7 @@ func (r *DashboardOverviewRepository) loadIdentityActivityRows(ctx context.Conte
 		var row identityActivityRow
 		var baseline sql.NullTime
 		var arns, keys []string
-		if err := rows.Scan(&row.arn, &baseline, &row.ownerBlank, pq.Array(&arns), pq.Array(&keys)); err != nil {
+		if err := rows.Scan(&row.arn, &baseline, &row.sighting, &row.ownerBlank, pq.Array(&arns), pq.Array(&keys)); err != nil {
 			return nil, fmt.Errorf("scan identity activity row: %w", err)
 		}
 		if baseline.Valid {
@@ -290,13 +315,20 @@ func classifyIdentities(ctx context.Context, rows []identityActivityRow, src ide
 			blankARNs = append(blankARNs, row.arn)
 		}
 	}
+	cutoff := now.AddDate(0, 0, -staleThresholdDays)
 	var seen map[string]time.Time
 	var creators map[string]string
 	if src.Available() {
-		seen = src.LastSeen(ctx, allKeys)
+		seen = staleWindowSeen(ctx, src, allKeys, cutoff, func(seen map[string]time.Time) (unsure []string) {
+			for _, row := range rows {
+				if row.sighting && windowUnsure(seen, row.keys, row.baseline, cutoff) {
+					unsure = append(unsure, row.keys...)
+				}
+			}
+			return unsure
+		})
 		creators = src.Creators(ctx, blankARNs)
 	}
-	cutoff := now.AddDate(0, 0, -staleThresholdDays)
 	for _, row := range rows {
 		baseline := row.baseline
 		if last := identitygraph.LatestOf(seen, row.keys); last != nil {
@@ -314,6 +346,7 @@ func classifyIdentities(ctx context.Context, rows []identityActivityRow, src ide
 
 type credentialActivityRow struct {
 	baseline *time.Time
+	sighting bool       // baseline is discovery's first sighting, not the AWS creation time
 	lastUsed *time.Time // AWS's own last-used date from the scanner
 	keys     []string
 	allowed  []identitygraph.GrantedAction // its allowed permission entries
@@ -322,7 +355,7 @@ type credentialActivityRow struct {
 func (r *DashboardOverviewRepository) loadCredentialActivityRows(ctx context.Context, tenantDB *sql.DB, schema string, queryArgs []any) ([]credentialActivityRow, error) {
 	query := fmt.Sprintf(`
 		SELECT COALESCE(c.arn, ''), COALESCE(c.name, ''), COALESCE(c.credential_type, ''),
-		       COALESCE(c.created_at_aws, c.first_seen_at), c.last_used_at,
+		       COALESCE(c.created_at_aws, c.first_seen_at), c.created_at_aws IS NULL, c.last_used_at,
 		       (SELECT jsonb_agg(ep.permissions) FROM %[1]s.effective_permissions ep WHERE ep.credential_id::text = c.id::text)
 		FROM %[1]s.credentials c
 		WHERE c.account_id = ANY($1::text[]) AND c.region = ANY($2::text[])
@@ -336,11 +369,12 @@ func (r *DashboardOverviewRepository) loadCredentialActivityRows(ctx context.Con
 	for rows.Next() {
 		var arn, name, ctype string
 		var baseline, lastUsed sql.NullTime
+		var sighting bool
 		var perms []byte
-		if err := rows.Scan(&arn, &name, &ctype, &baseline, &lastUsed, &perms); err != nil {
+		if err := rows.Scan(&arn, &name, &ctype, &baseline, &sighting, &lastUsed, &perms); err != nil {
 			return nil, fmt.Errorf("scan credential activity row: %w", err)
 		}
-		row := credentialActivityRow{keys: identitygraph.CredentialActivityKeys(arn, name, ctype)}
+		row := credentialActivityRow{keys: identitygraph.CredentialActivityKeys(arn, name, ctype), sighting: sighting}
 		var sets [][]map[string]interface{}
 		if len(perms) > 0 {
 			_ = json.Unmarshal(perms, &sets)
@@ -388,13 +422,23 @@ func classifyCredentials(ctx context.Context, rows []credentialActivityRow, src 
 	for _, row := range rows {
 		allKeys = append(allKeys, row.keys...)
 	}
+	cutoff := now.AddDate(0, 0, -staleThresholdDays)
 	var seen map[string]time.Time
 	var used map[string][]eventstore.UsedAction
 	if src.Available() {
-		seen = src.LastSeen(ctx, allKeys)
+		// ponytail: a credential last used 90-180 days ago with no AWS
+		// last-used date lands in never_used rather than idle_90d; read full
+		// history (twice the scan) if that split matters.
+		seen = staleWindowSeen(ctx, src, allKeys, cutoff, func(seen map[string]time.Time) (unsure []string) {
+			for _, row := range rows {
+				if row.sighting && windowUnsure(seen, row.keys, row.baseline, cutoff) {
+					unsure = append(unsure, row.keys...)
+				}
+			}
+			return unsure
+		})
 		used = src.UsedActionSets(ctx, allKeys, identitygraph.UsageSince(now))
 	}
-	cutoff := now.AddDate(0, 0, -staleThresholdDays)
 	counts := map[string]int{}
 	for _, row := range rows {
 		baseline := row.baseline

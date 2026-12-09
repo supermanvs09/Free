@@ -61,6 +61,7 @@ func (c *ttlCache[V]) set(k string, v V) {
 type seenEntry struct {
 	t     time.Time
 	found bool
+	from  time.Time // when !found: no events from here on (zero: none ever)
 }
 
 // ActivityService hands out per-request ActivitySources backed by ClickHouse.
@@ -162,24 +163,26 @@ func (r *RequestActivity) scopeFor(ctx context.Context) (eventstore.Scope, bool)
 }
 
 func (r *RequestActivity) LastSeen(ctx context.Context, keys []string) map[string]time.Time {
+	return r.LastSeenSince(ctx, keys, time.Time{})
+}
+
+// LastSeenSince is LastSeen limited to events at or after since (zero: all
+// history); a key absent from the result had no events in that window. The
+// cache is shared across windows: a found time is the key's newest event, so
+// it answers any window, and "nothing since X" answers any window starting at
+// or after X. A full-history read after a windowed one (identities list after
+// the dashboard) therefore only scans the part before the window.
+func (r *RequestActivity) LastSeenSince(ctx context.Context, keys []string, since time.Time) map[string]time.Time {
 	out := map[string]time.Time{}
 	keys = dedupeKeys(keys)
 	if len(keys) == 0 || !r.Available() {
 		return out
 	}
-	cached := func() (miss []string) {
-		for _, k := range keys {
-			if e, ok := r.svc.seen.get(r.tenantID + "|" + k); ok {
-				if e.found {
-					out[k] = e.t
-				}
-				continue
-			}
-			miss = append(miss, k)
-		}
-		return miss
+	since = since.Truncate(time.Hour) // a stable window, so the next request hits the cache
+	cached := func() ([]string, time.Time) {
+		return fromSeenCache(func(k string) (seenEntry, bool) { return r.svc.seen.get(r.tenantID + "|" + k) }, keys, since, out)
 	}
-	if len(cached()) == 0 {
+	if miss, _ := cached(); len(miss) == 0 {
 		return out
 	}
 	// ponytail: one scan per tenant at a time; scans are CPU-bound on the same
@@ -192,7 +195,7 @@ func (r *RequestActivity) LastSeen(ctx context.Context, keys []string) map[strin
 		r.fail("last seen", ctx.Err())
 		return out
 	}
-	miss := cached() // the request we waited for may have filled them
+	miss, searched := cached() // the request we waited for may have filled them
 	if len(miss) == 0 {
 		return out
 	}
@@ -200,6 +203,7 @@ func (r *RequestActivity) LastSeen(ctx context.Context, keys []string) map[strin
 	if !ok {
 		return out
 	}
+	sc.Start, sc.End = since, searched
 	found, err := r.svc.Ch.LastSeenByKeys(ctx, miss, sc)
 	if err != nil {
 		r.fail("last seen", err)
@@ -207,12 +211,41 @@ func (r *RequestActivity) LastSeen(ctx context.Context, keys []string) map[strin
 	}
 	for _, k := range miss {
 		t, ok := found[k]
-		r.svc.seen.set(r.tenantID+"|"+k, seenEntry{t: t, found: ok})
+		r.svc.seen.set(r.tenantID+"|"+k, seenEntry{t: t, found: ok, from: since})
 		if ok {
 			out[k] = t
 		}
 	}
 	return out
+}
+
+// fromSeenCache fills out with the cached answers for the window starting at
+// since and returns the keys it cannot answer, plus how far back all of those
+// were already searched (zero: at least one never was).
+func fromSeenCache(get func(string) (seenEntry, bool), keys []string, since time.Time, out map[string]time.Time) (miss []string, searched time.Time) {
+	allSearched := true
+	for _, k := range keys {
+		e, ok := get(k)
+		if ok && e.found {
+			if !e.t.Before(since) {
+				out[k] = e.t
+			}
+			continue
+		}
+		if ok && !e.from.After(since) {
+			continue // already known: nothing since e.from
+		}
+		miss = append(miss, k)
+		if !ok {
+			allSearched = false
+		} else if e.from.After(searched) {
+			searched = e.from
+		}
+	}
+	if !allSearched {
+		searched = time.Time{}
+	}
+	return miss, searched
 }
 
 func (r *RequestActivity) Creators(ctx context.Context, arns []string) map[string]string {
