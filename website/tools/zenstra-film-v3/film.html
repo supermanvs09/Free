@@ -7,6 +7,8 @@
   radial-gradient(ellipse 55% 50% at 12% 95%, rgba(47, 111, 236, .38), rgba(47, 111, 236, 0) 70%),
   radial-gradient(ellipse 40% 35% at 50% 50%, rgba(0, 174, 239, .10), rgba(0, 174, 239, 0) 70%), #03060d; }
 #view { position: absolute; inset: 0; perspective: 1400px; perspective-origin: 50% 50%; overflow: hidden; }
+#depth, #depthF { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#depth .mote, #depthF .mote { position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform, opacity; }
 .set { position: absolute; left: 960px; top: 540px; width: 0; height: 0; transform-style: preserve-3d; }
 .o { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
 .floor { width: 9000px; height: 9000px; background:
@@ -38,7 +40,9 @@
 <body>
 <div id="stage">
   <div id="sky"></div>
+  <div id="depth"></div>
   <div id="view"></div>
+  <div id="depthF"></div>
   <div class="layer hud">
     <img id="da" src="assets/logo-lockup-inverse.webp" alt="Deep Algorithms">
     <div id="chap" style="opacity:0"><span id="chN" class="mono"></span><span id="chT"></span></div>
@@ -155,6 +159,32 @@ const FOCUS = { k: 1 };
 // reveal helper: k is eased progress; o.dy slide, o.s0 start scale
 function show(it, k, o = {}) { it.k = Math.max(0, k); it.dy = o.dy ?? 60; it.s0 = o.s0 ?? .9; it.op = o.op ?? 1; it.blur = o.b ?? 0; }
 
+// ---------- ambient depth field: drifting Zenstra-blue bokeh, so no frame is empty (pure fn of t) ----------
+// Parallaxes against the camera's yaw/tilt to read as real depth behind (and a little in front of) the 3-D sets.
+const MOTES = [];
+function buildDepth() {
+  const mk = (layer, near, n) => { for (let i = 0; i < n; i++) {
+    const d = near ? .7 + rnd() * .3 : rnd();                       // 0 far … 1 near
+    const sz = lerp(near ? 90 : 7, near ? 260 : 54, d) * (.7 + rnd() * .7);
+    const hue = rnd() < .55 ? '0,174,239' : (rnd() < .5 ? '47,111,236' : '116,163,255');
+    const e = div('mote'); e.style.width = e.style.height = sz.toFixed(0) + 'px';
+    e.style.background = `radial-gradient(circle, rgba(${hue},${(near ? .10 : .34 + d * .3).toFixed(2)}), rgba(${hue},0) 70%)`;
+    layer.appendChild(e);
+    MOTES.push({ e, x: rnd(), y: rnd() * .96, d, ph: rnd() * 6.28, sp: .08 + rnd() * .22, near, blur: near ? lerp(10, 26, d) : lerp(.5, 6, 1 - d) });
+  } };
+  mk($('depth'), false, 48); mk($('depthF'), true, 5);
+}
+function drawDepth(t) {
+  for (const m of MOTES) {
+    const par = m.near ? 34 : 6 + m.d * 26;
+    const px = m.x * 1920 + Math.sin(t * m.sp + m.ph) * (m.near ? 46 : 22) * (m.d + .3) - CAM.yaw * par;
+    const py = m.y * 1080 + Math.cos(t * m.sp * .82 + m.ph) * (m.near ? 36 : 18) * (m.d + .3) + CAM.tilt * par * .7;
+    m.e.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0)`;
+    m.e.style.opacity = (m.near ? .5 : .32 + .5 * m.d) * (.62 + .38 * Math.sin(t * 1.25 + m.ph));
+    if (!m.e.style.filter) m.e.style.filter = `blur(${m.blur.toFixed(1)}px)`;
+  }
+}
+
 // ---------- the robot (the earlier film's white agent, rigged) ----------
 function robot(o = {}) {
   const box = div('rob'); const s = o.size || 1;
@@ -265,6 +295,7 @@ function whip(t, dir = 1, id = FX.whoosh, g = .45) { WHIPS.push({ t, dir }); S(t
 // ======================================================================
 function build() {
   buildCues();
+  buildDepth();
   const T = TL.total;
   // shot boundaries (snapped to the music where it helps)
   const cutA = beat(Wd('open', 'They pay') - .15);
@@ -486,7 +517,7 @@ function build() {
     // ---- G · the grant ----
     const G0 = X.G;
     const skey = obj(el, div('', `<div class="in glass" style="width:700px;padding:40px 46px;background:linear-gradient(180deg,rgba(60,40,20,.75),rgba(25,16,8,.85))"><div class="row">${`<div class="tile" style="background:#2a1d08;border-color:#f6b955">${ic('key', '#f6b955', 2)}</div>`}<div class="col"><div class="h1">Standing key</div><div class="mono dim" style="font-size:36px">sk_live…9f2c · never expires</div></div></div><div id="skx" style="position:absolute;inset:0;display:grid;place-items:center;opacity:0"><svg width="560" height="260" viewBox="0 0 560 260"><path d="M30 30L530 230M530 30L30 230" stroke="#ff5d6b" stroke-width="16" stroke-linecap="round"/></svg></div></div>`), G0 - 900, -760, -200, { ry: 12 });
-    const grant = obj(el, div('', `<div class="in glass" style="width:1100px;padding:50px 56px;position:relative"><div class="row" style="justify-content:space-between"><div class="row" style="gap:20px"><div id="gm"></div><div style="font-size:62px;font-weight:700">Task grant</div></div><span id="gAct">${chipH('Active', 'ok')}</span></div><div id="gRows" style="margin-top:24px">${[['Agent', 'Ledger · agt-7F3A'], ['Task', 'Pay invoice batch 2291'], ['Can', '<span class="mono">sap.invoices.read</span>'], ['', '<span class="mono">stripe.payout ≤ ₹5,00,000</span>'], ['Expires', '<span style="color:#00aeef">When the task completes</span>']].map(([a, b]) => `<div class="rowk"><span class="k">${a}</span><span>${b}</span></div>`).join('')}</div><svg id="gClock" width="150" height="150" viewBox="0 0 150 150" style="position:absolute;right:56px;bottom:50px"><circle cx="75" cy="75" r="62" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/><circle id="gArc" cx="75" cy="75" r="62" fill="none" stroke="#00aeef" stroke-width="12" stroke-linecap="round" transform="rotate(-90 75 75)" stroke-dasharray="389.6 389.6"/></svg><div id="gExp" style="position:absolute;inset:0;display:grid;place-items:center;opacity:0"><div class="stamp" style="transform:rotate(-10deg)">EXPIRED</div></div></div>`), G0 + 300, -720, 0, { ry: -10 });
+    const grant = obj(el, div('', `<div class="in glass" style="width:1100px;padding:50px 56px;position:relative"><div class="row" style="justify-content:space-between"><div class="row" style="gap:20px"><div id="gm"></div><div style="font-size:62px;font-weight:700">Task grant</div></div><span id="gAct">${chipH('Active', 'ok')}</span></div><div id="gRows" style="margin-top:24px">${[['Agent', 'Ledger · agt-7F3A'], ['Task', 'Pay invoice batch 2291'], ['Can', '<span class="mono">sap.invoices.read</span>'], ['', '<span class="mono">stripe.payout ≤ ₹5,00,000</span>'], ['Expires', '<span style="color:#00aeef">When the task completes</span>']].map(([a, b]) => `<div class="rowk"><span class="k">${a}</span><span>${b}</span></div>`).join('')}</div><div id="gVault" style="margin-top:22px;opacity:0">${chipH('Secrets vault · short-lived tokens', 'cy', 'lock')}</div><svg id="gClock" width="150" height="150" viewBox="0 0 150 150" style="position:absolute;right:56px;bottom:50px"><circle cx="75" cy="75" r="62" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/><circle id="gArc" cx="75" cy="75" r="62" fill="none" stroke="#00aeef" stroke-width="12" stroke-linecap="round" transform="rotate(-90 75 75)" stroke-dasharray="389.6 389.6"/></svg><div id="gExp" style="position:absolute;inset:0;display:grid;place-items:center;opacity:0"><div class="stamp" style="transform:rotate(-10deg)">EXPIRED</div></div></div>`), G0 + 300, -720, 0, { ry: -10 });
     const tGr = A('grant'), tNever = Wd('grant', 'never holds'), tFor = Wd('grant', 'For each task'), tNarrow = Wd('grant', 'narrowest'), tExp = Wd('grant', 'and that grant expires');
     S(tNever + .6, FX.deny, .45); S(tFor + .2, FX.whoosh2, .3); S(tNarrow, FX.pop2, .4); S(tExp + .9, FX.tick, .45); S(tExp + 2.1, FX.click, .5);
 
@@ -559,7 +590,7 @@ function build() {
       [tCl + 2.2, { tx: P0 - 1500, ty: -300, tz: 0, d: 8000, yaw: 18, tilt: 22 }], [cutEnd, { tx: P0 - 3500, ty: -200, d: 11000, yaw: 22, tilt: 26 }],
     ]);
     // Ledger holds station by station (no walking): at each stop it floats near the panel, and fades across the cuts
-    const STA = [[cutWorld, tGr - .7, -380], [tGr - .4, tCk - .7, G0 - 620], [tCk - .4, tHu - .7, C0 - 1250], [tHu - .4, tCt - .7, H0 - 1200], [tPr - .4, T, P0 - 1700]];
+    const STA = [[cutWorld, tGr - .7, -380], [tGr - .4, tCk - .7, G0 - 620], [tCk - .4, tHu - .7, C0 - 1250], [tHu - .4, tCt - .7, H0 - 720], [tPr - .4, T, P0 - 1700]];
     const ledPos = (t) => { for (const [a, b, x] of STA) if (t >= a - .6 && t < b + .6) return { x, vis: IN(t, a, .5) * OUT(t, b, .45) }; return { x: -380, vis: 0 }; };
     st.draw = (t) => {
       cam(t);
@@ -578,6 +609,7 @@ function build() {
       show(skey, IN(t, tGr - .2, .6) * OUT(t, tFor + .4, .5), { dy: 60 }); skey.el.querySelector('#skx').style.opacity = IN(t, tNever + .5, .25);
       show(grant, IN(t, tFor + .1, .7), { dy: 80, s0: .92 });
       grant.el.querySelectorAll('.rowk').forEach((r, i) => r.style.opacity = IN(t, tNarrow - .3 + i * .22, .35));
+      $('gVault').style.opacity = IN(t, tNarrow + .9, .5) * (1 - IN(t, tExp + 2.0, .3));
       const life = P(t, tExp + .4, tExp + 2.0); $('gArc').setAttribute('stroke-dashoffset', 389.6 * life);
       const ex = IN(t, tExp + 2.0, .3); $('gExp').style.opacity = ex; $('gAct').style.opacity = 1 - ex; $('gRows').style.opacity = 1 - ex * .6; $('gExp').firstElementChild.style.transform = `rotate(-10deg) scale(${lerp(1.6, 1, ex)})`;
       if (!grant.el.querySelector('#gm').firstChild) { const m = zmark(80); zAssemble(m, 1); m.style.filter = ''; grant.el.querySelector('#gm').appendChild(m); }
@@ -653,6 +685,7 @@ async function seek(t) {
   }
   // sky breathes with the camera
   $('sky').style.transform = `translate(${-CAM.yaw * 4}px, ${CAM.tilt * 3}px) scale(1.15)`;
+  drawDepth(t);
   // Deep Algorithms: top right throughout; to centre at the end
   const dk = E.io(P(t, DAMOVE.a + .6, DAMOVE.b)); const da = $('da');
   // the corner lockup leaves; it reappears in the centre, under the risen Zenstra lockup
