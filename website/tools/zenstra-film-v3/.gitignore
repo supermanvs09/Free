@@ -3,3 +3,5 @@ out/frames/
 out/silent.mp4
 out/sfx.json
 out/premix.wav
+ffmpeg2pass-*.log*
+out/zenstra-ai-v3-web.mp4
