@@ -24,7 +24,7 @@ f = ['[1:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[vo][key]',
 labels = []
 for i, s in enumerate(sfx):
     ms = int(s['t'] * 1000)
-    f.append(f'[{i + 3}:a]aresample=48000,aformat=channel_layouts=stereo,volume={s["g"] * 0.5:.3f},adelay={ms}|{ms}[s{i}]')
+    f.append(f'[{i + 3}:a]aresample=48000,aformat=channel_layouts=stereo,volume={s["g"] * 0.4:.3f},adelay={ms}|{ms}[s{i}]')
     labels.append(f'[s{i}]')
 f.append(''.join(labels) + f'amix=inputs={len(labels)}:normalize=0[fx]')
 f.append(f'[vo][duck][fx]amix=inputs=3:normalize=0,atrim=0:{total}[a]')

@@ -90,7 +90,7 @@ const BEATS = (window.BEATS || []);
 const beat = (t) => BEATS.length ? BEATS.reduce((a, b) => Math.abs(b - t) < Math.abs(a - t) ? b : a) : t;
 // ---------- sound effects ----------
 const SFX = []; const S = (t, id, g = 1) => SFX.push({ t: +Math.max(0, t).toFixed(3), id, g });
-const FX = { whoosh: 2350, whoosh2: 3005, swoosh: 3205, swish: 1469, soft: 869, trans: 2638, rise: 3115, note: 2580, note2: 914, pop: 2357, pop2: 2358, ping: 2573, click: 2585, tick: 268, tap: 1124, impact: 2655, boom: 772, hit: 2150, scan: 993, alarm: 996, ok: 2820, deny: 946, chime: 896 };
+const FX = { whoosh: 2350, whoosh2: 3005, swoosh: 3205, swish: 1469, soft: 869, trans: 2638, rise: 3115, note: 2580, note2: 914, pop: 2357, pop2: 2358, ping: 2573, click: 2585, tick: 268, tap: 1124, impact: 2655, boom: 772, hit: 772, scan: 993, alarm: 993, ok: 2820, deny: 2630, chime: 896 };
 
 // ---------- DOM helpers ----------
 function div(cls, html = '', p) { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; if (p) p.appendChild(d); return d; }
@@ -191,7 +191,8 @@ const blink = (t, ph = 0) => { const k = (t + ph) % 3.6; return k < .14 ? Math.s
 function pose(r, p, t) {
   const rot = (g, a) => g.setAttribute('transform', `rotate(${a},${g.px},${g.py})`);
   let legA = 0, armA = 0, lift = p.lift || 0, lean = p.lean || 0;
-  if (p.walk) { const ph = p.walk * Math.PI; const amp = p.run ? 34 : 22; legA = Math.sin(ph) * amp; armA = Math.sin(ph) * (p.run ? 40 : 24); lift -= Math.abs(Math.cos(ph)) * (p.run ? 12 : 6); lean += p.run ? 9 : 3; }
+  // calm hover instead of a walk cycle: the agent floats, with a soft vertical bob and a little sway
+  const fl = p.float ?? 1; if (fl) { lift -= fl * (14 + 8 * Math.sin(t * 2.1 + (p.ph || 0) * 1.7)); lean += fl * 2.6 * Math.sin(t * 1.35 + (p.ph || 0)); }
   rot(r.legL, legA); rot(r.legR, -legA);
   const wave = p.wave ? -150 - 22 * Math.sin(t * 13) : 0;
   const thumb = p.thumb ? -95 : 0;
@@ -233,8 +234,9 @@ function lockup(st, G, y) {
   const z = zmark(S); const M = obj(st.el, z, -tot / 2 + gw / 2, y, 0, { dof: false }); zDirs(z);
   const wd = div('', `<img src="assets/zenstra-wordmark.svg" style="display:block;width:${ww}px;height:${wh}px">`);
   const W = obj(st.el, wd, -tot / 2 + gw + gap + ww / 2, y, 0, { dof: false });
-  return { z, M, W, wd, S, G, mx: -tot / 2 + gw / 2, wx: -tot / 2 + gw + gap + ww / 2,
-    wipe(k) { wd.style.clipPath = `inset(-10% ${(1 - k) * 100}% -10% 0)`; W.x = this.wx - (1 - k) * 60; show(W, k > 0 ? 1 : 0, { dy: 0, s0: 1, b: (1 - k) * 6 }); } };
+  const sub = obj(st.el, div('', `<div style="font-size:${(G * .205).toFixed(0)}px;font-weight:600;letter-spacing:.42em;color:#9fc4ef;white-space:nowrap;padding-left:.42em">DEEP GOVERN</div>`), 0, y + wh / 2 + G * .5, 0, { dof: false }); sub.y0 = y + wh / 2 + G * .5;
+  return { z, M, W, wd, sub, S, G, mx: -tot / 2 + gw / 2, wx: -tot / 2 + gw + gap + ww / 2,
+    wipe(k) { wd.style.clipPath = `inset(-10% ${(1 - k) * 100}% -10% 0)`; W.x = this.wx - (1 - k) * 60; show(W, k > 0 ? 1 : 0, { dy: 0, s0: 1, b: (1 - k) * 6 }); show(sub, k, { dy: 18, s0: 1 }); } };
 }
 
 // ---------- sets (one per shot) ----------
@@ -294,9 +296,10 @@ function build() {
       // the agent pops out of the empty prompt, lands, looks back, and goes
       const kd = P(t, tDrop - .5, tDrop), land = P(t, tDrop, tDrop + .4);
       R.y = lerp(-560, 0, E.in(kd)); R.k = t > tDrop - .5 ? 1 : 0; R.s = lerp(.4, 1, E.out(kd));
-      const runK = P(t, tRun, cutA + .2); R.x = lerp(0, 900, E.in(runK));
-      pose(led, { sq: kd < 1 ? -.1 * kd : .18 * Math.sin(land * Math.PI) * (1 - land), look: t > tLook && t < tRun ? -1 : 0, wave: t > tLook - .1 && t < tRun - .1 ? IN(t, tLook - .1, .25) * OUT(t, tRun - .35, .25) : 0, walk: runK > 0 ? (t - tRun) * 7 : 0, run: true, tiltH: t > tLook && t < tRun ? -6 : 0, happy: true }, t);
-      R.op = 1; R.k = t > tDrop - .5 ? 1 : 0;
+      // it lifts off and drifts up out of frame (no running), handing over to the next shot
+      const offK = P(t, tRun, cutA + .2); R.y = lerp(R.y, -900, E.in(offK)); R.x = lerp(0, 220, offK);
+      pose(led, { float: t > tDrop + .3 ? 1 : 0, sq: kd < 1 ? -.1 * kd : .18 * Math.sin(land * Math.PI) * (1 - land), look: t > tLook && t < tRun ? -1 : 0, wave: t > tLook - .1 && t < tRun - .1 ? IN(t, tLook - .1, .25) * OUT(t, tRun - .35, .25) : 0, lift: -offK * 40, tiltH: t > tLook && t < tRun ? -6 : 0, happy: true }, t);
+      R.op = 1 - OUT(t, cutA - .3, .3) * 0; R.k = t > tDrop - .5 ? 1 : 0;
     };
   });
 
@@ -312,7 +315,7 @@ function build() {
     const cam = camKeys([[cutA, { tx: 300, ty: -480, tz: 0, d: 1750, yaw: 16, tilt: 6 }], [cutB, { tx: 2050, ty: -500, d: 1700, yaw: -8, tilt: 7 }]], (k) => k);
     st.draw = (t) => {
       cam(t);
-      const rx = lerp(0, 2300, P(t, cutA, cutB)); R.x = rx; pose(led, { walk: (t - cutA) * 7, run: true, happy: true }, t);
+      R.x = CAM.tx - 520; pose(led, { float: 1, happy: true, look: Math.sin(t * 1.6) * .5 }, t);
       cards.forEach((c) => show(c, POP(t, c.t0 - .1, .6), { dy: 80, s0: .8 }));
     };
   });
@@ -441,7 +444,7 @@ function build() {
       M.x = lerp(0, lk.mx, sl); M.s = lerp(big, 1, sl);
       const rk = P(t, tDrop, tDrop + .9); show(ring, rk > 0 && rk < 1 ? 1 - rk : 0, { dy: 0, s0: 1 }); ring.s = .4 + rk * 1.6;
       lk.wipe(E.out(P(t, tW + .05, tW + .75)));
-      const out = E.io(P(t, cutPil - .6, cutPil + .2)); M.y = lk.W.y = -out * 220; M.op = lk.W.op = 1 - out; if (out > 0) { M.blur = lk.W.blur = out * 10; }
+      const out = E.io(P(t, cutPil - .6, cutPil + .2)); M.y = lk.W.y = -out * 220; lk.sub.y = lk.sub.y0 + -out * 220; M.op = lk.W.op = lk.sub.op = 1 - out; if (out > 0) { M.blur = lk.W.blur = lk.sub.blur = out * 10; }
     };
   });
 
@@ -510,8 +513,9 @@ function build() {
 
     // ---- H · approval on a phone ----
     const H0 = X.H;
-    const pay = obj(el, div('', `<div class="in glass" style="width:860px;padding:46px 52px"><div class="row">${tileH('stripe', '', 120)}<div class="col"><div class="h1">Vendor payment</div><div class="h2 dim">by Ledger · Vendor 4471</div></div></div><div style="font-size:120px;font-weight:700;letter-spacing:-.03em;margin-top:24px">₹18,00,000</div><div style="margin-top:20px;position:relative;height:56px"><span id="pHeld" style="position:absolute">${chipH('Held for approval', 'warn', 'clock')}</span><span id="pRel" style="position:absolute;opacity:0">${chipH('Approved · released', 'ok', 'check')}</span></div></div>`), H0 - 200, -900, -100, { ry: 12 });
-    const phone = obj(el, div('', `<div style="position:relative;width:560px;height:1120px;border-radius:84px;background:#0b0f22;border:4px solid rgba(207,214,255,.5);box-shadow:0 50px 120px rgba(0,0,0,.6);padding:22px;box-sizing:border-box"><div style="width:100%;height:100%;border-radius:64px;background:#f6f8ff;color:#141c42;padding:80px 50px 50px;box-sizing:border-box;position:relative;overflow:hidden"><div style="position:absolute;top:22px;left:50%;transform:translateX(-50%);width:150px;height:36px;border-radius:18px;background:#0b0f22"></div><div class="row" style="gap:14px"><div id="phm"></div><span style="font-size:36px;font-weight:700">Zenstra</span></div><div style="font-size:48px;font-weight:700;margin-top:44px">Approve payment?</div><div style="font-size:88px;font-weight:700;letter-spacing:-.03em;margin-top:10px">₹18,00,000</div>${[['Agent', 'Ledger'], ['Task', 'Invoice batch 2291'], ['Vendor', '4471 · verified'], ['Policy', 'Over ₹10 lakh needs owner']].map(([a, b]) => `<div style="margin-top:22px"><div style="font-size:28px;color:#7a80a8">${a}</div><div style="font-size:36px;font-weight:600">${b}</div></div>`).join('')}<div class="row" style="position:absolute;left:50px;right:50px;bottom:56px;gap:20px"><div style="flex:1;height:110px;border-radius:30px;background:#e6e9f6;display:grid;place-items:center;font-size:38px;font-weight:600;color:#4a5080">Decline</div><div id="apB" style="flex:1;height:110px;border-radius:30px;background:#2f6fec;display:grid;place-items:center;font-size:38px;font-weight:600;color:#fff">Approve</div></div><div id="tap" style="position:absolute;right:130px;bottom:90px;width:60px;height:60px;border-radius:50%;border:6px solid #2f6fec;opacity:0"></div><div id="phDone" style="position:absolute;inset:0;background:rgba(246,248,255,.96);display:grid;place-items:center;opacity:0"><div style="text-align:center"><div style="width:220px;height:220px;border-radius:50%;background:#3fd98f;display:grid;place-items:center;margin:0 auto"><span style="width:130px;height:130px;display:block">${ic('check', '#fff', 3)}</span></div><div style="font-size:64px;font-weight:700;margin-top:36px">Approved</div><div style="font-size:34px;color:#5a6190;margin-top:8px">by the owner · 14:32</div></div></div></div></div>`), H0 + 900, -820, 0, { ry: -12 });
+    const pay = obj(el, div('', `<div class="in glass" style="width:820px;padding:44px 50px"><div class="row">${tileH('stripe', '', 110)}<div class="col"><div class="h1">Vendor payment</div><div class="h2 dim">by Ledger · Vendor 4471</div></div></div><div style="font-size:110px;font-weight:700;letter-spacing:-.03em;margin-top:22px">₹18,00,000</div><div style="margin-top:20px;position:relative;height:56px"><span id="pHeld" style="position:absolute">${chipH('Held for approval', 'warn', 'clock')}</span><span id="pRel" style="position:absolute;opacity:0">${chipH('Approved · released', 'ok', 'check')}</span></div></div>`), H0, -940, -260, { ry: 6 });
+    // a clean phone, centred in frame: notification -> tap Approve -> approved
+    const phone = obj(el, div('', `<div style="position:relative;width:452px;height:924px;border-radius:70px;background:#0a0e20;border:3px solid rgba(207,214,255,.45);box-shadow:0 50px 120px rgba(0,0,0,.6);padding:16px;box-sizing:border-box"><div style="width:100%;height:100%;border-radius:56px;background:#f5f7fd;color:#141c42;padding:70px 42px 42px;box-sizing:border-box;position:relative;overflow:hidden"><div style="position:absolute;top:20px;left:50%;transform:translateX(-50%);width:128px;height:30px;border-radius:15px;background:#0a0e20"></div><div class="row" style="gap:12px;align-items:center"><div id="phm"></div><span style="font-size:30px;font-weight:700">Zenstra</span><span style="margin-left:auto;font-size:24px;color:#9aa0c0">now</span></div><div style="font-size:30px;color:#7a80a8;margin-top:40px">Approval needed</div><div style="font-size:44px;font-weight:700;margin-top:4px">Vendor payment</div><div style="font-size:84px;font-weight:700;letter-spacing:-.03em;margin-top:14px">₹18,00,000</div><div style="margin-top:26px;border-top:1.5px solid #e4e8f4">${[['Agent', 'Ledger · agt-7F3A'], ['Task', 'Invoice batch 2291'], ['Vendor', '4471 · verified'], ['Policy', 'Over ₹10 lakh needs owner']].map(([a, b]) => `<div class="row" style="justify-content:space-between;padding:16px 0;border-bottom:1.5px solid #eef1f8"><span style="font-size:27px;color:#8389ad">${a}</span><span style="font-size:29px;font-weight:600">${b}</span></div>`).join('')}</div><div class="row" style="position:absolute;left:42px;right:42px;bottom:48px;gap:18px"><div style="flex:1;height:100px;border-radius:26px;background:#e9ecf6;display:grid;place-items:center;font-size:34px;font-weight:600;color:#565d87">Decline</div><div id="apB" style="flex:1;height:100px;border-radius:26px;background:#2f6fec;display:grid;place-items:center;font-size:34px;font-weight:600;color:#fff">Approve</div></div><div id="tap" style="position:absolute;right:112px;bottom:74px;width:54px;height:54px;border-radius:50%;border:5px solid #2f6fec;opacity:0"></div><div id="phDone" style="position:absolute;inset:0;background:rgba(245,247,253,.97);display:grid;place-items:center;opacity:0"><div style="text-align:center"><div style="width:190px;height:190px;border-radius:50%;background:#3fd98f;display:grid;place-items:center;margin:0 auto">${ic('check', '#fff', 3).replace('viewBox', 'width="110" height="110" viewBox')}</div><div style="font-size:56px;font-weight:700;margin-top:30px">Approved</div><div style="font-size:30px;color:#5a6190;margin-top:8px">by the owner · 14:32</div></div></div></div></div>`), H0, -480, 160, { ry: 0 });
     const pz = zmark(54); zAssemble(pz, 1); pz.style.filter = ''; phone.el.querySelector('#phm').appendChild(pz);
     const tHu = A('human'), tHeld = Wd('human', 'is held'), tOwn = Wd('human', 'approves it'), tCtx = Wd('human', 'with the full');
     S(tHeld, FX.note, .5); S(tOwn - .3, FX.note2, .5); S(tOwn + .55, FX.tap, .6); S(tOwn + .7, FX.ok, .55); S(tCtx + .4, FX.chime, .3);
@@ -549,21 +553,18 @@ function build() {
       [tDs + 1.6, { tx: 0, ty: -300, tz: 100, d: 3000, yaw: 8, tilt: 24 }], [tId + 1.4, { d: 2600, yaw: 14, tilt: 22 }],
       [tGr - .5, { tx: G0 - 800, ty: -560, tz: 0, d: 1900, yaw: 0, tilt: 7 }], [tGr + 1.2, { tx: G0 - 150, ty: -640, d: 1950, yaw: -8, tilt: 6 }], [tNarrow, { tx: G0 + 150, d: 1650, yaw: -4 }], [tExp + 2.4, { tx: G0 + 250, d: 1550, yaw: 6, tilt: 6 }],
       [tCk - .3, { tx: C0 - 600, ty: -620, d: 2500, yaw: -6, tilt: 9 }], [tCk + 1.2, { tx: C0 + 200, ty: -660, d: 2450, yaw: -10, tilt: 8 }], [tChk, { tx: C0 + 300, d: 2050, yaw: -4 }], [tOnly + .8, { tx: C0 + 600, ty: -760, d: 2200, yaw: 8, tilt: 8 }], [tInj + .4, { tx: C0 - 650, ty: -720, d: 2200, yaw: -4, tilt: 7 }], [tBlk + .3, { tx: C0 - 550, ty: -760, d: 1850, yaw: 2, tilt: 7 }], [Z('inject') + .2, { tx: C0 - 450, d: 1950, yaw: 4 }],
-      [tHu - .3, { tx: H0 - 500, ty: -700, d: 2100, yaw: -4, tilt: 7 }], [tHu + 1.2, { tx: H0 + 150, ty: -820, d: 2050, yaw: -8, tilt: 6 }], [tOwn - .3, { tx: H0 + 750, ty: -840, d: 1500, yaw: -10, tilt: 5 }], [tOwn + 1.5, { tx: H0 + 650, d: 1600, yaw: -4, tilt: 5 }], [Z('human') + .3, { tx: H0 + 200, d: 2000, yaw: 4, tilt: 6 }],
+      [tHu - .3, { tx: H0, ty: -860, d: 2200, yaw: -4, tilt: 6 }], [tHu + 1.2, { tx: H0, ty: -820, d: 2000, yaw: 2, tilt: 6 }], [tOwn - .4, { tx: H0, ty: -480, d: 1560, yaw: 0, tilt: 2 }], [tOwn + 1.5, { tx: H0, ty: -480, d: 1560, yaw: 0, tilt: 2 }], [Z('human') + .3, { tx: H0, ty: -560, d: 1980, yaw: 3, tilt: 5 }],
       [tCt - .3, { tx: R0 - 900, ty: -650, d: 2200, yaw: -4, tilt: 8 }], [tCt + 1.2, { tx: R0 - 400, ty: -700, d: 2500, yaw: -8, tilt: 8 }], [tCon + .6, { tx: R0 - 150, d: 2200, yaw: 6, tilt: 9 }], [Z('contain') + .3, { tx: R0, d: 2300, yaw: 8 }],
       [tPr - .3, { tx: P0 - 800, ty: -780, d: 2200, yaw: -6, tilt: 6 }], [tPr + 1.2, { tx: P0 - 150, ty: -800, d: 1750, yaw: -14, tilt: 5 }], [tRows[3] + 1.2, { tx: P0 - 50, d: 1900, yaw: -26, tilt: 5 }], [tSoc - .2, { tx: P0 + 500, d: 2100, yaw: -6, tilt: 6 }], [Z('prove') + .3, { tx: P0 + 450, d: 2200, yaw: 2 }],
       [tCl + 2.2, { tx: P0 - 1500, ty: -300, tz: 0, d: 8000, yaw: 18, tilt: 22 }], [cutEnd, { tx: P0 - 3500, ty: -200, d: 11000, yaw: 22, tilt: 26 }],
     ]);
-    // Ledger's walk along the line: [t, x]
-    const walkK = [[cutWorld, -380], [tGr - .9, -380], [tGr - .85, G0 - 2200], [tGr + 1.6, G0 - 620], [tCk - .9, G0 - 620], [tCk - .85, C0 - 2400], [tCk + 1.8, C0 - 1250], [tHu - .9, C0 - 1250], [tHu - .85, H0 - 2400], [tHu + 1.6, H0 - 1200], [tCt - .9, H0 - 1200], [tPr - 1.25, H0 - 1200], [tPr - 1.2, P0 - 2900], [tPr + .9, P0 - 1700], [T, P0 - 1700]];
-    const walkX = (t) => { let i = walkK.findIndex((k) => k[0] > t); if (i < 0) i = walkK.length; const a = walkK[Math.max(0, i - 1)], b = walkK[Math.min(walkK.length - 1, i)]; const k = a === b ? 0 : P(t, a[0], b[0]); return { x: lerp(a[1], b[1], b[0] - a[0] < .2 ? k : E.out(k)), moving: k > 0 && k < 1 && a[1] !== b[1] && b[0] - a[0] > .2 }; };
-    let stride = 0, lastT = null;
+    // Ledger holds station by station (no walking): at each stop it floats near the panel, and fades across the cuts
+    const STA = [[cutWorld, tGr - .7, -380], [tGr - .4, tCk - .7, G0 - 620], [tCk - .4, tHu - .7, C0 - 1250], [tHu - .4, tCt - .7, H0 - 1200], [tPr - .4, T, P0 - 1700]];
+    const ledPos = (t) => { for (const [a, b, x] of STA) if (t >= a - .6 && t < b + .6) return { x, vis: IN(t, a, .5) * OUT(t, b, .45) }; return { x: -380, vis: 0 }; };
     st.draw = (t) => {
       cam(t);
-      const wx = walkX(t); LR.x = wx.x; show(LR, IN(t, cutWorld, .5), { dy: 0, s0: 1 });
-      // feet planted: the gait phase follows distance walked
-      const gait = wx.x / 260;
-      pose(led, { walk: wx.moving ? gait : 0, run: wx.moving, happy: true, badge: IN(t, tId + .1, .4), ring: IN(t, tId, .4) * .9, ringC: '#3fd98f', wave: t > tCl + .8 && t < cutEnd ? IN(t, tCl + .8, .3) : 0, thumb: t > tOwn + .9 && t < Z('human') + .3 ? IN(t, tOwn + .9, .3) * OUT(t, Z('human'), .3) : 0, look: wx.moving ? 0 : .5 }, t);
+      const lp = ledPos(t); LR.x = lp.x; LR.k = IN(t, cutWorld, .5); LR.op = lp.vis; LR.blur = 0;
+      pose(led, { float: 1, happy: true, badge: IN(t, tId + .1, .4), ring: IN(t, tId, .4) * .9, ringC: '#3fd98f', wave: t > tCl + .8 && t < cutEnd ? IN(t, tCl + .8, .3) : 0, thumb: t > tOwn + .9 && t < Z('human') + .3 ? IN(t, tOwn + .9, .3) * OUT(t, Z('human'), .3) : 0, look: .45 * Math.sin(t * 1.25) }, t);
       show(idc, IN(t, tLed - .3, .7) * OUT(t, tDs + .2, .4), { dy: 80, s0: .92 });
       $('idU').style.opacity = IN(t, tNob, .4) * (1 - IN(t, tId, .3)); $('idV').style.opacity = IN(t, tId, .4);
       // D
@@ -597,8 +598,8 @@ function build() {
       shield.el.firstElementChild.style.filter = t > tBlk - .1 && t < Z('inject') + .5 ? 'drop-shadow(0 0 60px rgba(255,93,107,.9))' : 'drop-shadow(0 0 40px rgba(0,174,239,.45))';
       show(blocked, POP(t, tBlk, .5) * OUT(t, Z('inject') + .3, .4), { dy: 30, s0: .6 });
       // H
-      show(pay, IN(t, tHu - .2, .7), { dy: 60 }); $('pHeld').style.opacity = IN(t, tHeld - .1, .3) * (1 - IN(t, tOwn + .8, .3)); $('pRel').style.opacity = IN(t, tOwn + .8, .3);
-      show(phone, IN(t, tHeld - .3, .8), { dy: 200, s0: .95 });
+      show(pay, IN(t, tHu - .2, .7) * OUT(t, tOwn - .5, .4), { dy: 60 }); $('pHeld').style.opacity = IN(t, tHeld - .1, .3) * (1 - IN(t, tOwn + .8, .3)); $('pRel').style.opacity = IN(t, tOwn + .8, .3);
+      show(phone, IN(t, tHeld + .1, .7), { dy: 160, s0: .96 });
       const tp = P(t, tOwn + .35, tOwn + .75); const tap = $('tap'); tap.style.opacity = tp > 0 && tp < 1 ? 1 - tp : 0; tap.style.transform = `scale(${.5 + tp * 1.6})`;
       $('apB').style.background = t > tOwn + .5 ? '#3fd98f' : '#2f6fec'; $('phDone').style.opacity = IN(t, tOwn + .8, .4);
       // X
@@ -628,7 +629,7 @@ function build() {
     const cam = camKeys([[cutEnd, { tx: 0, ty: 0, tz: 0, d: 1700, yaw: 0, tilt: 0, roll: 0 }], [T, { d: 1500, yaw: 0 }]], (k) => E.out(k));
     st.draw = (t) => {
       cam(t); zAssemble(z, E.out5(P(t, cutEnd, cutEnd + .9))); show(M, 1, { dy: 0, s0: 1 });
-      lk.wipe(E.out(P(t, tg - .2, tg + .6)));
+      lk.wipe(E.out(P(t, tg - .2, tg + .6))); lk.sub.op = 0;   // end card stays clean: DEEP GOVERN is on the name card, DA lockup lands here
       const up = E.io(P(t, DAMOVE.a, DAMOVE.a + 1.1)); M.y = lk.W.y = -up * 190;
       const sc = 1 - up * .18; M.s = lk.W.s = sc; M.x = lk.mx * sc; lk.W.x = (lk.wx - (1 - E.out(P(t, tg - .2, tg + .6))) * 60) * sc;
     };
