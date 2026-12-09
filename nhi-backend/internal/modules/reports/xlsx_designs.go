@@ -183,7 +183,7 @@ func (x *wb) dashboard() error {
 	}
 	cards := []tile{
 		{"Average score", score, "dec", sub, trend},
-		{"Identities failing", rep.FailingCount, "int", pct(rep.FailingCount, rep.ScoredCount) + " of " + num(rep.ScoredCount), 0},
+		{"Identities failing", rep.FailingCount, "int", pct(rep.FailingCount, rep.ScoredCount) + " of " + num(rep.ScoredCount) + plusUnscored(rep), 0},
 		{"Critical and high", rep.BySeverity["critical"] + rep.BySeverity["high"], "int", "of " + num(rep.CheckCount) + " open", 0},
 		dueTile(rep, overdue),
 	}

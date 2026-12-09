@@ -155,7 +155,7 @@ func (p *plan) cover() {
 	ry := y + 16
 	figs := []struct{ label, value, sub string }{
 		{"Average score", fmtScore(rep.AverageScore), scoreSub(rep)},
-		{"Identities to fix", num(rep.FailingCount), "of " + num(rep.ScoredCount) + " scored"},
+		{"Identities to fix", num(rep.FailingCount), "of " + num(rep.ScoredCount) + " scored" + plusUnscored(rep)},
 		{"Actions", num(len(rep.Groups)), num(rep.CheckCount) + " findings"},
 		p.dueFigure(),
 	}

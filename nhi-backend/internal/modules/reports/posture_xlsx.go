@@ -165,7 +165,7 @@ func (x *book) summary() error {
 	figs := [][3]interface{}{
 		{"Average score", avg, avgSub},
 		{"Identities scored", rep.ScoredCount, "in " + count(rep.AccountsCovered, "account", "accounts")},
-		{"With failing checks", rep.FailingCount, pct(rep.FailingCount, rep.ScoredCount) + " of scored"},
+		{"With failing checks", rep.FailingCount, pct(rep.FailingCount, rep.ScoredCount) + " of scored" + plusUnscored(rep)},
 		{"Failing checks", rep.CheckCount, "across " + count(len(rep.Groups), "check", "checks")},
 	}
 	for _, fg := range figs {

@@ -52,6 +52,7 @@ type PostureReport struct {
 	Change30d       *float64 // change in the average score over 30 days, as on the Posture page; nil when not tracked
 	FleetScore      bool     // the score figures are the engine's, from the dashboard cache
 	FailingCount    int      // identities with at least one failing check in the report
+	Unscored        int      // resources with open findings but no posture score (mostly IAM roles)
 	NewChecks       int      // failing checks that started failing in the last 7 days
 	OldChecks       int      // failing checks failing for more than 30 days
 	CheckCount      int      // failing checks in the report
@@ -346,7 +347,16 @@ func LoadPosture(ctx context.Context, s *scope.DataScope, o PostureOptions) (*Po
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	rep.FailingCount = len(rep.Identities)
+	if err := loadOpenFindings(ctx, s, rep, sev, guideJoin, guideCol); err != nil {
+		return nil, err
+	}
+	for _, id := range rep.Identities {
+		if id.Score != nil {
+			rep.FailingCount++
+		} else {
+			rep.Unscored++
+		}
+	}
 	summarise(rep)
 	days := o.PeriodDays
 	if days <= 0 {

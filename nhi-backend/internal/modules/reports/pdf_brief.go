@@ -250,7 +250,7 @@ func (b *brief) summary() {
 	}
 	yes, no := true, false
 	figs := []fig{
-		{"Identities failing", num(rep.FailingCount), pct(rep.FailingCount, rep.ScoredCount), "of " + num(rep.ScoredCount) + " scored", nil},
+		{"Identities failing", num(rep.FailingCount), pct(rep.FailingCount, rep.ScoredCount), "of " + num(rep.ScoredCount) + " scored" + plusUnscored(rep), nil},
 		{"Critical and high open", num(rep.BySeverity["critical"] + rep.BySeverity["high"]), pct(rep.BySeverity["critical"]+rep.BySeverity["high"], rep.CheckCount), "of " + num(rep.CheckCount) + " open findings", nil},
 		{"Past target", num(overdue), pct(overdue, rep.CheckCount), "open findings past their target", nil},
 	}

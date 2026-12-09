@@ -183,6 +183,10 @@ func baselineLine(rep *PostureReport) string {
 	if rep.AverageScore != nil {
 		s += fmt.Sprintf("; the average security score is %s out of 100 (%s)", score1(*rep.AverageScore), bandLabel(bandFor(*rep.AverageScore)))
 	}
+	s += "."
+	if u := unscoredLine(rep); u != "" {
+		s += " " + strings.TrimSuffix(u, ".")
+	}
 	s += ". Every finding now has a due date from its severity's target, and the next reports measure progress against this baseline."
 	return s
 }
