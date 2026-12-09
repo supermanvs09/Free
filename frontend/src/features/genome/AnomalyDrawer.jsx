@@ -82,11 +82,12 @@ function Comparison({ normal, observed }) {
 
 /** How often the same thing happened, in one sentence. */
 function PatternStrip({ pattern }) {
-  if (!pattern || pattern.items.length < 2) return null;
+  if (!pattern || pattern.count < 2) return null;
   return (
     <p className="flex items-center gap-2 text-[12.5px] text-ink-2">
       <Repeat2 aria-hidden="true" className="size-4 shrink-0 text-brand" />
-      Happened <b className="font-semibold text-ink">{formatNumber(pattern.items.length)} times</b> since {formatRelative(new Date(pattern.first).toISOString())}.
+      Happened <b className="font-semibold text-ink">{pattern.capped ? '99+' : formatNumber(pattern.count)} times</b>
+      {pattern.first ? ` since ${formatRelative(new Date(pattern.first).toISOString())}` : ''}. This is the latest.
     </p>
   );
 }

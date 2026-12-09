@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -37,7 +38,6 @@ import (
 	"nhi-backend-api/internal/modules/genome/workloadtypes"
 	"nhi-backend-api/internal/modules/humanidentities"
 	"nhi-backend-api/internal/modules/identities"
-	"nhi-backend-api/internal/modules/identityanomalies"
 	"nhi-backend-api/internal/modules/identityevents"
 	"nhi-backend-api/internal/modules/identitysubjects"
 	"nhi-backend-api/internal/modules/ispmworker"
@@ -280,6 +280,23 @@ func main() {
 		IdentitySummary:  identitysummary.NewIdentitySummaryHandler(identitysummary.NewIdentitySummaryService(genomeIdentities, identitysummary.NewIdentitySummaryRepository(), monitoringEvents)),
 		Full:             routes.NewGenomeFull(resolver, genomeAlertEvents),
 	}
+	// One identity's anomalies (its genome page's tab) come from the genome
+	// anomaly list: the page key resolves to the keys its alerts are recorded
+	// under exactly as its summary and timeline resolve it.
+	genomeHandlers.Full.ResolveAnomalyKeys(func(ctx context.Context, userID, tenantID, dbName, sourceType, identityName string) ([]genomefullcommon.MonitoringKey, bool, error) {
+		res, err := genomeIdentities.Resolve(ctx, userID, tenantID, dbName, sourceType, identityName)
+		if errors.Is(err, summarycommon.ErrIdentityNotFound) {
+			return nil, false, nil
+		}
+		if err != nil {
+			return nil, false, err
+		}
+		var keys []genomefullcommon.MonitoringKey
+		for _, k := range res.AlertKeys(ctx, monitoringEvents) {
+			keys = append(keys, genomefullcommon.MonitoringKey{SourceType: k.SourceType, IdentityName: k.IdentityName})
+		}
+		return keys, true, nil
+	})
 
 	// Connect AWS Account. The SDK's default chain supplies this process's
 	// identity (task role, instance profile, AWS_PROFILE); credentials resolve
@@ -410,7 +427,6 @@ func main() {
 		AlertsHandler: alerts.NewHandler(resolver, ceFindingsRepo,
 			anomalylist.NewService(genomefullcommon.NewMonitoredIdentityLookup(resolver), anomalylist.NewRepository(), genomeAlertEvents)),
 		IdentitySubjects:              identitysubjects.NewHandler(resolver),
-		IdentityAnomalies:             identityanomalies.NewHandler(genomeIdentities, monitoringEvents, genomeAlertEvents),
 		AWSIntegrationHandler:         awsIntegrationHandler,
 		CodeSources:                   codesources.NewHandler(db),
 		NewAPIPermissionSourceHandler: permissionSourceHandler,

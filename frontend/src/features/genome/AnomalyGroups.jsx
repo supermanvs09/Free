@@ -7,113 +7,42 @@ import { Tag } from '../../ui/Tag';
 import { TONE_BG, cn } from '../../ui/cn';
 import { dimensionLabel } from './meta';
 
-const SEVERITY_ORDER = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'UNRATED'];
-const DAY_MS = 86400000;
-const SPARK_DAYS = 14;
+export const SEVERITY_ORDER = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'UNRATED'];
 
-const sevKey = (item) => {
-  const s = String(item.severity ?? '').toUpperCase();
+export const sevKey = (severity) => {
+  const s = String(severity ?? '').toUpperCase();
   return SEVERITY_ORDER.includes(s) ? s : 'UNRATED';
 };
 
-const numbersIn = (text) => (String(text ?? '').match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+/** "99+" when the service capped the count, the number otherwise. */
+export const countText = (row) => (row.capped ? '99+' : formatNumber(row.count));
 
-/* "640 was observed outside the stored baseline" and "641 was observed…"
-   are the same departure repeating: the numbers are the measurement, the
-   rest is the pattern. */
-const patternText = (text) => String(text ?? '').replace(/-?\d+(?:\.\d+)?/g, '#');
-
-/**
- * Anomalies folded twice: by identity, then by repeating pattern (same
- * departure type, same wording apart from the numbers). A volume rule that
- * raises one anomaly per period as a count climbs reads as one line with how
- * often it fired and the range it climbed through, instead of hundreds of
- * near-identical rows.
- */
-export function groupAnomalies(items) {
-  const identities = new Map();
-  for (const item of items) {
-    const idKey = `${item.identity?.source_type}|${item.identity?.identity_name}`;
-    let group = identities.get(idKey);
-    if (!group) {
-      group = { key: idKey, identity: item.identity, items: [], patterns: new Map(), sev: {}, last: 0, open: 0 };
-      identities.set(idKey, group);
-    }
-    group.items.push(item);
-    const sev = sevKey(item);
-    group.sev[sev] = (group.sev[sev] ?? 0) + 1;
-    const at = new Date(item.detected_at).getTime() || 0;
-    group.last = Math.max(group.last, at);
-    if (String(item.state).toLowerCase() === 'open') group.open += 1;
-
-    const pKey = `${item.dimension}|${patternText(item.what_changed)}`;
-    let pattern = group.patterns.get(pKey);
-    if (!pattern) {
-      pattern = { key: pKey, dimension: item.dimension, text: item.what_changed, items: [], min: null, max: null, first: at, last: at, worst: 'UNRATED' };
-      group.patterns.set(pKey, pattern);
-    }
-    pattern.items.push(item);
-    for (const n of numbersIn(item.what_changed)) {
-      pattern.min = pattern.min === null ? n : Math.min(pattern.min, n);
-      pattern.max = pattern.max === null ? n : Math.max(pattern.max, n);
-    }
-    if (at >= pattern.last) {
-      pattern.last = at;
-      pattern.text = item.what_changed; // the newest wording stands for the pattern
-    }
-    pattern.first = Math.min(pattern.first, at);
-    if (SEVERITY_ORDER.indexOf(sev) < SEVERITY_ORDER.indexOf(pattern.worst)) pattern.worst = sev;
-  }
-  const rank = (g) => SEVERITY_ORDER.map((s) => g.sev[s] ?? 0);
-  return [...identities.values()]
-    .map((g) => ({
-      ...g,
-      patterns: [...g.patterns.values()].sort(
-        (a, b) => SEVERITY_ORDER.indexOf(a.worst) - SEVERITY_ORDER.indexOf(b.worst) || b.items.length - a.items.length || b.last - a.last,
-      ),
-    }))
-    .sort((a, b) => {
-      const ra = rank(a);
-      const rb = rank(b);
-      for (let i = 0; i < ra.length - 1; i += 1) if (ra[i] !== rb[i]) return rb[i] - ra[i];
-      return b.items.length - a.items.length || b.last - a.last;
-    });
+/* What the identity did that departed, from the group's observed value:
+   text as is, a number formatted, an object as "key: value" pairs. */
+export function observedText(value) {
+  if (value === null || value === undefined || value === '') return '';
+  if (typeof value === 'number') return formatNumber(value);
+  if (typeof value !== 'object') return String(value);
+  if (Array.isArray(value)) return value.map(observedText).filter(Boolean).join(', ');
+  return Object.entries(value)
+    .map(([key, v]) => `${key.replaceAll('_', ' ')}: ${observedText(v)}`)
+    .join(' · ');
 }
 
-/** Anomalies per day over the last two weeks, as a small bar sparkline. */
-export function Spark({ items, className }) {
-  const bars = useMemo(() => {
-    const end = Math.floor(Date.now() / DAY_MS);
-    const counts = new Array(SPARK_DAYS).fill(0);
-    for (const item of items) {
-      const day = Math.floor(new Date(item.detected_at).getTime() / DAY_MS);
-      const index = SPARK_DAYS - 1 - (end - day);
-      if (index >= 0 && index < SPARK_DAYS) counts[index] += 1;
-    }
-    const max = Math.max(1, ...counts);
-    return counts.map((count) => ({ count, h: count === 0 ? 2 : 4 + Math.round((count / max) * 20) }));
-  }, [items]);
-  return (
-    <span className={cn('flex h-6 items-end gap-[2px]', className)} aria-label={`Raised per day over the last ${SPARK_DAYS} days`} role="img">
-      {bars.map((bar, index) => (
-        <span
-          key={index}
-          title={`${formatNumber(bar.count)} on day ${index + 1} of ${SPARK_DAYS}`}
-          className={cn('w-[4px] rounded-full', bar.count ? 'bg-ink-3/60' : 'bg-line')}
-          style={{ height: bar.h }}
-        />
-      ))}
-    </span>
-  );
-}
+/* The drawer's anomaly: the group's newest alert. Its own detail and evidence
+   are loaded by id; these fields only fill the header until they arrive. */
+export const drawerAnomaly = (row) => ({
+  id: row.id,
+  identity: row.identity,
+  state: row.state,
+  severity: row.severity,
+  dimension: row.dimension,
+  detected_at: row.detected_at,
+  what_changed: observedText(row.observed) ? `Observed ${observedText(row.observed)}` : '',
+});
 
-function rangeText(pattern) {
-  if (pattern.min === null || pattern.min === pattern.max) return null;
-  return `${formatNumber(pattern.min)} → ${formatNumber(pattern.max)}`;
-}
-
-/* The service's per-severity group counts, mapped onto the display order.
-   Pending and unknown fold into UNRATED, as the rows do. */
+/* The service's per-severity group counts in display order. Pending and
+   unknown are one "Not rated" bucket, so the buckets add up to the total. */
 function severityStats(severityCounts) {
   const c = severityCounts ?? {};
   return {
@@ -126,155 +55,177 @@ function severityStats(severityCounts) {
 }
 
 /**
- * The first read of the tab: how much is waiting, how much of it is serious,
- * and where it concentrates. The numbers are the service's own (severity_counts
- * over the whole filtered result), not a client-side scan - so they are right
- * however many pages there are. One number, one sentence, one bar.
+ * The first read of an anomalies tab: how many departures, how many are
+ * serious, and the split by severity. Every number is the service's own
+ * (severity_counts over the whole filtered result, not this page), and the
+ * five severity figures add up to the headline when no severity is picked.
+ * onSeverity makes the severity figures filter buttons.
  */
-export function AnomalyOverview({ severityCounts, total, totalIdentities, onSeverity, activeSeverity = '', windowLabel }) {
+export function AnomalyOverview({ severityCounts, total, totalIdentities, onSeverity, activeSeverity = '', windowLabel, open = true }) {
   const sev = useMemo(() => severityStats(severityCounts), [severityCounts]);
-  const shown = Number.isFinite(total) ? total : 0;
-  /* "Critical or high" unless filtered to one of them: then the line names
-     only that severity, so it never says more than the filter. */
-  const picked = ['CRITICAL', 'HIGH'].includes(activeSeverity) ? [activeSeverity] : ['CRITICAL', 'HIGH'];
-  const severe = picked.reduce((sum, s) => sum + (sev[s] ?? 0), 0);
-  const severeLabel = picked.length === 1 ? severityMeta(picked[0]).label.toLowerCase() : 'critical or high';
+  const all = SEVERITY_ORDER.reduce((sum, s) => sum + sev[s], 0);
+  const shown = activeSeverity ? (Number.isFinite(total) ? total : 0) : all;
+  const severe = sev.CRITICAL + sev.HIGH;
   return (
-    <section aria-label="Anomaly summary" className="border-b border-line">
-      <div className="px-5 pt-6 pb-5 sm:px-6">
-        <div className="flex min-w-0 flex-col">
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-ink-3 uppercase">
-            Waiting for review{windowLabel ? ` · last ${windowLabel}` : ''}
-          </p>
-          <p className="mt-2 flex items-baseline gap-2.5">
-            <span data-numeric="" className="font-display text-[48px] leading-none font-bold tracking-tight text-ink">
-              {formatNumber(shown)}
-            </span>
-            <span className="text-[14px] text-ink-2">{shown === 1 ? 'departure' : 'departures'}</span>
-          </p>
-          <p className="mt-3 max-w-[48ch] text-[13.5px] leading-relaxed text-ink-2">
-            {severe > 0 ? (
-              <>
-                <span className="font-semibold text-critical" data-numeric="">
-                  {formatNumber(severe)} {severeLabel}
-                </span>{' '}
-                - start there.{' '}
-              </>
-            ) : (
-              `Nothing ${severeLabel}. `
-            )}
-            {Number.isFinite(totalIdentities) && totalIdentities > 0 && (
-              <>
-                Across <span data-numeric="">{formatNumber(totalIdentities)}</span> {totalIdentities === 1 ? 'identity' : 'identities'}.
-              </>
-            )}
-          </p>
+    <section aria-label="Anomaly summary" className="border-b border-line px-5 pt-6 pb-5 sm:px-6">
+      <p className="text-[11px] font-semibold tracking-[0.14em] text-ink-3 uppercase">
+        {open ? 'Waiting for review' : 'All departures'}
+        {windowLabel ? ` · last ${windowLabel}` : ''}
+      </p>
+      <p className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <span data-numeric="" className="font-display text-[44px] leading-none font-bold tracking-tight text-ink">
+          {formatNumber(shown)}
+        </span>
+        <span className="text-[14px] text-ink-2">
+          {activeSeverity ? `${severityMeta(activeSeverity).label.toLowerCase()} ` : ''}
+          {shown === 1 ? 'departure' : 'departures'}
+          {activeSeverity ? ` of ${formatNumber(all)}` : ''}
+        </span>
+      </p>
+      <p className="mt-2 max-w-[60ch] text-[13px] leading-relaxed text-ink-2">
+        {severe > 0 ? (
+          <>
+            <span className="font-semibold text-critical" data-numeric="">
+              {formatNumber(severe)} critical or high
+            </span>{' '}
+            - start there.{' '}
+          </>
+        ) : (
+          'Nothing critical or high. '
+        )}
+        {Number.isFinite(totalIdentities) && totalIdentities > 0 && (
+          <>
+            Across <span data-numeric="">{formatNumber(totalIdentities)}</span> {totalIdentities === 1 ? 'identity' : 'identities'}.{' '}
+          </>
+        )}
+        <span className="text-ink-3">Repeats of the same departure count once.</span>
+      </p>
 
-          <div className="mt-auto max-w-[560px] pt-5">
-            <span className="flex h-[6px] w-full gap-[3px]" aria-hidden="true">
-              {SEVERITY_ORDER.map((s) =>
-                sev[s] ? (
-                  <span
-                    key={s}
-                    className={cn('h-full rounded-full', s === 'UNRATED' ? 'bg-neutral' : TONE_BG[severityMeta(s).tone], 'opacity-90')}
-                    style={{ flexGrow: sev[s], flexBasis: 0 }}
-                  />
-                ) : null,
+      <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label="Departures by severity">
+        {SEVERITY_ORDER.map((s) => {
+          const meta = s === 'UNRATED' ? { label: 'Not rated', tone: 'neutral' } : severityMeta(s);
+          const count = sev[s];
+          const share = all ? (count / all) * 100 : 0;
+          const active = activeSeverity === s;
+          const canFilter = Boolean(onSeverity) && s !== 'UNRATED' && (count > 0 || active);
+          const body = (
+            <>
+              <span className="flex items-center gap-1.5 text-[11.5px] text-ink-2">
+                <span className={cn('size-2 rounded-full', s === 'UNRATED' ? 'bg-ink-3/50' : TONE_BG[meta.tone])} aria-hidden="true" />
+                {meta.label}
+              </span>
+              <span data-numeric="" className={cn('mt-1 block text-[20px] leading-none font-semibold', count ? 'text-ink' : 'text-ink-3')}>
+                {formatNumber(count)}
+              </span>
+              <span className="mt-2 block h-1 overflow-hidden rounded-full bg-track" aria-hidden="true">
+                <span
+                  className={cn('block h-full rounded-full', s === 'UNRATED' ? 'bg-ink-3/50' : TONE_BG[meta.tone])}
+                  style={{ width: `${share}%` }}
+                />
+              </span>
+            </>
+          );
+          const box = cn(
+            'block w-full rounded-[10px] border px-3 py-2.5 text-left transition-colors',
+            active ? 'border-ink bg-surface-2' : 'border-line',
+            !count && !active && 'opacity-60',
+          );
+          return (
+            <li key={s}>
+              {canFilter ? (
+                <button
+                  type="button"
+                  onClick={() => onSeverity(active ? '' : s)}
+                  aria-pressed={active}
+                  title={active ? 'Show every severity' : `Show only ${meta.label.toLowerCase()}`}
+                  className={cn(box, 'hover:border-line-strong hover:bg-surface-2')}
+                >
+                  {body}
+                </button>
+              ) : (
+                <div className={box}>{body}</div>
               )}
-            </span>
-            <span className="mt-2.5 flex flex-wrap gap-1.5">
-              {SEVERITY_ORDER.filter((s) => s !== 'UNRATED' && sev[s]).map((s) => {
-                const active = activeSeverity === s;
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => onSeverity?.(active ? '' : s)}
-                    aria-pressed={active}
-                    className={cn(
-                      'flex items-center gap-1.5 rounded-full border px-2 py-[3px] text-[11.5px] transition-colors',
-                      active ? 'border-ink bg-ink text-surface' : 'border-line text-ink-2 hover:border-line-strong hover:bg-surface-2',
-                    )}
-                  >
-                    <span className={cn('size-1.5 rounded-full', TONE_BG[severityMeta(s).tone])} />
-                    {severityMeta(s).label}
-                    <span data-numeric="" className={cn('font-semibold', active ? 'text-surface' : 'text-ink')}>
-                      {formatNumber(sev[s])}
-                    </span>
-                  </button>
-                );
-              })}
-            </span>
-          </div>
-        </div>
-      </div>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
 
-function PatternRow({ pattern, onOpen }) {
-  const count = pattern.items.length;
-  const latest = pattern.items.reduce((a, b) => (new Date(b.detected_at) > new Date(a.detected_at) ? b : a));
-  const meta = severityMeta(pattern.worst === 'UNRATED' ? '' : pattern.worst);
-  const range = rangeText(pattern);
+/** One repeating departure: what departed, how often, when, and Review. */
+export function GroupRow({ row, onOpen }) {
+  const sev = sevKey(row.severity);
+  const meta = severityMeta(sev === 'UNRATED' ? '' : sev);
+  const repeats = row.count > 1;
+  const observed = observedText(row.observed);
   return (
     <li className="grid gap-3 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5">
-      <button type="button" onClick={() => onOpen(latest, pattern)} className="group flex min-w-0 items-start gap-3 text-left">
+      <div className="flex min-w-0 items-start gap-3">
         <span
           className={cn(
             'mt-0.5 grid size-8 shrink-0 place-items-center rounded-[9px] border',
-            count > 1 ? 'border-brand/25 bg-info-soft text-brand' : 'border-line bg-surface-2 text-ink-3',
+            repeats ? 'border-brand/25 bg-info-soft text-brand' : 'border-line bg-surface-2 text-ink-3',
           )}
         >
-          {count > 1 ? <Repeat2 aria-hidden="true" className="size-4" /> : <Layers aria-hidden="true" className="size-4" />}
+          {repeats ? <Repeat2 aria-hidden="true" className="size-4" /> : <Layers aria-hidden="true" className="size-4" />}
         </span>
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[13px] font-semibold text-ink group-hover:text-brand">{dimensionLabel(pattern.dimension)}</span>
-            {pattern.worst !== 'UNRATED' && (
+            <span className="text-[13px] font-semibold text-ink">{dimensionLabel(row.dimension)}</span>
+            {sev !== 'UNRATED' && (
               <Tag size="sm" tone={meta.tone} dot>
                 {meta.label}
               </Tag>
             )}
-            {count > 1 && (
+            {repeats && (
               <span data-numeric="" className="rounded-full bg-surface-3 px-2 py-0.5 text-[11px] font-semibold text-ink-2">
-                ×{formatNumber(count)}
+                ×{countText(row)}
               </span>
             )}
+            {String(row.state).toLowerCase() !== 'open' && (
+              <Tag size="sm" tone="neutral">
+                {String(row.state).toLowerCase()}
+              </Tag>
+            )}
           </span>
-          <span className="mt-0.5 block truncate text-[12.5px] text-ink-2" title={pattern.text}>
-            {count > 1 && range ? `Repeating as the measure moved ${range}` : pattern.text}
-          </span>
+          {observed && (
+            <span className="mt-0.5 block truncate text-[12.5px] text-ink-2" title={observed}>
+              Observed {observed}
+            </span>
+          )}
           <span className="mt-0.5 block text-[11.5px] text-ink-3">
-            {count > 1 ? (
+            {repeats && row.first && row.first < row.last ? (
               <>
-                First {formatRelative(new Date(pattern.first).toISOString())} · latest{' '}
-                <span title={formatDateTime(latest.detected_at)}>{formatRelative(latest.detected_at)}</span>
+                First {formatRelative(new Date(row.first).toISOString())} · latest{' '}
+                <span title={formatDateTime(row.detected_at)}>{formatRelative(row.detected_at)}</span>
               </>
             ) : (
-              <span title={formatDateTime(latest.detected_at)}>Detected {formatRelative(latest.detected_at)}</span>
+              <span title={formatDateTime(row.detected_at)}>Detected {formatRelative(row.detected_at)}</span>
             )}
           </span>
         </span>
-      </button>
-      <span className="flex items-center gap-3 sm:justify-end">
-        {count > 1 && <Spark items={pattern.items} />}
-        <Button size="sm" variant="secondary" onClick={() => onOpen(latest, pattern)}>
-          {count > 1 ? 'Review latest' : 'Review'}
+      </div>
+      <span className="flex items-center sm:justify-end">
+        <Button size="sm" variant="secondary" onClick={() => onOpen(drawerAnomaly(row), row)} disabled={!row.id} title={row.id ? undefined : 'The service did not name this anomaly'}>
+          Review
         </Button>
       </span>
     </li>
   );
 }
 
-/** One identity's anomalies as repeating patterns (the identity page's tab). */
-export function AnomalyPatterns({ items, onOpen }) {
-  const patterns = useMemo(() => groupAnomalies(items)[0]?.patterns ?? [], [items]);
+/** Rows worst severity first, then most recent. */
+export const byPriority = (a, b) => SEVERITY_ORDER.indexOf(sevKey(a.severity)) - SEVERITY_ORDER.indexOf(sevKey(b.severity)) || b.last - a.last;
+
+/** One identity's departures as repeating groups (the identity page's tab). */
+export function AnomalyGroupList({ rows, onOpen }) {
+  const sorted = useMemo(() => [...rows].sort(byPriority), [rows]);
   return (
     <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-panel)] border border-line bg-surface shadow-[var(--t-shadow-sm)]">
-        {patterns.map((pattern) => (
-          <PatternRow key={pattern.key} pattern={pattern} onOpen={onOpen} />
-        ))}
-      </ul>
+      {sorted.map((row) => (
+        <GroupRow key={row.key} row={row} onOpen={onOpen} />
+      ))}
+    </ul>
   );
 }

@@ -459,24 +459,37 @@ export async function countAnomalies(query = {}, signal) {
 }
 
 /**
- * One identity's individual anomalies (flat rows), newest first, from the
- * per-identity endpoint GET /api/v1/identity-anomalies. The service resolves
- * the identity from its genome key (source_type + identity_name) - it maps the
- * baseline key to the event identity names alerts are recorded under - so the
- * caller passes the genome page key, not the event name. Bounded to one page
- * (limit, max 200): a single identity's events, never the fleet.
- * ponytail: first `limit` events per identity; add cursor paging if an identity
- * exceeds it, which the folded pattern view rarely needs.
+ * The grouped list's groups as rows, one per identity, departure, state and
+ * observed value: `count` is how many alerts repeat it (`capped` when the
+ * service sent "99+"), `id` its newest alert, which the review drawer opens.
+ * The identity tab and the genome anomalies tab both read these, so their
+ * numbers are the same service's counts.
  */
-export async function fetchIdentityAnomalies({ sourceType, identityName, state, from, to, limit = 200, cursor } = {}, signal) {
-  if (!sourceType || !identityName) return { items: [], total: 0, nextCursor: null };
-  const { data, meta } = unwrapGenome(
-    await client.get('/api/v1/identity-anomalies', {
-      params: params({ source_type: sourceType, identity_name: identityName, state, from, to, limit, cursor }),
-      signal,
-    }),
-  );
-  return { items: list(data?.items), total: Number(data?.total) || 0, nextCursor: meta?.next_cursor || null };
+export function anomalyGroupRows(items) {
+  const rows = [];
+  for (const item of items ?? []) {
+    for (const dim of item.dimensions ?? []) {
+      for (const g of dim.groups ?? []) {
+        const capped = g.count === '99+';
+        rows.push({
+          key: [item.account_id, item.identity?.source_type, item.identity?.identity_name, dim.dimension, g.state, JSON.stringify(g.observed_value ?? null)].join('|'),
+          id: g.latest_id ?? null,
+          identity: item.identity,
+          accountId: item.account_id,
+          dimension: dim.dimension,
+          state: g.state,
+          severity: g.severity ?? null,
+          observed: g.observed_value ?? null,
+          count: capped ? 100 : Number(g.count) || 0,
+          capped,
+          first: Date.parse(g.first_detected_at ?? g.latest_detected_at ?? '') || 0,
+          last: Date.parse(g.latest_detected_at ?? '') || 0,
+          detected_at: g.latest_detected_at,
+        });
+      }
+    }
+  }
+  return rows;
 }
 
 export async function fetchAnomaly(id, signal) {

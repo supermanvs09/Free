@@ -24,7 +24,10 @@ type Filter struct {
 	Status       string
 	SourceType   string
 	IdentityName string
-	EventID      string
+	// Keys, when set, limits the alerts to these (source_type, identity_name)
+	// pairs: one genome identity's alert keys (see Handler.ResolveKeys).
+	Keys    []common.MonitoringKey
+	EventID string
 	// Accounts is the caller's account scope. The summary cards and the
 	// identity list count only these accounts' alerts, so the list does too;
 	// without it the list counted every account in the tenant.
@@ -62,6 +65,10 @@ func filterSQL(f Filter, includeCursor bool) ([]string, []any) {
 	}
 	if f.IdentityName != "" {
 		where = append(where, "a.identity_name = "+arg(f.IdentityName))
+	}
+	if len(f.Keys) > 0 {
+		types, names := common.KeyArrays(f.Keys)
+		where = append(where, "(a.source_type, a.identity_name) IN (SELECT * FROM unnest("+arg(types)+"::text[], "+arg(names)+"::text[]))")
 	}
 	if families, all := workloadtypes.Enabled(); !all {
 		where = append(where, "a.source_type = ANY("+arg(pq.Array(families))+"::text[])")

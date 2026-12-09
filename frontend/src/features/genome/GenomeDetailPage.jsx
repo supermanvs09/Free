@@ -30,7 +30,7 @@ import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, Responsi
 import { TrendChart } from '../../charts/TrendChart';
 import { TooltipCard } from '../../charts/ChartTooltip';
 import { BaselineTab } from './BaselineTab';
-import { IdentityAnomalies } from './IdentityAnomalies';
+import { IdentityAnomalies, fetchIdentityAnomalyGroups } from './IdentityAnomalies';
 import { ApiShareList, formatShare, ScheduleGrid } from './visuals';
 import {
   anomalyStatusMeta,
@@ -246,8 +246,14 @@ function GenomeIdentity({ sourceType, identityName }) {
     () => openAnomalies.reduce((sum, item) => sum + (item.openCount ?? 1), 0),
     [openAnomalies],
   );
-  // The summary counts open alerts directly; the timeline count stands in while it loads.
-  const openCount = summary.data?.openAnomalies ?? timelineOpen;
+  /* The tab badge counts what the tab lists: open departures in the window
+     from the genome anomaly list, the same read the tab shows. The summary's
+     alert count, then the timeline's, stand in until it answers. */
+  const openGroups = useQuery(
+    (signal) => fetchIdentityAnomalyGroups({ sourceType, identityName, state: 'open', window }, signal),
+    [sourceType, identityName, window],
+  );
+  const openCount = openGroups.data?.total ?? summary.data?.openAnomalies ?? timelineOpen;
 
   /* Every genome endpoint resolves the identity in the caller's scope first,
      so a 404 means the identity is not monitored here. */
@@ -365,7 +371,7 @@ function GenomeIdentity({ sourceType, identityName }) {
       {tab === 'genome' && (
         <GenomeTab sourceType={sourceType} identityName={identityName} window={window} summary={summary.data} timeline={timeline.items} />
       )}
-      {tab === 'anomalies' && <IdentityAnomalies sourceType={sourceType} identityName={identityName} window={window} />}
+      {tab === 'anomalies' && <IdentityAnomalies sourceType={sourceType} identityName={identityName} window={window} openQuery={openGroups} />}
       {tab === 'activity' && <ActivityTab sourceType={sourceType} identityName={identityName} window={window} />}
       {tab === 'baseline' && <BaselineTab sourceType={sourceType} identityName={identityName} />}
       {tab === 'timeline' && <TimelineTab timeline={timeline} />}
@@ -834,54 +840,47 @@ function LoadOlder({ timeline }) {
 
 /* ── Activity ─────────────────────────────────────────────────────────────── */
 
-function bucketLabel(bucket, hourly) {
-  const date = new Date(hourly ? bucket : `${bucket}T00:00:00Z`);
+/* "2026-12-07" as "Dec 7" (UTC). */
+function bucketLabel(bucket) {
+  const date = new Date(`${bucket}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return bucket;
-  return hourly
-    ? date.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })
-    : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
+/* The genome activity API buckets call volume by UTC day only (it answers
+   400 "bucket must be day" to anything else), so every window, 24 hours
+   included, is drawn per day. */
 function ActivityTab({ sourceType, identityName, window }) {
-  const hourly = window === '24h' || window === '7d';
   const pager = useCursorPager(`${sourceType}:${identityName}:${window}`);
   const activity = useQuery(
     (signal) =>
-      fetchGenomeActivity(
-        sourceType,
-        identityName,
-        { window, bucket: hourly ? 'hour' : 'day', recentLimit: RECENT_PAGE, recentCursor: pager.cursor ?? undefined },
-        signal,
-      ),
+      fetchGenomeActivity(sourceType, identityName, { window, bucket: 'day', recentLimit: RECENT_PAGE, recentCursor: pager.cursor ?? undefined }, signal),
     [sourceType, identityName, window, pager.cursor],
   );
 
   /* Buckets with no calls are absent from the response. When the store was
-     read (total_calls is a number) an absent bucket is a measured zero, so the
+     read (total_calls is a number) an absent day is a measured zero, so the
      series is filled; otherwise only what was returned is drawn. */
   const volume = useMemo(() => {
     const points = activity.data?.volume ?? [];
     const keyOf = (bucket) => {
-      const date = new Date(hourly ? bucket : `${bucket}T00:00:00Z`);
-      return Number.isNaN(date.getTime()) ? String(bucket) : date.toISOString().slice(0, hourly ? 13 : 10);
+      const date = new Date(`${String(bucket).slice(0, 10)}T00:00:00Z`);
+      return Number.isNaN(date.getTime()) ? String(bucket) : date.toISOString().slice(0, 10);
     };
     const counts = new Map(points.map((point) => [keyOf(point.bucket), Number(point.calls) || 0]));
-    const step = hourly ? 3600000 : 86400000;
+    const step = 86400000;
     const span = WINDOW_MS[window];
-    if (activity.data?.totalCalls === null || activity.data?.totalCalls === undefined || !span) {
-      return points.map((point) => ({ label: `${bucketLabel(point.bucket, hourly)}${hourly ? ' UTC' : ''}`, calls: Number(point.calls) || 0 }));
+    const end = new Date(activity.data?.generatedAt ?? '').getTime();
+    if (activity.data?.totalCalls === null || activity.data?.totalCalls === undefined || !span || !Number.isFinite(end)) {
+      return points.map((point) => ({ label: bucketLabel(keyOf(point.bucket)), calls: Number(point.calls) || 0 }));
     }
-    const end = new Date(activity.data.generatedAt ?? '').getTime();
-    if (!Number.isFinite(end)) return points.map((point) => ({ label: bucketLabel(point.bucket, hourly), calls: Number(point.calls) || 0 }));
-    const start = Math.floor((end - span) / step) * step;
     const out = [];
-    for (let at = start; at <= end; at += step) {
-      const iso = new Date(at).toISOString();
-      const key = iso.slice(0, hourly ? 13 : 10);
-      out.push({ label: `${bucketLabel(hourly ? iso : key, hourly)}${hourly ? ' UTC' : ''}`, calls: counts.get(key) ?? 0 });
+    for (let at = Math.floor((end - span) / step) * step; at <= end; at += step) {
+      const key = new Date(at).toISOString().slice(0, 10);
+      out.push({ label: bucketLabel(key), calls: counts.get(key) ?? 0 });
     }
     return out;
-  }, [activity.data, hourly, window]);
+  }, [activity.data, window]);
 
   if (activity.isError && !activity.data) {
     return (
@@ -900,7 +899,7 @@ function ActivityTab({ sourceType, identityName, window }) {
         <PanelHeader
           prominence="quiet"
           title={`Call volume, last ${span}`}
-          subtitle={hourly ? 'Calls per hour, UTC.' : 'Calls per day, UTC.'}
+          subtitle="Calls per UTC day."
           actions={
             activity.data && (
               <span className="text-[12px] text-ink-3">

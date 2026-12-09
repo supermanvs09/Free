@@ -839,7 +839,8 @@ const severityCountFor = (counts, sev) => (counts ? Number(counts[sev.toLowerCas
  * identity, so one page is a bounded payload however many alerts there are.
  * Nothing is loaded client-side; the filters (state, severity, departure type,
  * account, search) are the service's own query parameters, and the counts come
- * from its severity_counts. Opening an identity lazy-loads only its own events.
+ * from its severity_counts. An opened identity shows the groups its list item
+ * already carries, so the tab reads this one API and nothing else.
  */
 function AnomaliesTab({ searchParams, setParams, window }) {
   const listRef = useRef(null);
@@ -856,8 +857,7 @@ function AnomaliesTab({ searchParams, setParams, window }) {
   const [selectedPattern, setSelectedPattern] = useState(null);
 
   /* The detection window (24h / 7d / 30d) is a filter of this list: the
-     service is asked for what was raised between `from` and `to`, and the same
-     range scopes the per-identity load when an identity is opened. */
+     service is asked for what was raised between `from` and `to`. */
   const range = windowRange(window);
   const query = useQuery(
     (signal) =>
@@ -1019,9 +1019,7 @@ function AnomaliesTab({ searchParams, setParams, window }) {
             onSeverity={(value) => setParams({ sev: value || '', page: '' })}
             activeSeverity={severity}
             windowLabel={WINDOW_WORDS[window]}
-            state={state === 'all' ? '' : 'open'}
-            from={range.from}
-            to={range.to}
+            open={state === 'open'}
           />
         )}
         {totalIdentities > pageSize && (

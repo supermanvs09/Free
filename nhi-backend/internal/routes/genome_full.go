@@ -98,6 +98,7 @@
 package routes
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/gorilla/mux"
@@ -265,6 +266,12 @@ func NewGenomeFull(
 //
 // Identity sub-resource routes are registered before the plain identity route
 // because identity_name uses a greedy route matcher.
+// ResolveAnomalyKeys lets GET /anomalies?source_type=&identity_name= take a
+// genome page key and list the alerts recorded under its event names.
+func (g *GenomeFull) ResolveAnomalyKeys(f func(ctx context.Context, userID, tenantID, dbName, sourceType, identityName string) ([]common.MonitoringKey, bool, error)) {
+	g.anomalyList.ResolveKeys = f
+}
+
 func (g *GenomeFull) register(r *mux.Router) {
 	if g == nil {
 		return

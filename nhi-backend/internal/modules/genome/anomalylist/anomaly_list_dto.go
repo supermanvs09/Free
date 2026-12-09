@@ -43,6 +43,10 @@ type Group struct {
 	Severity         *string         `json:"severity"`
 	Count            int64           `json:"count"`
 	LatestDetectedAt time.Time       `json:"latest_detected_at"`
+	// FirstDetectedAt is the group's oldest alert in the window; LatestID is
+	// its newest alert, which /anomalies/{id} (detail, evidence, verdict) opens.
+	FirstDetectedAt time.Time `json:"first_detected_at"`
+	LatestID        int64     `json:"latest_id"`
 }
 
 // MarshalJSON keeps the numeric cap for grouping internally, while the API
@@ -59,18 +63,7 @@ func (g Group) MarshalJSON() ([]byte, error) {
 		Severity         *string         `json:"severity"`
 		Count            any             `json:"count"`
 		LatestDetectedAt time.Time       `json:"latest_detected_at"`
-	}{g.ObservedValue, g.State, g.Severity, count, g.LatestDetectedAt})
-}
-
-// Item remains the production flat-row shape for the separate identity-anomalies endpoint.
-type Item struct {
-	ID          int64                     `json:"id"`
-	EventID     string                    `json:"event_id"`
-	Identity    common.AnomalyIdentityRef `json:"identity"`
-	WhatChanged string                    `json:"what_changed"`
-	Dimension   string                    `json:"dimension"`
-	Severity    *string                   `json:"severity"`
-	State       string                    `json:"state"`
-	DetectedAt  time.Time                 `json:"detected_at"`
-	Region      *string                   `json:"region"`
+		FirstDetectedAt  time.Time       `json:"first_detected_at"`
+		LatestID         int64           `json:"latest_id"`
+	}{g.ObservedValue, g.State, g.Severity, count, g.LatestDetectedAt, g.FirstDetectedAt, g.LatestID})
 }

@@ -34,6 +34,7 @@ func NewService(l *common.MonitoredIdentityLookup, r *Repository, e *common.Moni
 type Params struct {
 	Cursor                                                                                   string
 	ScopedKeys                                                                               []common.ScopedMonitoringKey
+	IdentityKeys                                                                             []common.MonitoringKey // one identity's alert keys
 	Severity, Dimension, State, SourceType, IdentityName, EventID, Search, AccountID, Region string
 	From, To                                                                                 *time.Time
 	Page, Limit                                                                              int
@@ -120,7 +121,7 @@ func (s *Service) groupAlerts(ctx context.Context, userID, tenantID, dbName stri
 		return nil, err
 	}
 	set := common.NewIdentityIndex(fleet)
-	filter := Filter{Dimension: p.Dimension, Status: p.State, SourceType: p.SourceType, IdentityName: p.IdentityName, EventID: p.EventID, Search: p.Search, From: p.From, To: p.To, Accounts: sc.AccountIDs}
+	filter := Filter{Dimension: p.Dimension, Status: p.State, SourceType: p.SourceType, IdentityName: p.IdentityName, Keys: p.IdentityKeys, EventID: p.EventID, Search: p.Search, From: p.From, To: p.To, Accounts: sc.AccountIDs}
 	if p.AccountID != "" {
 		filter.AccountID = p.AccountID
 	}
@@ -377,9 +378,13 @@ func addGroupedAlert(groups map[groupedKey]*aggregate, a scopedAlert, ref common
 		if a.Row.CreatedAt.After(g.item.LatestDetectedAt) || (a.Row.CreatedAt.Equal(g.item.LatestDetectedAt) && a.Row.ID > g.lastID) {
 			g.item.LatestDetectedAt = a.Row.CreatedAt
 			g.lastID = a.Row.ID
+			g.item.LatestID = a.Row.ID
+		}
+		if a.Row.CreatedAt.Before(g.item.FirstDetectedAt) {
+			g.item.FirstDetectedAt = a.Row.CreatedAt
 		}
 	} else {
-		groups[gk] = &aggregate{item: aggregateItem{Identity: ref, AccountID: a.AccountID, Dimension: a.Row.Dimension, Group: Group{ObservedValue: raw, State: a.Row.Status, Severity: sev, Count: 1, LatestDetectedAt: a.Row.CreatedAt}}, lastID: a.Row.ID}
+		groups[gk] = &aggregate{item: aggregateItem{Identity: ref, AccountID: a.AccountID, Dimension: a.Row.Dimension, Group: Group{ObservedValue: raw, State: a.Row.Status, Severity: sev, Count: 1, LatestDetectedAt: a.Row.CreatedAt, FirstDetectedAt: a.Row.CreatedAt, LatestID: a.Row.ID}}, lastID: a.Row.ID}
 	}
 }
 

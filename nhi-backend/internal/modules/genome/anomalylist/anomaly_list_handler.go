@@ -1,6 +1,7 @@
 package anomalylist
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strconv"
@@ -13,6 +14,11 @@ import (
 type Handler struct {
 	service *Service
 	now     func() time.Time
+	// ResolveKeys maps a genome page key (source_type + identity_name) to the
+	// keys its alerts are recorded under, the same way its summary and
+	// timeline resolve it; found is false when the pair is not a genome
+	// identity, and the filter then matches the pair literally. Nil: literal.
+	ResolveKeys func(ctx context.Context, userID, tenantID, dbName, sourceType, identityName string) (keys []common.MonitoringKey, found bool, err error)
 }
 
 func NewHandler(service *Service) *Handler {
@@ -125,6 +131,19 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 	}
 	if params.Limit > 100 {
 		params.Limit = 100
+	}
+
+	if h.ResolveKeys != nil && params.SourceType != "" && params.IdentityName != "" {
+		keys, found, err := h.ResolveKeys(ctx, claims.UserID, claims.TenantID, claims.DBName, params.SourceType, params.IdentityName)
+		if err != nil {
+			common.WriteServiceError(w, r, "anomaly list", rid, err)
+			return
+		}
+		if found {
+			// The asked pair stays a match too: a caller may pass an alert's own key.
+			params.IdentityKeys = append(keys, common.MonitoringKey{SourceType: params.SourceType, IdentityName: params.IdentityName})
+			params.SourceType, params.IdentityName = "", ""
+		}
 	}
 
 	data, next, err := h.service.List(ctx, claims.UserID, claims.TenantID, claims.DBName, params)

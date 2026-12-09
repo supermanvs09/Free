@@ -1,49 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Dna, Repeat2, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Dna, Repeat2 } from 'lucide-react';
 import { severityMeta } from '../../lib/domain';
 import { formatDateTime, formatNumber, formatRelative } from '../../lib/format';
 import { genomeRoute } from '../../lib/identityLinks';
-import { fetchIdentityAnomalies, resolveGenomeForAnomaly } from '../../lib/api/genome';
+import { anomalyGroupRows, resolveGenomeForAnomaly } from '../../lib/api/genome';
 import { useQuery } from '../../lib/hooks';
 import { Button } from '../../ui/Button';
 import { Tag } from '../../ui/Tag';
-import { ListSkeleton } from '../../ui/Skeleton';
-import { EmptyState, InlineError } from '../../ui/States';
 import { cn } from '../../ui/cn';
-import { AnomalyOverview, groupAnomalies } from './AnomalyGroups';
+import { AnomalyOverview, byPriority, countText, drawerAnomaly, observedText, sevKey } from './AnomalyGroups';
 import { dimensionLabel, sourceTypeLabel } from './meta';
 
 const DAY = 86400000;
 const SEV_WEIGHT = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
 const TONE_RING = { critical: 'text-critical', high: 'text-high', medium: 'text-medium', low: 'text-low', neutral: 'text-ink-3' };
 const TONE_BAR = { critical: 'bg-critical', high: 'bg-high', medium: 'bg-medium', low: 'bg-low', neutral: 'bg-ink-3' };
-
-/**
- * Investigation priority, 0-10, the way UEBA consoles rank entities: how bad
- * the worst departure is, how many different ways the identity departed, how
- * much, and how recently. Returned with the reasons that produced it, so the
- * number is never a mystery.
- */
-function priorityOf(group) {
-  const worst = Math.max(0, ...group.items.map((i) => SEV_WEIGHT[String(i.severity).toUpperCase()] ?? 0));
-  const kinds = new Set(group.items.map((i) => i.dimension)).size;
-  const recent = Date.now() - group.last < DAY;
-  /* Severity carries most of it (max 6); breadth, volume and recency refine the
-     order among equally severe identities (max 1.5, 1.5, 1). Only an identity
-     that is critical, broad, busy and current reaches 10. */
-  const raw = worst * 1.5 + Math.min(1.5, (kinds - 1) * 0.4) + Math.min(1.5, Math.log10(group.items.length + 1) * 0.75) + (recent ? 1 : 0);
-  const score = Math.round(Math.min(10, raw) * 10) / 10;
-  const reasons = [];
-  if (worst) reasons.push(`${severityMeta(Object.keys(SEV_WEIGHT).find((k) => SEV_WEIGHT[k] === worst)).label} departure`);
-  if (kinds > 1) reasons.push(`${kinds} kinds of departure`);
-  // `more`: only the newest page of events is loaded, so the count is a floor.
-  reasons.push(`${formatNumber(group.items.length)}${group.more ? '+' : ''} ${group.items.length === 1 && !group.more ? 'event' : 'events'}`);
-  if (recent) reasons.push('active in the last 24 hours');
-  const tone = score >= 8 ? 'critical' : score >= 6 ? 'high' : score >= 4 ? 'medium' : 'low';
-  const worstKey = Object.keys(SEV_WEIGHT).find((k) => SEV_WEIGHT[k] === worst) ?? null;
-  return { score, reasons, tone, worst: worstKey };
-}
 
 /* The identity's worst departure, as the genome API rates it (event
    severity). No score of our own: the ranking below uses severity, breadth,
@@ -69,27 +41,26 @@ const dayLabel = (t) => {
   return new Date(t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 };
 
-const numbersIn = (text) => (String(text ?? '').match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
-
 /* ── The selected identity ──────────────────────────────────────────────── */
 
-function Investigation({ group, priority, onOpen, onBack }) {
-  const worst = group.patterns[0];
-  const worstSev = severityMeta(worst?.worst === 'UNRATED' ? '' : worst?.worst);
-  const kinds = new Set(group.items.map((i) => i.dimension)).size;
-  /* Patterns on a timeline, newest first, under day headings. */
+/* The selected identity's departures, newest first under day headings, from
+   the groups of its list item: nothing more is loaded. Each line opens its
+   newest alert in the review drawer. */
+function Investigation({ item, summary, onOpen, onBack }) {
+  const rows = useMemo(() => anomalyGroupRows([item]), [item]);
   const byDay = useMemo(() => {
-    const sorted = [...group.patterns].sort((a, b) => b.last - a.last);
     const out = [];
-    for (const p of sorted) {
-      const label = dayLabel(p.last);
+    for (const row of [...rows].sort((a, b) => b.last - a.last || byPriority(a, b))) {
+      const label = dayLabel(row.last);
       if (!out.length || out[out.length - 1].label !== label) out.push({ label, items: [] });
-      out[out.length - 1].items.push(p);
+      out[out.length - 1].items.push(row);
     }
     return out;
-  }, [group]);
-  const latest = group.items.reduce((a, b) => (new Date(b.detected_at) > new Date(a.detected_at) ? b : a));
-  const name = group.identity?.display_name || group.identity?.identity_name;
+  }, [rows]);
+  const top = summary.top;
+  const topSev = severityMeta(summary.worst ?? '');
+  const kinds = summary.dims.length;
+  const name = item.identity?.display_name || item.identity?.identity_name;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -100,35 +71,40 @@ function Investigation({ group, priority, onOpen, onBack }) {
           </button>
         )}
         <div className="flex items-start gap-4">
-          <PriorityRing worst={priority.worst} size={52} />
+          <PriorityRing worst={summary.worst} size={52} />
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-[17px] font-semibold text-ink" title={group.identity?.identity_name}>
+            <h3 className="truncate text-[17px] font-semibold text-ink" title={item.identity?.identity_name}>
               {name}
             </h3>
-            <p className="mt-0.5 truncate text-[12.5px] text-ink-3">{sourceTypeLabel(group.identity?.source_type, group.identity?.identity_name)}</p>
+            <p className="mt-0.5 truncate text-[12.5px] text-ink-3">{sourceTypeLabel(item.identity?.source_type, item.identity?.identity_name)}</p>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            {group.identity?.monitored !== false && <GenomeButton identityName={group.identity?.identity_name} />}
-            <Button size="sm" variant="primary" onClick={() => onOpen(latest, worst)}>
-              Review latest
-            </Button>
-          </div>
+          {item.identity?.monitored !== false && (
+            <div className="flex shrink-0 items-center gap-2">
+              <GenomeButton identityName={item.identity?.identity_name} />
+            </div>
+          )}
         </div>
         <p className="mt-4 max-w-[62ch] text-[14px] leading-relaxed text-ink-2">
           Departed from its baseline in{' '}
           <span className="font-semibold text-ink">
             {kinds} {kinds === 1 ? 'way' : 'ways'}
           </span>
-          {worst ? (
+          {top && summary.worst ? (
             <>
-              {' '}- most seriously <span className={cn('font-semibold', TONE_RING[worstSev.tone])}>{dimensionLabel(worst.dimension).toLowerCase()}</span>
+              {' '}- most seriously <span className={cn('font-semibold', TONE_RING[topSev.tone])}>{dimensionLabel(top.dimension).toLowerCase()}</span>
             </>
           ) : null}
-          . Latest <span title={formatDateTime(latest.detected_at)}>{formatRelative(latest.detected_at)}</span>.
+          {summary.last > 0 ? (
+            <>
+              . Latest <span title={formatDateTime(new Date(summary.last).toISOString())}>{formatRelative(new Date(summary.last).toISOString())}</span>.
+            </>
+          ) : (
+            '.'
+          )}
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <span className="text-[11.5px] text-ink-3">Ranked by</span>
-          {priority.reasons.map((r) => (
+          {summary.reasons.map((r) => (
             <span key={r} className="rounded-full border border-line px-2 py-0.5 text-[11.5px] text-ink-2">
               {r}
             </span>
@@ -141,41 +117,37 @@ function Investigation({ group, priority, onOpen, onBack }) {
           <section key={day.label} className="mb-6 last:mb-0">
             <h4 className="mb-3 text-[11px] font-semibold tracking-[0.14em] text-ink-3 uppercase">{day.label}</h4>
             <ol className="relative flex flex-col gap-3 border-l border-line pl-5">
-              {day.items.map((p) => {
-                const sev = severityMeta(p.worst === 'UNRATED' ? '' : p.worst);
-                const nums = p.items.flatMap((i) => numbersIn(i.what_changed));
-                const moved = p.items.length > 1 && nums.length ? `${formatNumber(Math.min(...nums))} → ${formatNumber(Math.max(...nums))}` : null;
-                const newest = p.items.reduce((a, b) => (new Date(b.detected_at) > new Date(a.detected_at) ? b : a));
+              {day.items.map((row) => {
+                const sev = sevKey(row.severity);
+                const meta = severityMeta(sev === 'UNRATED' ? '' : sev);
+                const observed = observedText(row.observed);
                 return (
-                  <li key={p.key} className="relative">
-                    <span aria-hidden="true" className={cn('absolute top-4 -left-[25px] size-[9px] rounded-full ring-4 ring-surface', TONE_BAR[sev.tone] ?? 'bg-ink-3')} />
+                  <li key={row.key} className="relative">
+                    <span aria-hidden="true" className={cn('absolute top-4 -left-[25px] size-[9px] rounded-full ring-4 ring-surface', TONE_BAR[meta.tone] ?? 'bg-ink-3')} />
                     <article className="rounded-[12px] border border-line bg-surface p-4 transition-shadow hover:shadow-[var(--t-shadow-sm)]">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[13.5px] font-semibold text-ink">{dimensionLabel(p.dimension)}</span>
-                        {p.worst !== 'UNRATED' && (
-                          <Tag size="sm" tone={sev.tone} dot>
-                            {sev.label}
+                        <span className="text-[13.5px] font-semibold text-ink">{dimensionLabel(row.dimension)}</span>
+                        {sev !== 'UNRATED' && (
+                          <Tag size="sm" tone={meta.tone} dot>
+                            {meta.label}
                           </Tag>
                         )}
-                        {p.items.length > 1 && (
+                        {row.count > 1 && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-surface-3 px-2 py-0.5 text-[11px] font-semibold text-ink-2">
-                            <Repeat2 className="size-3" /> ×{formatNumber(p.items.length)}
+                            <Repeat2 className="size-3" /> ×{countText(row)}
                           </span>
                         )}
-                        <span className="ml-auto text-[11.5px] text-ink-3" title={formatDateTime(newest.detected_at)}>
-                          {new Date(p.last).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+                        <span className="ml-auto text-[11.5px] text-ink-3" title={formatDateTime(row.detected_at)}>
+                          {new Date(row.last).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
                         </span>
                       </div>
-                      <p className="mt-1.5 text-[13px] leading-relaxed text-ink-2">{p.text}</p>
-                      {p.items.length > 1 && (
-                        <p className="mt-1 text-[12px] text-ink-3">
-                          Repeated since {formatRelative(new Date(p.first).toISOString())}
-                          {moved ? ` · the measure moved ${moved}` : ''}
-                        </p>
+                      {observed && <p className="mt-1.5 text-[13px] leading-relaxed text-ink-2">Observed {observed}</p>}
+                      {row.count > 1 && row.first && row.first < row.last && (
+                        <p className="mt-1 text-[12px] text-ink-3">Repeated since {formatRelative(new Date(row.first).toISOString())}</p>
                       )}
                       <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <Button size="sm" variant="secondary" onClick={() => onOpen(newest, p)}>
-                          {p.items.length > 1 ? 'Review latest' : 'Review'}
+                        <Button size="sm" variant="secondary" onClick={() => onOpen(drawerAnomaly(row), row)} disabled={!row.id}>
+                          Review
                         </Button>
                       </div>
                     </article>
@@ -216,65 +188,21 @@ function summarizeItem(item) {
   const last = Math.max(0, ...dims.map((d) => d.last));
   const worst = Math.max(0, ...dims.map((d) => d.worst));
   const recent = Date.now() - last < DAY;
-  /* The same shape as priorityOf, over group counts rather than event rows. */
+  /* Severity carries most of it (max 6); breadth, volume and recency refine the
+     order among equally severe identities (max 1.5, 1.5, 1). */
   const raw = worst * 1.5 + Math.min(1.5, (dims.length - 1) * 0.4) + Math.min(1.5, Math.log10(count + 1) * 0.75) + (recent ? 1 : 0);
   const score = Math.round(Math.min(10, raw) * 10) / 10;
   const worstKey = Object.keys(SEV_WEIGHT).find((k) => SEV_WEIGHT[k] === worst) ?? null;
-  return { dims, top: dims[0] ?? null, count, last, score, worst: worstKey };
+  const capped = dims.some((d) => d.capped);
+  const reasons = [];
+  if (worstKey) reasons.push(`${severityMeta(worstKey).label} departure`);
+  if (dims.length > 1) reasons.push(`${dims.length} kinds of departure`);
+  reasons.push(`${formatNumber(count)}${capped ? '+' : ''} ${count === 1 && !capped ? 'alert' : 'alerts'}`);
+  if (recent) reasons.push('active in the last 24 hours');
+  return { dims, top: dims[0] ?? null, count, last, score, worst: worstKey, reasons };
 }
 
 const itemKey = (item) => `${item.identity?.source_type}|${item.identity?.identity_name}`;
-
-/* The selected identity's story, lazy-loaded. The left list and overview come
-   from the grouped page (bounded however many alerts); only when an identity
-   is opened are its individual events fetched - one identity, not the fleet -
-   and folded into the same pattern timeline the per-identity tab uses. */
-function IdentityInvestigation({ item, state, from, to, onOpen, onBack }) {
-  const sourceType = item.identity?.source_type;
-  const identityName = item.identity?.identity_name;
-  const query = useQuery(
-    (signal) => fetchIdentityAnomalies({ sourceType, identityName, state, from, to }, signal),
-    [sourceType, identityName, state, from, to],
-  );
-  const events = useMemo(() => query.data?.items ?? [], [query.data]);
-  const group = useMemo(() => {
-    const g = groupAnomalies(events)[0];
-    return g ? { ...g, identity: item.identity ?? g.identity, more: Boolean(query.data?.nextCursor) } : null;
-  }, [events, item, query.data]);
-
-  if (query.isError && !query.data) {
-    return (
-      <div className="flex min-h-0 flex-1 flex-col p-6">
-        {onBack && (
-          <button type="button" onClick={onBack} className="mb-3 flex items-center gap-1.5 text-[12.5px] font-medium text-brand lg:hidden">
-            <ArrowLeft className="size-3.5" /> All identities
-          </button>
-        )}
-        <InlineError error={query.error} onRetry={query.refetch} />
-      </div>
-    );
-  }
-  if (query.isLoading && !query.data) {
-    return (
-      <div className="min-h-0 flex-1 p-6">
-        <ListSkeleton rows={5} />
-      </div>
-    );
-  }
-  if (!group) {
-    return (
-      <div className="grid min-h-0 flex-1 place-items-center p-6">
-        <EmptyState
-          compact
-          icon={ShieldCheck}
-          title="No anomalies in this window"
-          description="This identity has no individual departures in the selected window. Widen the window at the top of the page."
-        />
-      </div>
-    );
-  }
-  return <Investigation group={group} priority={priorityOf(group)} onOpen={onOpen} onBack={onBack} />;
-}
 
 /**
  * Anomalies as an investigation inbox: identities ranked by priority on the
@@ -282,7 +210,7 @@ function IdentityInvestigation({ item, state, from, to, onOpen, onBack }) {
  * the overview are one grouped page from the service; the story is loaded when
  * an identity is opened. `from`/`to`/`state` scope that per-identity load.
  */
-export function AnomalyInbox({ items, onOpen, emptyState, severityCounts, total, totalIdentities, onSeverity, activeSeverity, windowLabel, state, from, to }) {
+export function AnomalyInbox({ items, onOpen, emptyState, severityCounts, total, totalIdentities, onSeverity, activeSeverity, windowLabel, open = true }) {
   const ranked = useMemo(
     () =>
       items
@@ -308,6 +236,7 @@ export function AnomalyInbox({ items, onOpen, emptyState, severityCounts, total,
       onSeverity={onSeverity}
       activeSeverity={activeSeverity}
       windowLabel={windowLabel}
+      open={open}
     />
   );
 
@@ -383,15 +312,7 @@ export function AnomalyInbox({ items, onOpen, emptyState, severityCounts, total,
           })}
         </div>
         <div className={cn('min-h-0 min-w-0 flex-1 flex-col lg:flex', mobileDetail ? 'flex' : 'hidden')}>
-          <IdentityInvestigation
-            key={current.key}
-            item={current.item}
-            state={state}
-            from={from}
-            to={to}
-            onOpen={onOpen}
-            onBack={() => setMobileDetail(false)}
-          />
+          <Investigation key={current.key} item={current.item} summary={current.summary} onOpen={onOpen} onBack={() => setMobileDetail(false)} />
         </div>
       </div>
     </>

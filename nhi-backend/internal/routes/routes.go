@@ -6,7 +6,6 @@ import (
 	"nhi-backend-api/internal/modules/alerts"
 	"nhi-backend-api/internal/modules/correlation"
 	"nhi-backend-api/internal/modules/humanidentities"
-	"nhi-backend-api/internal/modules/identityanomalies"
 	"nhi-backend-api/internal/modules/identitysubjects"
 	"nhi-backend-api/internal/modules/reports"
 	"nhi-backend-api/internal/platform/datasource"
@@ -67,8 +66,6 @@ type HandlerContainer struct {
 	Reports *reports.Module
 	// AlertsHandler serves the Alerts page (score drops, exposed credentials).
 	AlertsHandler *alerts.Handler
-	// IdentityAnomalies lists one genome identity's anomalies (its page's tab).
-	IdentityAnomalies *identityanomalies.Handler
 	// IdentitySubjects maps a discovery identity to the credentials (roles) its blast radius is traced through.
 	IdentitySubjects              *identitysubjects.Handler
 	NewAPIPermissionSourceHandler *permissionsource.PermissionSourceHandler
@@ -253,9 +250,6 @@ func registerProtected(router *mux.Router, h HandlerContainer, versioned bool) {
 	}
 	if h.AlertsHandler != nil {
 		h.AlertsHandler.Register(router)
-	}
-	if h.IdentityAnomalies != nil {
-		h.IdentityAnomalies.Register(router)
 	}
 	if h.NewAPIPermissionSourceHandler != nil {
 		router.HandleFunc("/permission-source", h.NewAPIPermissionSourceHandler.Get).Methods(http.MethodGet)
