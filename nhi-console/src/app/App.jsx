@@ -31,8 +31,8 @@ const ActivityPage = lazy(() => import('../features/activity/ActivityPage'));
 const AccessGraphPage = lazy(() => import('../features/access/AccessGraphPage'));
 const AccessDetailPage = lazy(() => import('../features/access/AccessDetailPage'));
 const GenomePage = lazy(() => import('../features/genome/GenomePage'));
-const ForensicsPage = lazy(() => import('../features/forensics/ForensicsPage'));
-const ForensicIncidentPage = lazy(() => import('../features/forensics/IncidentPage'));
+const AssessmentPage = lazy(() => import('../features/assessment/AssessmentPage'));
+const AttackPage = lazy(() => import('../features/assessment/AttackPage'));
 const GenomeDetailPage = lazy(() => import('../features/genome/GenomeDetailPage'));
 const IntegrationsPage = lazy(() => import('../features/integrations/IntegrationsPage'));
 const UsersPage = lazy(() => import('../features/admin/UsersPage'));
@@ -116,9 +116,10 @@ export default function App() {
                 <Route path="/remediation/plans/:planId" element={<Screen><PlanPage /></Screen>} />
                 <Route path="/access-graph" element={<Screen><AccessGraphPage /></Screen>} />
                 <Route path="/access-graph/:id" element={<Screen><AccessDetailPage /></Screen>} />
-                <Route path="/assessment" element={<Screen><ForensicsPage /></Screen>} />
-                <Route path="/assessment/incidents/:id" element={<Screen><ForensicIncidentPage /></Screen>} />
+                <Route path="/assessment" element={<Screen><AssessmentPage /></Screen>} />
+                <Route path="/assessment/attacks/:id" element={<Screen><AttackPage /></Screen>} />
                 {/* Earlier links. */}
+                <Route path="/assessment/incidents/:id" element={<OldIncidentLink />} />
                 <Route path="/forensics" element={<Navigate to="/assessment" replace />} />
                 <Route path="/forensics/incidents/:id" element={<OldIncidentLink />} />
                 <Route path="/genome" element={<Screen><GenomePage /></Screen>} />
@@ -152,8 +153,8 @@ function HomeRedirect() {
   return <Navigate to={homeFor(user?.role)} replace />;
 }
 
-/* /forensics/incidents/FX-1042 (the page's earlier name) → /assessment/incidents/CA-1042 */
+/* Earlier incident links (/forensics/incidents/FX-1042, /assessment/incidents/CA-1042) → the attack. */
 function OldIncidentLink() {
   const { id } = useParams();
-  return <Navigate to={`/assessment/incidents/${String(id).replace(/^FX-/, 'CA-')}`} replace />;
+  return <Navigate to={`/assessment/attacks/${String(id).replace(/^FX-/, 'CA-')}`} replace />;
 }

@@ -13,9 +13,23 @@
  */
 import { ok, fail } from '../util';
 import { audit } from '../users';
-import { addSource, allEvents, detections, event, eventOut, findings, incident, incidents, indicators, markStep, overview, sources, WINDOW } from '../forensics';
+import { addSource, adversary, allEvents, attackDetail, attacksOverview, coverage, detections, event, eventOut, evidenceLog, findings, incident, incidents, indicators, markStep, overview, sources, WINDOW } from '../forensics';
 
 export default function register(r) {
+  /* Compromise assessment */
+  r.get('/api/v1/assessment/attacks', () => ok(attacksOverview()));
+  r.get('/api/v1/assessment/attacks/:id', ({ params }) => {
+    const a = attackDetail(params.id);
+    return a ? ok(a) : fail(404, 'No such attack.', 'NOT_FOUND');
+  });
+  r.get('/api/v1/assessment/evidence', ({ query }) => ok(evidenceLog({ ...query, normal: query.normal === '1' })));
+  r.get('/api/v1/assessment/evidence/:id', ({ params }) => {
+    const e = event(params.id);
+    return e ? ok(e) : fail(404, 'No such record.', 'NOT_FOUND');
+  });
+  r.get('/api/v1/assessment/adversary', () => ok(adversary()));
+  r.get('/api/v1/assessment/coverage', () => ok(coverage()));
+
   r.get('/api/v1/forensics/overview', () => ok(overview()));
   r.get('/api/v1/forensics/incidents', () => ok({ incidents: incidents() }));
   /* Everything the analysis page filters on the client: every event in the

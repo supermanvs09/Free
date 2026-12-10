@@ -465,35 +465,122 @@ const state = () => slice('forensics', () => ({ steps: {}, sources: [] }));
 
 const STEPS = {
   'CA-1042': [
-    { key: 'deactivate', label: 'Deactivate the leaked access key', detail: 'Stops every further call from 45.137.21.9.', action: 'deactivate_key', critical: true },
-    { key: 'restore', label: 'Restore the 1,204 re-encrypted objects from their previous versions', detail: 'Copy each object\'s prior version over the current one; the attacker\'s key is not needed.', cli: 'aws s3api list-object-versions --bucket dpa-data-lake-raw --prefix settlements/2026/ \\\n  --query "Versions[?IsLatest==`false`].[Key,VersionId]" --output text |\n  while read k v; do aws s3api copy-object --bucket dpa-data-lake-raw --key "$k" \\\n    --copy-source "dpa-data-lake-raw/$k?versionId=$v"; done' },
-    { key: 'ssec', label: 'Block SSE-C writes on both data-lake buckets', detail: 'Sets BlockedEncryptionTypes so no one can re-encrypt objects with their own key.', cli: 'aws s3api put-bucket-encryption --bucket dpa-data-lake-raw --server-side-encryption-configuration \\\n  \'{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"aws:kms"},"BlockedEncryptionTypes":{"EncryptionType":["SSE-C"]}}]}\'' },
-    { key: 'notes', label: 'Remove the two ransom notes', detail: 'Keep a copy as evidence first.' },
-    { key: 'repo', label: 'Purge the key from DATA/airflow-dags history', detail: 'Deleting the file is not enough: it stays in every clone and in git history.' },
-    { key: 'notify', label: 'Tell the data owner and assess notification duty', detail: 'Settlement and KYC extracts left the account: Financial and personal data.' },
+    { key: 'deactivate', phase: 'now', label: 'Switch off the leaked access key', detail: 'Stops every further call from 45.137.21.9. Deactivate rather than delete: the key stays in the case file.', action: 'deactivate_key', critical: true, risk: 'The leaked key still works' },
+    { key: 'notify', phase: 'now', label: 'Tell the data owner and assess notification duty', detail: 'Settlement and KYC extracts left the account: financial and personal data.' },
+    { key: 'restore', phase: 'clean', label: 'Restore the 1,204 encrypted files from their previous versions', detail: 'Copy each file\'s prior version over the current one. The attacker\'s key is not needed.', risk: '1,204 settlement files are still encrypted', cli: 'aws s3api list-object-versions --bucket dpa-data-lake-raw --prefix settlements/2026/ \\\n  --query "Versions[?IsLatest==`false`].[Key,VersionId]" --output text |\n  while read k v; do aws s3api copy-object --bucket dpa-data-lake-raw --key "$k" \\\n    --copy-source "dpa-data-lake-raw/$k?versionId=$v"; done' },
+    { key: 'notes', phase: 'clean', label: 'Remove the two ransom notes', detail: 'Keep a copy as evidence first.' },
+    { key: 'repo', phase: 'clean', label: 'Purge the key from DATA/airflow-dags history', detail: 'Deleting the file is not enough: it stays in every clone and in git history.', risk: 'The key is still in the repository history' },
+    { key: 'ssec', phase: 'prevent', label: 'Block customer-provided encryption (SSE-C) on the data-lake buckets', detail: 'No one can re-encrypt objects with their own key again.', cli: 'aws s3api put-bucket-encryption --bucket dpa-data-lake-raw --server-side-encryption-configuration \\\n  \'{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"aws:kms"},"BlockedEncryptionTypes":{"EncryptionType":["SSE-C"]}}]}\'' },
   ],
   'CA-1041': [
-    { key: 'deactivate', label: 'Deactivate the abused access key of raju-ops-automation', detail: 'The entry key is still active. The backdoor user is gone; this key is how the attacker came in.', action: 'deactivate_key', critical: true },
-    { key: 'backdoor', label: 'Delete the backdoor user svc-backup-sync', detail: 'Done by Raju Varma during containment.', done_by_log: true },
-    { key: 'logging', label: 'Restore Bedrock invocation logging', detail: 'Done by Raju Varma during containment.', done_by_log: true },
-    { key: 'scp', label: 'Restrict Bedrock to approved regions and models (SCP)', detail: 'Deny bedrock:InvokeModel* outside ap-south-1 and the approved model list.' },
-    { key: 'billing', label: 'Open a billing case for the Bedrock charges', detail: 'AWS reviews charges from confirmed credential compromise case by case.' },
+    { key: 'deactivate', phase: 'now', label: 'Switch off the abused admin key of raju-ops-automation', detail: 'This 288-day-old key is how the attacker came in, and it still works.', action: 'deactivate_key', critical: true, risk: 'The abused admin key still works' },
+    { key: 'backdoor', phase: 'now', label: 'Delete the backdoor user svc-backup-sync', detail: 'Done by Raju Varma during containment.', done_by_log: true },
+    { key: 'logging', phase: 'now', label: 'Turn AI request logging back on', detail: 'Done by Raju Varma during containment.', done_by_log: true },
+    { key: 'billing', phase: 'clean', label: 'Open a billing case for the Bedrock charges', detail: 'AWS reviews charges from a confirmed credential compromise case by case.' },
+    { key: 'scp', phase: 'prevent', label: 'Allow Bedrock only in approved regions and models', detail: 'A service control policy that denies bedrock:InvokeModel* outside ap-south-1 and the approved model list.' },
   ],
   'CA-1040': [
-    { key: 'revoke', label: 'Revoke active sessions of fraud-scoring-api-role', detail: 'Adds a deny for sessions issued before now (AWSRevokeOlderSessions).', critical: true },
-    { key: 'egress', label: 'Block egress to the Tor network from the EKS cluster', detail: 'Network policy on namespace fraud, plus a security-group egress allowlist.' },
-    { key: 'image', label: 'Rebuild the fraud-scoring-api image and audit its dependencies', detail: 'The beacon came from inside the pod: treat the running image as compromised.' },
-    { key: 'ddb', label: 'Turn on DynamoDB data events for payments tables', detail: 'So item reads can be answered next time.' },
+    { key: 'revoke', phase: 'now', label: 'Revoke every active session of fraud-scoring-api-role', detail: 'Denies sessions issued before now (AWSRevokeOlderSessions).', critical: true },
+    { key: 'egress', phase: 'now', label: 'Block the EKS cluster from reaching Tor', detail: 'Network policy on namespace fraud, plus a security-group egress allowlist.', risk: 'The pod can still reach the Tor network' },
+    { key: 'image', phase: 'clean', label: 'Rebuild the fraud-scoring-api image and audit its dependencies', detail: 'The beacon came from inside the pod: treat the running image as compromised.', risk: 'The compromised image is still running' },
+    { key: 'ddb', phase: 'prevent', label: 'Record DynamoDB data events for payments tables', detail: 'So item reads can be answered next time.' },
   ],
   'CA-1039': [
-    { key: 'review', label: 'Review the commit that added tf-runner-extra', detail: 'Merged to main without an approving review.', critical: true },
-    { key: 'revert', label: 'Remove iam:PassRole on * from terraform-runner', detail: 'Scope PassRole to the roles Terraform actually passes.' },
-    { key: 'branch', label: 'Require an approval on main for infra-terraform', detail: 'Branch protection: one approving review from platform security.' },
+    { key: 'review', phase: 'now', label: 'Find out who asked for the change', detail: 'The commit that added tf-runner-extra was merged to main without an approving review.', critical: true },
+    { key: 'revert', phase: 'clean', label: 'Take iam:PassRole on * away from terraform-runner', detail: 'Scope it to the roles Terraform actually passes.', risk: 'terraform-runner can still pass any role' },
+    { key: 'branch', phase: 'prevent', label: 'Require an approval on main for infra-terraform', detail: 'Branch protection: one approving review from platform security.' },
   ],
   'CA-1038': [
-    { key: 'deactivate', label: 'Deactivate the leaked access key of svc-razorpay-webhook', detail: 'Nothing was sent, but the key is still active and public in the repository.', action: 'deactivate_key', critical: true },
-    { key: 'repo', label: 'Remove the key from the repository history', detail: 'Rotate first, then purge.' },
+    { key: 'deactivate', phase: 'now', label: 'Switch off the leaked key of svc-razorpay-webhook', detail: 'Nothing was sent, but the key still works and is public in the repository.', action: 'deactivate_key', critical: true, risk: 'The leaked key still works and is public' },
+    { key: 'repo', phase: 'clean', label: 'Remove the key from the repository history', detail: 'Issue the replacement first, then purge.' },
   ],
+};
+
+/* ── Attacks, told as stories ─────────────────────────────────────────────
+   Each step says in plain words what the attacker did, and owns the log
+   events that prove it (`match`). Its outcome comes from those events:
+   every call denied → blocked, some → partly blocked, none → succeeded. */
+export const STAGES = {
+  entry: 'Entry', credential: 'Credential theft', c2: 'Hidden channel', recon: 'Reconnaissance', persistence: 'Persistence', escalation: 'Privilege escalation',
+  evasion: 'Defense evasion', lateral: 'Lateral movement', theft: 'Data theft', impact: 'Impact', response: 'Response',
+};
+/* The columns of "how far they got": a few stages fold into the nearest one. */
+export const DEPTH = ['entry', 'recon', 'persistence', 'escalation', 'evasion', 'lateral', 'theft', 'impact'];
+const DEPTH_OF = { credential: 'entry', c2: 'entry' };
+const is = (...names) => (e) => names.includes(e.event_name);
+const STORIES = {
+  'CA-1042': {
+    title: 'Data stolen and held for ransom',
+    category: 'Ransomware',
+    technical: 'S3 data exfiltration and SSE-C re-encryption with a leaked IAM access key',
+    targets: [{ name: 'dpa-data-lake-raw', kind: 'S3 bucket', outcome: 'succeeded', note: '18,342 files taken, 1,204 encrypted' }, { name: 'dpa-data-lake-curated', kind: 'S3 bucket', outcome: 'succeeded', note: '2,110 files taken' }, { name: 'EC2 GPU capacity', kind: 'Compute', outcome: 'blocked', note: 'Launch denied' }],
+    steps: [
+      { stage: 'entry', short: 'Key leaked', title: 'An access key leaked in a Git repository', detail: 'Committed to DATA/airflow-dags on master (dags/s3_export.py, line 41).', match: (e) => e.source === 'code-scan' },
+      { stage: 'entry', short: 'Key used', title: 'The attacker started using it 22 minutes later', detail: 'From a hosting provider in the Netherlands, a network this key had never used.', match: (e) => e.event_name === 'GetCallerIdentity' && Boolean(e.rule) },
+      { stage: 'recon', short: 'Access probed', title: 'Probed what the key could reach', detail: 'Listed every bucket (allowed), then tried IAM, EC2, Lambda, Secrets Manager and Glue (all denied).', match: (e) => ['CA-DI-01', 'CA-DI-02'].includes(e.rule) },
+      { stage: 'impact', short: 'Crypto-mining', title: 'Tried to launch 20 GPU servers for crypto-mining', detail: 'g5.12xlarge in two regions. The key has no EC2 access.', match: is('RunInstances') },
+      { stage: 'recon', short: 'Data lake mapped', title: 'Mapped the data lake', detail: '49 listing pages across settlements/, merchant-payouts/, kyc-extracts/ and customer_360/.', match: is('ListObjectsV2') },
+      { stage: 'theft', short: '48 GB stolen', title: 'Downloaded 20,452 files (48.0 GB)', detail: 'Settlement, payout and KYC extracts, plus customer_360/ - all sent to 45.137.21.9.', match: (e) => e.rule === 'CA-EX-01' },
+      { stage: 'impact', short: 'Files encrypted', title: 'Encrypted 1,204 settlement files with its own key', detail: 'Checked that old versions exist, then rewrote each file in place with a key only the attacker holds (SSE-C).', match: is('GetBucketVersioning', 'GetBucketEncryption', 'CopyObject') },
+      { stage: 'impact', short: 'Ransom note', title: 'Left a ransom note in both buckets', detail: 'README-RECOVER-YOUR-FILES.txt. Then the attacker checked the key once more and stopped.', match: (e) => e.rule === 'CA-IM-04' || (e.event_name === 'GetCallerIdentity' && !e.rule) },
+      { stage: 'impact', short: 'Backups attacked', title: 'Tried to destroy the backups', detail: 'Deleting old versions was denied, so every encrypted file can be restored.', match: is('DeleteObject') },
+    ],
+  },
+  'CA-1041': {
+    title: 'Backdoor admin created, AI models hijacked',
+    category: 'Account takeover',
+    technical: 'IAM persistence and Amazon Bedrock resource hijacking (LLMjacking) with a stolen admin key',
+    targets: [{ name: 'svc-backup-sync', kind: 'IAM user (backdoor)', outcome: 'succeeded', note: 'AdministratorAccess; deleted in containment' }, { name: 'Amazon Bedrock', kind: 'us-east-1, us-west-2', outcome: 'succeeded', note: '38,940 model invocations' }, { name: 'svc-tally-sync', kind: 'IAM user', outcome: 'blocked', note: 'Extra key refused' }],
+    steps: [
+      { stage: 'entry', short: 'Admin key used', title: 'An old admin key was used from a VPS in Singapore', detail: 'The first use of this 288-day-old key outside the office network.', match: (e) => e.event_name === 'GetCallerIdentity' && e.principal?.name === 'raju-ops-automation' },
+      { stage: 'recon', short: 'Users listed', title: 'Listed every IAM user and their keys', detail: 'Looking for a user to hide in.', match: is('ListUsers', 'ListAccessKeys') },
+      { stage: 'persistence', short: 'Extra key', title: 'Tried to add a key to svc-tally-sync', detail: 'Refused: the user already has the maximum of two keys.', match: (e) => e.event_name === 'CreateAccessKey' && Boolean(e.error_code) },
+      { stage: 'persistence', short: 'Backdoor admin', title: 'Created a hidden admin user, svc-backup-sync', detail: 'Gave it AdministratorAccess and its own access key, and tested the key.', match: (e) => ['CreateUser', 'AttachUserPolicy'].includes(e.event_name) || (e.event_name === 'CreateAccessKey' && !e.error_code && !e.responder) || (e.event_name === 'GetCallerIdentity' && e.principal?.name === 'svc-backup-sync') },
+      { stage: 'recon', short: 'AI models listed', title: 'Checked which AI models it could use', detail: 'Listed Bedrock models in two regions and read the logging settings.', match: is('ListFoundationModels', 'GetModelInvocationLoggingConfiguration') },
+      { stage: 'evasion', short: 'Logging off', title: 'Switched off AI request logging', detail: 'From here on, nothing records what was asked of the models.', match: is('DeleteModelInvocationLoggingConfiguration') },
+      { stage: 'impact', short: 'Models unlocked', title: 'Unlocked Claude models in two regions', detail: 'Submitted the use-case form and enabled the model.', match: is('PutUseCaseForModelAccess', 'PutFoundationModelEntitlement') },
+      { stage: 'impact', short: '≈ $9,800 of AI', title: 'Ran 38,940 AI requests on your bill (≈ $9,800)', detail: 'For about 25 hours, from two hosting networks.', match: is('InvokeModel') },
+      { stage: 'response', short: 'Backdoor removed', title: 'Raju Varma removed the backdoor and turned logging back on', detail: 'Switched the backdoor key off, deleted it and the user, and restored invocation logging. The original key was not touched.', match: (e) => Boolean(e.responder) },
+    ],
+  },
+  'CA-1040': {
+    title: 'Stolen workload session tried to break into data-platform',
+    category: 'Credential theft',
+    technical: 'EKS web-identity session exfiltrated over Tor; cross-account AssumeRole attempts',
+    targets: [{ name: 'OrganizationAccountAccessRole', kind: 'Role in data-platform', outcome: 'blocked', note: '6 attempts denied' }, { name: 'payments-ledger, merchant-profiles', kind: 'DynamoDB tables', outcome: 'unknown', note: 'Readable by the session; no data events' }],
+    steps: [
+      { stage: 'c2', short: 'Tor channel', title: 'A pod opened a hidden channel to the Tor network', detail: 'From 10.0.42.17: one connection every 60 seconds for 52 minutes (VPC Flow Logs).', match: (e) => e.source === 'vpc-flow' },
+      { stage: 'credential', short: 'Session stolen', title: 'The pod\'s AWS session was used from Tor', detail: 'The same Tor address used the session issued to fraud-scoring-api.', match: is('GetCallerIdentity') },
+      { stage: 'recon', short: 'Access probed', title: 'Probed tables, buckets and roles', detail: 'All four calls denied.', match: is('ListTables', 'DescribeTable', 'ListBuckets', 'ListRoles') },
+      { stage: 'lateral', short: 'Account hop', title: 'Tried 6 times to break into data-platform', detail: 'AssumeRole into OrganizationAccountAccessRole - denied every time.', match: is('AssumeRole'), accounts: [P, D] },
+      { stage: 'theft', short: 'Table reads?', title: 'May have read two DynamoDB tables', detail: 'The session is allowed item reads on payments-ledger and merchant-profiles. DynamoDB data events were not in the logs, so this cannot be ruled out.', match: () => false, outcome: 'unknown', accounts: [P] },
+    ],
+  },
+  'CA-1039': {
+    title: 'A pipeline gave itself power over every role',
+    category: 'Privilege escalation',
+    technical: 'CI role self-modification: inline policy granting iam:PassRole on *',
+    targets: [{ name: 'Every IAM role in prod-core', kind: 'iam:PassRole *', outcome: 'succeeded', note: 'Not used yet' }],
+    steps: [
+      { stage: 'entry', short: 'Build started', title: 'GitHub Actions started a build from main', detail: 'Build terraform-apply:4812, the usual pipeline.', match: is('StartBuild'), outcome: 'seen' },
+      { stage: 'recon', short: 'Policy read', title: 'The build read its own role policy', detail: 'terraform-runner / tf-runner-base.', match: is('GetRolePolicy'), outcome: 'seen' },
+      { stage: 'escalation', short: 'Self-escalation', title: 'The role granted itself iam:PassRole on every role', detail: 'Anyone who can change this pipeline can now run code as any role in prod-core.', match: is('PutRolePolicy') },
+      { stage: 'impact', short: 'Not used yet', title: 'Not used yet', detail: 'No role has been passed with the new permission since.', match: () => false, outcome: 'none' },
+    ],
+  },
+  'CA-1038': {
+    title: 'Leaked key tested for sending phishing email',
+    category: 'Leaked credential',
+    technical: 'Amazon SES abuse reconnaissance with a leaked IAM access key',
+    targets: [{ name: 'Amazon SES', kind: 'Email sending', outcome: 'blocked', note: 'Sending could not be enabled' }],
+    steps: [
+      { stage: 'entry', short: 'Key leaked', title: 'An access key leaked in a repository', detail: 'DATA/airflow-dags, config/settings/production.py - before this assessment window.', match: () => false, outcome: 'exposed' },
+      { stage: 'entry', short: 'Key used', title: 'Used from an offshore hosting network', detail: 'Seychelles, a range known for SES-abuse tooling.', match: is('GetCallerIdentity') },
+      { stage: 'recon', short: 'Email limits', title: 'Checked how much email it could send', detail: 'Sending quota, account status and verified senders - all denied.', match: is('GetSendQuota', 'GetAccount', 'ListIdentities') },
+      { stage: 'impact', short: 'Sending on', title: 'Tried to switch email sending on', detail: 'Denied. Nothing was sent.', match: is('UpdateAccountSendingEnabled') },
+      { stage: 'recon', short: 'Access probed', title: 'Probed other services', detail: 'IAM, SNS, S3 and EC2 - all denied.', match: is('ListUsers', 'ListTopics', 'ListBuckets', 'DescribeRegions') },
+    ],
+  },
 };
 
 function stepsOf(inc) {
@@ -873,3 +960,221 @@ export function indicators() {
 }
 
 export { WINDOW_DAYS };
+
+/* ── Attack read models (the Compromise assessment screens) ───────────── */
+const RANK = { succeeded: 4, partial: 3, exposed: 3, unknown: 2, blocked: 1, seen: 0, none: 0, response: 0 };
+const isCall = (e) => !['code-scan', 'vpc-flow'].includes(e.source);
+
+function storyOf(inc) {
+  const st = STORIES[inc.id];
+  const mine = model().events.filter((e) => e.incident === inc.id);
+  return st.steps.map((step, k) => {
+    const evs = mine.filter(step.match);
+    const denied = evs.filter((e) => isCall(e) && e.error_code).length;
+    const calls = evs.filter(isCall).length;
+    let outcome = step.outcome;
+    if (!outcome) outcome = step.stage === 'response' ? 'response' : !evs.length ? 'none' : !calls && evs.every((e) => e.source === 'code-scan') ? 'exposed' : calls && denied === calls ? 'blocked' : denied ? 'partial' : 'succeeded';
+    const accounts = step.accounts ?? [...new Set(evs.map((e) => e.account_id).filter(Boolean))];
+    return {
+      n: k + 1,
+      stage: step.stage,
+      stage_label: STAGES[step.stage],
+      short: step.short,
+      title: step.title,
+      detail: step.detail,
+      outcome,
+      at: evs.length ? iso(evs[0].at) : null,
+      end_at: evs.length ? iso(Math.max(...evs.map((e) => e.at + (e.span_ms ?? 0)))) : null,
+      calls: evs.reduce((s2, e) => s2 + e.count, 0),
+      evidence: evs.map((e) => e.id),
+      accounts,
+    };
+  });
+}
+
+function outcomeOf(inc, story) {
+  if (inc.verdict === 'review') return 'review';
+  return story.some((s) => ['theft', 'impact', 'persistence', 'escalation', 'evasion'].includes(s.stage) && s.outcome === 'succeeded') ? 'succeeded' : 'blocked';
+}
+
+/* Activity in bursts: events closer than 2 h belong to one bar of the lane. */
+function lanesOf(inc) {
+  const evs = model().events.filter((e) => e.incident === inc.id).sort((a, b) => a.at - b.at);
+  const out = [];
+  for (const e of evs) {
+    const end = e.at + (e.span_ms ?? 0);
+    const kind = e.source === 'code-scan' ? 'leak' : e.responder ? 'response' : 'attack';
+    const last = [...out].reverse().find((x) => x.kind === kind);
+    if (last && e.at - last.end <= 2 * HOUR) {
+      last.end = Math.max(last.end, end);
+      last.calls += e.count;
+    } else out.push({ start: e.at, end, calls: e.count, kind });
+  }
+  return out.map((x) => ({ start: iso(x.start), end: iso(x.end), calls: x.calls, kind: x.kind }));
+}
+
+function attackSummary(inc) {
+  const base = incidentSummary(inc);
+  const st = STORIES[inc.id];
+  const story = storyOf(inc);
+  const exposures = base.steps.filter((s) => s.risk && !s.done).map((s) => ({ attack: inc.id, text: s.risk, step: s.key }));
+  return {
+    ...base,
+    title: st.title,
+    category: st.category,
+    technical: st.technical,
+    outcome: outcomeOf(inc, story),
+    story: story.map(({ n, stage, stage_label, short, title, outcome, at }) => ({ n, stage, stage_label, short, title, outcome, at })),
+    exposures,
+    damage: inc.impact,
+    lanes: lanesOf(inc),
+  };
+}
+
+export function attacksOverview() {
+  const attacks = model().incidents.map(attackSummary);
+  const ov = overview();
+  /* How far attackers got, per account and stage: the worst outcome seen. */
+  const matrix = ov.analysis.accounts.map((a) => {
+    const cells = Object.fromEntries(DEPTH.map((d) => [d, null]));
+    for (const inc of model().incidents) {
+      for (const step of storyOf(inc)) {
+        const col = DEPTH_OF[step.stage] ?? step.stage;
+        if (!DEPTH.includes(col) || !step.accounts.includes(a.id)) continue;
+        if (['none', 'seen', 'response'].includes(step.outcome)) continue;
+        const prev = cells[col];
+        if (!prev || RANK[step.outcome] > RANK[prev.outcome]) cells[col] = { outcome: step.outcome, attack: inc.id, title: step.title };
+      }
+    }
+    return { account: a, cells };
+  });
+  const cleared = model().events.filter((e) => e.disposition).map((e) => eventOut(e));
+  return {
+    analysis: ov.analysis,
+    verdict: {
+      breached: attacks.some((x) => x.outcome === 'succeeded'),
+      succeeded: attacks.filter((x) => x.outcome === 'succeeded').length,
+      blocked: attacks.filter((x) => x.outcome === 'blocked').length,
+      review: attacks.filter((x) => x.outcome === 'review').length,
+      accounts_breached: [...new Set(attacks.filter((x) => x.outcome === 'succeeded').flatMap((x) => x.accounts.map((a) => a.id)))].map((id) => ({ id, name: acct(id) })),
+      first_at: ov.verdict.first_malicious_at,
+      exposures: attacks.flatMap((x) => x.exposures.map((e) => ({ ...e, severity: x.severity, title: x.title }))),
+    },
+    depth: DEPTH.map((d) => ({ key: d, label: STAGES[d] })),
+    matrix,
+    attacks,
+    cleared: { count: cleared.length, rule: RULES['CA-IA-04'].name, who: cleared[0]?.principal?.name ?? null, note: cleared[0]?.disposition?.note ?? null, by: cleared[0]?.disposition?.by ?? null, last_at: cleared.at(-1)?.at ?? null },
+    window: { start: iso(WINDOW.start), end: iso(WINDOW.end) },
+  };
+}
+
+export function attackDetail(id) {
+  const inc = model().incidents.find((x) => x.id === id);
+  if (!inc) return null;
+  const sum = attackSummary(inc);
+  const full = incident(id);
+  const byId = new Map(model().events.map((e) => [e.id, e]));
+  const story = storyOf(inc).map((s) => ({ ...s, events: s.evidence.map((eid) => eventOut(byId.get(eid))) }));
+  const st = STORIES[inc.id];
+  return {
+    ...sum,
+    summary: inc.summary,
+    story,
+    plan: ['now', 'clean', 'prevent'].map((phase) => ({ phase, steps: full.steps.filter((s) => s.phase === phase) })),
+    path: {
+      attackers: sum.ips,
+      credential: full.credentials[0] ?? null,
+      identity: full.identities[0] ?? null,
+      targets: st.targets,
+    },
+    identities: full.identities,
+    credentials: full.credentials,
+    techniques: inc.rules.map((r) => ({ id: RULES[r].technique, name: RULES[r].technique_name, tactic: RULES[r].tactic, seen_as: RULES[r].name, calls: model().events.filter((e) => e.incident === id && e.rule === r).reduce((s2, e) => s2 + e.count, 0) })).filter((t, k, all) => all.findIndex((x) => x.id === t.id) === k),
+    exposure_finding: inc.exposure_finding ?? null,
+    data_classes: inc.data_classes,
+  };
+}
+
+/* The evidence log: attack evidence first; normal activity on request. */
+export function evidenceLog({ attack, source, result, q, normal, limit = 100, offset = 0 } = {}) {
+  let rows = model().events.filter((e) => (normal ? true : e.incident || e.disposition));
+  if (attack) rows = rows.filter((e) => (attack === 'none' ? !e.incident : e.incident === attack));
+  if (source) rows = rows.filter((e) => e.source === source);
+  if (result === 'succeeded') rows = rows.filter((e) => !e.error_code && isCall(e) && !e.responder);
+  if (result === 'blocked') rows = rows.filter((e) => e.error_code);
+  if (result === 'response') rows = rows.filter((e) => e.responder);
+  if (q) {
+    const s2 = String(q).toLowerCase();
+    rows = rows.filter((e) => [e.event_name, e.service, e.source_ip, e.dest_ip, e.principal?.arn, e.principal?.access_key_id, e.resource, e.region, e.summary].some((v) => String(v ?? '').toLowerCase().includes(s2)));
+  }
+  rows = [...rows].sort((a, b) => b.at - a.at);
+  const titles = Object.fromEntries(Object.entries(STORIES).map(([k, v]) => [k, v.title]));
+  return {
+    total: rows.length,
+    calls: rows.reduce((s2, e) => s2 + e.count, 0),
+    events: rows.slice(Number(offset) || 0, (Number(offset) || 0) + Math.min(500, Number(limit) || 100)).map((e) => ({ ...eventOut(e), baseline: Boolean(e.baseline), attack_title: e.incident ? titles[e.incident] : null })),
+    sources: [...new Set(model().events.map((e) => e.source))],
+  };
+}
+
+/* Who attacked: each address with what it used, what it did and its tooling. */
+const tool = (ua) => {
+  if (!ua) return null;
+  if (ua.startsWith('aws-cli/')) return `AWS CLI ${ua.split(' ')[0].split('/')[1]} on ${/ubuntu/i.test(ua) ? 'Ubuntu Linux' : 'Linux'}`;
+  if (ua.startsWith('Boto3/')) return `Python boto3 ${ua.split(' ')[0].split('/')[1]} on ${/windows/i.test(ua) ? 'Windows' : 'Linux'}`;
+  if (ua.startsWith('APN/1.0 HashiCorp')) return 'Terraform';
+  return ua.split(' ')[0];
+};
+export function adversary() {
+  const m = model();
+  const titles = Object.fromEntries(Object.entries(STORIES).map(([k, v]) => [k, v.title]));
+  const actors = Object.entries(NETWORKS).map(([ip, n]) => {
+    const evs = m.events.filter((e) => e.source_ip === ip || e.dest_ip === ip).sort((a, b) => a.at - b.at);
+    const incs = [...new Set(evs.map((e) => e.incident).filter(Boolean))];
+    return {
+      ip,
+      ...n,
+      calls: evs.reduce((s2, e) => s2 + e.count, 0),
+      denied: evs.filter((e) => e.error_code).reduce((s2, e) => s2 + e.count, 0),
+      first_at: evs.length ? iso(evs[0].at) : null,
+      last_at: evs.length ? iso(Math.max(...evs.map((e) => e.at + (e.span_ms ?? 0)))) : null,
+      attacks: incs.map((id) => ({ id, title: titles[id] })),
+      credentials: [...new Set(evs.map((e) => e.principal?.access_key_id).filter(Boolean))],
+      principals: [...new Set(evs.map((e) => e.principal?.name).filter(Boolean))],
+      tools: [...new Set(evs.map((e) => tool(e.user_agent)).filter(Boolean))],
+      regions: [...new Set(evs.map((e) => e.region).filter(Boolean))],
+      services: [...new Set(evs.filter((e) => e.source !== 'vpc-flow').map((e) => e.service?.split('.')[0]).filter(Boolean))],
+    };
+  });
+  return { actors, artefacts: indicators().artefacts.map((a) => ({ ...a, attacks: a.incidents.map((id) => ({ id, title: titles[id] })) })) };
+}
+
+/* Which log types we had for which account, and what that hides. */
+export function coverage() {
+  const src = sources();
+  const accounts = overview().analysis.accounts;
+  const rows = src.sources.map((s) => ({
+    key: s.key,
+    name: s.name,
+    location: s.location,
+    format: s.format,
+    records: s.records,
+    status: s.status,
+    gap: s.gap ?? null,
+    added: Boolean(s.added),
+    added_at: s.added_at ?? null,
+    added_by: s.added_by ?? null,
+    /* A connected source counts for the account its path names (or all of them), once read. */
+    cells: Object.fromEntries(
+      accounts.map((a) => {
+        if (s.added) {
+          if (s.status === 'processing') return [a.id, 'pending'];
+          const named = accounts.filter((x) => s.location.includes(x.id));
+          return [a.id, !named.length || named.some((x) => x.id === a.id) ? 'full' : 'missing'];
+        }
+        return [a.id, s.accounts.some((x) => x.id === a.id) ? (s.status === 'complete' ? 'full' : 'partial') : 'missing'];
+      }),
+    ),
+  }));
+  return { accounts, rows, not_provided: src.not_provided };
+}
