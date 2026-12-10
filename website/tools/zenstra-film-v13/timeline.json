@@ -1,0 +1,1043 @@
+{
+ "total": 106.94,
+ "lines": [
+  {
+   "k": "open",
+   "text": "Let's talk about agents.",
+   "at": 2.8,
+   "end": 4.27,
+   "pauses": [],
+   "words": [
+    [
+     "Let's",
+     2.8
+    ],
+    [
+     "talk",
+     3.16
+    ],
+    [
+     "about",
+     3.34
+    ],
+    [
+     "agents.",
+     3.58
+    ]
+   ]
+  },
+  {
+   "k": "every",
+   "text": "They're in every workflow now. Moving money, shipping code, answering customers.",
+   "at": 6.47,
+   "end": 11.12,
+   "pauses": [
+    1.61
+   ],
+   "words": [
+    [
+     "They're",
+     6.47
+    ],
+    [
+     "in",
+     6.67
+    ],
+    [
+     "every",
+     6.79
+    ],
+    [
+     "workflow",
+     7.09
+    ],
+    [
+     "now.",
+     7.49
+    ],
+    [
+     "Moving",
+     8.53
+    ],
+    [
+     "money,",
+     8.55
+    ],
+    [
+     "shipping",
+     9.13
+    ],
+    [
+     "code,",
+     9.33
+    ],
+    [
+     "answering",
+     9.97
+    ],
+    [
+     "customers.",
+     10.27
+    ]
+   ]
+  },
+  {
+   "k": "isnt",
+   "text": "But an agent isn't an employee.",
+   "at": 12.02,
+   "end": 13.96,
+   "pauses": [
+    0.785
+   ],
+   "words": [
+    [
+     "But",
+     12.02
+    ],
+    [
+     "an",
+     12.18
+    ],
+    [
+     "agent",
+     12.26
+    ],
+    [
+     "isn't",
+     12.66
+    ],
+    [
+     "an",
+     13.1
+    ],
+    [
+     "employee.",
+     13.2
+    ]
+   ]
+  },
+  {
+   "k": "skip",
+   "text": "It never signed the security policy. It never sat the access review.",
+   "at": 14.96,
+   "end": 18.95,
+   "pauses": [
+    2.1
+   ],
+   "words": [
+    [
+     "It",
+     14.96
+    ],
+    [
+     "never",
+     15.08
+    ],
+    [
+     "signed",
+     15.34
+    ],
+    [
+     "the",
+     15.66
+    ],
+    [
+     "security",
+     15.82
+    ],
+    [
+     "policy.",
+     16.16
+    ],
+    [
+     "It",
+     17.24
+    ],
+    [
+     "never",
+     17.34
+    ],
+    [
+     "sat",
+     17.6
+    ],
+    [
+     "the",
+     17.82
+    ],
+    [
+     "access",
+     18.0
+    ],
+    [
+     "review.",
+     18.38
+    ]
+   ]
+  },
+  {
+   "k": "way",
+   "text": "It just gets the job done. Its own way.",
+   "at": 19.85,
+   "end": 22.26,
+   "pauses": [
+    1.51
+   ],
+   "words": [
+    [
+     "It",
+     19.85
+    ],
+    [
+     "just",
+     19.99
+    ],
+    [
+     "gets",
+     20.15
+    ],
+    [
+     "the",
+     20.37
+    ],
+    [
+     "job",
+     20.55
+    ],
+    [
+     "done.",
+     20.81
+    ],
+    [
+     "Its",
+     21.49
+    ],
+    [
+     "own",
+     21.61
+    ],
+    [
+     "way.",
+     21.81
+    ]
+   ]
+  },
+  {
+   "k": "loose",
+   "text": "So it grabs any tool it can find, reuses whatever key it's handed, reads data it shouldn't, and acts without asking.",
+   "at": 23.56,
+   "end": 30.58,
+   "pauses": [
+    2.055,
+    4.185,
+    5.67
+   ],
+   "words": [
+    [
+     "So",
+     23.56
+    ],
+    [
+     "it",
+     23.7
+    ],
+    [
+     "grabs",
+     23.82
+    ],
+    [
+     "any",
+     24.1
+    ],
+    [
+     "tool",
+     24.38
+    ],
+    [
+     "it",
+     24.62
+    ],
+    [
+     "can",
+     24.76
+    ],
+    [
+     "find,",
+     24.94
+    ],
+    [
+     "reuses",
+     25.82
+    ],
+    [
+     "whatever",
+     26.2
+    ],
+    [
+     "key",
+     26.6
+    ],
+    [
+     "it's",
+     26.92
+    ],
+    [
+     "handed,",
+     27.12
+    ],
+    [
+     "reads",
+     27.9
+    ],
+    [
+     "data",
+     28.2
+    ],
+    [
+     "it",
+     28.5
+    ],
+    [
+     "shouldn't,",
+     28.72
+    ],
+    [
+     "and",
+     29.34
+    ],
+    [
+     "acts",
+     29.44
+    ],
+    [
+     "without",
+     29.7
+    ],
+    [
+     "asking.",
+     29.98
+    ]
+   ]
+  },
+  {
+   "k": "whatif",
+   "text": "So what if every action had to earn its way through?",
+   "at": 31.68,
+   "end": 34.24,
+   "pauses": [],
+   "words": [
+    [
+     "So",
+     31.68
+    ],
+    [
+     "what",
+     31.88
+    ],
+    [
+     "if",
+     32.08
+    ],
+    [
+     "every",
+     32.24
+    ],
+    [
+     "action",
+     32.54
+    ],
+    [
+     "had",
+     32.96
+    ],
+    [
+     "to",
+     33.18
+    ],
+    [
+     "earn",
+     33.3
+    ],
+    [
+     "its",
+     33.44
+    ],
+    [
+     "way",
+     33.58
+    ],
+    [
+     "through?",
+     33.72
+    ]
+   ]
+  },
+  {
+   "k": "itcan",
+   "text": "It can.",
+   "at": 34.74,
+   "end": 35.53,
+   "pauses": [],
+   "words": [
+    [
+     "It",
+     34.74
+    ],
+    [
+     "can.",
+     34.9
+    ]
+   ]
+  },
+  {
+   "k": "intro",
+   "text": "Zenstra Deep Govern. Secure every agent. Verify every intent.",
+   "at": 37.13,
+   "end": 41.52,
+   "pauses": [
+    1.335,
+    2.79
+   ],
+   "words": [
+    [
+     "Zenstra",
+     37.13
+    ],
+    [
+     "Deep",
+     37.61
+    ],
+    [
+     "Govern.",
+     37.85
+    ],
+    [
+     "Secure",
+     38.89
+    ],
+    [
+     "every",
+     38.91
+    ],
+    [
+     "agent.",
+     39.25
+    ],
+    [
+     "Verify",
+     40.21
+    ],
+    [
+     "every",
+     40.33
+    ],
+    [
+     "intent.",
+     40.89
+    ]
+   ]
+  },
+  {
+   "k": "discover",
+   "text": "Deep Govern discovers every agent, MCP server and tool across your clouds, even the ones nobody approved.",
+   "at": 44.12,
+   "end": 51.18,
+   "pauses": [
+    2.22,
+    5.19
+   ],
+   "words": [
+    [
+     "Deep",
+     44.12
+    ],
+    [
+     "Govern",
+     44.36
+    ],
+    [
+     "discovers",
+     44.62
+    ],
+    [
+     "every",
+     45.18
+    ],
+    [
+     "agent,",
+     45.62
+    ],
+    [
+     "MCP",
+     46.64
+    ],
+    [
+     "server",
+     46.98
+    ],
+    [
+     "and",
+     47.4
+    ],
+    [
+     "tool",
+     47.76
+    ],
+    [
+     "across",
+     48.08
+    ],
+    [
+     "your",
+     48.4
+    ],
+    [
+     "clouds,",
+     48.6
+    ],
+    [
+     "even",
+     49.5
+    ],
+    [
+     "the",
+     49.72
+    ],
+    [
+     "ones",
+     49.88
+    ],
+    [
+     "nobody",
+     50.08
+    ],
+    [
+     "approved.",
+     50.44
+    ]
+   ]
+  },
+  {
+   "k": "identity",
+   "text": "Each agent is bound to an accountable owner. Instead of standing keys, every task gets a narrow grant that expires in fifteen minutes.",
+   "at": 52.58,
+   "end": 61.03,
+   "pauses": [
+    2.86,
+    4.615
+   ],
+   "words": [
+    [
+     "Each",
+     52.58
+    ],
+    [
+     "agent",
+     52.82
+    ],
+    [
+     "is",
+     53.18
+    ],
+    [
+     "bound",
+     53.44
+    ],
+    [
+     "to",
+     53.74
+    ],
+    [
+     "an",
+     54.08
+    ],
+    [
+     "accountable",
+     54.18
+    ],
+    [
+     "owner.",
+     54.62
+    ],
+    [
+     "Instead",
+     55.78
+    ],
+    [
+     "of",
+     56.0
+    ],
+    [
+     "standing",
+     56.12
+    ],
+    [
+     "keys,",
+     56.46
+    ],
+    [
+     "every",
+     57.42
+    ],
+    [
+     "task",
+     57.6
+    ],
+    [
+     "gets",
+     57.98
+    ],
+    [
+     "a",
+     58.24
+    ],
+    [
+     "narrow",
+     58.42
+    ],
+    [
+     "grant",
+     58.7
+    ],
+    [
+     "that",
+     59.12
+    ],
+    [
+     "expires",
+     59.38
+    ],
+    [
+     "in",
+     59.82
+    ],
+    [
+     "fifteen",
+     60.2
+    ],
+    [
+     "minutes.",
+     60.48
+    ]
+   ]
+  },
+  {
+   "k": "hold",
+   "text": "High-impact actions wait for a person. An eighteen thousand four hundred dollar payout is held until its owner approves.",
+   "at": 62.33,
+   "end": 69.82,
+   "pauses": [
+    1.44,
+    2.865,
+    5.99
+   ],
+   "words": [
+    [
+     "High-impact",
+     62.65
+    ],
+    [
+     "actions",
+     62.97
+    ],
+    [
+     "wait",
+     63.61
+    ],
+    [
+     "for",
+     64.07
+    ],
+    [
+     "a",
+     64.31
+    ],
+    [
+     "person.",
+     64.45
+    ],
+    [
+     "An",
+     65.51
+    ],
+    [
+     "eighteen",
+     65.59
+    ],
+    [
+     "thousand",
+     65.95
+    ],
+    [
+     "four",
+     66.21
+    ],
+    [
+     "hundred",
+     66.59
+    ],
+    [
+     "dollar",
+     66.87
+    ],
+    [
+     "payout",
+     67.13
+    ],
+    [
+     "is",
+     67.43
+    ],
+    [
+     "held",
+     67.83
+    ],
+    [
+     "until",
+     68.19
+    ],
+    [
+     "its",
+     68.65
+    ],
+    [
+     "owner",
+     68.81
+    ],
+    [
+     "approves.",
+     69.11
+    ]
+   ]
+  },
+  {
+   "k": "intent",
+   "text": "And because valid credentials aren't enough, every call is checked against the agent's task. A hidden instruction to export customer data is blocked before it runs.",
+   "at": 71.22,
+   "end": 81.12,
+   "pauses": [
+    2.26,
+    5.375,
+    8.285
+   ],
+   "words": [
+    [
+     "And",
+     71.512
+    ],
+    [
+     "because",
+     71.804
+    ],
+    [
+     "valid",
+     72.096
+    ],
+    [
+     "credentials",
+     72.388
+    ],
+    [
+     "aren't",
+     72.68
+    ],
+    [
+     "enough,",
+     72.972
+    ],
+    [
+     "every",
+     73.264
+    ],
+    [
+     "call",
+     73.556
+    ],
+    [
+     "is",
+     73.848
+    ],
+    [
+     "checked",
+     74.14
+    ],
+    [
+     "against",
+     74.432
+    ],
+    [
+     "the",
+     74.724
+    ],
+    [
+     "agent's",
+     75.016
+    ],
+    [
+     "task.",
+     75.308
+    ],
+    [
+     "A",
+     75.6
+    ],
+    [
+     "hidden",
+     76.36
+    ],
+    [
+     "instruction",
+     77.12
+    ],
+    [
+     "to",
+     77.72
+    ],
+    [
+     "export",
+     78.02
+    ],
+    [
+     "customer",
+     78.44
+    ],
+    [
+     "data",
+     78.92
+    ],
+    [
+     "is",
+     79.3
+    ],
+    [
+     "blocked",
+     79.68
+    ],
+    [
+     "before",
+     80.04
+    ],
+    [
+     "it",
+     80.44
+    ],
+    [
+     "runs.",
+     80.58
+    ]
+   ]
+  },
+  {
+   "k": "record",
+   "text": "Every decision lands on one hash-chained record, ready for your auditors.",
+   "at": 82.42,
+   "end": 86.56,
+   "pauses": [
+    2.765
+   ],
+   "words": [
+    [
+     "Every",
+     82.42
+    ],
+    [
+     "decision",
+     82.7
+    ],
+    [
+     "lands",
+     83.08
+    ],
+    [
+     "on",
+     83.42
+    ],
+    [
+     "one",
+     83.64
+    ],
+    [
+     "hash-chained",
+     84.09
+    ],
+    [
+     "record,",
+     84.54
+    ],
+    [
+     "ready",
+     85.34
+    ],
+    [
+     "for",
+     85.54
+    ],
+    [
+     "your",
+     85.78
+    ],
+    [
+     "auditors.",
+     85.9
+    ]
+   ]
+  },
+  {
+   "k": "cloud",
+   "text": "And it all runs inside your own cloud. Prompts and payloads never leave it.",
+   "at": 87.76,
+   "end": 91.96,
+   "pauses": [
+    2.15
+   ],
+   "words": [
+    [
+     "And",
+     87.76
+    ],
+    [
+     "it",
+     87.88
+    ],
+    [
+     "all",
+     87.96
+    ],
+    [
+     "runs",
+     88.16
+    ],
+    [
+     "inside",
+     88.5
+    ],
+    [
+     "your",
+     88.9
+    ],
+    [
+     "own",
+     89.08
+    ],
+    [
+     "cloud.",
+     89.24
+    ],
+    [
+     "Prompts",
+     90.3
+    ],
+    [
+     "and",
+     90.5
+    ],
+    [
+     "payloads",
+     90.62
+    ],
+    [
+     "never",
+     91.22
+    ],
+    [
+     "leave",
+     91.4
+    ],
+    [
+     "it.",
+     91.66
+    ]
+   ]
+  },
+  {
+   "k": "close",
+   "text": "So your agents move fast, and your people stay in control.",
+   "at": 93.26,
+   "end": 96.57,
+   "pauses": [
+    1.645
+   ],
+   "words": [
+    [
+     "So",
+     93.26
+    ],
+    [
+     "your",
+     93.42
+    ],
+    [
+     "agents",
+     93.56
+    ],
+    [
+     "move",
+     93.92
+    ],
+    [
+     "fast,",
+     94.2
+    ],
+    [
+     "and",
+     95.0
+    ],
+    [
+     "your",
+     95.12
+    ],
+    [
+     "people",
+     95.24
+    ],
+    [
+     "stay",
+     95.52
+    ],
+    [
+     "in",
+     95.8
+    ],
+    [
+     "control.",
+     95.96
+    ]
+   ]
+  },
+  {
+   "k": "end",
+   "text": "Zenstra Deep Govern. Secure every agent.",
+   "at": 98.17,
+   "end": 100.94,
+   "pauses": [
+    1.325
+   ],
+   "words": [
+    [
+     "Zenstra",
+     98.17
+    ],
+    [
+     "Deep",
+     98.65
+    ],
+    [
+     "Govern.",
+     98.89
+    ],
+    [
+     "Secure",
+     99.91
+    ],
+    [
+     "every",
+     99.91
+    ],
+    [
+     "agent.",
+     100.29
+    ]
+   ]
+  }
+ ]
+}
