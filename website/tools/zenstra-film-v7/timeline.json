@@ -1,0 +1,157 @@
+{
+ "total": 145.07,
+ "lines": [
+  {
+   "k": "open",
+   "text": "AI agents aren't just answering questions anymore. They're moving money, changing code and opening customer records.",
+   "at": 3.6,
+   "end": 11.0,
+   "pauses": [
+    3.27,
+    4.61
+   ]
+  },
+  {
+   "k": "wall",
+   "text": "But enterprise security was built for people. Logins, multi-factor prompts, a manager's sign-off. Agents skip all of it, running on standing keys with far more access than any task needs.",
+   "at": 11.7,
+   "end": 24.05,
+   "pauses": [
+    2.585,
+    3.6,
+    5.085,
+    6.73,
+    8.345
+   ]
+  },
+  {
+   "k": "risk",
+   "text": "One hidden instruction, and a trusted agent becomes an insider threat.",
+   "at": 24.75,
+   "end": 29.04,
+   "pauses": [
+    1.465
+   ]
+  },
+  {
+   "k": "stakes",
+   "text": "Gartner expects over forty percent of agentic AI projects to be cancelled by 2027. Inadequate risk control is one reason.",
+   "at": 30.04,
+   "end": 39.75,
+   "pauses": [
+    4.295,
+    7.025,
+    8.72
+   ]
+  },
+  {
+   "k": "turn",
+   "text": "To put AI to work, you have to govern every action it takes.",
+   "at": 40.95,
+   "end": 44.49,
+   "pauses": [
+    1.315
+   ]
+  },
+  {
+   "k": "intro",
+   "text": "Zenstra Deep Govern is the runtime control layer between your agents and everything they touch.",
+   "at": 45.39,
+   "end": 50.96,
+   "pauses": [
+    1.36,
+    4.19
+   ]
+  },
+  {
+   "k": "identity",
+   "text": "It starts with identity. Deep Govern discovers every agent across your clouds, workflows and devices, and binds each one to an accountable owner.",
+   "at": 52.16,
+   "end": 61.42,
+   "pauses": [
+    1.525,
+    4.99,
+    6.71
+   ]
+  },
+  {
+   "k": "grants",
+   "text": "Agents act across Salesforce, Slack and your payment systems. Instead of a long-lived key in every agent, credentials stay in an isolated vault, inside your cloud. Each task gets a narrow grant, and it expires when the task is done.",
+   "at": 64.22,
+   "end": 79.05,
+   "pauses": [
+    1.905,
+    3.905,
+    6.695,
+    9.09,
+    10.52,
+    12.685
+   ]
+  },
+  {
+   "k": "human",
+   "text": "High-impact actions wait for a person. An eighteen lakh rupee payout pauses until its owner approves it, with full context, from their phone.",
+   "at": 80.05,
+   "end": 89.03,
+   "pauses": [
+    2.68,
+    6.885
+   ]
+  },
+  {
+   "k": "record",
+   "text": "Every decision lands on a tamper-evident record, ready for your auditors.",
+   "at": 89.93,
+   "end": 94.05,
+   "pauses": [
+    2.715
+   ]
+  },
+  {
+   "k": "intent",
+   "text": "And because valid credentials aren't enough, every call is checked against the agent's task. A hidden instruction to export customer data is blocked before it runs.",
+   "at": 96.85,
+   "end": 106.75,
+   "pauses": [
+    2.26,
+    5.375,
+    8.285
+   ]
+  },
+  {
+   "k": "mcp",
+   "text": "For Model Context Protocol, Deep Govern sits in front of every MCP server, in-house or third-party, authenticating each call, and holding any server that changes until it's reviewed.",
+   "at": 109.95,
+   "end": 122.05,
+   "pauses": [
+    1.875,
+    5.21,
+    7.22,
+    8.88
+   ]
+  },
+  {
+   "k": "proof",
+   "text": "And it runs inside your own cloud, audited to SOC 2 and ISO 42001.",
+   "at": 123.05,
+   "end": 128.98,
+   "pauses": [
+    1.765,
+    3.465,
+    4.43
+   ]
+  },
+  {
+   "k": "close",
+   "text": "Identity. Scoped access. Human approval. Intent. Zenstra Deep Govern is the trust layer for the agentic enterprise.",
+   "at": 129.98,
+   "end": 138.07,
+   "pauses": [
+    0.725,
+    1.98,
+    3.11,
+    4.065
+   ]
+  }
+ ]
+}
