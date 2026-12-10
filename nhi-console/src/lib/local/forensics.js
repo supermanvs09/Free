@@ -1,5 +1,5 @@
 /*
- * Forensics: "was this account compromised?" over the logs the customer
+ * Compromise assessment: "was this account compromised?" over the logs the customer
  * handed us for the last 30 days (CloudTrail management and data events, S3
  * server access logs, VPC Flow Logs, the IAM credential report, Bedrock
  * invocation logs).
@@ -60,54 +60,54 @@ const UA = {
 
 /* ── Detection rules (what the model looks for) ───────────────────────── */
 export const RULES = {
-  'FX-IA-01': { name: 'Credential used from a network it has never used', tactic: 'Initial access', technique: 'T1078.004', technique_name: 'Valid Accounts: Cloud Accounts' },
-  'FX-IA-02': { name: 'Access key used soon after it was committed to code', tactic: 'Initial access', technique: 'T1552.001', technique_name: 'Unsecured Credentials: Credentials In Files' },
-  'FX-IA-03': { name: 'Workload session used outside its workload', tactic: 'Credential access', technique: 'T1528', technique_name: 'Steal Application Access Token' },
-  'FX-DI-01': { name: 'Reconnaissance burst: identity check, then list calls', tactic: 'Discovery', technique: 'T1087.004', technique_name: 'Account Discovery: Cloud Account' },
-  'FX-DI-02': { name: 'Permission probing (many AccessDenied in a short window)', tactic: 'Discovery', technique: 'T1580', technique_name: 'Cloud Infrastructure Discovery' },
-  'FX-DI-03': { name: 'Bucket and object enumeration from an external address', tactic: 'Discovery', technique: 'T1619', technique_name: 'Cloud Storage Object Discovery' },
-  'FX-DI-04': { name: 'Service capability check (SES quota, Bedrock models)', tactic: 'Discovery', technique: 'T1526', technique_name: 'Cloud Service Discovery' },
-  'FX-PE-01': { name: 'Access key created for another user', tactic: 'Persistence', technique: 'T1098.001', technique_name: 'Account Manipulation: Additional Cloud Credentials' },
-  'FX-PE-02': { name: 'New IAM user created and given administrator access', tactic: 'Persistence', technique: 'T1136.003', technique_name: 'Create Account: Cloud Account' },
-  'FX-PE-03': { name: 'Principal widened its own permissions', tactic: 'Privilege escalation', technique: 'T1098.003', technique_name: 'Account Manipulation: Additional Cloud Roles' },
-  'FX-DE-01': { name: 'Audit or invocation logging switched off', tactic: 'Defense evasion', technique: 'T1562.008', technique_name: 'Impair Defenses: Disable or Modify Cloud Logs' },
-  'FX-LM-01': { name: 'Cross-account role assumption denied repeatedly', tactic: 'Lateral movement', technique: 'T1550.001', technique_name: 'Use Alternate Authentication Material: Application Access Token' },
-  'FX-CC-01': { name: 'Periodic outbound connections to an anonymising network', tactic: 'Command and control', technique: 'T1090.003', technique_name: 'Proxy: Multi-hop Proxy' },
-  'FX-IM-01': { name: 'GPU instance launch probed with DryRun', tactic: 'Impact', technique: 'T1496.001', technique_name: 'Resource Hijacking: Compute Hijacking' },
-  'FX-IM-02': { name: 'Foundation model access enabled, then invocation burst', tactic: 'Impact', technique: 'T1496.004', technique_name: 'Resource Hijacking: Cloud Service Hijacking' },
-  'FX-EX-01': { name: 'Bulk object download to an external address', tactic: 'Collection', technique: 'T1530', technique_name: 'Data from Cloud Storage' },
-  'FX-IM-03': { name: 'Objects rewritten with a customer-provided key (SSE-C)', tactic: 'Impact', technique: 'T1486', technique_name: 'Data Encrypted for Impact' },
-  'FX-IM-04': { name: 'Ransom note written to a bucket', tactic: 'Impact', technique: 'T1657', technique_name: 'Financial Theft' },
-  'FX-IA-04': { name: 'Console sign-in without MFA', tactic: 'Initial access', technique: 'T1078.004', technique_name: 'Valid Accounts: Cloud Accounts' },
+  'CA-IA-01': { name: 'Credential used from a network it has never used', tactic: 'Initial access', technique: 'T1078.004', technique_name: 'Valid Accounts: Cloud Accounts' },
+  'CA-IA-02': { name: 'Access key used soon after it was committed to code', tactic: 'Initial access', technique: 'T1552.001', technique_name: 'Unsecured Credentials: Credentials In Files' },
+  'CA-IA-03': { name: 'Workload session used outside its workload', tactic: 'Credential access', technique: 'T1528', technique_name: 'Steal Application Access Token' },
+  'CA-DI-01': { name: 'Reconnaissance burst: identity check, then list calls', tactic: 'Discovery', technique: 'T1087.004', technique_name: 'Account Discovery: Cloud Account' },
+  'CA-DI-02': { name: 'Permission probing (many AccessDenied in a short window)', tactic: 'Discovery', technique: 'T1580', technique_name: 'Cloud Infrastructure Discovery' },
+  'CA-DI-03': { name: 'Bucket and object enumeration from an external address', tactic: 'Discovery', technique: 'T1619', technique_name: 'Cloud Storage Object Discovery' },
+  'CA-DI-04': { name: 'Service capability check (SES quota, Bedrock models)', tactic: 'Discovery', technique: 'T1526', technique_name: 'Cloud Service Discovery' },
+  'CA-PE-01': { name: 'Access key created for another user', tactic: 'Persistence', technique: 'T1098.001', technique_name: 'Account Manipulation: Additional Cloud Credentials' },
+  'CA-PE-02': { name: 'New IAM user created and given administrator access', tactic: 'Persistence', technique: 'T1136.003', technique_name: 'Create Account: Cloud Account' },
+  'CA-PE-03': { name: 'Principal widened its own permissions', tactic: 'Privilege escalation', technique: 'T1098.003', technique_name: 'Account Manipulation: Additional Cloud Roles' },
+  'CA-DE-01': { name: 'Audit or invocation logging switched off', tactic: 'Defense evasion', technique: 'T1562.008', technique_name: 'Impair Defenses: Disable or Modify Cloud Logs' },
+  'CA-LM-01': { name: 'Cross-account role assumption denied repeatedly', tactic: 'Lateral movement', technique: 'T1550.001', technique_name: 'Use Alternate Authentication Material: Application Access Token' },
+  'CA-CC-01': { name: 'Periodic outbound connections to an anonymising network', tactic: 'Command and control', technique: 'T1090.003', technique_name: 'Proxy: Multi-hop Proxy' },
+  'CA-IM-01': { name: 'GPU instance launch probed with DryRun', tactic: 'Impact', technique: 'T1496.001', technique_name: 'Resource Hijacking: Compute Hijacking' },
+  'CA-IM-02': { name: 'Foundation model access enabled, then invocation burst', tactic: 'Impact', technique: 'T1496.004', technique_name: 'Resource Hijacking: Cloud Service Hijacking' },
+  'CA-EX-01': { name: 'Bulk object download to an external address', tactic: 'Collection', technique: 'T1530', technique_name: 'Data from Cloud Storage' },
+  'CA-IM-03': { name: 'Objects rewritten with a customer-provided key (SSE-C)', tactic: 'Impact', technique: 'T1486', technique_name: 'Data Encrypted for Impact' },
+  'CA-IM-04': { name: 'Ransom note written to a bucket', tactic: 'Impact', technique: 'T1657', technique_name: 'Financial Theft' },
+  'CA-IA-04': { name: 'Console sign-in without MFA', tactic: 'Initial access', technique: 'T1078.004', technique_name: 'Valid Accounts: Cloud Accounts' },
 };
 /* How serious one match is on its own (a finding); incidents rate the chain. */
 export const RULE_SEVERITY = {
-  'FX-IA-01': 'high', 'FX-IA-02': 'high', 'FX-IA-03': 'high', 'FX-IA-04': 'low',
-  'FX-DI-01': 'medium', 'FX-DI-02': 'medium', 'FX-DI-03': 'medium', 'FX-DI-04': 'medium',
-  'FX-PE-01': 'high', 'FX-PE-02': 'high', 'FX-PE-03': 'high', 'FX-DE-01': 'high',
-  'FX-LM-01': 'high', 'FX-CC-01': 'high', 'FX-IM-01': 'medium', 'FX-IM-02': 'critical',
-  'FX-EX-01': 'critical', 'FX-IM-03': 'critical', 'FX-IM-04': 'critical',
+  'CA-IA-01': 'high', 'CA-IA-02': 'high', 'CA-IA-03': 'high', 'CA-IA-04': 'low',
+  'CA-DI-01': 'medium', 'CA-DI-02': 'medium', 'CA-DI-03': 'medium', 'CA-DI-04': 'medium',
+  'CA-PE-01': 'high', 'CA-PE-02': 'high', 'CA-PE-03': 'high', 'CA-DE-01': 'high',
+  'CA-LM-01': 'high', 'CA-CC-01': 'high', 'CA-IM-01': 'medium', 'CA-IM-02': 'critical',
+  'CA-EX-01': 'critical', 'CA-IM-03': 'critical', 'CA-IM-04': 'critical',
 };
 export const RULE_DESCRIPTION = {
-  'FX-IA-01': 'A long-term access key or session was used from a public address it had never used in these logs. The classic sign of a leaked credential.',
-  'FX-IA-02': 'The key was found in a repository, then used from outside its usual network soon after.',
-  'FX-IA-03': 'A role session issued to a workload (EKS/IRSA, EC2, Lambda) was used from an address outside that workload\'s network.',
-  'FX-IA-04': 'A user signed in to the AWS Management Console with a password only.',
-  'FX-DI-01': 'sts:GetCallerIdentity followed by List/Describe/Get calls within minutes - mapping what a credential can reach.',
-  'FX-DI-02': 'Many authorization failures from one principal in a short time: someone is probing permissions they do not have.',
-  'FX-DI-03': 'Buckets and objects listed from an external address, often right before a bulk download.',
-  'FX-DI-04': 'Calls that check whether a service can be abused: SES sending quota and status, Bedrock model access.',
-  'FX-PE-01': 'A principal created an access key for a different IAM user - a common way to mint credentials for a backdoor.',
-  'FX-PE-02': 'A new IAM user was created and given AdministratorAccess within minutes.',
-  'FX-PE-03': 'A principal changed the policy of the role it runs as, widening its own permissions.',
-  'FX-DE-01': 'CloudTrail, GuardDuty or Bedrock invocation logging was stopped, deleted or weakened.',
-  'FX-LM-01': 'Repeated AssumeRole calls into another account, denied - an attempt to move sideways.',
-  'FX-CC-01': 'Accepted outbound connections at a fixed interval to an anonymising network (VPC Flow Logs).',
-  'FX-IM-01': 'RunInstances for GPU instance types, often with DryRun first - the favourite of crypto-mining after a key leak.',
-  'FX-IM-02': 'Foundation-model access enabled by a new principal, then a burst of InvokeModel calls (LLMjacking).',
-  'FX-EX-01': 'One principal downloaded many objects from the same bucket to an external address within an hour.',
-  'FX-IM-03': 'Objects copied onto themselves with a customer-provided encryption key (SSE-C): unreadable without the attacker\'s key.',
-  'FX-IM-04': 'An object named like a ransom note was written to a bucket.',
+  'CA-IA-01': 'A long-term access key or session was used from a public address it had never used in these logs. The classic sign of a leaked credential.',
+  'CA-IA-02': 'The key was found in a repository, then used from outside its usual network soon after.',
+  'CA-IA-03': 'A role session issued to a workload (EKS/IRSA, EC2, Lambda) was used from an address outside that workload\'s network.',
+  'CA-IA-04': 'A user signed in to the AWS Management Console with a password only.',
+  'CA-DI-01': 'sts:GetCallerIdentity followed by List/Describe/Get calls within minutes - mapping what a credential can reach.',
+  'CA-DI-02': 'Many authorization failures from one principal in a short time: someone is probing permissions they do not have.',
+  'CA-DI-03': 'Buckets and objects listed from an external address, often right before a bulk download.',
+  'CA-DI-04': 'Calls that check whether a service can be abused: SES sending quota and status, Bedrock model access.',
+  'CA-PE-01': 'A principal created an access key for a different IAM user - a common way to mint credentials for a backdoor.',
+  'CA-PE-02': 'A new IAM user was created and given AdministratorAccess within minutes.',
+  'CA-PE-03': 'A principal changed the policy of the role it runs as, widening its own permissions.',
+  'CA-DE-01': 'CloudTrail, GuardDuty or Bedrock invocation logging was stopped, deleted or weakened.',
+  'CA-LM-01': 'Repeated AssumeRole calls into another account, denied - an attempt to move sideways.',
+  'CA-CC-01': 'Accepted outbound connections at a fixed interval to an anonymising network (VPC Flow Logs).',
+  'CA-IM-01': 'RunInstances for GPU instance types, often with DryRun first - the favourite of crypto-mining after a key leak.',
+  'CA-IM-02': 'Foundation-model access enabled by a new principal, then a burst of InvokeModel calls (LLMjacking).',
+  'CA-EX-01': 'One principal downloaded many objects from the same bucket to an external address within an hour.',
+  'CA-IM-03': 'Objects copied onto themselves with a customer-provided encryption key (SSE-C): unreadable without the attacker\'s key.',
+  'CA-IM-04': 'An object named like a ransom note was written to a bucket.',
 };
 export const TACTICS = ['Initial access', 'Credential access', 'Discovery', 'Persistence', 'Privilege escalation', 'Defense evasion', 'Lateral movement', 'Command and control', 'Collection', 'Impact'];
 
@@ -154,7 +154,7 @@ function build() {
   if (airflow) {
     const key = keysOf(airflow)[0];
     const inc = {
-      id: 'FX-1042',
+      id: 'CA-1042',
       slug: 'leaked-key-data-lake-ransom',
       title: 'Leaked data-platform key used to steal and ransom data-lake objects',
       severity: 'critical',
@@ -176,9 +176,9 @@ function build() {
     const ip = '45.137.21.9';
     const t0 = NOW - 5 * HOUR;
     const base = { account_id: D, region: 'eu-west-1', principal: pr, source_ip: ip, user_agent: UA.cli };
-    push(inc, { at: t0 - 22 * MIN, source: 'code-scan', service: 'bitbucket', event_name: 'SecretCommitted', principal: null, source_ip: null, user_agent: null, region: null, account_id: D, summary: `Access key ${key?.access_key_id?.slice(0, 4)}…${key?.access_key_id?.slice(-4)} committed to DATA/airflow-dags on master (dags/s3_export.py:41)`, rule: 'FX-IA-02', phase: 'Initial access' });
-    push(inc, { ...base, at: t0, service: 'sts.amazonaws.com', event_name: 'GetCallerIdentity', region: 'us-east-1', rule: 'FX-IA-01', phase: 'Initial access', summary: 'First use from 45.137.21.9: confirms the key works and which account it is' });
-    push(inc, { ...base, at: t0 + 1.6 * MIN, service: 's3.amazonaws.com', event_name: 'ListBuckets', region: 'us-east-1', rule: 'FX-DI-01', phase: 'Discovery', summary: 'Listed every bucket in the account (allowed by s3:ListAllMyBuckets)', response: { buckets: 14 } });
+    push(inc, { at: t0 - 22 * MIN, source: 'code-scan', service: 'bitbucket', event_name: 'SecretCommitted', principal: null, source_ip: null, user_agent: null, region: null, account_id: D, summary: `Access key ${key?.access_key_id?.slice(0, 4)}…${key?.access_key_id?.slice(-4)} committed to DATA/airflow-dags on master (dags/s3_export.py:41)`, rule: 'CA-IA-02', phase: 'Initial access' });
+    push(inc, { ...base, at: t0, service: 'sts.amazonaws.com', event_name: 'GetCallerIdentity', region: 'us-east-1', rule: 'CA-IA-01', phase: 'Initial access', summary: 'First use from 45.137.21.9: confirms the key works and which account it is' });
+    push(inc, { ...base, at: t0 + 1.6 * MIN, service: 's3.amazonaws.com', event_name: 'ListBuckets', region: 'us-east-1', rule: 'CA-DI-01', phase: 'Discovery', summary: 'Listed every bucket in the account (allowed by s3:ListAllMyBuckets)', response: { buckets: 14 } });
     const denied = [
       ['iam.amazonaws.com', 'GetAccountAuthorizationDetails', 'us-east-1', 'AccessDenied'],
       ['iam.amazonaws.com', 'ListUsers', 'us-east-1', 'AccessDenied'],
@@ -189,20 +189,20 @@ function build() {
       ['secretsmanager.amazonaws.com', 'ListSecrets', 'eu-west-1', 'AccessDenied'],
       ['glue.amazonaws.com', 'GetDatabases', 'eu-west-1', 'AccessDeniedException'],
     ];
-    denied.forEach(([service, name, region, code], k) => push(inc, { ...base, at: t0 + (2.4 + k * 0.35) * MIN, service, event_name: name, region, error_code: code, error_message: `User: ${pr.arn} is not authorized to perform: ${service.split('.')[0]}:${name.replace(/\d+$/, '')}`, rule: 'FX-DI-02', phase: 'Discovery' }));
+    denied.forEach(([service, name, region, code], k) => push(inc, { ...base, at: t0 + (2.4 + k * 0.35) * MIN, service, event_name: name, region, error_code: code, error_message: `User: ${pr.arn} is not authorized to perform: ${service.split('.')[0]}:${name.replace(/\d+$/, '')}`, rule: 'CA-DI-02', phase: 'Discovery' }));
     for (const [k, region] of ['us-east-1', 'eu-west-1'].entries()) {
-      push(inc, { ...base, at: t0 + (5.6 + k * 0.4) * MIN, service: 'ec2.amazonaws.com', event_name: 'RunInstances', region, error_code: 'Client.UnauthorizedOperation', error_message: 'You are not authorized to perform this operation.', request: { instanceType: 'g5.12xlarge', minCount: 1, maxCount: 20, dryRun: true, imageId: 'ami-0e86e20dae9224db8' }, rule: 'FX-IM-01', phase: 'Impact', summary: 'Tried to launch 20 GPU instances (DryRun) - the key has no EC2 access' });
+      push(inc, { ...base, at: t0 + (5.6 + k * 0.4) * MIN, service: 'ec2.amazonaws.com', event_name: 'RunInstances', region, error_code: 'Client.UnauthorizedOperation', error_message: 'You are not authorized to perform this operation.', request: { instanceType: 'g5.12xlarge', minCount: 1, maxCount: 20, dryRun: true, imageId: 'ami-0e86e20dae9224db8' }, rule: 'CA-IM-01', phase: 'Impact', summary: 'Tried to launch 20 GPU instances (DryRun) - the key has no EC2 access' });
     }
-    push(inc, { ...base, at: t0 + 18 * MIN, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'ListObjectsV2', count: 37, span_ms: 4 * MIN, resource: 'dpa-data-lake-raw', rule: 'FX-DI-03', phase: 'Discovery', summary: '37 pages listed under settlements/, merchant-payouts/ and kyc-extracts/' });
-    push(inc, { ...base, at: t0 + 23 * MIN, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'ListObjectsV2', count: 12, span_ms: 2 * MIN, resource: 'dpa-data-lake-curated', rule: 'FX-DI-03', phase: 'Discovery' });
-    push(inc, { ...base, at: t0 + 29 * MIN, source: 's3-access', service: 's3.amazonaws.com', event_name: 'REST.GET.OBJECT', count: 18342, span_ms: 86 * MIN, bytes: 41.7e9, resource: 'dpa-data-lake-raw', rule: 'FX-EX-01', phase: 'Collection', summary: '18,342 objects, 41.7 GB sent to 45.137.21.9 (S3 server access logs; matches 18,342 GetObject data events)' });
-    push(inc, { ...base, at: t0 + 1.95 * HOUR, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'GetObject', count: 2110, span_ms: 9 * MIN, bytes: 6.3e9, resource: 'dpa-data-lake-curated', rule: 'FX-EX-01', phase: 'Collection', summary: '2,110 objects under customer_360/, 6.3 GB' });
-    push(inc, { ...base, at: t0 + 2.2 * HOUR, source: 'cloudtrail', service: 's3.amazonaws.com', event_name: 'GetBucketVersioning', resource: 'dpa-data-lake-raw', response: { Status: 'Enabled' }, rule: 'FX-DI-03', phase: 'Discovery', summary: 'Checked whether old versions would survive: versioning is on' });
+    push(inc, { ...base, at: t0 + 18 * MIN, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'ListObjectsV2', count: 37, span_ms: 4 * MIN, resource: 'dpa-data-lake-raw', rule: 'CA-DI-03', phase: 'Discovery', summary: '37 pages listed under settlements/, merchant-payouts/ and kyc-extracts/' });
+    push(inc, { ...base, at: t0 + 23 * MIN, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'ListObjectsV2', count: 12, span_ms: 2 * MIN, resource: 'dpa-data-lake-curated', rule: 'CA-DI-03', phase: 'Discovery' });
+    push(inc, { ...base, at: t0 + 29 * MIN, source: 's3-access', service: 's3.amazonaws.com', event_name: 'REST.GET.OBJECT', count: 18342, span_ms: 86 * MIN, bytes: 41.7e9, resource: 'dpa-data-lake-raw', rule: 'CA-EX-01', phase: 'Collection', summary: '18,342 objects, 41.7 GB sent to 45.137.21.9 (S3 server access logs; matches 18,342 GetObject data events)' });
+    push(inc, { ...base, at: t0 + 1.95 * HOUR, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'GetObject', count: 2110, span_ms: 9 * MIN, bytes: 6.3e9, resource: 'dpa-data-lake-curated', rule: 'CA-EX-01', phase: 'Collection', summary: '2,110 objects under customer_360/, 6.3 GB' });
+    push(inc, { ...base, at: t0 + 2.2 * HOUR, source: 'cloudtrail', service: 's3.amazonaws.com', event_name: 'GetBucketVersioning', resource: 'dpa-data-lake-raw', response: { Status: 'Enabled' }, rule: 'CA-DI-03', phase: 'Discovery', summary: 'Checked whether old versions would survive: versioning is on' });
     push(inc, { ...base, at: t0 + 2.21 * HOUR, source: 'cloudtrail', service: 's3.amazonaws.com', event_name: 'GetBucketEncryption', resource: 'dpa-data-lake-raw', response: { SSEAlgorithm: 'aws:kms' }, phase: 'Discovery' });
-    push(inc, { ...base, at: t0 + 2.23 * HOUR, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'CopyObject', count: 1204, span_ms: 25 * MIN, resource: 'dpa-data-lake-raw', request: { 'x-amz-server-side-encryption-customer-algorithm': 'AES256', 'x-amz-server-side-encryption-customer-key-MD5': 'pV2F1c3QtYXR0YWNrZXIta2V5LW1kNQ==', 'x-amz-metadata-directive': 'REPLACE' }, rule: 'FX-IM-03', phase: 'Impact', summary: '1,204 objects under settlements/2026/ copied onto themselves with an attacker-held key' });
-    push(inc, { ...base, at: t0 + 2.67 * HOUR, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'PutObject', resource: 'dpa-data-lake-raw', request: { key: 'settlements/2026/README-RECOVER-YOUR-FILES.txt', contentLength: 1184 }, rule: 'FX-IM-04', phase: 'Impact', summary: 'Ransom note: settlements/2026/README-RECOVER-YOUR-FILES.txt' });
-    push(inc, { ...base, at: t0 + 2.68 * HOUR, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'PutObject', resource: 'dpa-data-lake-curated', request: { key: 'README-RECOVER-YOUR-FILES.txt', contentLength: 1184 }, rule: 'FX-IM-04', phase: 'Impact' });
-    push(inc, { ...base, at: t0 + 2.7 * HOUR, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'DeleteObject', count: 3, span_ms: 40 * 1000, resource: 'dpa-data-lake-raw', request: { versionId: 'ALL' }, error_code: 'AccessDenied', error_message: 'Access Denied', rule: 'FX-IM-03', phase: 'Impact', summary: 'Tried to delete the previous versions - denied, the key has no s3:DeleteObjectVersion' });
+    push(inc, { ...base, at: t0 + 2.23 * HOUR, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'CopyObject', count: 1204, span_ms: 25 * MIN, resource: 'dpa-data-lake-raw', request: { 'x-amz-server-side-encryption-customer-algorithm': 'AES256', 'x-amz-server-side-encryption-customer-key-MD5': 'pV2F1c3QtYXR0YWNrZXIta2V5LW1kNQ==', 'x-amz-metadata-directive': 'REPLACE' }, rule: 'CA-IM-03', phase: 'Impact', summary: '1,204 objects under settlements/2026/ copied onto themselves with an attacker-held key' });
+    push(inc, { ...base, at: t0 + 2.67 * HOUR, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'PutObject', resource: 'dpa-data-lake-raw', request: { key: 'settlements/2026/README-RECOVER-YOUR-FILES.txt', contentLength: 1184 }, rule: 'CA-IM-04', phase: 'Impact', summary: 'Ransom note: settlements/2026/README-RECOVER-YOUR-FILES.txt' });
+    push(inc, { ...base, at: t0 + 2.68 * HOUR, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'PutObject', resource: 'dpa-data-lake-curated', request: { key: 'README-RECOVER-YOUR-FILES.txt', contentLength: 1184 }, rule: 'CA-IM-04', phase: 'Impact' });
+    push(inc, { ...base, at: t0 + 2.7 * HOUR, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'DeleteObject', count: 3, span_ms: 40 * 1000, resource: 'dpa-data-lake-raw', request: { versionId: 'ALL' }, error_code: 'AccessDenied', error_message: 'Access Denied', rule: 'CA-IM-03', phase: 'Impact', summary: 'Tried to delete the previous versions - denied, the key has no s3:DeleteObjectVersion' });
     push(inc, { ...base, at: t0 + 2.92 * HOUR, service: 'sts.amazonaws.com', event_name: 'GetCallerIdentity', region: 'us-east-1', phase: 'Impact', summary: 'Last call from 45.137.21.9' });
   }
 
@@ -214,7 +214,7 @@ function build() {
     const users = estate().identities.filter((i) => i.account_id === P && String(i.identity_type).startsWith('iam_user')).length;
     const backdoorKey = `AKIA${r.hex(8).toUpperCase()}Q7ZK${r.hex(4).toUpperCase()}`;
     const inc = {
-      id: 'FX-1041',
+      id: 'CA-1041',
       slug: 'admin-key-backdoor-llmjacking',
       title: 'Admin automation key abused for a backdoor user and Bedrock model hijacking',
       severity: 'critical',
@@ -237,24 +237,24 @@ function build() {
     const bd = { type: 'IAMUser', name: 'svc-backup-sync', arn: `arn:aws:iam::${P}:user/system/svc-backup-sync`, account_id: P, access_key_id: backdoorKey, deleted: true };
     const t0 = NOW - 52 * HOUR - 12 * MIN;
     const base = { account_id: P, region: 'us-east-1', principal: pr, source_ip: '103.251.167.20', user_agent: UA.cliOld };
-    push(inc, { ...base, at: t0, service: 'sts.amazonaws.com', event_name: 'GetCallerIdentity', rule: 'FX-IA-01', phase: 'Initial access', summary: 'First use of this key outside 10.20.0.0/16 in 288 days' });
-    push(inc, { ...base, at: t0 + 2 * MIN, service: 'iam.amazonaws.com', event_name: 'ListUsers', rule: 'FX-DI-01', phase: 'Discovery', response: { users }, summary: `Listed the ${users} IAM users in prod-core` });
-    push(inc, { ...base, at: t0 + 4 * MIN, service: 'iam.amazonaws.com', event_name: 'ListAccessKeys', request: { userName: tally?.name ?? 'svc-tally-sync' }, rule: 'FX-DI-01', phase: 'Discovery', response: { accessKeys: 2 } });
-    push(inc, { ...base, at: t0 + 12 * MIN, service: 'iam.amazonaws.com', event_name: 'CreateAccessKey', request: { userName: tally?.name ?? 'svc-tally-sync' }, error_code: 'LimitExceeded', error_message: 'Cannot exceed quota for AccessKeysPerUser: 2', rule: 'FX-PE-01', phase: 'Persistence', summary: `Tried to add a third key to ${tally?.name ?? 'svc-tally-sync'} - refused, it already has two` });
-    push(inc, { ...base, at: t0 + 14 * MIN, service: 'iam.amazonaws.com', event_name: 'CreateUser', request: { userName: 'svc-backup-sync', path: '/system/' }, rule: 'FX-PE-02', phase: 'Persistence', summary: 'Created the IAM user svc-backup-sync' });
-    push(inc, { ...base, at: t0 + 14.6 * MIN, service: 'iam.amazonaws.com', event_name: 'AttachUserPolicy', request: { userName: 'svc-backup-sync', policyArn: 'arn:aws:iam::aws:policy/AdministratorAccess' }, rule: 'FX-PE-02', phase: 'Persistence' });
-    push(inc, { ...base, at: t0 + 15 * MIN, service: 'iam.amazonaws.com', event_name: 'CreateAccessKey', request: { userName: 'svc-backup-sync' }, response: { accessKeyId: backdoorKey, status: 'Active' }, rule: 'FX-PE-02', phase: 'Persistence' });
+    push(inc, { ...base, at: t0, service: 'sts.amazonaws.com', event_name: 'GetCallerIdentity', rule: 'CA-IA-01', phase: 'Initial access', summary: 'First use of this key outside 10.20.0.0/16 in 288 days' });
+    push(inc, { ...base, at: t0 + 2 * MIN, service: 'iam.amazonaws.com', event_name: 'ListUsers', rule: 'CA-DI-01', phase: 'Discovery', response: { users }, summary: `Listed the ${users} IAM users in prod-core` });
+    push(inc, { ...base, at: t0 + 4 * MIN, service: 'iam.amazonaws.com', event_name: 'ListAccessKeys', request: { userName: tally?.name ?? 'svc-tally-sync' }, rule: 'CA-DI-01', phase: 'Discovery', response: { accessKeys: 2 } });
+    push(inc, { ...base, at: t0 + 12 * MIN, service: 'iam.amazonaws.com', event_name: 'CreateAccessKey', request: { userName: tally?.name ?? 'svc-tally-sync' }, error_code: 'LimitExceeded', error_message: 'Cannot exceed quota for AccessKeysPerUser: 2', rule: 'CA-PE-01', phase: 'Persistence', summary: `Tried to add a third key to ${tally?.name ?? 'svc-tally-sync'} - refused, it already has two` });
+    push(inc, { ...base, at: t0 + 14 * MIN, service: 'iam.amazonaws.com', event_name: 'CreateUser', request: { userName: 'svc-backup-sync', path: '/system/' }, rule: 'CA-PE-02', phase: 'Persistence', summary: 'Created the IAM user svc-backup-sync' });
+    push(inc, { ...base, at: t0 + 14.6 * MIN, service: 'iam.amazonaws.com', event_name: 'AttachUserPolicy', request: { userName: 'svc-backup-sync', policyArn: 'arn:aws:iam::aws:policy/AdministratorAccess' }, rule: 'CA-PE-02', phase: 'Persistence' });
+    push(inc, { ...base, at: t0 + 15 * MIN, service: 'iam.amazonaws.com', event_name: 'CreateAccessKey', request: { userName: 'svc-backup-sync' }, response: { accessKeyId: backdoorKey, status: 'Active' }, rule: 'CA-PE-02', phase: 'Persistence' });
     const b2 = { account_id: P, principal: bd, user_agent: UA.boto };
     push(inc, { ...b2, at: t0 + 22 * MIN, region: 'us-east-1', source_ip: '103.251.167.20', service: 'sts.amazonaws.com', event_name: 'GetCallerIdentity', phase: 'Persistence', summary: 'Backdoor key works' });
-    for (const [k, region] of ['us-east-1', 'us-west-2'].entries()) push(inc, { ...b2, at: t0 + (24 + k) * MIN, region, source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'ListFoundationModels', rule: 'FX-DI-04', phase: 'Discovery' });
-    push(inc, { ...b2, at: t0 + 26 * MIN, region: 'us-east-1', source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'GetModelInvocationLoggingConfiguration', response: { s3Config: { bucketName: 'dpa-bedrock-invocation-logs' } }, rule: 'FX-DI-04', phase: 'Discovery' });
-    push(inc, { ...b2, at: t0 + 26.5 * MIN, region: 'us-east-1', source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'DeleteModelInvocationLoggingConfiguration', rule: 'FX-DE-01', phase: 'Defense evasion', summary: 'Switched off Bedrock invocation logging - prompts from here on were never recorded' });
+    for (const [k, region] of ['us-east-1', 'us-west-2'].entries()) push(inc, { ...b2, at: t0 + (24 + k) * MIN, region, source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'ListFoundationModels', rule: 'CA-DI-04', phase: 'Discovery' });
+    push(inc, { ...b2, at: t0 + 26 * MIN, region: 'us-east-1', source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'GetModelInvocationLoggingConfiguration', response: { s3Config: { bucketName: 'dpa-bedrock-invocation-logs' } }, rule: 'CA-DI-04', phase: 'Discovery' });
+    push(inc, { ...b2, at: t0 + 26.5 * MIN, region: 'us-east-1', source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'DeleteModelInvocationLoggingConfiguration', rule: 'CA-DE-01', phase: 'Defense evasion', summary: 'Switched off Bedrock invocation logging - prompts from here on were never recorded' });
     for (const [k, region] of ['us-east-1', 'us-west-2'].entries()) {
-      push(inc, { ...b2, at: t0 + (27 + k) * MIN, region, source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'PutUseCaseForModelAccess', rule: 'FX-IM-02', phase: 'Impact' });
-      push(inc, { ...b2, at: t0 + (27.5 + k) * MIN, region, source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'PutFoundationModelEntitlement', request: { modelId: 'anthropic.claude-3-5-sonnet-20240620-v1:0' }, rule: 'FX-IM-02', phase: 'Impact' });
+      push(inc, { ...b2, at: t0 + (27 + k) * MIN, region, source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'PutUseCaseForModelAccess', rule: 'CA-IM-02', phase: 'Impact' });
+      push(inc, { ...b2, at: t0 + (27.5 + k) * MIN, region, source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'PutFoundationModelEntitlement', request: { modelId: 'anthropic.claude-3-5-sonnet-20240620-v1:0' }, rule: 'CA-IM-02', phase: 'Impact' });
     }
-    push(inc, { ...b2, at: t0 + 32 * MIN, region: 'us-east-1', source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'InvokeModel', count: 24112, span_ms: 24.4 * HOUR, request: { modelId: 'anthropic.claude-3-5-sonnet-20240620-v1:0' }, rule: 'FX-IM-02', phase: 'Impact', summary: '24,112 invocations in us-east-1 from 103.251.167.20' });
-    push(inc, { ...b2, at: t0 + 41 * MIN, region: 'us-west-2', source_ip: '91.92.242.17', service: 'bedrock.amazonaws.com', event_name: 'InvokeModel', count: 14828, span_ms: 24.1 * HOUR, request: { modelId: 'anthropic.claude-3-5-sonnet-20240620-v1:0' }, rule: 'FX-IM-02', phase: 'Impact', summary: '14,828 invocations from 91.92.242.17' });
+    push(inc, { ...b2, at: t0 + 32 * MIN, region: 'us-east-1', source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'InvokeModel', count: 24112, span_ms: 24.4 * HOUR, request: { modelId: 'anthropic.claude-3-5-sonnet-20240620-v1:0' }, rule: 'CA-IM-02', phase: 'Impact', summary: '24,112 invocations in us-east-1 from 103.251.167.20' });
+    push(inc, { ...b2, at: t0 + 41 * MIN, region: 'us-west-2', source_ip: '91.92.242.17', service: 'bedrock.amazonaws.com', event_name: 'InvokeModel', count: 14828, span_ms: 24.1 * HOUR, request: { modelId: 'anthropic.claude-3-5-sonnet-20240620-v1:0' }, rule: 'CA-IM-02', phase: 'Impact', summary: '14,828 invocations from 91.92.242.17' });
     const rv = { type: 'AssumedRole', name: `AWSReservedSSO_AdministratorAccess_8f2c/${person('raju').email}`, arn: `arn:aws:sts::${P}:assumed-role/AWSReservedSSO_AdministratorAccess_8f2c/${person('raju').email}`, account_id: P, human: true };
     const c0 = t0 + 25 * HOUR + 2 * MIN;
     const b3 = { account_id: P, region: 'us-east-1', principal: rv, source_ip: '49.207.61.18', user_agent: UA.console, phase: 'Containment', responder: true };
@@ -272,7 +272,7 @@ function build() {
     const sessionKey = tmpKey();
     const session = `botocore-session-${Math.floor((NOW - 4 * HOUR) / 1000)}`;
     const inc = {
-      id: 'FX-1040',
+      id: 'CA-1040',
       slug: 'pod-session-from-tor',
       title: 'Pod session credentials used from a Tor exit node',
       severity: 'high',
@@ -292,17 +292,17 @@ function build() {
     incidents.push(inc);
     const pr = principalRole(role?.name ?? 'fraud-scoring-api-role', P, session, sessionKey);
     const t0 = NOW - 3 * HOUR - 52 * MIN;
-    push(inc, { at: t0, source: 'vpc-flow', service: 'vpc-flow-logs', event_name: 'OUTBOUND ACCEPT', count: 52, span_ms: 52 * MIN, account_id: P, region: 'ap-south-1', principal: null, source_ip: '10.0.42.17', dest_ip: '185.220.101.47', dest_port: 443, bytes: 108 * 1024, interface_id: 'eni-0a4f1c9e27b3d5680', rule: 'FX-CC-01', phase: 'Command and control', summary: 'Pod 10.0.42.17 → 185.220.101.47:443, 52 flows, one every 60 s ± 2 s, 2.1 KB each' });
+    push(inc, { at: t0, source: 'vpc-flow', service: 'vpc-flow-logs', event_name: 'OUTBOUND ACCEPT', count: 52, span_ms: 52 * MIN, account_id: P, region: 'ap-south-1', principal: null, source_ip: '10.0.42.17', dest_ip: '185.220.101.47', dest_port: 443, bytes: 108 * 1024, interface_id: 'eni-0a4f1c9e27b3d5680', rule: 'CA-CC-01', phase: 'Command and control', summary: 'Pod 10.0.42.17 → 185.220.101.47:443, 52 flows, one every 60 s ± 2 s, 2.1 KB each' });
     const base = { account_id: P, region: 'ap-south-1', principal: pr, source_ip: '185.220.101.47', user_agent: UA.botoPod };
-    push(inc, { ...base, at: NOW - 3 * HOUR - 18 * MIN, service: 'sts.amazonaws.com', event_name: 'GetCallerIdentity', rule: 'FX-IA-03', phase: 'Credential access', summary: 'Pod session used from outside the EKS VPC (Tor exit)' });
+    push(inc, { ...base, at: NOW - 3 * HOUR - 18 * MIN, service: 'sts.amazonaws.com', event_name: 'GetCallerIdentity', rule: 'CA-IA-03', phase: 'Credential access', summary: 'Pod session used from outside the EKS VPC (Tor exit)' });
     const denied = [
       ['dynamodb.amazonaws.com', 'ListTables', 'AccessDenied'],
       ['dynamodb.amazonaws.com', 'DescribeTable', 'AccessDenied'],
       ['s3.amazonaws.com', 'ListBuckets', 'AccessDenied'],
       ['iam.amazonaws.com', 'ListRoles', 'AccessDenied'],
     ];
-    denied.forEach(([service, name, code], k) => push(inc, { ...base, at: NOW - 3 * HOUR - (16 - k) * MIN, service, event_name: name, error_code: code, error_message: `User: ${pr.arn} is not authorized to perform: ${service.split('.')[0]}:${name}`, rule: 'FX-DI-02', phase: 'Discovery' }));
-    push(inc, { ...base, at: NOW - 3 * HOUR, service: 'sts.amazonaws.com', event_name: 'AssumeRole', count: 6, span_ms: 3 * MIN, request: { roleArn: `arn:aws:iam::${D}:role/OrganizationAccountAccessRole`, roleSessionName: 'sync' }, error_code: 'AccessDenied', error_message: `User: ${pr.arn} is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::${D}:role/OrganizationAccountAccessRole`, rule: 'FX-LM-01', phase: 'Lateral movement', summary: '6 attempts to step into data-platform, all denied' });
+    denied.forEach(([service, name, code], k) => push(inc, { ...base, at: NOW - 3 * HOUR - (16 - k) * MIN, service, event_name: name, error_code: code, error_message: `User: ${pr.arn} is not authorized to perform: ${service.split('.')[0]}:${name}`, rule: 'CA-DI-02', phase: 'Discovery' }));
+    push(inc, { ...base, at: NOW - 3 * HOUR, service: 'sts.amazonaws.com', event_name: 'AssumeRole', count: 6, span_ms: 3 * MIN, request: { roleArn: `arn:aws:iam::${D}:role/OrganizationAccountAccessRole`, roleSessionName: 'sync' }, error_code: 'AccessDenied', error_message: `User: ${pr.arn} is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::${D}:role/OrganizationAccountAccessRole`, rule: 'CA-LM-01', phase: 'Lateral movement', summary: '6 attempts to step into data-platform, all denied' });
   }
 
   /* 4 ─ CI role widened its own permissions. */
@@ -311,7 +311,7 @@ function build() {
     const role = roleOf(tf);
     const session = 'AWSCodeBuild-6b1f0c2e-4d7a-4f8e-9a3b-2c5d8e1f7a90';
     const inc = {
-      id: 'FX-1039',
+      id: 'CA-1039',
       slug: 'ci-role-self-escalation',
       title: 'CI role granted itself iam:PassRole on every role',
       severity: 'high',
@@ -333,7 +333,7 @@ function build() {
     const t0 = NOW - 14 * HOUR - 6 * MIN;
     push(inc, { ...base, at: t0, service: 'codebuild.amazonaws.com', event_name: 'StartBuild', principal: principalRole('github-actions-deploy', P, 'GitHubActions', tmpKey()), source_ip: '20.42.73.150', user_agent: 'aws-sdk-nodejs/2.1691.0 linux/v20.17.0 configure-aws-credentials-for-github-actions', request: { projectName: 'terraform-apply', sourceVersion: 'refs/heads/main' }, phase: 'Initial access', summary: 'GitHub Actions started build terraform-apply:4812 from main' });
     push(inc, { ...base, at: t0 + 3 * MIN, service: 'iam.amazonaws.com', event_name: 'GetRolePolicy', request: { roleName: 'terraform-runner', policyName: 'tf-runner-base' }, phase: 'Discovery' });
-    push(inc, { ...base, at: t0 + 6 * MIN, service: 'iam.amazonaws.com', event_name: 'PutRolePolicy', request: { roleName: 'terraform-runner', policyName: 'tf-runner-extra', policyDocument: { Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: 'iam:PassRole', Resource: '*' }] } }, rule: 'FX-PE-03', phase: 'Privilege escalation', summary: 'The role added iam:PassRole on * to itself' });
+    push(inc, { ...base, at: t0 + 6 * MIN, service: 'iam.amazonaws.com', event_name: 'PutRolePolicy', request: { roleName: 'terraform-runner', policyName: 'tf-runner-extra', policyDocument: { Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: 'iam:PassRole', Resource: '*' }] } }, rule: 'CA-PE-03', phase: 'Privilege escalation', summary: 'The role added iam:PassRole on * to itself' });
   }
 
   /* 5 ─ Leaked webhook key probed for SES phishing. */
@@ -343,7 +343,7 @@ function build() {
     const leak = allFindings().find((f) => f.identity_id === rzp.id);
     const last = Date.parse(rzp.last_activity_at);
     const inc = {
-      id: 'FX-1038',
+      id: 'CA-1038',
       slug: 'webhook-key-ses-probe',
       title: 'Leaked webhook key probed for SES phishing',
       severity: 'medium',
@@ -364,16 +364,16 @@ function build() {
     const pr = principalIAMUser(rzp, key?.access_key_id);
     const base = { account_id: P, region: 'us-east-1', principal: pr, source_ip: '194.165.16.11', user_agent: UA.botoWin };
     const t0 = last - 6 * MIN;
-    push(inc, { ...base, at: t0, service: 'sts.amazonaws.com', event_name: 'GetCallerIdentity', rule: 'FX-IA-01', phase: 'Initial access' });
+    push(inc, { ...base, at: t0, service: 'sts.amazonaws.com', event_name: 'GetCallerIdentity', rule: 'CA-IA-01', phase: 'Initial access' });
     const probes = [
-      ['ses.amazonaws.com', 'GetSendQuota', 'FX-DI-04'],
-      ['ses.amazonaws.com', 'GetAccount', 'FX-DI-04'],
-      ['ses.amazonaws.com', 'ListIdentities', 'FX-DI-04'],
-      ['ses.amazonaws.com', 'UpdateAccountSendingEnabled', 'FX-DI-04'],
-      ['iam.amazonaws.com', 'ListUsers', 'FX-DI-02'],
-      ['sns.amazonaws.com', 'ListTopics', 'FX-DI-02'],
-      ['s3.amazonaws.com', 'ListBuckets', 'FX-DI-02'],
-      ['ec2.amazonaws.com', 'DescribeRegions', 'FX-DI-02'],
+      ['ses.amazonaws.com', 'GetSendQuota', 'CA-DI-04'],
+      ['ses.amazonaws.com', 'GetAccount', 'CA-DI-04'],
+      ['ses.amazonaws.com', 'ListIdentities', 'CA-DI-04'],
+      ['ses.amazonaws.com', 'UpdateAccountSendingEnabled', 'CA-DI-04'],
+      ['iam.amazonaws.com', 'ListUsers', 'CA-DI-02'],
+      ['sns.amazonaws.com', 'ListTopics', 'CA-DI-02'],
+      ['s3.amazonaws.com', 'ListBuckets', 'CA-DI-02'],
+      ['ec2.amazonaws.com', 'DescribeRegions', 'CA-DI-02'],
     ];
     probes.forEach(([service, name, rule], k) => push(inc, { ...base, at: t0 + (0.7 + k * 0.66) * MIN, service, event_name: name, error_code: service.startsWith('ec2') ? 'Client.UnauthorizedOperation' : 'AccessDenied', error_message: `User: ${pr.arn} is not authorized to perform: ${service.split('.')[0]}:${name}`, rule, phase: name === 'UpdateAccountSendingEnabled' ? 'Impact' : 'Discovery', summary: name === 'UpdateAccountSendingEnabled' ? 'Tried to switch SES sending on - denied' : undefined }));
   }
@@ -435,7 +435,7 @@ function build() {
   const benign = [];
   if (pranav) {
     for (const [k, d] of [3, 9, 16, 24].entries()) {
-      const row = push({ id: null }, { at: NOW - d * DAY - (k + 2) * HOUR, service: 'signin.amazonaws.com', event_name: 'ConsoleLogin', account_id: P, region: 'us-east-1', principal: principalIAMUser(pranav, null), source_ip: '49.207.61.18', user_agent: UA.console, response: { ConsoleLogin: 'Success' }, additional: { MFAUsed: 'No', MobileVersion: 'No' }, rule: 'FX-IA-04', phase: 'Initial access' });
+      const row = push({ id: null }, { at: NOW - d * DAY - (k + 2) * HOUR, service: 'signin.amazonaws.com', event_name: 'ConsoleLogin', account_id: P, region: 'us-east-1', principal: principalIAMUser(pranav, null), source_ip: '49.207.61.18', user_agent: UA.console, response: { ConsoleLogin: 'Success' }, additional: { MFAUsed: 'No', MobileVersion: 'No' }, rule: 'CA-IA-04', phase: 'Initial access' });
       row.disposition = { status: 'expected', note: 'Human admin, corporate egress IP 49.207.61.18 (Bengaluru office). MFA enforced through IAM Identity Center from Dec 1; legacy IAM user sign-in kept for break-glass.', by: person('pranav').name };
       benign.push(row.id);
     }
@@ -464,7 +464,7 @@ const model = () => (built ??= build());
 const state = () => slice('forensics', () => ({ steps: {}, sources: [] }));
 
 const STEPS = {
-  'FX-1042': [
+  'CA-1042': [
     { key: 'deactivate', label: 'Deactivate the leaked access key', detail: 'Stops every further call from 45.137.21.9.', action: 'deactivate_key', critical: true },
     { key: 'restore', label: 'Restore the 1,204 re-encrypted objects from their previous versions', detail: 'Copy each object\'s prior version over the current one; the attacker\'s key is not needed.', cli: 'aws s3api list-object-versions --bucket dpa-data-lake-raw --prefix settlements/2026/ \\\n  --query "Versions[?IsLatest==`false`].[Key,VersionId]" --output text |\n  while read k v; do aws s3api copy-object --bucket dpa-data-lake-raw --key "$k" \\\n    --copy-source "dpa-data-lake-raw/$k?versionId=$v"; done' },
     { key: 'ssec', label: 'Block SSE-C writes on both data-lake buckets', detail: 'Sets BlockedEncryptionTypes so no one can re-encrypt objects with their own key.', cli: 'aws s3api put-bucket-encryption --bucket dpa-data-lake-raw --server-side-encryption-configuration \\\n  \'{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"aws:kms"},"BlockedEncryptionTypes":{"EncryptionType":["SSE-C"]}}]}\'' },
@@ -472,25 +472,25 @@ const STEPS = {
     { key: 'repo', label: 'Purge the key from DATA/airflow-dags history', detail: 'Deleting the file is not enough: it stays in every clone and in git history.' },
     { key: 'notify', label: 'Tell the data owner and assess notification duty', detail: 'Settlement and KYC extracts left the account: Financial and personal data.' },
   ],
-  'FX-1041': [
+  'CA-1041': [
     { key: 'deactivate', label: 'Deactivate the abused access key of raju-ops-automation', detail: 'The entry key is still active. The backdoor user is gone; this key is how the attacker came in.', action: 'deactivate_key', critical: true },
     { key: 'backdoor', label: 'Delete the backdoor user svc-backup-sync', detail: 'Done by Raju Varma during containment.', done_by_log: true },
     { key: 'logging', label: 'Restore Bedrock invocation logging', detail: 'Done by Raju Varma during containment.', done_by_log: true },
     { key: 'scp', label: 'Restrict Bedrock to approved regions and models (SCP)', detail: 'Deny bedrock:InvokeModel* outside ap-south-1 and the approved model list.' },
     { key: 'billing', label: 'Open a billing case for the Bedrock charges', detail: 'AWS reviews charges from confirmed credential compromise case by case.' },
   ],
-  'FX-1040': [
+  'CA-1040': [
     { key: 'revoke', label: 'Revoke active sessions of fraud-scoring-api-role', detail: 'Adds a deny for sessions issued before now (AWSRevokeOlderSessions).', critical: true },
     { key: 'egress', label: 'Block egress to the Tor network from the EKS cluster', detail: 'Network policy on namespace fraud, plus a security-group egress allowlist.' },
     { key: 'image', label: 'Rebuild the fraud-scoring-api image and audit its dependencies', detail: 'The beacon came from inside the pod: treat the running image as compromised.' },
     { key: 'ddb', label: 'Turn on DynamoDB data events for payments tables', detail: 'So item reads can be answered next time.' },
   ],
-  'FX-1039': [
+  'CA-1039': [
     { key: 'review', label: 'Review the commit that added tf-runner-extra', detail: 'Merged to main without an approving review.', critical: true },
     { key: 'revert', label: 'Remove iam:PassRole on * from terraform-runner', detail: 'Scope PassRole to the roles Terraform actually passes.' },
     { key: 'branch', label: 'Require an approval on main for infra-terraform', detail: 'Branch protection: one approving review from platform security.' },
   ],
-  'FX-1038': [
+  'CA-1038': [
     { key: 'deactivate', label: 'Deactivate the leaked access key of svc-razorpay-webhook', detail: 'Nothing was sent, but the key is still active and public in the repository.', action: 'deactivate_key', critical: true },
     { key: 'repo', label: 'Remove the key from the repository history', detail: 'Rotate first, then purge.' },
   ],
@@ -652,15 +652,15 @@ export function incident(id) {
   const identities = new Map();
   const add = (i, role) => i && !identities.has(i.id) && identities.set(i.id, { id: i.id, name: i.name, type: i.identity_type, account_id: i.account_id, account_name: acct(i.account_id), role });
   add(estate().identities.find((i) => i.id === inc.entry.identity_id), 'Entry point');
-  if (id === 'FX-1041') add(idn('svc-tally-sync'), 'Targeted (key creation refused)');
-  if (id === 'FX-1039') add(idn('gha-payments-api-deploy'), 'Started the build');
+  if (id === 'CA-1041') add(idn('svc-tally-sync'), 'Targeted (key creation refused)');
+  if (id === 'CA-1039') add(idn('gha-payments-api-deploy'), 'Started the build');
   const credentials = [];
   if (inc.entry.credential_id) {
     const c = estate().credentials.find((x) => x.id === inc.entry.credential_id);
     if (c) credentials.push({ id: c.id, name: c.name, type: c.credential_type, access_key_id: c.access_key_id ?? null, role: 'Used by the attacker', status: keyDeactivated(c.id) ? 'inactive' : c.status, age_days: c.age_days });
   }
   if (inc.backdoor) credentials.push({ id: null, name: `svc-backup-sync · ${inc.backdoor.access_key_id.slice(0, 4)}…${inc.backdoor.access_key_id.slice(-4)}`, type: 'access_key', access_key_id: inc.backdoor.access_key_id, role: 'Created by the attacker', status: 'deleted', age_days: null });
-  if (id === 'FX-1040') credentials.push({ id: null, name: `Session ${inc.entry.access_key_id.slice(0, 4)}…${inc.entry.access_key_id.slice(-4)}`, type: 'session', access_key_id: inc.entry.access_key_id, role: 'Stolen web-identity session', status: 'expires within 1 h of issue', age_days: null });
+  if (id === 'CA-1040') credentials.push({ id: null, name: `Session ${inc.entry.access_key_id.slice(0, 4)}…${inc.entry.access_key_id.slice(-4)}`, type: 'session', access_key_id: inc.entry.access_key_id, role: 'Stolen web-identity session', status: 'expires within 1 h of issue', age_days: null });
   return {
     ...incidentSummary(inc),
     summary: inc.summary,
@@ -691,10 +691,10 @@ const BASE_SOURCES = [
   { key: 's3-access', name: 'S3 server access logs', location: 's3://dpa-s3-access-logs/dpa-data-lake-raw/', format: 'Server access log lines', accounts: [D], regions: 'eu-west-1', records: 2118442, status: 'complete' },
   { key: 'vpc-flow', name: 'VPC Flow Logs', location: 's3://dpa-vpc-flow-logs/vpc-0b7e1a2c94d3f5168/', format: 'Version 2, Parquet, hourly partitions', accounts: [P], regions: 'ap-south-1', records: 96410552, status: 'complete' },
   { key: 'credential-report', name: 'IAM credential report', location: 'Uploaded: credential-report-{account}.csv (4 files)', format: 'CSV', accounts: ACCOUNTS, regions: 'Global', records: estate().identities.filter((i) => String(i.identity_type).startsWith('iam_user')).length + 4, status: 'complete' },
-  { key: 'bedrock', name: 'Bedrock model invocation logs', location: 's3://dpa-bedrock-invocation-logs/AWSLogs/482915736104/BedrockModelInvocationLogs/', format: 'JSON.gz', accounts: [P], regions: 'us-east-1', records: 61240, status: 'gap', gap: 'Missing for 24.6 hours: logging was deleted by the attacker (FX-1041) and restored during containment.' },
+  { key: 'bedrock', name: 'Bedrock model invocation logs', location: 's3://dpa-bedrock-invocation-logs/AWSLogs/482915736104/BedrockModelInvocationLogs/', format: 'JSON.gz', accounts: [P], regions: 'us-east-1', records: 61240, status: 'gap', gap: 'Missing for 24.6 hours: logging was deleted by the attacker (CA-1041) and restored during containment.' },
 ];
 const NOT_PROVIDED = [
-  { key: 'dynamodb-data', name: 'DynamoDB data events', why: 'Item-level reads by the stolen pod session (FX-1040) cannot be confirmed or ruled out.' },
+  { key: 'dynamodb-data', name: 'DynamoDB data events', why: 'Item-level reads by the stolen pod session (CA-1040) cannot be confirmed or ruled out.' },
   { key: 'guardduty', name: 'GuardDuty findings export', why: 'Optional: would add AWS-side threat-intel verdicts to the IPs above.' },
 ];
 
@@ -857,17 +857,17 @@ export function indicators() {
   for (const inc of m.incidents) {
     if (inc.entry.access_key_id) {
       const evs = m.events.filter((e) => e.principal?.access_key_id === inc.entry.access_key_id && !e.responder);
-      keys.push({ type: 'access_key', value: inc.entry.access_key_id, role: inc.id === 'FX-1040' ? 'Stolen session' : 'Entry key', identity_id: inc.entry.identity_id, credential_id: inc.entry.credential_id, events: evs.reduce((s, e) => s + e.count, 0), incidents: [inc.id] });
+      keys.push({ type: 'access_key', value: inc.entry.access_key_id, role: inc.id === 'CA-1040' ? 'Stolen session' : 'Entry key', identity_id: inc.entry.identity_id, credential_id: inc.entry.credential_id, events: evs.reduce((s, e) => s + e.count, 0), incidents: [inc.id] });
     }
     if (inc.backdoor) keys.push({ type: 'access_key', value: inc.backdoor.access_key_id, role: 'Created by the attacker (deleted)', identity_id: null, credential_id: null, events: m.events.filter((e) => e.principal?.access_key_id === inc.backdoor.access_key_id).reduce((s, e) => s + e.count, 0), incidents: [inc.id] });
   }
   const uas = [...new Set(m.events.filter((e) => e.incident && e.source_ip && NETWORKS[e.source_ip]).map((e) => e.user_agent))].map((ua) => ({ type: 'user_agent', value: ua, events: m.events.filter((e) => e.user_agent === ua && e.source_ip && NETWORKS[e.source_ip]).reduce((s, e) => s + e.count, 0), incidents: [...new Set(m.events.filter((e) => e.user_agent === ua && e.incident).map((e) => e.incident))] }));
   const artefacts = [
-    { type: 'iam_user', value: 'svc-backup-sync', note: 'Backdoor user with AdministratorAccess (deleted)', incidents: ['FX-1041'] },
-    { type: 's3_object', value: 's3://dpa-data-lake-raw/settlements/2026/README-RECOVER-YOUR-FILES.txt', note: 'Ransom note', incidents: ['FX-1042'] },
-    { type: 's3_object', value: 's3://dpa-data-lake-curated/README-RECOVER-YOUR-FILES.txt', note: 'Ransom note', incidents: ['FX-1042'] },
-    { type: 'sse_c_key', value: 'pV2F1c3QtYXR0YWNrZXIta2V5LW1kNQ==', note: 'MD5 of the attacker\'s SSE-C key (x-amz-server-side-encryption-customer-key-MD5)', incidents: ['FX-1042'] },
-    { type: 'iam_policy', value: 'terraform-runner / tf-runner-extra', note: 'Inline policy allowing iam:PassRole on *', incidents: ['FX-1039'] },
+    { type: 'iam_user', value: 'svc-backup-sync', note: 'Backdoor user with AdministratorAccess (deleted)', incidents: ['CA-1041'] },
+    { type: 's3_object', value: 's3://dpa-data-lake-raw/settlements/2026/README-RECOVER-YOUR-FILES.txt', note: 'Ransom note', incidents: ['CA-1042'] },
+    { type: 's3_object', value: 's3://dpa-data-lake-curated/README-RECOVER-YOUR-FILES.txt', note: 'Ransom note', incidents: ['CA-1042'] },
+    { type: 'sse_c_key', value: 'pV2F1c3QtYXR0YWNrZXIta2V5LW1kNQ==', note: 'MD5 of the attacker\'s SSE-C key (x-amz-server-side-encryption-customer-key-MD5)', incidents: ['CA-1042'] },
+    { type: 'iam_policy', value: 'terraform-runner / tf-runner-extra', note: 'Inline policy allowing iam:PassRole on *', incidents: ['CA-1039'] },
   ];
   return { ips, keys, user_agents: uas, artefacts };
 }

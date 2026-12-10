@@ -63,7 +63,7 @@ export function FindingsTab({ findings, onEvidence }) {
               MITRE ATT&amp;CK: <span className="font-mono">{f.technique}</span> <ExternalLink aria-hidden="true" className="size-3" />
             </a>
             {f.incident_id && (
-              <Link to={`/forensics/incidents/${f.incident_id}`} className="inline-flex items-center gap-1 font-medium text-brand hover:underline">
+              <Link to={`/assessment/incidents/${f.incident_id}`} className="inline-flex items-center gap-1 font-medium text-brand hover:underline">
                 Part of {f.incident_id} <ArrowRight aria-hidden="true" className="size-3" />
               </Link>
             )}
@@ -292,9 +292,9 @@ export function EventsTab({ events, findings, evidence, clearEvidence, initialQu
     const head = ['time', 'source', 'service', 'event', 'principal', 'access_key', 'source_ip', 'region', 'outcome', 'count', 'resource', 'findings'];
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const lines = rows.map((e) => [e.at, e.source, e.service, e.event_name, e.principal?.arn, e.principal?.access_key_id, e.source_ip, e.region, e.outcome, e.count, e.resource, (index.get(e.id) ?? []).map((f) => f.rule).join(' ')].map(esc).join(','));
-    save('forensic-events.csv', [head.join(','), ...lines].join('\n'), 'text/csv');
+    save('assessment-events.csv', [head.join(','), ...lines].join('\n'), 'text/csv');
   };
-  const exportJson = () => save('forensic-events.json', JSON.stringify({ generated_at: new Date().toISOString(), events: rows.map((e) => ({ ...e, findings: (index.get(e.id) ?? []).map((f) => f.rule) })) }, null, 2), 'application/json');
+  const exportJson = () => save('assessment-events.json', JSON.stringify({ generated_at: new Date().toISOString(), events: rows.map((e) => ({ ...e, findings: (index.get(e.id) ?? []).map((f) => f.rule) })) }, null, 2), 'application/json');
   return (
     <div className="rounded-[var(--radius-panel)] border border-line bg-surface">
       <div className="flex flex-wrap items-center gap-2.5 border-b border-line px-4 py-3">

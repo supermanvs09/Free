@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, MemoryRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
 import { homeFor } from '../lib/roles';
 import { ThemeProvider } from './ThemeContext';
@@ -116,8 +116,11 @@ export default function App() {
                 <Route path="/remediation/plans/:planId" element={<Screen><PlanPage /></Screen>} />
                 <Route path="/access-graph" element={<Screen><AccessGraphPage /></Screen>} />
                 <Route path="/access-graph/:id" element={<Screen><AccessDetailPage /></Screen>} />
-                <Route path="/forensics" element={<Screen><ForensicsPage /></Screen>} />
-                <Route path="/forensics/incidents/:id" element={<Screen><ForensicIncidentPage /></Screen>} />
+                <Route path="/assessment" element={<Screen><ForensicsPage /></Screen>} />
+                <Route path="/assessment/incidents/:id" element={<Screen><ForensicIncidentPage /></Screen>} />
+                {/* Earlier links. */}
+                <Route path="/forensics" element={<Navigate to="/assessment" replace />} />
+                <Route path="/forensics/incidents/:id" element={<OldIncidentLink />} />
                 <Route path="/genome" element={<Screen><GenomePage /></Screen>} />
                 <Route path="/genome/credentials/:id" element={<Screen><CredentialGenomePage /></Screen>} />
                 <Route path="/genome/:id" element={<Screen><GenomeDetailPage /></Screen>} />
@@ -147,4 +150,10 @@ export default function App() {
 function HomeRedirect() {
   const { user } = useAuth();
   return <Navigate to={homeFor(user?.role)} replace />;
+}
+
+/* /forensics/incidents/FX-1042 (the page's earlier name) → /assessment/incidents/CA-1042 */
+function OldIncidentLink() {
+  const { id } = useParams();
+  return <Navigate to={`/assessment/incidents/${String(id).replace(/^FX-/, 'CA-')}`} replace />;
 }

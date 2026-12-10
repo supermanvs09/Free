@@ -56,8 +56,8 @@ export default function IncidentPage() {
               <Button variant="secondary" icon={Download} onClick={() => exportIncident(inc)}>
                 Export
               </Button>
-              <Button variant="secondary" as={Link} to="/forensics" icon={ArrowLeft}>
-                Forensics
+              <Button variant="secondary" as={Link} to="/assessment" icon={ArrowLeft}>
+                Assessment
               </Button>
             </>
           }

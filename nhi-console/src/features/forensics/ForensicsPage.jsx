@@ -18,7 +18,7 @@ import { RemediationTab } from './RemediationTab';
 import { AddLogsModal, CollectGuide, SourcesTab } from './SourcesTab';
 
 /*
- * Forensics: was an account compromised in the last 30 days? The verdict,
+ * Compromise assessment: was an account compromised in the last 30 days? The verdict,
  * what the logs hold, a time range that every tab follows, and the tabs:
  * incidents (findings correlated into attack chains), findings with their
  * evidence, the timeline, entities to pivot on, every event, the
@@ -82,7 +82,7 @@ export default function ForensicsPage() {
     <TimeZoneContext.Provider value={tz}>
       <div className="flex flex-col gap-5">
         <PageHeader
-          title="Forensics"
+          title="Compromise assessment"
           lede="Was an account compromised? We analysed the logs you provided for the last 30 days, flagged what an attacker would leave behind, and correlated it into incidents. Every finding shows the evidence rows behind it."
           actions={
             <>
@@ -321,7 +321,7 @@ function IncidentsTab({ incidents, total }) {
     <div className="flex flex-col gap-3">
       <p className="text-[12.5px] text-ink-3">Findings that share a credential, an address or a target, joined into one story each - from the first sign to the last attacker call.</p>
       {incidents.map((i) => (
-        <Link key={i.id} to={`/forensics/incidents/${i.id}`} className={cn('group block rounded-[var(--radius-panel)] border border-l-4 bg-surface px-5 py-4 transition-colors hover:bg-surface-2/50', { critical: 'border-l-critical', high: 'border-l-high', medium: 'border-l-medium', low: 'border-l-low' }[i.severity], 'border-line')}>
+        <Link key={i.id} to={`/assessment/incidents/${i.id}`} className={cn('group block rounded-[var(--radius-panel)] border border-l-4 bg-surface px-5 py-4 transition-colors hover:bg-surface-2/50', { critical: 'border-l-critical', high: 'border-l-high', medium: 'border-l-medium', low: 'border-l-low' }[i.severity], 'border-line')}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">

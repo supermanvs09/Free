@@ -50,7 +50,7 @@ export function StepRow({ incident, step, n, onChanged, compact = false }) {
             <>
               {' '}
               From{' '}
-              <Link to={`/forensics/incidents/${incident.id}`} className="font-medium text-brand hover:underline">
+              <Link to={`/assessment/incidents/${incident.id}`} className="font-medium text-brand hover:underline">
                 {incident.id}
               </Link>
               .

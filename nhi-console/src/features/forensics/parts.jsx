@@ -225,7 +225,7 @@ export function EventDrawer({ eventId, onClose }) {
             )}
           </section>
           {e.incident_id && (
-            <Link to={`/forensics/incidents/${e.incident_id}`} className="text-[12.5px] font-medium text-brand hover:underline">
+            <Link to={`/assessment/incidents/${e.incident_id}`} className="text-[12.5px] font-medium text-brand hover:underline">
               Open incident {e.incident_id}
             </Link>
           )}
@@ -280,7 +280,7 @@ export function exportIncident(inc) {
 export function exportOverview(o) {
   const v = o.verdict;
   const lines = [
-    '# Forensic analysis report',
+    '# Compromise assessment report',
     '',
     `Window: ${formatUtc(o.analysis.window_start)} to ${formatUtc(o.analysis.window_end)} · Accounts: ${o.analysis.accounts.map((a) => `${a.name} (${a.id})`).join(', ')}`,
     `Records analysed: ${formatNumber(o.analysis.records)} from ${o.analysis.sources} log sources · Analysed ${formatUtc(o.analysis.analyzed_at)}`,
@@ -297,7 +297,7 @@ export function exportOverview(o) {
     ...o.gaps.map((g) => `- **${g.name}:** ${g.why}`),
     '',
   ];
-  download(`forensic-report-${new Date().toISOString().slice(0, 10)}.md`, lines.join('\n'));
+  download(`compromise-assessment-${new Date().toISOString().slice(0, 10)}.md`, lines.join('\n'));
 }
 
 /* ── Time display: UTC by default (AWS logs are UTC), local on request ── */
