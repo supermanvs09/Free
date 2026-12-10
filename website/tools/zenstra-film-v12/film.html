@@ -187,7 +187,17 @@ const GL = [
      <div style="align-self:flex-start;max-width:640px;padding:16px 22px;border-radius:18px;background:#eef1f6;font-size:23px">Hi, where is my refund for order 88213?</div>
      <div style="align-self:flex-end;max-width:700px;padding:16px 22px;border-radius:18px;background:#e1effb;color:#0b3a66;font-size:23px">I've issued it now. You'll see $64.90 back within two days.</div></div>` },
 ];
-scene(tE - .1, tI, GL.map((g, i) => `<div class="gl L" style="display:none">
+const TERM = `<div class="gl L" style="display:none"><div class="win" style="left:250px;top:170px;width:1420px;height:740px;background:#0c0d10;color:#c9cdd3;border:1px solid rgba(255,255,255,.15)">
+  <div style="height:54px;display:flex;align-items:center;gap:10px;padding:0 22px;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)"><i style="width:15px;height:15px;border-radius:50%;background:#ff5f57"></i><i style="width:15px;height:15px;border-radius:50%;background:#febc2e"></i><i style="width:15px;height:15px;border-radius:50%;background:#28c840"></i>
+    <span style="margin:0 auto;padding-right:80px;font:400 19px Inter;color:#9aa0a9">arjun@billing-service · claude</span></div>
+  <div class="mono" style="padding:34px 40px;font-size:27px;line-height:1.75">
+    <div><span style="color:#6be3a4">arjun@billing-service:~$</span> <span style="color:#f2f3f5">claude</span></div>
+    <div style="margin:18px 0;padding:18px 24px;border:1.5px solid rgba(217,119,87,.55);border-radius:12px;width:760px"><span style="color:#d97757">✻</span> <span style="color:#f2f3f5">Welcome back, Arjun</span><div style="color:#7d838d;font-size:21px">/help for commands · cwd: ~/billing-service</div></div>
+    <div style="color:#f2f3f5">&gt; <span class="tt"></span><span class="tc" style="display:inline-block;width:14px;height:30px;background:#d97757;vertical-align:-5px;margin-left:2px"></span></div>
+    <div class="t1" style="color:#c9cdd3"><span style="color:#d97757">●</span> Editing <span style="color:#f2f3f5">src/retry.ts</span>  <span style="color:#6be3a4">+12</span> <span style="color:#ff8a7e">−3</span></div>
+    <div class="t2" style="color:#c9cdd3"><span style="color:#d97757">●</span> Opened pull request <span style="color:#f2f3f5">#212</span> · fix-billing-retry</div></div></div></div>`;
+const TCMD = 'fix the flaky billing retry and open a PR';
+scene(tE - .1, tI, GL.map((g, i) => i === 1 ? TERM : `<div class="gl L" style="display:none">
   <div class="win" style="left:250px;top:200px;width:1420px;min-height:560px"><div class="hd"><span class="dots3"><i></i><i></i><i></i></span>${g.title}</div>
   <div style="padding:40px 30px 0;display:flex;align-items:center;gap:22px"><canvas width="90" height="90" style="width:64px;height:64px"></canvas>
     <div class="say" style="font-size:52px">${g.head}</div></div>${g.body}
@@ -210,6 +220,8 @@ scene(tE - .1, tI, GL.map((g, i) => `<div class="gl L" style="display:none">
   $$('.gl', el).forEach((g, i) => {
     const a = eP + i * eD, b = i < 2 ? a + eD : tI; const on = t >= a && t < b; g.style.display = on ? 'block' : 'none'; if (!on) return;
     const u = lin(t, a, b - a); css($('.win', g), { transform: `perspective(2200px) rotateX(${mix(6, 2, u)}deg) scale(${mix(1.07, 1.0, E(t, a, .45)) + u * .02})` });
+    if (i === 1) { const n = Math.floor(cl((t - a - .06) * 70, 0, TCMD.length)); $('.tt', g).textContent = TCMD.slice(0, n);
+      $('.tc', g).style.opacity = n < TCMD.length || Math.floor(t * 4) % 2 ? 1 : 0; $('.t1', g).style.opacity = t > a + .06 + TCMD.length / 70 + .04 ? 1 : 0; $(".t2", g).style.opacity = t > b - .16 ? 1 : 0; return; }
     $('.sh', g).style.backgroundPosition = `${100 - ((t * 60) % 100)}% 0`;
     const c = $('canvas', g).getContext('2d'); c.clearRect(0, 0, 90, 90); orb(c, 45, 45, 34 + Math.sin(t * 4) * 2, i);
   });
@@ -431,10 +443,16 @@ const hP = A('hold'), hHeld = P('hold', 1) - .05, hApp = Z('hold') - .25, nI = A
 const PR1 = "Pay this month's vendor invoices.", PR2 = 'Summarize invoice 2291 for finance.';
 scene(hP - .4, tRe, `
   <div class="chat" id="h_w" style="left:330px;top:120px;width:1260px;height:840px">
-    <div style="height:76px;display:flex;align-items:center;gap:16px;padding:0 32px;border-bottom:1px solid rgba(255,255,255,.08)"><canvas width="60" height="60" style="width:40px;height:40px"></canvas>
-      <div style="font:600 24px Inter">ledger-payments</div><span class="ch" style="background:rgba(23,144,216,.18);color:#8fd0ff;margin-left:6px">Governed by Zenstra</span></div>
+    <div style="height:76px;display:flex;align-items:center;gap:16px;padding:0 32px;border-bottom:1px solid rgba(255,255,255,.08)"><img src="${ICON('claude')}" style="width:34px;height:34px">
+      <div style="font:600 24px Inter">Claude</div><div style="font:400 19px Inter;color:#7e8da8">ledger-payments agent</div><span class="ch" style="background:rgba(23,144,216,.18);color:#8fd0ff;margin-left:6px">Governed by Zenstra</span></div>
     <div id="h_log" style="position:absolute;left:0;right:0;top:76px;bottom:120px;overflow:hidden"><div id="h_in" style="position:absolute;left:44px;right:44px;top:30px"></div></div>
-    <div style="position:absolute;left:32px;right:32px;bottom:28px;height:68px;border-radius:16px;background:#162035;display:flex;align-items:center;padding:0 24px;font:400 23px Inter;color:#e8eefa"><span id="h_typ"></span><span id="h_car" style="width:2px;height:28px;background:#8fd0ff;margin-left:2px"></span></div></div>
+    <div id="h_g" style="position:absolute;left:0;right:0;top:76px;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px">
+      <div style="display:flex;align-items:center;gap:22px;font:400 62px 'Liberation Serif',serif;color:#f2f3f5"><img src="${ICON('claude')}" style="width:62px;height:62px">How can I help you, Dana?</div>
+      <div style="width:960px;height:170px;border-radius:24px;background:#162035;border:1.5px solid rgba(255,255,255,.08);position:relative;padding:28px 32px;font:400 30px Inter;color:#f2f3f5">
+        <span id="h_gt"></span><span id="h_gc" style="display:inline-block;width:2px;height:36px;background:#e8eefa;vertical-align:-7px;margin-left:2px"></span>
+        <div style="position:absolute;left:32px;bottom:22px;font:400 19px Inter;color:#7e8da8">Governed by Zenstra · ledger-payments</div>
+        <div id="h_go" style="position:absolute;right:22px;bottom:18px;width:52px;height:52px;border-radius:14px;background:#d97757;display:grid;place-items:center;color:#fff;font:700 28px Inter">↑</div></div></div>
+    <div id="h_bar" style="position:absolute;left:32px;right:32px;bottom:28px;height:68px;border-radius:16px;background:#162035;display:flex;align-items:center;padding:0 24px;font:400 23px Inter;color:#e8eefa"><span id="h_typ"></span><span id="h_car" style="width:2px;height:28px;background:#8fd0ff;margin-left:2px"></span></div></div>
   <div class="modal" id="h_m" style="left:1080px;top:300px;width:620px">
     <div style="padding:30px 34px"><span class="ch a" id="h_mt" style="height:40px;font-size:18px">⏸  Held for approval</span>
       <div style="font:600 46px Inter;letter-spacing:-.02em;margin:20px 0 6px">$18,400.00</div><div class="lbl" style="font-size:21px">Payout to Northwind Supply · invoice #4471</div>
@@ -450,12 +468,15 @@ scene(hP - .4, tRe, `
       <div class="mono" style="font-size:22px;margin:22px 0 10px;color:#0b1f44">crm.export(all_customers)</div>
       <div class="lbl" style="font-size:21px;line-height:1.45">Export is not part of the task <b style="color:#0b1f44">“Summarize invoice 2291”</b>. Source: hidden text in invoice_2291.pdf.</div>
       <div style="margin-top:20px"><span class="ch g" style="height:40px;font-size:18px">0 records left your cloud</span></div></div></div>`, (t, el) => {
-  const c = $('#h_w canvas', el).getContext('2d'); c.clearRect(0, 0, 60, 60); orb(c, 30, 30, 25, 1);
   show($('#h_w', el), E(t, hP - .35, .5), 50, 10, .97);
   // typing
   const typ = (s, a) => s.slice(0, Math.floor(cl((t - a) * 26, 0, s.length)));
   const p1a = hP - .2, p1s = p1a + PR1.length / 26 + .15, p2a = nI + .1, p2s = p2a + PR2.length / 26 + .15;
-  $('#h_typ', el).textContent = t < p1s ? typ(PR1, p1a) : t >= p2a && t < p2s ? typ(PR2, p2a) : '';
+  $('#h_typ', el).textContent = t >= p2a && t < p2s ? typ(PR2, p2a) : '';
+  const gg = 1 - EI(t, p1s - .05, .4); css($('#h_g', el), { opacity: gg, transform: `translateY(${(gg - 1) * 80}px)` }); $('#h_bar', el).style.opacity = 1 - gg;
+  $('#h_gt', el).textContent = typ(PR1, p1a); $('#h_gc', el).style.opacity = Math.floor(t * 2.2) % 2 ? .2 : 1;
+  $('#h_go', el).style.transform = `scale(${t > p1s - .2 && t < p1s - .05 ? .88 : 1})`;
+  $('#h_log', el).style.opacity = 1 - gg;
   $('#h_car', el).style.opacity = Math.floor(t * 2.2) % 2 ? .2 : 1;
   const ST = (k, s, col = '#8fd0ff', bg = 'rgba(23,144,216,.18)') => `<div class="step"><span class="k" style="background:${bg};color:${col}">${k}</span>${s}</div>`;
   const spin = '◌', L = [];
@@ -466,7 +487,7 @@ scene(hP - .4, tRe, `
   if (t >= p2s) L.push(`<div style="margin:22px 0 18px auto;width:max-content;padding:14px 20px;border-radius:16px;background:#1d2a45;font:400 23px Inter">${PR2}</div>`);
   if (t >= p2s + .35) L.push(ST('✓', '<code>files.read(invoice_2291.pdf)</code>  <span class="ch g" style="height:28px;font-size:14px;margin-left:8px">matches task</span>', '#6ee7b7', 'rgba(52,211,153,.16)'));
   if (t >= nOk + .2) L.push(ST('✓', '<code>erp.vendors.get(contoso)</code>  <span class="ch g" style="height:28px;font-size:14px;margin-left:8px">matches task</span>', '#6ee7b7', 'rgba(52,211,153,.16)'));
-  if (t >= nBlk - .3) L.push(t < nBlk ? ST(spin, '<code>crm.export(all_customers)</code> → files-share.io') : ST('✕', '<code>crm.export(all_customers)</code> · blocked', '#ff9b96', 'rgba(255,95,87,.16)'));
+  if (t >= nBlk - .3) L.push(t < nBlk ? ST(spin, '<code>crm.export(all_customers)</code> → files-share.io') : ST('✕', '<code>crm.export(all_customers)</code> · blocked · not part of your task · 4 ms', '#ff9b96', 'rgba(255,95,87,.16)'));
   $('#h_in', el).innerHTML = L.join('');
   $('#h_in', el).style.transform = `translateY(${-EI(t, nI - .1, .6) * 240}px)`;
   // the hold
@@ -482,7 +503,7 @@ scene(hP - .4, tRe, `
   const bk = B(t, nBlk, .45) * (1 - lin(t, tRe - .3, .3)); css($('#h_b', el), { opacity: cl(bk), transform: `scale(${mix(.9, 1, bk)})` });
   css($('#h_w', el), { filter: (m > .01 || bk > .01) ? `brightness(${1 - .25 * Math.max(m, cl(bk))})` : 'none' });
 });
-fx(hP - .35, 1490, .35); fx(hHeld, 2358, .6); fx(hApp, 2575, .55); fx(nDoc + .5, 2568, .5); fx(nBlk, 166, .9);
+fx(hP - .35, 1490, .35); fx(hP - .2 + PR1.length / 26 + .1, 2358, .4); fx(hHeld, 2358, .6); fx(hApp, 2575, .55); fx(nDoc + .5, 2568, .5); fx(nBlk, 166, .9);
 
 // ================= 13 · "Every decision lands on one hash-chained record, ready for your auditors." =================
 const rZ = P('record', 0) - .1, tCl = A('cloud') - .4;
