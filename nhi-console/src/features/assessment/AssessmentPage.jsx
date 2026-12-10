@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, Database, FileDown, Globe2, PlugZap, ShieldCheck, ShieldX } from 'lucide-react';
 import { fetchAttacks } from '../../lib/api/assessment';
 import { useQuery } from '../../lib/hooks';
 import { formatCompact, formatNumber } from '../../lib/format';
 import { PageHeader } from '../../shell/PageHeader';
 import { Button } from '../../ui/Button';
-import { DataGrid } from '../../ui/DataGrid';
 import { Panel, PanelHeader } from '../../ui/Panel';
 import { DetailSkeleton } from '../../ui/Skeleton';
 import { ErrorState } from '../../ui/States';
@@ -110,7 +109,7 @@ function Attacks({ o }) {
   return (
     <div className="flex flex-col gap-4">
       <Verdict o={o} />
-      <Register attacks={o.attacks} />
+      <Register attacks={o.attacks} depth={o.depth} />
       <Panel flush className="overflow-hidden">
         <DepthMatrix o={o} />
         <Lanes o={o} />
@@ -168,83 +167,102 @@ function Verdict({ o }) {
   );
 }
 
-/* One row per attack: what it was, whether it worked, how far it went. */
-function Register({ attacks }) {
-  const navigate = useNavigate();
-  const columns = [
-    {
-      key: 'attack',
-      header: 'Attack',
-      primary: true,
-      width: '30%',
-      cell: (a) => (
-        <span className="flex min-w-0 items-start gap-2.5">
-          <span aria-hidden="true" title={SEVERITY[a.severity].label} className={cn('mt-[7px] size-2 shrink-0 rounded-full', SEV_DOT[a.severity])} />
-          <span className="min-w-0">
-            <span className="block truncate text-[13px] font-semibold text-ink" title={a.title}>
-              {a.title}
-            </span>
-            <span className="block truncate text-[11.5px] text-ink-3" title={a.technical}>
-              <span className="font-mono">{a.id}</span> · {a.category}
-            </span>
-          </span>
-        </span>
-      ),
-    },
-    { key: 'result', header: 'Result', width: '13%', cell: (a) => <Chip map={ATTACK_OUTCOME} value={a.outcome} /> },
-    { key: 'steps', header: 'Steps', width: '13%', priority: 'wide', cell: (a) => <StepDots story={a.story} /> },
-    {
-      key: 'entry',
-      header: 'Way in',
-      width: '18%',
-      priority: 'wide',
-      cell: (a) => (
-        <span className="block min-w-0">
-          <span className="block truncate font-mono text-[12px] text-ink">{a.entry.identity_name}</span>
-          <span className="block truncate text-[11.5px] text-ink-3">{a.ips.length ? a.ips.map((x) => x.country).join(', ') : 'Own CI pipeline'}</span>
-        </span>
-      ),
-    },
-    {
-      key: 'open',
-      header: 'Still open',
-      width: '24%',
-      cell: (a) => (
-        <span className="block min-w-0">
-          {a.exposures.length ? (
-            <span className="block truncate text-[12.5px] text-critical" title={a.exposures.map((x) => x.text).join('\n')}>
-              {a.exposures[0].text}
-              {a.exposures.length > 1 && <span className="text-ink-3"> +{a.exposures.length - 1}</span>}
-            </span>
-          ) : (
-            <span className="block text-[12.5px] text-low">Nothing exposed</span>
-          )}
-          <span className="block text-[11.5px] text-ink-3">
-            {a.steps_done} of {a.steps_total} remediation steps done
-          </span>
-        </span>
-      ),
-    },
-  ];
+/* How far an attack got, in words: the furthest stage it succeeded at,
+   or where it was stopped. Same stages as the depth view below. */
+const DEPTH_OF = { credential: 'entry', c2: 'entry' };
+function reach(a, depth) {
+  const order = depth.map((d) => d.key);
+  const idx = (s) => order.indexOf(DEPTH_OF[s.stage] ?? s.stage);
+  const steps = a.story.filter((s) => idx(s) >= 0);
+  const hit = steps.filter((s) => s.outcome === 'succeeded' || s.outcome === 'partial');
+  const pick = (list) => list.reduce((m, s) => (idx(s) > idx(m) ? s : m));
+  if (hit.length) return { worked: true, label: depth[idx(pick(hit))].label };
+  const tried = steps.filter((s) => s.outcome === 'blocked');
+  if (tried.length) return { worked: false, label: depth[idx(pick(tried))].label };
+  return null;
+}
+
+/* The attacks, worst first. Each row answers, in words: what it was, did it
+   work, how they got in, how far they got, where and when, and what is
+   still open with the way to fix it. */
+function Register({ attacks, depth }) {
   return (
     <Panel flush className="overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-        <h2 className="text-[14px] font-semibold text-ink">Attacks found</h2>
-        <span className="text-[12px] text-ink-3">Worst first. Open one for its full story.</span>
+        <h2 className="text-[14px] font-semibold text-ink">
+          Attacks found <span className="font-normal text-ink-3">· {attacks.length}</span>
+        </h2>
+        <span className="text-[12px] text-ink-3">Worst first</span>
       </div>
-      <DataGrid caption="Attacks found" columns={columns} rows={attacks} rowKey={(a) => a.id} onRowClick={(a) => navigate(`/assessment/attacks/${a.id}`)} density="comfortable" />
+      <ul className="divide-y divide-line">
+        {attacks.map((a) => (
+          <AttackRow key={a.id} a={a} depth={depth} />
+        ))}
+      </ul>
     </Panel>
   );
 }
 
-/* The story in one glance: a dot per step, coloured by whether it worked. */
-export function StepDots({ story }) {
+function AttackRow({ a, depth }) {
+  const r = reach(a, depth);
+  const open = a.exposures.length;
+  const pct = a.steps_total ? Math.round((a.steps_done / a.steps_total) * 100) : 0;
+  const end = a.last_attacker_at ?? a.first_at;
   return (
-    <span className="flex items-center gap-[3px]" role="img" aria-label={story.map((s) => `${s.short ?? s.title}: ${OUTCOME[s.outcome]?.label}`).join(', ')}>
-      {story.map((s) => (
-        <span key={s.n} title={`${s.n}. ${s.short ?? s.title}: ${OUTCOME[s.outcome]?.label}`} className={cn('h-2.5 w-3 shrink-0 rounded-[3px]', OUTCOME[s.outcome]?.dot ?? 'bg-ink-3/40')} />
-      ))}
-    </span>
+    <li data-scene="attack-row" className="group relative grid grid-cols-1 gap-x-6 gap-y-3 px-5 py-4 hover:bg-surface-2/50 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Link to={`/assessment/attacks/${a.id}`} className="text-[14px] font-semibold text-ink after:absolute after:inset-0 hover:text-brand">
+            {a.title}
+          </Link>
+          <Chip map={SEVERITY} value={a.severity} />
+          <Chip map={ATTACK_OUTCOME} value={a.outcome} />
+        </div>
+        <p className="mt-0.5 text-[12px] text-ink-3">
+          <span className="font-mono">{a.id}</span> · {a.category} · {a.accounts.map((x) => x.name).join(', ')} · {utc(a.first_at, { seconds: false }).slice(0, 6)}
+          {utc(end, { seconds: false }).slice(0, 6) !== utc(a.first_at, { seconds: false }).slice(0, 6) && ` – ${utc(end, { seconds: false }).slice(0, 6)}`}
+        </p>
+        <dl className="mt-2.5 grid grid-cols-[92px_minmax(0,1fr)] gap-x-3 gap-y-1 text-[12.5px]">
+          <dt className="text-ink-3">Way in</dt>
+          <dd className="min-w-0 text-ink-2">
+            {a.entry.how}
+            {a.ips.length > 0 && <span className="text-ink-3"> · from {[...new Set(a.ips.map((x) => x.country))].join(', ')}</span>}
+          </dd>
+          {r && (
+            <>
+              <dt className="text-ink-3">{r.worked ? 'Got as far as' : 'Stopped at'}</dt>
+              <dd className={cn('font-medium', r.worked ? 'text-critical' : 'text-low')}>{r.label}</dd>
+            </>
+          )}
+        </dl>
+      </div>
+      <div className="relative z-[1] flex min-w-0 flex-col justify-center gap-2 lg:border-l lg:border-line lg:pl-6">
+        {open ? (
+          <div>
+            <p className="text-[11.5px] text-ink-3">{open === 1 ? 'Still open' : `${open} risks still open`}</p>
+            <p className="mt-0.5 text-[12.5px] font-medium text-critical">{a.exposures[0].text}</p>
+            {open > 1 && <p className="text-[11.5px] text-ink-3">and {open - 1} more</p>}
+          </div>
+        ) : (
+          <p className="flex items-center gap-1.5 text-[12.5px] font-medium text-low">
+            <ShieldCheck aria-hidden="true" className="size-4" /> Nothing left exposed
+          </p>
+        )}
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Remediation progress">
+              <div className={cn('h-full rounded-full', pct === 100 ? 'bg-low' : 'bg-brand')} style={{ width: `${pct}%` }} />
+            </div>
+            <p className="mt-1 text-[11.5px] text-ink-3">
+              {a.steps_done} of {a.steps_total} remediation steps done
+            </p>
+          </div>
+          <Button size="sm" variant={open ? 'primary' : 'secondary'} as={Link} to={`/assessment/attacks/${a.id}#plan`}>
+            {open ? 'Fix' : 'Review'}
+          </Button>
+        </div>
+      </div>
+    </li>
   );
 }
 

@@ -18,11 +18,11 @@ import { ATTACK_OUTCOME, Chip, LOG, OUTCOME, OutcomeTag, PHASE, PlanStep, Record
 
 /*
  * One attack, laid out the way incident pages in security consoles are read:
- * the story in the main column (a single timeline, then the remediation plan
- * and the techniques behind tabs) and every fact about the attack in one
+ * the story in the main column (a single timeline, with the remediation plan
+ * behind a tab) and every fact about the attack in one
  * details pane beside it.
  */
-const TABS = ['story', 'plan', 'techniques'];
+const TABS = ['story', 'plan'];
 
 export default function AttackPage() {
   const { id } = useParams();
@@ -74,7 +74,6 @@ export default function AttackPage() {
             tabs={[
               { value: 'story', label: 'Attack story', count: a.story.length },
               { value: 'plan', label: 'Remediation plan', count: open || undefined },
-              { value: 'techniques', label: 'MITRE ATT&CK', count: a.techniques.length },
             ]}
             value={tab}
             onChange={setTab}
@@ -86,7 +85,6 @@ export default function AttackPage() {
         <div className="min-w-0">
           {tab === 'story' && <Story a={a} onRecord={setRecord} />}
           {tab === 'plan' && <Plan a={a} onChanged={refresh} />}
-          {tab === 'techniques' && <Techniques a={a} />}
         </div>
         <Details a={a} onPlan={() => setTab('plan')} />
       </div>
@@ -350,47 +348,6 @@ function Plan({ a, onChanged }) {
           </ol>
         </section>
       ))}
-    </Panel>
-  );
-}
-
-/* ── Techniques: what the attacker did, in ATT&CK terms ───────────────── */
-function Techniques({ a }) {
-  return (
-    <Panel flush className="overflow-hidden">
-      <div className="border-b border-line px-5 py-3.5">
-        <h2 className="text-[14px] font-semibold text-ink">MITRE ATT&CK techniques</h2>
-        <p className="mt-0.5 text-[12px] text-ink-3">Each technique, and how it showed up in the logs.</p>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-[12.5px]">
-          <thead className="text-[11px] text-ink-3">
-            <tr className="border-b border-line">
-              <th className="px-5 py-2 font-medium">Technique</th>
-              <th className="px-3 py-2 font-medium">Tactic</th>
-              <th className="px-3 py-2 font-medium">How it showed</th>
-              <th className="px-5 py-2 text-right font-medium">Records</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {a.techniques.map((t) => (
-              <tr key={t.id}>
-                <td className="px-5 py-2">
-                  <a href={`https://attack.mitre.org/techniques/${t.id.replace('.', '/')}/`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[12px] text-brand hover:underline">
-                    {t.id} <ExternalLink aria-hidden="true" className="size-3" />
-                  </a>{' '}
-                  <span className="text-ink">{t.name}</span>
-                </td>
-                <td className="px-3 py-2 whitespace-nowrap text-ink-2">{t.tactic}</td>
-                <td className="px-3 py-2 text-ink-2">{t.seen_as}</td>
-                <td className="px-5 py-2 text-right text-ink-2" data-numeric="">
-                  {formatNumber(t.calls)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
     </Panel>
   );
 }
