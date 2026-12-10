@@ -1,0 +1,161 @@
+{
+ "total": 106.94,
+ "lines": [
+  {
+   "k": "open",
+   "text": "Let's talk about agents.",
+   "at": 2.8,
+   "end": 4.27,
+   "pauses": []
+  },
+  {
+   "k": "every",
+   "text": "They're in every workflow now. Moving money, shipping code, answering customers.",
+   "at": 6.47,
+   "end": 11.12,
+   "pauses": [
+    1.61
+   ]
+  },
+  {
+   "k": "isnt",
+   "text": "But an agent isn't an employee.",
+   "at": 12.02,
+   "end": 13.96,
+   "pauses": [
+    0.785
+   ]
+  },
+  {
+   "k": "skip",
+   "text": "It never signed the security policy. It never sat the access review.",
+   "at": 14.96,
+   "end": 18.95,
+   "pauses": [
+    2.1
+   ]
+  },
+  {
+   "k": "way",
+   "text": "It just gets the job done. Its own way.",
+   "at": 19.85,
+   "end": 22.26,
+   "pauses": [
+    1.51
+   ]
+  },
+  {
+   "k": "loose",
+   "text": "So it grabs any tool it can find, reuses whatever key it's handed, reads data it shouldn't, and acts without asking.",
+   "at": 23.56,
+   "end": 30.58,
+   "pauses": [
+    2.055,
+    4.185,
+    5.67
+   ]
+  },
+  {
+   "k": "whatif",
+   "text": "So what if every action had to earn its way through?",
+   "at": 31.68,
+   "end": 34.24,
+   "pauses": []
+  },
+  {
+   "k": "itcan",
+   "text": "It can.",
+   "at": 34.74,
+   "end": 35.53,
+   "pauses": []
+  },
+  {
+   "k": "intro",
+   "text": "Zenstra Deep Govern. Secure every agent. Verify every intent.",
+   "at": 37.13,
+   "end": 41.52,
+   "pauses": [
+    1.335,
+    2.79
+   ]
+  },
+  {
+   "k": "discover",
+   "text": "Deep Govern discovers every agent, MCP server and tool across your clouds, even the ones nobody approved.",
+   "at": 44.12,
+   "end": 51.18,
+   "pauses": [
+    2.22,
+    5.19
+   ]
+  },
+  {
+   "k": "identity",
+   "text": "Each agent is bound to an accountable owner. Instead of standing keys, every task gets a narrow grant that expires in fifteen minutes.",
+   "at": 52.58,
+   "end": 61.03,
+   "pauses": [
+    2.86,
+    4.615
+   ]
+  },
+  {
+   "k": "hold",
+   "text": "High-impact actions wait for a person. An eighteen thousand four hundred dollar payout is held until its owner approves.",
+   "at": 62.33,
+   "end": 69.82,
+   "pauses": [
+    1.44,
+    2.865,
+    5.99
+   ]
+  },
+  {
+   "k": "intent",
+   "text": "And because valid credentials aren't enough, every call is checked against the agent's task. A hidden instruction to export customer data is blocked before it runs.",
+   "at": 71.22,
+   "end": 81.12,
+   "pauses": [
+    2.26,
+    5.375,
+    8.285
+   ]
+  },
+  {
+   "k": "record",
+   "text": "Every decision lands on one hash-chained record, ready for your auditors.",
+   "at": 82.42,
+   "end": 86.56,
+   "pauses": [
+    2.765
+   ]
+  },
+  {
+   "k": "cloud",
+   "text": "And it all runs inside your own cloud. Prompts and payloads never leave it.",
+   "at": 87.76,
+   "end": 91.96,
+   "pauses": [
+    2.15
+   ]
+  },
+  {
+   "k": "close",
+   "text": "So your agents move fast, and your people stay in control.",
+   "at": 93.26,
+   "end": 96.57,
+   "pauses": [
+    1.645
+   ]
+  },
+  {
+   "k": "end",
+   "text": "Zenstra Deep Govern. Secure every agent.",
+   "at": 98.17,
+   "end": 100.94,
+   "pauses": [
+    1.325
+   ]
+  }
+ ]
+}

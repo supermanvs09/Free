@@ -1,0 +1,19 @@
+[
+ ["open", "Let's talk about agents."],
+ ["every", "They're in every workflow now. Moving money, shipping code, answering customers."],
+ ["isnt", "But an agent isn't an employee."],
+ ["skip", "It never signed the security policy. It never sat the access review."],
+ ["way", "It just gets the job done. Its own way."],
+ ["loose", "So it grabs any tool it can find, reuses whatever key it's handed, reads data it shouldn't, and acts without asking."],
+ ["whatif", "So what if every action had to earn its way through?"],
+ ["itcan", "It can."],
+ ["intro", "Zenstra Deep Govern. Secure every agent. Verify every intent."],
+ ["discover", "Deep Govern discovers every agent, MCP server and tool across your clouds, even the ones nobody approved."],
+ ["identity", "Each agent is bound to an accountable owner. Instead of standing keys, every task gets a narrow grant that expires in fifteen minutes."],
+ ["hold", "High-impact actions wait for a person. An eighteen thousand four hundred dollar payout is held until its owner approves."],
+ ["intent", "And because valid credentials aren't enough, every call is checked against the agent's task. A hidden instruction to export customer data is blocked before it runs."],
+ ["record", "Every decision lands on one hash-chained record, ready for your auditors."],
+ ["cloud", "And it all runs inside your own cloud. Prompts and payloads never leave it."],
+ ["close", "So your agents move fast, and your people stay in control."],
+ ["end", "Zenstra Deep Govern. Secure every agent."]
+]
