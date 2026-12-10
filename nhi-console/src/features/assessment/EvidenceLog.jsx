@@ -70,22 +70,22 @@ export function EvidenceLog({ attacks, initial }) {
       ) : (
         <div className="mt-2 overflow-x-auto">
           <table className="w-full min-w-[1020px] text-left text-[12.5px]">
-            <thead className="text-[11px] tracking-wide text-ink-3 uppercase">
+            <thead className="text-[11px] text-ink-3">
               <tr className="border-b border-line">
-                <th className="px-4 py-2 font-semibold">When</th>
-                <th className="px-3 py-2 font-semibold">Attack</th>
-                <th className="px-3 py-2 font-semibold">Action</th>
-                <th className="px-3 py-2 font-semibold">Who</th>
-                <th className="px-3 py-2 font-semibold">From</th>
-                <th className="px-3 py-2 font-semibold">Result</th>
-                <th className="px-4 py-2 text-right font-semibold">Records</th>
+                <th className="px-4 py-2 font-medium">When</th>
+                <th className="px-3 py-2 font-medium">Attack</th>
+                <th className="px-3 py-2 font-medium">Action</th>
+                <th className="px-3 py-2 font-medium">Who</th>
+                <th className="px-3 py-2 font-medium">From</th>
+                <th className="px-3 py-2 font-medium">Result</th>
+                <th className="px-4 py-2 text-right font-medium">Records</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {d.events.map((e) => (
                 <tr key={e.id} onClick={() => setOpen(e.id)} className={cn('cursor-pointer hover:bg-surface-2/60', e.baseline && 'text-ink-3')}>
                   <td className="px-4 py-2 font-mono whitespace-nowrap">{utc(e.at)}</td>
-                  <td className="max-w-[220px] px-3 py-2">
+                  <td className="max-w-[190px] px-3 py-2">
                     {e.incident_id ? (
                       <span className="block truncate" title={e.attack_title}>
                         <span className="font-mono text-ink-3">{e.incident_id}</span> <span className="text-ink-2">{e.attack_title}</span>
@@ -94,8 +94,8 @@ export function EvidenceLog({ attacks, initial }) {
                       <span className="text-ink-3">{e.disposition ? 'Cleared' : 'Normal activity'}</span>
                     )}
                   </td>
-                  <td className="px-3 py-2">
-                    <span className="font-mono font-semibold text-ink">
+                  <td className="max-w-[300px] px-3 py-2">
+                    <span className="block font-mono font-medium [overflow-wrap:anywhere] text-ink">
                       {e.service.split('.')[0]}:{e.event_name}
                     </span>
                     <span className="block text-[11px] text-ink-3">
@@ -103,14 +103,14 @@ export function EvidenceLog({ attacks, initial }) {
                       {e.region ? ` · ${e.region}` : ''}
                     </span>
                   </td>
-                  <td className="max-w-[240px] truncate px-3 py-2 font-mono text-[12px]" title={e.principal?.arn}>
+                  <td className="max-w-[210px] truncate px-3 py-2 font-mono text-[12px]" title={e.principal?.arn}>
                     {shortArn(e.principal?.arn) || '-'}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <span className="font-mono">{e.source_ip ?? '-'}</span>
                     {e.network && <span className="block text-[11px] text-ink-3">{`${e.network.kind}, ${e.network.cc}`}</span>}
                   </td>
-                  <td className="px-3 py-2">{e.baseline ? <span className="text-[12px]">Normal</span> : <OutcomeTag value={e.responder ? 'response' : e.error_code ? 'blocked' : e.source === 'code-scan' ? 'exposed' : 'succeeded'} />}</td>
+                  <td className="px-3 py-2 whitespace-nowrap">{e.baseline ? <span className="text-[12px]">Normal</span> : <OutcomeTag value={e.responder ? 'response' : e.error_code ? 'blocked' : e.source === 'code-scan' ? 'exposed' : 'succeeded'} />}</td>
                   <td className="px-4 py-2 text-right" data-numeric="">
                     {formatNumber(e.count)}
                   </td>

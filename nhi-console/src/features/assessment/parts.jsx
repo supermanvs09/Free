@@ -29,7 +29,7 @@ export const OUTCOME = {
 };
 export const ATTACK_OUTCOME = {
   succeeded: { label: 'Breach', tone: 'critical' },
-  blocked: { label: 'Stopped by permissions', tone: 'low' },
+  blocked: { label: 'Stopped', tone: 'low' },
   review: { label: 'Needs review', tone: 'brand' },
 };
 export const STATUS = {
@@ -89,7 +89,7 @@ export function RecordDrawer({ id, onClose }) {
         ) : (
           <div className="flex flex-col gap-5">
             <section>
-              <h3 className="text-[11px] font-semibold tracking-wide text-ink-3 uppercase">In plain words</h3>
+              <h3 className="text-[12.5px] font-semibold text-ink">In plain words</h3>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink">
                 {e.summary ??
                   (e.responder
@@ -106,7 +106,7 @@ export function RecordDrawer({ id, onClose }) {
               )}
             </section>
             <section>
-              <h3 className="text-[11px] font-semibold tracking-wide text-ink-3 uppercase">Details</h3>
+              <h3 className="text-[12.5px] font-semibold text-ink">Details</h3>
               <dl className="mt-2 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-5 gap-y-2 text-[12.5px]">
                 <Row k="Result">
                   {e.responder ? <OutcomeTag value="response" /> : e.error_code ? <OutcomeTag value="blocked" /> : e.source === 'code-scan' ? <OutcomeTag value="exposed" /> : <OutcomeTag value="succeeded" />}
@@ -170,7 +170,7 @@ export function RecordDrawer({ id, onClose }) {
               </dl>
             </section>
             <section>
-              <h3 className="text-[11px] font-semibold tracking-wide text-ink-3 uppercase">As written in the log</h3>
+              <h3 className="text-[12.5px] font-semibold text-ink">As written in the log</h3>
               {e.raw?.note && <p className="mt-1 text-[12px] text-ink-3">{e.raw.note}</p>}
               {e.raw?.lines ? (
                 <pre className="mt-2 max-h-[22rem] overflow-auto rounded-[var(--radius-control)] border border-line bg-inset px-3 py-2.5 font-mono text-[11px] leading-relaxed whitespace-pre text-ink-2">{e.raw.lines.join('\n')}</pre>

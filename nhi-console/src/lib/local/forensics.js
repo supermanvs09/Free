@@ -636,6 +636,7 @@ export function eventOut(e, { raw = false } = {}) {
     dest_ip: e.dest_ip ?? null,
     user_agent: e.user_agent ?? null,
     outcome: e.outcome,
+    error_code: e.error_code ?? null,
     error_message: e.error_message ?? null,
     count: e.count,
     bytes: e.bytes ?? null,
