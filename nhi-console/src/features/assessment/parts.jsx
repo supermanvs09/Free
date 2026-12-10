@@ -284,7 +284,7 @@ export function briefAttack(a) {
     '## Damage',
     ...a.damage.map((d) => `- ${d.label}: ${d.value} (${d.detail})`),
     '',
-    '## Response plan',
+    '## Remediation plan',
     ...a.plan.flatMap((p) => [`### ${PHASE[p.phase].label}`, ...p.steps.map((s) => `- [${s.done ? 'x' : ' '}] ${s.label}`)]),
     '',
     '## MITRE ATT&CK',

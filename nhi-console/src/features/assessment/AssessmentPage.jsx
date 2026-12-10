@@ -240,7 +240,7 @@ function Register({ attacks }) {
         <span className="block min-w-0">
           <span className={cn('block text-[12.5px] font-medium', a.exposures.length ? 'text-critical' : 'text-low')}>{a.exposures.length ? `${a.exposures.length} exposed` : 'Nothing exposed'}</span>
           <span className="block text-[11.5px] text-ink-3">
-            {a.steps_done}/{a.steps_total} response steps
+            {a.steps_done}/{a.steps_total} remediation steps
           </span>
         </span>
       ),

@@ -18,7 +18,7 @@ import { ATTACK_OUTCOME, Chip, LOG, OUTCOME, OutcomeTag, PHASE, PlanStep, Record
 /*
  * One attack: is it over, what happened and what it cost, the way it went
  * (attacker → way in → identity → what was reached), the steps with the log
- * records that prove each one, and the response plan.
+ * records that prove each one, and the remediation plan.
  */
 export default function AttackPage() {
   const { id } = useParams();
@@ -92,9 +92,9 @@ export default function AttackPage() {
       <AttackPath a={a} />
       <Story a={a} onRecord={setRecord} />
 
-      <section id="plan" className="scroll-mt-20" aria-label="Response plan">
+      <section id="plan" className="scroll-mt-20" aria-label="Remediation plan">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-[14px] font-semibold text-ink">Response plan</h2>
+          <h2 className="text-[14px] font-semibold text-ink">Remediation plan</h2>
           <span className="text-[12px] text-ink-3">
             {a.steps_done} of {a.steps_total} done · switching a key off anywhere in the console closes its step
           </span>
@@ -173,7 +173,7 @@ function IsItOver({ a }) {
       )}
       {!over && (
         <a href="#plan" className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-medium text-brand hover:underline">
-          Go to the response plan <ChevronRight aria-hidden="true" className="size-3.5" />
+          Go to the remediation plan <ChevronRight aria-hidden="true" className="size-3.5" />
         </a>
       )}
     </div>
