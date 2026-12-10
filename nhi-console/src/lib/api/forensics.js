@@ -60,3 +60,6 @@ export const SEVERITY = {
   medium: { label: 'Medium', tone: 'medium' },
   low: { label: 'Low', tone: 'low' },
 };
+
+/** Every event in the window (normal activity included) and the findings over them. */
+export const fetchForensicsDataset = (signal) => get(`${B}/dataset`, {}, signal);

@@ -2,6 +2,7 @@ import {
   Activity,
   BellRing,
   Dna,
+  ScanSearch,
   Waypoints,
   FileWarning,
   Fingerprint,
@@ -43,6 +44,8 @@ export const NAV_GROUPS = [
       /* Shown once a code source is switched on (`feature: 'exposure'`). */
       { to: '/exposure', label: 'Credential exposure', icon: FileWarning, permission: 'exposure.view', feature: 'exposure' },
       { to: '/genome', label: 'NHI Genome', icon: Dna },
+      /* Was an account compromised: analysis of the logs the customer provided. */
+      { to: '/forensics', label: 'Forensics', icon: ScanSearch },
       { to: '/activity', label: 'Activity', icon: Activity },
     ],
   },
@@ -100,6 +103,7 @@ export const BREADCRUMBS = {
   '/exposure/dismissed': ['Overview', 'Credential exposure', 'Marked safe'],
   '/access-graph': ['Overview', 'Access graph'],
   '/genome': ['Overview', 'NHI Genome'],
+  '/forensics': ['Overview', 'Forensics'],
   '/activity': ['Overview', 'Activity'],
   '/integrations': ['Settings', 'Integrations'],
   '/settings/users': ['Settings', 'Users & roles'],
@@ -116,6 +120,7 @@ export const BREADCRUMB_PREFIXES = [
   { prefix: '/scans/', trail: ['Overview', 'Dashboard', 'Scan changes'] },
   { prefix: '/identities/', trail: ['Overview', 'Discovery', 'Identity'] },
   { prefix: '/access-graph/', trail: ['Overview', 'Access graph', 'Identity'] },
+  { prefix: '/forensics/incidents/', trail: ['Overview', 'Forensics', 'Incident'] },
   { prefix: '/genome/credentials/', trail: ['Overview', 'NHI Genome', 'Credential'] },
   { prefix: '/genome/', trail: ['Overview', 'NHI Genome', 'Identity'] },
   { prefix: '/remediation/findings/', trail: ['Overview', 'Remediation', 'Finding'] },

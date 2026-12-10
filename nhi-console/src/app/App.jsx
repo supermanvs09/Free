@@ -31,6 +31,8 @@ const ActivityPage = lazy(() => import('../features/activity/ActivityPage'));
 const AccessGraphPage = lazy(() => import('../features/access/AccessGraphPage'));
 const AccessDetailPage = lazy(() => import('../features/access/AccessDetailPage'));
 const GenomePage = lazy(() => import('../features/genome/GenomePage'));
+const ForensicsPage = lazy(() => import('../features/forensics/ForensicsPage'));
+const ForensicIncidentPage = lazy(() => import('../features/forensics/IncidentPage'));
 const GenomeDetailPage = lazy(() => import('../features/genome/GenomeDetailPage'));
 const IntegrationsPage = lazy(() => import('../features/integrations/IntegrationsPage'));
 const UsersPage = lazy(() => import('../features/admin/UsersPage'));
@@ -114,6 +116,8 @@ export default function App() {
                 <Route path="/remediation/plans/:planId" element={<Screen><PlanPage /></Screen>} />
                 <Route path="/access-graph" element={<Screen><AccessGraphPage /></Screen>} />
                 <Route path="/access-graph/:id" element={<Screen><AccessDetailPage /></Screen>} />
+                <Route path="/forensics" element={<Screen><ForensicsPage /></Screen>} />
+                <Route path="/forensics/incidents/:id" element={<Screen><ForensicIncidentPage /></Screen>} />
                 <Route path="/genome" element={<Screen><GenomePage /></Screen>} />
                 <Route path="/genome/credentials/:id" element={<Screen><CredentialGenomePage /></Screen>} />
                 <Route path="/genome/:id" element={<Screen><GenomeDetailPage /></Screen>} />

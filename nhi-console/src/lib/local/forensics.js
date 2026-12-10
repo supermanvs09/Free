@@ -26,10 +26,11 @@ const S = '215660394871';
 const SH = '605218934417';
 const ACCOUNTS = [P, D, S, SH];
 const WINDOW_DAYS = 30;
-export const WINDOW = { start: NOW - WINDOW_DAYS * DAY, end: NOW };
+/* The logs were exported, then analysed: the window ends before the analysis started. */
+export const WINDOW = { start: NOW - WINDOW_DAYS * DAY, end: NOW - 21 * MIN };
 
 /* When the analysis over the uploaded logs ran. */
-const ANALYZED_AT = NOW - 26 * MIN;
+const ANALYZED_AT = NOW - 8 * MIN;
 const ANALYSIS_SECONDS = 742;
 
 const idn = (name) => estate().identities.find((i) => i.name === name) ?? null;
@@ -78,6 +79,35 @@ export const RULES = {
   'FX-IM-03': { name: 'Objects rewritten with a customer-provided key (SSE-C)', tactic: 'Impact', technique: 'T1486', technique_name: 'Data Encrypted for Impact' },
   'FX-IM-04': { name: 'Ransom note written to a bucket', tactic: 'Impact', technique: 'T1657', technique_name: 'Financial Theft' },
   'FX-IA-04': { name: 'Console sign-in without MFA', tactic: 'Initial access', technique: 'T1078.004', technique_name: 'Valid Accounts: Cloud Accounts' },
+};
+/* How serious one match is on its own (a finding); incidents rate the chain. */
+export const RULE_SEVERITY = {
+  'FX-IA-01': 'high', 'FX-IA-02': 'high', 'FX-IA-03': 'high', 'FX-IA-04': 'low',
+  'FX-DI-01': 'medium', 'FX-DI-02': 'medium', 'FX-DI-03': 'medium', 'FX-DI-04': 'medium',
+  'FX-PE-01': 'high', 'FX-PE-02': 'high', 'FX-PE-03': 'high', 'FX-DE-01': 'high',
+  'FX-LM-01': 'high', 'FX-CC-01': 'high', 'FX-IM-01': 'medium', 'FX-IM-02': 'critical',
+  'FX-EX-01': 'critical', 'FX-IM-03': 'critical', 'FX-IM-04': 'critical',
+};
+export const RULE_DESCRIPTION = {
+  'FX-IA-01': 'A long-term access key or session was used from a public address it had never used in these logs. The classic sign of a leaked credential.',
+  'FX-IA-02': 'The key was found in a repository, then used from outside its usual network soon after.',
+  'FX-IA-03': 'A role session issued to a workload (EKS/IRSA, EC2, Lambda) was used from an address outside that workload\'s network.',
+  'FX-IA-04': 'A user signed in to the AWS Management Console with a password only.',
+  'FX-DI-01': 'sts:GetCallerIdentity followed by List/Describe/Get calls within minutes - mapping what a credential can reach.',
+  'FX-DI-02': 'Many authorization failures from one principal in a short time: someone is probing permissions they do not have.',
+  'FX-DI-03': 'Buckets and objects listed from an external address, often right before a bulk download.',
+  'FX-DI-04': 'Calls that check whether a service can be abused: SES sending quota and status, Bedrock model access.',
+  'FX-PE-01': 'A principal created an access key for a different IAM user - a common way to mint credentials for a backdoor.',
+  'FX-PE-02': 'A new IAM user was created and given AdministratorAccess within minutes.',
+  'FX-PE-03': 'A principal changed the policy of the role it runs as, widening its own permissions.',
+  'FX-DE-01': 'CloudTrail, GuardDuty or Bedrock invocation logging was stopped, deleted or weakened.',
+  'FX-LM-01': 'Repeated AssumeRole calls into another account, denied - an attempt to move sideways.',
+  'FX-CC-01': 'Accepted outbound connections at a fixed interval to an anonymising network (VPC Flow Logs).',
+  'FX-IM-01': 'RunInstances for GPU instance types, often with DryRun first - the favourite of crypto-mining after a key leak.',
+  'FX-IM-02': 'Foundation-model access enabled by a new principal, then a burst of InvokeModel calls (LLMjacking).',
+  'FX-EX-01': 'One principal downloaded many objects from the same bucket to an external address within an hour.',
+  'FX-IM-03': 'Objects copied onto themselves with a customer-provided encryption key (SSE-C): unreadable without the attacker\'s key.',
+  'FX-IM-04': 'An object named like a ransom note was written to a bucket.',
 };
 export const TACTICS = ['Initial access', 'Credential access', 'Discovery', 'Persistence', 'Privilege escalation', 'Defense evasion', 'Lateral movement', 'Command and control', 'Collection', 'Impact'];
 
@@ -223,7 +253,7 @@ function build() {
       push(inc, { ...b2, at: t0 + (27 + k) * MIN, region, source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'PutUseCaseForModelAccess', rule: 'FX-IM-02', phase: 'Impact' });
       push(inc, { ...b2, at: t0 + (27.5 + k) * MIN, region, source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'PutFoundationModelEntitlement', request: { modelId: 'anthropic.claude-3-5-sonnet-20240620-v1:0' }, rule: 'FX-IM-02', phase: 'Impact' });
     }
-    push(inc, { ...b2, at: t0 + 32 * MIN, region: 'us-east-1', source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'InvokeModel', count: 24112, span_ms: 24.4 * HOUR, request: { modelId: 'anthropic.claude-3-5-sonnet-20240620-v1:0' }, rule: 'FX-IM-02', phase: 'Impact', summary: '24,112 invocations from 103.251.167.20 and 91.92.242.17' });
+    push(inc, { ...b2, at: t0 + 32 * MIN, region: 'us-east-1', source_ip: '103.251.167.20', service: 'bedrock.amazonaws.com', event_name: 'InvokeModel', count: 24112, span_ms: 24.4 * HOUR, request: { modelId: 'anthropic.claude-3-5-sonnet-20240620-v1:0' }, rule: 'FX-IM-02', phase: 'Impact', summary: '24,112 invocations in us-east-1 from 103.251.167.20' });
     push(inc, { ...b2, at: t0 + 41 * MIN, region: 'us-west-2', source_ip: '91.92.242.17', service: 'bedrock.amazonaws.com', event_name: 'InvokeModel', count: 14828, span_ms: 24.1 * HOUR, request: { modelId: 'anthropic.claude-3-5-sonnet-20240620-v1:0' }, rule: 'FX-IM-02', phase: 'Impact', summary: '14,828 invocations from 91.92.242.17' });
     const rv = { type: 'AssumedRole', name: `AWSReservedSSO_AdministratorAccess_8f2c/${person('raju').email}`, arn: `arn:aws:sts::${P}:assumed-role/AWSReservedSSO_AdministratorAccess_8f2c/${person('raju').email}`, account_id: P, human: true };
     const c0 = t0 + 25 * HOUR + 2 * MIN;
@@ -346,6 +376,58 @@ function build() {
       ['ec2.amazonaws.com', 'DescribeRegions', 'FX-DI-02'],
     ];
     probes.forEach(([service, name, rule], k) => push(inc, { ...base, at: t0 + (0.7 + k * 0.66) * MIN, service, event_name: name, error_code: service.startsWith('ec2') ? 'Client.UnauthorizedOperation' : 'AccessDenied', error_message: `User: ${pr.arn} is not authorized to perform: ${service.split('.')[0]}:${name}`, rule, phase: name === 'UpdateAccountSendingEnabled' ? 'Impact' : 'Discovery', summary: name === 'UpdateAccountSendingEnabled' ? 'Tried to switch SES sending on - denied' : undefined }));
+  }
+
+  /* Normal activity of the same identities over the window: what "new IP",
+     "new user agent" and "new region" are measured against. Aggregated per
+     day, the way the explorer shows bulk calls. */
+  const baseline = (i, rows) => {
+    if (!i) return;
+    for (let d = WINDOW_DAYS - 1; d >= 0; d -= 1) {
+      const day = Math.floor((NOW - d * DAY) / DAY) * DAY;
+      for (const row of rows) {
+        if (row.weekdays && [0, 6].includes(new Date(day).getUTCDay())) continue;
+        const at = day + row.hour * HOUR + r.int(0, 50) * MIN;
+        if (at > WINDOW.end) continue;
+        push({ id: null }, { ...row.e, at, count: r.int(row.n[0], row.n[1]), span_ms: row.span ?? 0, baseline: true });
+      }
+    }
+  };
+  if (airflow) {
+    const pr = principalIAMUser(airflow, keysOf(airflow)[0]?.access_key_id);
+    const e = { account_id: D, region: 'eu-west-1', principal: pr, source_ip: '10.40.12.31', user_agent: UA.airflow };
+    baseline(airflow, [
+      { hour: 2, n: [1700, 1900], span: 40 * MIN, e: { ...e, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'GetObject', resource: 'dpa-data-lake-raw' } },
+      { hour: 2.7, n: [380, 420], span: 20 * MIN, e: { ...e, source: 'cloudtrail-data', service: 's3.amazonaws.com', event_name: 'PutObject', resource: 'dpa-data-lake-curated' } },
+      { hour: 3.2, n: [3, 4], e: { ...e, service: 'glue.amazonaws.com', event_name: 'StartJobRun', request: { jobName: 'analytics-nightly' } } },
+    ]);
+  }
+  if (raju) {
+    const pr = principalIAMUser(raju, keysOf(raju).sort((a, b) => a.age_days - b.age_days)[0]?.access_key_id);
+    const e = { account_id: P, region: 'us-east-1', principal: pr, source_ip: '10.20.4.12', user_agent: UA.boto };
+    baseline(raju, [
+      { hour: 5, n: [40, 70], span: 6 * HOUR, weekdays: true, e: { ...e, service: 'ec2.amazonaws.com', event_name: 'DescribeInstances', region: 'ap-south-1' } },
+      { hour: 6, n: [8, 14], span: 4 * HOUR, weekdays: true, e: { ...e, service: 'iam.amazonaws.com', event_name: 'GetRole' } },
+      { hour: 9, n: [2, 5], weekdays: true, e: { ...e, service: 'ssm.amazonaws.com', event_name: 'SendCommand', region: 'ap-south-1' } },
+    ]);
+  }
+  if (fraud) {
+    const role = roleOf(fraud);
+    const pr = principalRole(role?.name ?? 'fraud-scoring-api-role', P, 'botocore-session-pod', null);
+    const e = { account_id: P, region: 'ap-south-1', principal: pr, source_ip: '10.0.42.17', user_agent: UA.botoPod };
+    baseline(fraud, [
+      { hour: 0, n: [24, 24], span: 23 * HOUR, e: { ...e, service: 'sts.amazonaws.com', event_name: 'AssumeRoleWithWebIdentity', principal: { ...pr, name: 'system:serviceaccount:fraud:fraud-scoring-api', type: 'WebIdentityUser', arn: 'system:serviceaccount:fraud:fraud-scoring-api' } } },
+      { hour: 0.2, n: [2800, 3400], span: 23 * HOUR, e: { ...e, service: 'kms.amazonaws.com', event_name: 'Decrypt', resource: 'payments-cmk' } },
+    ]);
+  }
+  if (tf) {
+    const role = roleOf(tf);
+    const pr = principalRole(role?.name ?? 'terraform-runner', P, 'AWSCodeBuild-plan', null);
+    const e = { account_id: P, region: 'ap-south-1', principal: pr, source_ip: '13.233.177.42', user_agent: UA.terraform };
+    baseline(tf, [
+      { hour: 7, n: [180, 240], span: 6 * MIN, weekdays: true, e: { ...e, service: 'iam.amazonaws.com', event_name: 'GetRole' } },
+      { hour: 7.1, n: [40, 60], span: 6 * MIN, weekdays: true, e: { ...e, service: 'ec2.amazonaws.com', event_name: 'DescribeSecurityGroups' } },
+    ]);
   }
 
   /* Hits reviewed and set aside: real rule matches, expected activity. */
@@ -553,6 +635,8 @@ function incidentSummary(inc) {
     regions: inc.regions,
     steps_total: steps.length,
     steps_done: steps.filter((s) => s.done).length,
+    steps,
+    rules: inc.rules,
   };
 }
 
@@ -698,6 +782,53 @@ export function overview() {
 }
 
 /* ── Detections and indicators ────────────────────────────────────────── */
+/* Findings: one per rule and incident (or reviewed hit), with the evidence behind it. */
+export function findings() {
+  const m = model();
+  const groups = new Map();
+  for (const e of m.events) {
+    if (!e.rule) continue;
+    const k = `${e.rule}|${e.incident ?? 'none'}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(e);
+  }
+  const W = { critical: 4, high: 3, medium: 2, low: 1 };
+  return [...groups.entries()]
+    .map(([k, evs]) => {
+      const [rule, inc] = k.split('|');
+      const rl = RULES[rule];
+      const uniq = (f) => [...new Set(evs.map(f).filter(Boolean))];
+      const expected = evs.every((e) => e.disposition);
+      return {
+        id: `${rule}:${inc}`,
+        rule,
+        name: rl.name,
+        description: RULE_DESCRIPTION[rule],
+        severity: expected ? 'low' : RULE_SEVERITY[rule],
+        tactic: rl.tactic,
+        technique: rl.technique,
+        technique_name: rl.technique_name,
+        incident_id: inc === 'none' ? null : inc,
+        expected,
+        disposition: expected ? evs[0].disposition : null,
+        first_at: iso(evs[0].at),
+        last_at: iso(Math.max(...evs.map((e) => e.at + (e.span_ms ?? 0)))),
+        events: evs.reduce((s2, e) => s2 + e.count, 0),
+        evidence: evs.map((e) => e.id),
+        details: {
+          ip: uniq((e) => e.source_ip),
+          dest: uniq((e) => e.dest_ip),
+          key: uniq((e) => e.principal?.access_key_id),
+          principal: uniq((e) => e.principal?.arn),
+          region: uniq((e) => e.region),
+          resource: uniq((e) => e.resource),
+          user_agent: uniq((e) => e.user_agent),
+        },
+      };
+    })
+    .sort((a, b) => W[b.severity] - W[a.severity] || Date.parse(a.first_at) - Date.parse(b.first_at));
+}
+
 export function detections() {
   const m = model();
   return Object.entries(RULES)

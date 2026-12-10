@@ -13,11 +13,14 @@
  */
 import { ok, fail } from '../util';
 import { audit } from '../users';
-import { addSource, allEvents, detections, event, eventOut, incident, incidents, indicators, markStep, overview, sources } from '../forensics';
+import { addSource, allEvents, detections, event, eventOut, findings, incident, incidents, indicators, markStep, overview, sources, WINDOW } from '../forensics';
 
 export default function register(r) {
   r.get('/api/v1/forensics/overview', () => ok(overview()));
   r.get('/api/v1/forensics/incidents', () => ok({ incidents: incidents() }));
+  /* Everything the analysis page filters on the client: every event in the
+     window (normal activity included) and the findings over them. */
+  r.get('/api/v1/forensics/dataset', () => ok({ window: { start: new Date(WINDOW.start).toISOString(), end: new Date(WINDOW.end).toISOString() }, events: allEvents().map((e) => ({ ...eventOut(e), baseline: Boolean(e.baseline) })), findings: findings() }));
   r.get('/api/v1/forensics/incidents/:id', ({ params }) => {
     const inc = incident(params.id);
     return inc ? ok(inc) : fail(404, 'No such incident.', 'NOT_FOUND');

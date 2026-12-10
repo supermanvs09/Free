@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ExternalLink, ShieldCheck } from 'lucide-react';
 import { fetchForensicEvent, SEVERITY, SOURCE_LABEL, STATUS, VERDICT } from '../../lib/api/forensics';
@@ -49,7 +50,7 @@ export const bytes = (n) => {
     v /= 1000;
     k += 1;
   }
-  return `${v.toFixed(v < 10 && k ? 1 : 0)} ${u[k]}`;
+  return `${v.toFixed(v < 100 && k ? 1 : 0)} ${u[k]}`;
 };
 
 /** UTC time only (the date is the group heading). */
@@ -60,7 +61,7 @@ export function KillChain({ tactics, compact = false }) {
   const hit = new Set(tactics);
   const last = Math.max(...TACTICS.map((t, k) => (hit.has(t) ? k : -1)));
   return (
-    <ol className={cn('grid gap-1', compact ? 'grid-cols-10' : 'grid-cols-2 sm:grid-cols-5 xl:grid-cols-10')} aria-label="ATT&CK tactics reached">
+    <ol className={cn('grid gap-1', compact ? 'grid-cols-10' : 'grid-cols-2 sm:grid-cols-5')} aria-label="ATT&CK tactics reached">
       {TACTICS.map((t, k) => {
         const on = hit.has(t);
         return (
@@ -99,6 +100,8 @@ export function OutcomeTag({ e }) {
 
 /** One piece of evidence: what it says, and the record as it sits in the log. */
 export function EventDrawer({ eventId, onClose }) {
+  const stamp = useStamp();
+  const tz = useContext(TimeZoneContext);
   const q = useQuery((signal) => (eventId ? fetchForensicEvent(eventId, signal) : Promise.resolve(null)), [eventId]);
   const e = q.data;
   return (
@@ -107,15 +110,19 @@ export function EventDrawer({ eventId, onClose }) {
       onClose={onClose}
       eyebrow={e ? `${SOURCE_LABEL[e.source] ?? e.source}${e.incident_id ? ` · ${e.incident_id}` : ''}` : 'Evidence'}
       title={e ? e.event_name : 'Loading'}
-      subtitle={e ? formatUtc(e.at) : ''}
+      subtitle={e ? `${stamp(e.at)} ${tz === 'utc' ? 'UTC' : 'local time'}` : ''}
       width="lg"
     >
       {q.isError ? (
-        <ErrorState error={q.error} onRetry={q.refetch} compact />
+        <div className="px-4 py-4 sm:px-5">
+          <ErrorState error={q.error} onRetry={q.refetch} compact />
+        </div>
       ) : !e ? (
-        <DetailSkeleton rows={8} />
+        <div className="px-4 py-4 sm:px-5">
+          <DetailSkeleton rows={8} />
+        </div>
       ) : (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-5 px-4 py-4 sm:px-5">
           {e.summary && <p className="rounded-[10px] bg-surface-2/70 px-3 py-2.5 text-[13px] text-ink">{e.summary}</p>}
           {e.disposition && (
             <p className="flex items-start gap-2 rounded-[10px] border border-low/35 bg-low-soft/50 px-3 py-2.5 text-[12.5px] text-ink-2">
@@ -137,7 +144,7 @@ export function EventDrawer({ eventId, onClose }) {
               </DetailRow>
               {e.count > 1 && (
                 <DetailRow label="Calls">
-                  {formatNumber(e.count)} identical calls{e.end_at ? `, ${formatUtc(e.at).slice(11, 19)} to ${formatUtc(e.end_at).slice(11, 19)} UTC` : ''}
+                  {formatNumber(e.count)} identical calls{e.end_at ? `, ${stamp(e.at)} to ${stamp(e.end_at)}` : ''}
                   {e.bytes ? ` · ${bytes(e.bytes)}` : ''}
                 </DetailRow>
               )}
@@ -291,4 +298,22 @@ export function exportOverview(o) {
     '',
   ];
   download(`forensic-report-${new Date().toISOString().slice(0, 10)}.md`, lines.join('\n'));
+}
+
+/* ── Time display: UTC by default (AWS logs are UTC), local on request ── */
+export const TimeZoneContext = createContext('utc');
+const pad = (n) => String(n).padStart(2, '0');
+/** "2026-12-10 07:38:38", in UTC or the browser's zone. */
+export function useStamp() {
+  const tz = useContext(TimeZoneContext);
+  return (iso, { date = true } = {}) => {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '-';
+    const parts = tz === 'utc'
+      ? [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()]
+      : [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()];
+    const time = `${pad(parts[3])}:${pad(parts[4])}:${pad(parts[5])}`;
+    return date ? `${parts[0]}-${pad(parts[1])}-${pad(parts[2])} ${time}` : time;
+  };
 }
