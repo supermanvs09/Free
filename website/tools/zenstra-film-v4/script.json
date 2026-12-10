@@ -1,0 +1,22 @@
+[
+ ["open", "AI agents aren't just answering questions. They're taking action. They approve payments, open customer records, and push code to production."],
+ ["wall", "But security was built for people. Logins, multi-factor prompts and a manager's sign-off all assume someone is there to click. An agent never stops to ask."],
+ ["risk", "So agents run on standing keys, with far more access than any task needs. And one hidden instruction can turn a trusted agent into your most dangerous insider."],
+ ["turn", "To put AI to work, you have to govern every action it takes."],
+ ["intro", "Zenstra AI is the runtime security layer between your agents and everything they can touch."],
+ ["pillars", "By letting Zenstra verify every agent and decide every action, your agentic AI is production-ready, and governed by design, from day one."],
+ ["identity", "It starts with agent identity. Zenstra finds every agent across your clouds, workflows and devices, including the ones nobody registered."],
+ ["owner", "Each one gets a verified identity and an accountable owner, so every action traces back to a person who answers for it."],
+ ["bridge", "Once deployed, agents act across tools like Salesforce, Slack and your core banking systems. Traditionally, that meant handing every agent a long-lived API key."],
+ ["grants", "With Zenstra's scoped grants, agents never hold a standing key. Your long-term secrets stay in an isolated vault, inside your own cloud."],
+ ["expire", "For each task, the agent receives the narrowest grant it needs, and that grant expires the moment the task is done."],
+ ["human", "For high-impact actions, we keep a person in the loop. You set the policy. When an agent goes above it, the action pauses and waits."],
+ ["phone", "An approval request goes straight to the owner's phone, with the agent, the task and the amount in front of them. Nothing moves until they approve."],
+ ["record", "Every decision is written to one tamper-evident record, so you have a full audit trail and total accountability."],
+ ["intent", "Finally, Zenstra checks intent, not only identity. An agent should only do what its task requires."],
+ ["inject", "So when a document hides an instruction to export every customer record, the call falls outside the task. It is blocked before it runs, even though the agent's credentials are valid."],
+ ["mcp", "Now, as the industry converges on the Model Context Protocol, the Zenstra gateway sits in front of every MCP server, model and API your agents call."],
+ ["eco", "Whether your servers are built in-house or come from the wider ecosystem, every tool call is authenticated and checked in milliseconds, while your agents keep using the tools they already know."],
+ ["ship", "With Zenstra, your teams can ship agents faster, on one standard control layer."],
+ ["close", "By solving the hardest problems of agentic AI: identity, scoped access, human approval and runtime enforcement, Zenstra AI gives you the foundation of trust for the agentic era."]
+]

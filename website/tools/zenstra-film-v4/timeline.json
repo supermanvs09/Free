@@ -1,0 +1,223 @@
+{
+ "total": 205.33,
+ "lines": [
+  {
+   "k": "open",
+   "text": "AI agents aren't just answering questions. They're taking action. They approve payments, open customer records, and push code to production.",
+   "at": 5.2,
+   "end": 14.12,
+   "pauses": [
+    2.81,
+    4.3,
+    5.71,
+    7.275
+   ]
+  },
+  {
+   "k": "wall",
+   "text": "But security was built for people. Logins, multi-factor prompts and a manager's sign-off all assume someone is there to click. An agent never stops to ask.",
+   "at": 15.02,
+   "end": 25.17,
+   "pauses": [
+    1.92,
+    2.93,
+    8.01
+   ]
+  },
+  {
+   "k": "risk",
+   "text": "So agents run on standing keys, with far more access than any task needs. And one hidden instruction can turn a trusted agent into your most dangerous insider.",
+   "at": 26.07,
+   "end": 36.54,
+   "pauses": [
+    2.28,
+    5.18,
+    6.945,
+    8.39,
+    9.03
+   ]
+  },
+  {
+   "k": "turn",
+   "text": "To put AI to work, you have to govern every action it takes.",
+   "at": 38.14,
+   "end": 41.68,
+   "pauses": [
+    1.315
+   ]
+  },
+  {
+   "k": "intro",
+   "text": "Zenstra AI is the runtime security layer between your agents and everything they can touch.",
+   "at": 43.08,
+   "end": 48.88,
+   "pauses": [
+    1.315,
+    4.2
+   ]
+  },
+  {
+   "k": "pillars",
+   "text": "By letting Zenstra verify every agent and decide every action, your agentic AI is production-ready, and governed by design, from day one.",
+   "at": 49.68,
+   "end": 59.09,
+   "pauses": [
+    4.065,
+    6.87,
+    8.555
+   ]
+  },
+  {
+   "k": "identity",
+   "text": "It starts with agent identity. Zenstra finds every agent across your clouds, workflows and devices, including the ones nobody registered.",
+   "at": 60.49,
+   "end": 69.56,
+   "pauses": [
+    2.075,
+    5.19,
+    6.91
+   ]
+  },
+  {
+   "k": "owner",
+   "text": "Each one gets a verified identity and an accountable owner, so every action traces back to a person who answers for it.",
+   "at": 70.26,
+   "end": 77.64,
+   "pauses": [
+    2.27,
+    3.8
+   ]
+  },
+  {
+   "k": "bridge",
+   "text": "Once deployed, agents act across tools like Salesforce, Slack and your core banking systems. Traditionally, that meant handing every agent a long-lived API key.",
+   "at": 79.14,
+   "end": 89.81,
+   "pauses": [
+    1.045,
+    3.805,
+    6.135,
+    7.24
+   ]
+  },
+  {
+   "k": "grants",
+   "text": "With Zenstra's scoped grants, agents never hold a standing key. Your long-term secrets stay in an isolated vault, inside your own cloud.",
+   "at": 91.01,
+   "end": 99.8,
+   "pauses": [
+    1.715,
+    3.97,
+    7.27
+   ]
+  },
+  {
+   "k": "expire",
+   "text": "For each task, the agent receives the narrowest grant it needs, and that grant expires the moment the task is done.",
+   "at": 100.5,
+   "end": 107.35,
+   "pauses": [
+    1.035,
+    3.905
+   ]
+  },
+  {
+   "k": "human",
+   "text": "For high-impact actions, we keep a person in the loop. You set the policy. When an agent goes above it, the action pauses and waits.",
+   "at": 108.75,
+   "end": 116.88,
+   "pauses": [
+    1.57,
+    3.19,
+    4.65,
+    6.185
+   ]
+  },
+  {
+   "k": "phone",
+   "text": "An approval request goes straight to the owner's phone, with the agent, the task and the amount in front of them. Nothing moves until they approve.",
+   "at": 117.58,
+   "end": 126.13,
+   "pauses": [
+    2.92,
+    3.98,
+    6.415
+   ]
+  },
+  {
+   "k": "record",
+   "text": "Every decision is written to one tamper-evident record, so you have a full audit trail and total accountability.",
+   "at": 126.83,
+   "end": 133.36,
+   "pauses": [
+    3.13,
+    5.08
+   ]
+  },
+  {
+   "k": "intent",
+   "text": "Finally, Zenstra checks intent, not only identity. An agent should only do what its task requires.",
+   "at": 134.86,
+   "end": 141.39,
+   "pauses": [
+    2.135,
+    3.58
+   ]
+  },
+  {
+   "k": "inject",
+   "text": "So when a document hides an instruction to export every customer record, the call falls outside the task. It is blocked before it runs, even though the agent's credentials are valid.",
+   "at": 142.09,
+   "end": 152.99,
+   "pauses": [
+    4.045,
+    6.485,
+    8.485
+   ]
+  },
+  {
+   "k": "mcp",
+   "text": "Now, as the industry converges on the Model Context Protocol, the Zenstra gateway sits in front of every MCP server, model and API your agents call.",
+   "at": 154.49,
+   "end": 164.84,
+   "pauses": [
+    0.485,
+    3.845,
+    7.765
+   ]
+  },
+  {
+   "k": "eco",
+   "text": "Whether your servers are built in-house or come from the wider ecosystem, every tool call is authenticated and checked in milliseconds, while your agents keep using the tools they already know.",
+   "at": 165.54,
+   "end": 176.7,
+   "pauses": [
+    2.14,
+    4.38,
+    8.165
+   ]
+  },
+  {
+   "k": "ship",
+   "text": "With Zenstra, your teams can ship agents faster, on one standard control layer.",
+   "at": 178.1,
+   "end": 183.11,
+   "pauses": [
+    0.87,
+    3.265
+   ]
+  },
+  {
+   "k": "close",
+   "text": "By solving the hardest problems of agentic AI: identity, scoped access, human approval and runtime enforcement, Zenstra AI gives you the foundation of trust for the agentic era.",
+   "at": 183.81,
+   "end": 196.33,
+   "pauses": [
+    3.315,
+    4.355,
+    5.71,
+    8.2
+   ]
+  }
+ ]
+}
