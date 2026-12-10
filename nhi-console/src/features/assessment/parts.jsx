@@ -217,7 +217,7 @@ export function PlanStep({ attack, step, onChanged }) {
     }
   };
   return (
-    <li data-scene={`plan-${attack.id}-${step.key}`} className={cn('rounded-[12px] border p-3.5', done ? 'border-low/40 bg-low-soft/35' : 'border-line bg-surface')}>
+    <li data-scene={`plan-${attack.id}-${step.key}`} className={cn('px-5 py-3.5', done && 'bg-low-soft/25')}>
       <div className="flex items-start gap-2.5">
         {done ? <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-low" /> : <span aria-hidden="true" className="mt-1 size-3 shrink-0 rounded-full border-2 border-ink-3/60" />}
         <div className="min-w-0 flex-1">

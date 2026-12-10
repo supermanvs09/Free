@@ -111,10 +111,10 @@ function Attacks({ o }) {
     <div className="flex flex-col gap-4">
       <Verdict o={o} />
       <Register attacks={o.attacks} />
-      <div className="grid grid-cols-1 items-start gap-4 2xl:grid-cols-2">
+      <Panel flush className="overflow-hidden">
         <DepthMatrix o={o} />
         <Lanes o={o} />
-      </div>
+      </Panel>
       {o.cleared.count > 0 && (
         <p className="flex items-start gap-2 text-[12px] text-ink-3">
           <ShieldCheck aria-hidden="true" className="mt-px size-3.5 shrink-0 text-low" />
@@ -127,70 +127,43 @@ function Attacks({ o }) {
   );
 }
 
-/* The answer first: breached or not, the scale, and what is still open. */
+/* The answer first, in one line: breached or not, where, and the scale. */
 function Verdict({ o }) {
   const v = o.verdict;
-  const W = { critical: 4, high: 3, medium: 2, low: 1 };
-  const exposures = [...v.exposures].sort((a, b) => W[b.severity] - W[a.severity]);
   const last = Math.max(...o.attacks.map((a) => Date.parse(a.last_attacker_at ?? a.first_at)));
-  const counts = [
-    { n: v.succeeded, label: 'got through', dot: 'bg-critical' },
-    { n: v.blocked, label: 'stopped by permissions', dot: 'bg-low' },
-    { n: v.review, label: 'to review', dot: 'bg-brand' },
+  const stats = [
+    { n: v.succeeded, label: 'got through', tone: 'text-critical' },
+    { n: v.blocked, label: 'stopped', tone: 'text-low' },
+    { n: v.review, label: 'to review', tone: 'text-brand' },
+    { n: v.exposures.length, label: v.exposures.length === 1 ? 'risk still open' : 'risks still open', tone: v.exposures.length ? 'text-critical' : 'text-low' },
   ];
   return (
-    <section aria-label="Verdict" className="grid grid-cols-1 overflow-hidden rounded-[var(--radius-panel)] border border-line bg-surface lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <div className={cn('flex min-w-0 flex-col p-5', v.breached ? 'bg-critical-soft/35' : 'bg-low-soft/35')}>
-        <div className="flex items-center gap-2.5">
-          <span className={cn('grid size-8 shrink-0 place-items-center rounded-[10px] text-white', v.breached ? 'bg-critical' : 'bg-low')}>
-            {v.breached ? <ShieldX aria-hidden="true" className="size-4" /> : <ShieldCheck aria-hidden="true" className="size-4" />}
-          </span>
-          <h2 className="text-[17px] font-semibold text-ink">{v.breached ? 'Breach confirmed' : 'No breach found'}</h2>
+    <section aria-label="Verdict" className={cn('flex flex-col gap-3 rounded-[var(--radius-panel)] border px-5 py-3.5 lg:flex-row lg:items-center lg:justify-between', v.breached ? 'border-critical/25 bg-critical-soft/30' : 'border-low/30 bg-low-soft/30')}>
+      <div className="flex min-w-0 items-start gap-3">
+        {v.breached ? <ShieldX aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-critical" /> : <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-low" />}
+        <div className="min-w-0">
+          <h2 className="text-[15px] font-semibold text-ink">{v.breached ? 'Breach confirmed' : 'No breach found'}</h2>
+          <p className="mt-0.5 text-[12.5px] text-ink-2">
+            {v.breached ? (
+              <>
+                Attackers got into <b className="font-semibold text-ink">{v.accounts_breached.map((x) => x.name).join(' and ')}</b>, active {utc(v.first_at, { seconds: false })} – {utc(new Date(last).toISOString(), { seconds: false })} UTC.
+              </>
+            ) : (
+              'No attacker activity was found in these logs.'
+            )}
+          </p>
         </div>
-        <p className="mt-2 mb-4 max-w-[60ch] text-[13px] leading-relaxed text-ink-2">
-          {v.breached ? (
-            <>
-              Attackers got into <b className="font-semibold text-ink">{v.accounts_breached.map((x) => x.name).join(' and ')}</b>. Their first activity in these logs was {utc(v.first_at, { seconds: false })} UTC, the latest {utc(new Date(last).toISOString(), { seconds: false })} UTC.
-            </>
-          ) : (
-            'No attacker activity was found in these logs.'
-          )}
-        </p>
-        <ul className="mt-auto flex flex-wrap gap-x-6 gap-y-2 border-t border-line/70 pt-4">
-          {counts.map((c) => (
-            <li key={c.label} className="flex items-baseline gap-2">
-              <span aria-hidden="true" className={cn('size-2 shrink-0 translate-y-[-1px] rounded-full', c.dot)} />
-              <span data-numeric="" className="text-[18px] font-semibold text-ink">
-                {c.n}
-              </span>
-              <span className="text-[12.5px] text-ink-2">
-                {c.n === 1 ? 'attack' : 'attacks'} {c.label}
-              </span>
-            </li>
-          ))}
-        </ul>
       </div>
-      <div className="min-w-0 border-t border-line p-5 lg:border-t-0 lg:border-l">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[14px] font-semibold text-ink">Still exposed right now</h2>
-          <span className={cn('text-[12px] font-medium', exposures.length ? 'text-critical' : 'text-low')}>{exposures.length ? `${exposures.length} open` : 'None'}</span>
-        </div>
-        {exposures.length ? (
-          <ul className="mt-2 -mx-2">
-            {exposures.map((x) => (
-              <li key={`${x.attack}-${x.step}`} data-scene="exposure">
-                <Link to={`/assessment/attacks/${x.attack}#plan`} className="group flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 hover:bg-surface-2">
-                  <span aria-hidden="true" className={cn('size-1.5 shrink-0 rounded-full', SEV_DOT[x.severity])} />
-                  <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{x.text}</span>
-                  <span className="shrink-0 font-mono text-[11.5px] text-ink-3 group-hover:text-brand">{x.attack}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-2 text-[12.5px] text-ink-3">Every risk the attacks left behind has been closed.</p>
-        )}
-      </div>
+      <dl className="flex shrink-0 flex-wrap divide-x divide-line">
+        {stats.map((x) => (
+          <div key={x.label} className="flex flex-col-reverse px-4 first:pl-0 lg:first:pl-4">
+            <dt className="mt-1 text-[11.5px] text-ink-3">{x.label}</dt>
+            <dd data-numeric="" className={cn('text-[18px] leading-none font-semibold', x.tone)}>
+              {x.n}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
@@ -203,7 +176,7 @@ function Register({ attacks }) {
       key: 'attack',
       header: 'Attack',
       primary: true,
-      width: '34%',
+      width: '30%',
       cell: (a) => (
         <span className="flex min-w-0 items-start gap-2.5">
           <span aria-hidden="true" title={SEVERITY[a.severity].label} className={cn('mt-[7px] size-2 shrink-0 rounded-full', SEV_DOT[a.severity])} />
@@ -218,12 +191,12 @@ function Register({ attacks }) {
         </span>
       ),
     },
-    { key: 'result', header: 'Result', width: '15%', cell: (a) => <Chip map={ATTACK_OUTCOME} value={a.outcome} /> },
-    { key: 'steps', header: 'Steps', width: '17%', priority: 'wide', cell: (a) => <StepDots story={a.story} /> },
+    { key: 'result', header: 'Result', width: '13%', cell: (a) => <Chip map={ATTACK_OUTCOME} value={a.outcome} /> },
+    { key: 'steps', header: 'Steps', width: '13%', priority: 'wide', cell: (a) => <StepDots story={a.story} /> },
     {
       key: 'entry',
       header: 'Way in',
-      width: '17%',
+      width: '18%',
       priority: 'wide',
       cell: (a) => (
         <span className="block min-w-0">
@@ -234,13 +207,20 @@ function Register({ attacks }) {
     },
     {
       key: 'open',
-      header: 'Open',
-      width: '17%',
+      header: 'Still open',
+      width: '24%',
       cell: (a) => (
         <span className="block min-w-0">
-          <span className={cn('block text-[12.5px] font-medium', a.exposures.length ? 'text-critical' : 'text-low')}>{a.exposures.length ? `${a.exposures.length} exposed` : 'Nothing exposed'}</span>
+          {a.exposures.length ? (
+            <span className="block truncate text-[12.5px] text-critical" title={a.exposures.map((x) => x.text).join('\n')}>
+              {a.exposures[0].text}
+              {a.exposures.length > 1 && <span className="text-ink-3"> +{a.exposures.length - 1}</span>}
+            </span>
+          ) : (
+            <span className="block text-[12.5px] text-low">Nothing exposed</span>
+          )}
           <span className="block text-[11.5px] text-ink-3">
-            {a.steps_done}/{a.steps_total} remediation steps
+            {a.steps_done} of {a.steps_total} remediation steps done
           </span>
         </span>
       ),
@@ -271,8 +251,8 @@ export function StepDots({ story }) {
 /* How far attackers got, per account: the furthest outcome at each stage. */
 function DepthMatrix({ o }) {
   return (
-    <Panel>
-      <PanelHeader title="How far they got" subtitle="The furthest any attacker reached, per account and stage." />
+    <section aria-label="How far they got" className="p-5">
+      <PanelHeader title="How far they got" subtitle="The furthest any attacker reached in each account, by attack stage." />
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[560px] border-separate border-spacing-[3px] text-[11.5px]">
           <thead>
@@ -321,7 +301,7 @@ function DepthMatrix({ o }) {
           );
         })}
       </p>
-    </Panel>
+    </section>
   );
 }
 
@@ -339,7 +319,7 @@ function Lanes({ o }) {
   }, [start, end]);
   const KIND = { leak: 'bg-high', response: 'bg-brand' };
   return (
-    <Panel>
+    <section aria-label="When it happened" className="border-t border-line p-5">
       <PanelHeader title="When it happened" subtitle="Activity of each attack over the 30 days." />
       <div className="mt-3 overflow-hidden">
         <div className="relative ml-[92px] h-4 text-[10.5px] text-ink-3 sm:ml-[232px]">
@@ -380,7 +360,7 @@ function Lanes({ o }) {
           </span>
         </p>
       </div>
-    </Panel>
+    </section>
   );
 }
 
