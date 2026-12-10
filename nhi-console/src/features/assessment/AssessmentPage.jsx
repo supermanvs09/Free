@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, Database, FileDown, Globe2, PlugZap, ShieldCheck, ShieldX } from 'lucide-react';
 import { fetchAttacks } from '../../lib/api/assessment';
@@ -11,7 +11,7 @@ import { DetailSkeleton } from '../../ui/Skeleton';
 import { ErrorState } from '../../ui/States';
 import { Tabs } from '../../ui/Tabs';
 import { cn } from '../../ui/cn';
-import { ATTACK_OUTCOME, Chip, SEVERITY, briefAll, duration, utc } from './parts';
+import { ATTACK_OUTCOME, Chip, OUTCOME, SEVERITY, briefAll, utc } from './parts';
 import { EvidenceLog } from './EvidenceLog';
 import { Adversary } from './Adversary';
 import { Coverage, ConnectLogs } from './Coverage';
@@ -24,7 +24,6 @@ import { Coverage, ConnectLogs } from './Coverage';
  */
 
 const SECTIONS = ['attacks', 'evidence', 'adversary', 'coverage'];
-const SEV_DOT = { critical: 'bg-critical', high: 'bg-high', medium: 'bg-medium', low: 'bg-low' };
 
 export default function AssessmentPage() {
   const [params, setParams] = useSearchParams();
@@ -59,7 +58,11 @@ export default function AssessmentPage() {
             tabs={[
               { value: 'attacks', label: 'Attacks', count: o?.attacks.length },
               { value: 'evidence', label: 'Evidence log' },
-              { value: 'adversary', label: 'Adversary', count: o ? new Set(o.attacks.flatMap((a) => a.ips.map((x) => x.ip))).size : undefined },
+              {
+                value: 'adversary',
+                label: 'Adversary',
+                count: o ? new Set(o.attacks.flatMap((a) => a.ips.map((x) => x.ip))).size : undefined,
+              },
               { value: 'coverage', label: 'Data coverage' },
             ]}
             value={section}
@@ -75,7 +78,15 @@ export default function AssessmentPage() {
         <>
           <Scope o={o} onCoverage={() => go('coverage')} />
           {section === 'attacks' && <Attacks o={o} />}
-          {section === 'evidence' && <EvidenceLog attacks={o.attacks} initial={{ attack: params.get('attack') ?? '', q: params.get('q') ?? '' }} />}
+          {section === 'evidence' && (
+            <EvidenceLog
+              attacks={o.attacks}
+              initial={{
+                attack: params.get('attack') ?? '',
+                q: params.get('q') ?? '',
+              }}
+            />
+          )}
           {section === 'adversary' && <Adversary onEvidence={(ip) => go('evidence', { q: ip })} />}
           {section === 'coverage' && <Coverage onConnect={() => setConnect(true)} />}
         </>
@@ -134,7 +145,11 @@ function Verdict({ o }) {
     { n: v.succeeded, label: 'got through', tone: 'text-critical' },
     { n: v.blocked, label: 'stopped', tone: 'text-low' },
     { n: v.review, label: 'to review', tone: 'text-brand' },
-    { n: v.exposures.length, label: v.exposures.length === 1 ? 'risk still open' : 'risks still open', tone: v.exposures.length ? 'text-critical' : 'text-low' },
+    {
+      n: v.exposures.length,
+      label: v.exposures.length === 1 ? 'risk still open' : 'risks still open',
+      tone: v.exposures.length ? 'text-critical' : 'text-low',
+    },
   ];
   return (
     <section aria-label="Verdict" className={cn('flex flex-col gap-3 rounded-[var(--radius-panel)] border px-5 py-3.5 lg:flex-row lg:items-center lg:justify-between', v.breached ? 'border-critical/25 bg-critical-soft/30' : 'border-low/30 bg-low-soft/30')}>
@@ -270,22 +285,36 @@ function AttackRow({ a, depth }) {
    happened there and which attacks got there; accounts with no attacker
    activity are named once underneath instead of as empty rows. */
 const REACH = {
-  succeeded: { label: 'Got through', cls: 'bg-critical-soft/80 text-critical', bar: 'bg-critical' },
-  partial: { label: 'Partly blocked', cls: 'bg-high-soft/80 text-high', bar: 'bg-high' },
+  succeeded: {
+    label: 'Got through',
+    cls: 'bg-critical-soft/80 text-critical',
+    bar: 'bg-critical',
+  },
+  partial: {
+    label: 'Partly blocked',
+    cls: 'bg-high-soft/80 text-high',
+    bar: 'bg-high',
+  },
   blocked: { label: 'Blocked', cls: 'bg-low-soft/80 text-low', bar: 'bg-low' },
-  unknown: { label: "Can't tell", cls: 'bg-medium-soft/80 text-medium', bar: 'bg-medium' },
-  exposed: { label: 'Exposed', cls: 'bg-high-soft/80 text-high', bar: 'bg-high' },
+  unknown: {
+    label: "Can't tell",
+    cls: 'bg-medium-soft/80 text-medium',
+    bar: 'bg-medium',
+  },
+  exposed: {
+    label: 'Exposed',
+    cls: 'bg-high-soft/80 text-high',
+    bar: 'bg-high',
+  },
 };
 function DepthMatrix({ o }) {
   const hit = o.matrix.filter((r) => Object.values(r.cells).some(Boolean));
   const quiet = o.matrix.filter((r) => !Object.values(r.cells).some(Boolean));
-  const furthest = (r) => {
-    const got = o.depth.filter((d) => ['succeeded', 'partial'].includes(r.cells[d.key]?.outcome));
-    return got.length ? got[got.length - 1].label : null;
-  };
+  const breached = (r) => o.depth.some((d) => ['succeeded', 'partial'].includes(r.cells[d.key]?.outcome));
+  const quietLogs = quiet.length ? [...new Set(quiet.flatMap((r) => r.logs.map((x) => x.name)))] : [];
   return (
     <section aria-label="How far they got" className="p-5">
-      <PanelHeader title="How far they got" subtitle="Each stage of an attack, from first access to impact, per account." />
+      <PanelHeader title="How far they got" subtitle="What the logs prove attackers did in each account, by stage. Stages are not a sequence, and “Not seen” means not in the logs provided, not ruled out." />
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[900px] table-fixed border-separate border-spacing-x-1 border-spacing-y-1.5 text-[12px]">
           <colgroup>
@@ -299,11 +328,8 @@ function DepthMatrix({ o }) {
               <th scope="col" className="pb-1 text-left text-[11px] font-medium text-ink-3">
                 Account
               </th>
-              {o.depth.map((d, i) => (
+              {o.depth.map((d) => (
                 <th key={d.key} scope="col" className="pb-1 text-left align-bottom text-[11px] leading-tight font-medium text-ink-3">
-                  <span className="mr-1 text-ink-3/70" data-numeric="">
-                    {i + 1}
-                  </span>
                   {d.label}
                 </th>
               ))}
@@ -311,39 +337,54 @@ function DepthMatrix({ o }) {
           </thead>
           <tbody>
             {hit.map((row) => {
-              const far = furthest(row);
+              const hitIt = breached(row);
               return (
-                <tr key={row.account.id}>
-                  <th scope="row" className="pr-2 text-left align-top font-normal">
-                    <span className="block pt-1.5 text-[12.5px] font-semibold text-ink">{row.account.name}</span>
-                    <span className={cn('block text-[11.5px]', far ? 'text-critical' : 'text-low')}>{far ? `Reached ${far.toLowerCase()}` : 'Kept out'}</span>
-                  </th>
-                  {o.depth.map((d) => {
-                    const c = row.cells[d.key];
-                    if (!c) {
+                <Fragment key={row.account.id}>
+                  <tr>
+                    <th scope="row" className="pr-2 text-left align-top font-normal">
+                      <span className="block pt-1.5 text-[12.5px] font-semibold text-ink">{row.account.name}</span>
+                      <span className={cn('block text-[11.5px]', hitIt ? 'text-critical' : 'text-low')}>{hitIt ? 'Breached' : 'Only blocked attempts'}</span>
+                    </th>
+                    {o.depth.map((d) => {
+                      const c = row.cells[d.key];
+                      if (!c) {
+                        return (
+                          <td key={d.key} className="h-px align-top">
+                            <span className="flex h-full min-h-[52px] items-center rounded-[8px] bg-surface-2/50 px-2.5 text-[11.5px] text-ink-3/70">Not seen</span>
+                          </td>
+                        );
+                      }
+                      const m = REACH[c.outcome] ?? REACH.unknown;
                       return (
                         <td key={d.key} className="h-px align-top">
-                          <span className="flex h-full min-h-[52px] items-center rounded-[8px] bg-surface-2/50 px-2.5 text-[11.5px] text-ink-3/70">Not reached</span>
+                          <div className={cn('h-full min-h-[52px] rounded-[8px] px-2.5 py-2', m.cls)} title={c.attacks.map((x) => `${x.id}: ${x.step} (${(REACH[x.outcome] ?? REACH.unknown).label})`).join('\n')}>
+                            <span className="block text-[12px] font-semibold">{m.label}</span>
+                            <span className="mt-0.5 flex flex-wrap gap-x-1.5 gap-y-0">
+                              {c.attacks.map((x) => (
+                                <Link
+                                  key={x.id}
+                                  to={`/assessment/attacks/${x.id}`}
+                                  className={cn('font-mono text-[10.5px] tracking-tight hover:underline', x.outcome === c.outcome ? 'opacity-90' : 'text-ink-3')}
+                                  aria-label={`${row.account.name}, ${d.label}: ${x.id} ${(REACH[x.outcome] ?? REACH.unknown).label}`}
+                                >
+                                  {x.id}
+                                </Link>
+                              ))}
+                            </span>
+                          </div>
                         </td>
                       );
-                    }
-                    const m = REACH[c.outcome] ?? REACH.unknown;
-                    return (
-                      <td key={d.key} className="h-px align-top">
-                        <div className={cn('h-full min-h-[52px] rounded-[8px] px-2.5 py-2', m.cls)} title={c.attacks.map((x) => `${x.id}: ${x.step} (${(REACH[x.outcome] ?? REACH.unknown).label})`).join('\n')}>
-                          <span className="block text-[12px] font-semibold">{m.label}</span>
-                          <span className="mt-0.5 flex flex-wrap gap-x-1.5 gap-y-0">
-                            {c.attacks.map((x) => (
-                              <Link key={x.id} to={`/assessment/attacks/${x.id}`} className={cn('font-mono text-[10.5px] tracking-tight hover:underline', x.outcome === c.outcome ? 'opacity-90' : 'text-ink-3')} aria-label={`${row.account.name}, ${d.label}: ${x.id} ${(REACH[x.outcome] ?? REACH.unknown).label}`}>
-                                {x.id}
-                              </Link>
-                            ))}
-                          </span>
-                        </div>
+                    })}
+                  </tr>
+                  {row.blind.length > 0 && (
+                    <tr>
+                      <td />
+                      <td colSpan={o.depth.length} className="pb-2 text-[11.5px] text-ink-3">
+                        Not in the logs for {row.account.name}: {row.blind.join(', ')}
                       </td>
-                    );
-                  })}
-                </tr>
+                    </tr>
+                  )}
+                </Fragment>
               );
             })}
           </tbody>
@@ -359,8 +400,8 @@ function DepthMatrix({ o }) {
         </span>
         {quiet.length > 0 && (
           <span className="flex items-center gap-1.5">
-            <ShieldCheck aria-hidden="true" className="size-3.5 text-low" />
-            No attacker activity in {quiet.map((r) => r.account.name).join(' or ')}
+            <ShieldCheck aria-hidden="true" className="size-3.5 shrink-0 text-low" />
+            No attacker activity seen in {quiet.map((r) => r.account.name).join(' or ')}; only {quietLogs.join(' and ')} were provided for {quiet.length === 1 ? 'it' : 'them'}.
           </span>
         )}
       </div>
@@ -368,62 +409,114 @@ function DepthMatrix({ o }) {
   );
 }
 
-/* When each attack was active, across the window. */
+/* When it happened: a daily view of the whole window (so quiet weeks and
+   bursts are both visible), then the moments that matter, in order, across
+   every attack. */
+const DAY = 86400000;
+const KIND_BAR = {
+  attack: 'bg-critical',
+  leak: 'bg-high',
+  response: 'bg-brand',
+};
 function Lanes({ o }) {
+  const [all, setAll] = useState(false);
   const start = Date.parse(o.window.start);
   const end = Date.parse(o.window.end);
-  const pct = (t) => `${Math.min(100, Math.max(0, ((Date.parse(t) - start) / (end - start)) * 100))}%`;
-  const ticks = useMemo(() => {
-    const out = [];
+  const days = useMemo(() => {
     const first = new Date(start);
     first.setUTCHours(0, 0, 0, 0);
-    for (let t = first.getTime() + 86400000; t < end - 86400000 * 2; t += 7 * 86400000) out.push(new Date(t).toISOString());
+    const out = [];
+    for (let t = first.getTime(); t < end; t += DAY) out.push({ t, attack: 0, leak: 0, response: 0, ids: new Set() });
+    for (const a of o.attacks) {
+      for (const l of a.lanes) {
+        const s0 = Date.parse(l.start);
+        const e0 = Math.max(Date.parse(l.end), s0 + 1);
+        for (const d of out) {
+          const overlap = Math.min(e0, d.t + DAY) - Math.max(s0, d.t);
+          if (overlap <= 0) continue;
+          d[l.kind in KIND_BAR ? l.kind : 'attack'] += Math.max(1, (l.calls * overlap) / (e0 - s0));
+          d.ids.add(a.id);
+        }
+      }
+    }
     return out;
-  }, [start, end]);
-  const KIND = { leak: 'bg-high', response: 'bg-brand' };
+  }, [o.attacks, start, end]);
+  const peak = Math.max(...days.map((d) => d.attack + d.leak + d.response), 1);
+  const h = (n) => (n ? Math.max(3, (Math.log10(n + 1) / Math.log10(peak + 1)) * 100) : 0);
+  const active = days.filter((d) => d.ids.size).length;
+  const moments = useMemo(() => o.attacks.flatMap((a) => a.story.filter((st) => st.at).map((st) => ({ ...st, attack: a.id, severity: a.severity }))).sort((x, y) => Date.parse(x.at) - Date.parse(y.at)), [o.attacks]);
+  const shown = all ? moments : moments.slice(0, 12);
   return (
     <section aria-label="When it happened" className="border-t border-line p-5">
-      <PanelHeader title="When it happened" subtitle="Activity of each attack over the 30 days." />
-      <div className="mt-3 overflow-hidden">
-        <div className="relative ml-[92px] h-4 text-[10.5px] text-ink-3 sm:ml-[232px]">
-          {ticks.map((t) => (
-            <span key={t} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: pct(t) }}>
-              {utc(t, { seconds: false }).slice(0, 6)}
+      <PanelHeader title="When it happened" subtitle={`Attacker activity on ${active} of the ${days.length} days in the window. Bar height is the number of log records (log scale).`} />
+      <div className="mt-4">
+        <div className="flex h-20 items-end gap-[3px] border-b border-line" role="img" aria-label={`Daily activity over ${days.length} days`}>
+          {days.map((d) => {
+            const total = d.attack + d.leak + d.response;
+            return (
+              <div
+                key={d.t}
+                className="group relative flex h-full min-w-0 flex-1 flex-col justify-end"
+                title={total ? `${utc(new Date(d.t).toISOString(), { seconds: false }).slice(0, 6)}: ${[...d.ids].join(', ')} · ${formatNumber(Math.round(total))} records` : `${utc(new Date(d.t).toISOString(), { seconds: false }).slice(0, 6)}: nothing`}
+              >
+                {total ? (
+                  <div className="flex flex-col overflow-hidden rounded-t-[2px]" style={{ height: `${h(total)}%` }}>
+                    {['response', 'leak', 'attack'].map((k) => (d[k] ? <div key={k} className={KIND_BAR[k]} style={{ flexGrow: d[k], minHeight: 2 }} /> : null))}
+                  </div>
+                ) : (
+                  <div className="h-[2px] rounded-full bg-line" />
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-1 flex gap-[3px] text-[10.5px] text-ink-3">
+          {days.map((d, i) => (
+            <span key={d.t} className="min-w-0 flex-1 overflow-visible whitespace-nowrap">
+              {i % 7 === 0 ? utc(new Date(d.t).toISOString(), { seconds: false }).slice(0, 6) : ''}
             </span>
           ))}
         </div>
-        <ul>
-          {o.attacks.map((a) => (
-            <li key={a.id} className="flex items-center gap-3 py-1">
-              <Link to={`/assessment/attacks/${a.id}`} className="w-[80px] shrink-0 truncate text-[12px] text-ink-2 hover:text-brand sm:w-[220px]" title={a.title}>
-                {a.title}
-              </Link>
-              <div className="relative h-5 min-w-0 flex-1 rounded-[3px] bg-surface-2/60" style={{ backgroundImage: 'linear-gradient(to right, var(--t-line) 1px, transparent 1px)', backgroundSize: 'calc(100% / 30) 100%' }}>
-                {a.lanes.map((l) => (
-                  <span
-                    key={`${l.start}-${l.kind}`}
-                    title={`${l.kind === 'leak' ? 'Key leaked' : l.kind === 'response' ? 'Your response' : 'Attacker activity'}: ${utc(l.start)} – ${utc(l.end)} UTC, ${formatNumber(l.calls)} records, ${duration(Date.parse(l.end) - Date.parse(l.start))}`}
-                    className={cn('absolute top-1 bottom-1 min-w-[4px] rounded-[2px]', KIND[l.kind] ?? SEV_DOT[a.severity])}
-                    style={{ left: pct(l.start), width: `max(4px, calc(${pct(l.end)} - ${pct(l.start)}))` }}
-                  />
-                ))}
-              </div>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 ml-[92px] flex flex-wrap gap-x-3.5 gap-y-1 text-[11.5px] text-ink-3 sm:ml-[232px]">
+        <p className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1 text-[11.5px] text-ink-3">
           <span className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="h-2 w-3 rounded-[2px] bg-critical" /> Attacker activity
+            <span aria-hidden="true" className="size-2 rounded-[2px] bg-critical" /> Attacker activity
           </span>
           <span className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="h-2 w-3 rounded-[2px] bg-high" /> Key leaked
+            <span aria-hidden="true" className="size-2 rounded-[2px] bg-high" /> Key leaked
           </span>
           <span className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="h-2 w-3 rounded-[2px] bg-brand" /> Your response
+            <span aria-hidden="true" className="size-2 rounded-[2px] bg-brand" /> Your response
           </span>
         </p>
       </div>
+
+      <h3 className="mt-5 text-[12.5px] font-semibold text-ink">In order</h3>
+      <ol className="mt-1.5">
+        {shown.map((m, i) => {
+          const day = utc(m.at, { seconds: false }).slice(0, 6);
+          const newDay = i === 0 || day !== utc(shown[i - 1].at, { seconds: false }).slice(0, 6);
+          const meta = OUTCOME[m.outcome] ?? OUTCOME.seen;
+          return (
+            <li key={`${m.attack}-${m.n}`}>
+              {newDay && <p className="mt-2 border-b border-line pb-1 text-[11.5px] font-semibold text-ink-2">{day}</p>}
+              <Link to={`/assessment/attacks/${m.attack}`} className="grid grid-cols-[44px_10px_64px_minmax(0,1fr)_auto] items-center gap-x-2.5 rounded-[6px] px-1 py-1.5 text-[12.5px] hover:bg-surface-2/60">
+                <span className="text-[11.5px] text-ink-3" data-numeric="">
+                  {utc(m.at, { date: false, seconds: false })}
+                </span>
+                <span aria-hidden="true" className={cn('size-2 rounded-full', meta.dot)} />
+                <span className="font-mono text-[11px] text-ink-3">{m.attack}</span>
+                <span className="min-w-0 truncate text-ink">{m.title}</span>
+                <span className="text-[11.5px] text-ink-3">{meta.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+      {moments.length > 12 && (
+        <button type="button" onClick={() => setAll((v) => !v)} className="mt-2 text-[12px] font-medium text-brand hover:underline">
+          {all ? 'Show fewer' : `Show all ${moments.length} moments`}
+        </button>
+      )}
     </section>
   );
 }
-

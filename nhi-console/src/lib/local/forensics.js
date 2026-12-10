@@ -1035,6 +1035,7 @@ function attackSummary(inc) {
 export function attacksOverview() {
   const attacks = model().incidents.map(attackSummary);
   const ov = overview();
+  const cov = coverage();
   /* How far attackers got, per account and stage: the worst outcome seen. */
   const matrix = ov.analysis.accounts.map((a) => {
     const cells = Object.fromEntries(DEPTH.map((d) => [d, null]));
@@ -1053,7 +1054,18 @@ export function attacksOverview() {
         else prev.attacks = seen;
       }
     }
-    return { account: a, cells };
+    /* What the assessment could see for this account, and what it could not:
+       a stage with nothing in it means "not seen", which is only as good as
+       the logs behind it. */
+    const best = {};
+    for (const r of cov.rows) {
+      const lvl = r.cells[a.id];
+      const rank = { full: 3, partial: 2, pending: 1, missing: 0 }[lvl] ?? 0;
+      if (!best[r.name] || rank > best[r.name].rank) best[r.name] = { name: r.name, level: lvl, rank };
+    }
+    const logs = Object.values(best).filter((x) => x.rank >= 2).map((x) => ({ name: x.name, partial: x.level === 'partial' }));
+    const blind = [...Object.values(best).filter((x) => x.rank < 2).map((x) => x.name), ...cov.not_provided.filter((x) => !/^Optional/.test(x.why)).map((x) => x.name)];
+    return { account: a, cells, logs, blind };
   });
   const cleared = model().events.filter((e) => e.disposition).map((e) => eventOut(e));
   return {
