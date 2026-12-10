@@ -1044,7 +1044,13 @@ export function attacksOverview() {
         if (!DEPTH.includes(col) || !step.accounts.includes(a.id)) continue;
         if (['none', 'seen', 'response'].includes(step.outcome)) continue;
         const prev = cells[col];
-        if (!prev || RANK[step.outcome] > RANK[prev.outcome]) cells[col] = { outcome: step.outcome, attack: inc.id, title: step.title };
+        const seen = prev?.attacks ?? [];
+        const mine = seen.find((x) => x.id === inc.id);
+        if (mine) {
+          if (RANK[step.outcome] > RANK[mine.outcome]) Object.assign(mine, { outcome: step.outcome, step: step.title });
+        } else seen.push({ id: inc.id, outcome: step.outcome, step: step.title });
+        if (!prev || RANK[step.outcome] > RANK[prev.outcome]) cells[col] = { outcome: step.outcome, attack: inc.id, title: step.title, attacks: seen };
+        else prev.attacks = seen;
       }
     }
     return { account: a, cells };

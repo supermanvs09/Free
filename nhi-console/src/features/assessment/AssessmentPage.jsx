@@ -11,7 +11,7 @@ import { DetailSkeleton } from '../../ui/Skeleton';
 import { ErrorState } from '../../ui/States';
 import { Tabs } from '../../ui/Tabs';
 import { cn } from '../../ui/cn';
-import { ATTACK_OUTCOME, Chip, OUTCOME, SEVERITY, briefAll, duration, utc } from './parts';
+import { ATTACK_OUTCOME, Chip, SEVERITY, briefAll, duration, utc } from './parts';
 import { EvidenceLog } from './EvidenceLog';
 import { Adversary } from './Adversary';
 import { Coverage, ConnectLogs } from './Coverage';
@@ -266,59 +266,104 @@ function AttackRow({ a, depth }) {
   );
 }
 
-/* How far attackers got, per account: the furthest outcome at each stage. */
+/* How far attackers got, per account. Each stage says in words what
+   happened there and which attacks got there; accounts with no attacker
+   activity are named once underneath instead of as empty rows. */
+const REACH = {
+  succeeded: { label: 'Got through', cls: 'bg-critical-soft/80 text-critical', bar: 'bg-critical' },
+  partial: { label: 'Partly blocked', cls: 'bg-high-soft/80 text-high', bar: 'bg-high' },
+  blocked: { label: 'Blocked', cls: 'bg-low-soft/80 text-low', bar: 'bg-low' },
+  unknown: { label: "Can't tell", cls: 'bg-medium-soft/80 text-medium', bar: 'bg-medium' },
+  exposed: { label: 'Exposed', cls: 'bg-high-soft/80 text-high', bar: 'bg-high' },
+};
 function DepthMatrix({ o }) {
+  const hit = o.matrix.filter((r) => Object.values(r.cells).some(Boolean));
+  const quiet = o.matrix.filter((r) => !Object.values(r.cells).some(Boolean));
+  const furthest = (r) => {
+    const got = o.depth.filter((d) => ['succeeded', 'partial'].includes(r.cells[d.key]?.outcome));
+    return got.length ? got[got.length - 1].label : null;
+  };
   return (
     <section aria-label="How far they got" className="p-5">
-      <PanelHeader title="How far they got" subtitle="The furthest any attacker reached in each account, by attack stage." />
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[560px] border-separate border-spacing-[3px] text-[11.5px]">
+      <PanelHeader title="How far they got" subtitle="Each stage of an attack, from first access to impact, per account." />
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[900px] table-fixed border-separate border-spacing-x-1 border-spacing-y-1.5 text-[12px]">
+          <colgroup>
+            <col className="w-[150px]" />
+            {o.depth.map((d) => (
+              <col key={d.key} />
+            ))}
+          </colgroup>
           <thead>
             <tr>
-              <th className="w-[108px]" />
-              {o.depth.map((d) => (
-                <th key={d.key} scope="col" className="px-0.5 pb-1 text-center align-bottom font-medium leading-tight text-ink-3">
+              <th scope="col" className="pb-1 text-left text-[11px] font-medium text-ink-3">
+                Account
+              </th>
+              {o.depth.map((d, i) => (
+                <th key={d.key} scope="col" className="pb-1 text-left align-bottom text-[11px] leading-tight font-medium text-ink-3">
+                  <span className="mr-1 text-ink-3/70" data-numeric="">
+                    {i + 1}
+                  </span>
                   {d.label}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {o.matrix.map((row) => (
-              <tr key={row.account.id}>
-                <th scope="row" className="pr-2 text-left font-medium whitespace-nowrap text-ink-2">
-                  {row.account.name}
-                </th>
-                {o.depth.map((d) => {
-                  const c = row.cells[d.key];
-                  const meta = c ? OUTCOME[c.outcome] : null;
-                  return (
-                    <td key={d.key} className="p-0">
-                      {c ? (
-                        <Link to={`/assessment/attacks/${c.attack}`} title={`${meta.label}: ${c.title} (${c.attack})`} aria-label={`${row.account.name}, ${d.label}: ${meta.label}`} className={cn('grid h-7 place-items-center rounded-[6px] border', meta.ring)}>
-                          <meta.icon aria-hidden="true" className="size-3.5" />
-                        </Link>
-                      ) : (
-                        <span className="block h-7 rounded-[6px] bg-surface-2/70" />
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
+            {hit.map((row) => {
+              const far = furthest(row);
+              return (
+                <tr key={row.account.id}>
+                  <th scope="row" className="pr-2 text-left align-top font-normal">
+                    <span className="block pt-1.5 text-[12.5px] font-semibold text-ink">{row.account.name}</span>
+                    <span className={cn('block text-[11.5px]', far ? 'text-critical' : 'text-low')}>{far ? `Reached ${far.toLowerCase()}` : 'Kept out'}</span>
+                  </th>
+                  {o.depth.map((d) => {
+                    const c = row.cells[d.key];
+                    if (!c) {
+                      return (
+                        <td key={d.key} className="h-px align-top">
+                          <span className="flex h-full min-h-[52px] items-center rounded-[8px] bg-surface-2/50 px-2.5 text-[11.5px] text-ink-3/70">Not reached</span>
+                        </td>
+                      );
+                    }
+                    const m = REACH[c.outcome] ?? REACH.unknown;
+                    return (
+                      <td key={d.key} className="h-px align-top">
+                        <div className={cn('h-full min-h-[52px] rounded-[8px] px-2.5 py-2', m.cls)} title={c.attacks.map((x) => `${x.id}: ${x.step} (${(REACH[x.outcome] ?? REACH.unknown).label})`).join('\n')}>
+                          <span className="block text-[12px] font-semibold">{m.label}</span>
+                          <span className="mt-0.5 flex flex-wrap gap-x-1.5 gap-y-0">
+                            {c.attacks.map((x) => (
+                              <Link key={x.id} to={`/assessment/attacks/${x.id}`} className={cn('font-mono text-[10.5px] tracking-tight hover:underline', x.outcome === c.outcome ? 'opacity-90' : 'text-ink-3')} aria-label={`${row.account.name}, ${d.label}: ${x.id} ${(REACH[x.outcome] ?? REACH.unknown).label}`}>
+                                {x.id}
+                              </Link>
+                            ))}
+                          </span>
+                        </div>
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
-      <p className="mt-2.5 flex flex-wrap gap-x-3.5 gap-y-1 text-[11.5px] text-ink-3">
-        {['succeeded', 'partial', 'blocked', 'unknown'].map((k) => {
-          const m = OUTCOME[k];
-          return (
-            <span key={k} className="flex items-center gap-1">
-              <m.icon aria-hidden="true" className={cn('size-3', m.ring.split(' ').find((x) => x.startsWith('text-')))} /> {m.label}
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[11.5px] text-ink-3">
+        <span className="flex flex-wrap gap-x-3.5 gap-y-1">
+          {['succeeded', 'partial', 'blocked', 'unknown'].map((k) => (
+            <span key={k} className="flex items-center gap-1.5">
+              <span aria-hidden="true" className={cn('size-2 rounded-[2px]', REACH[k].bar)} /> {REACH[k].label}
             </span>
-          );
-        })}
-      </p>
+          ))}
+        </span>
+        {quiet.length > 0 && (
+          <span className="flex items-center gap-1.5">
+            <ShieldCheck aria-hidden="true" className="size-3.5 text-low" />
+            No attacker activity in {quiet.map((r) => r.account.name).join(' or ')}
+          </span>
+        )}
+      </div>
     </section>
   );
 }
