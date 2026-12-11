@@ -33,8 +33,8 @@ svg { overflow: visible; }
 #night .g1 { position: absolute; width: 1400px; height: 1000px; border-radius: 50%; filter: blur(70px); background: radial-gradient(closest-side, rgba(63, 150, 220, .16), transparent); }
 #night { overflow: hidden; background: radial-gradient(ellipse 70% 60% at 50% 45%, #2a2622 0%, #1a1715 55%, #100e0c 100%); }   /* warm near-black, the reference's ending */
 /* ad display type: Mona at its widest, heavy, one gradient running across the words */
-.dg { font: 800 76px MonaW; font-stretch: 125%; letter-spacing: -.035em; white-space: nowrap; line-height: 1.15; }
-.dg .w { display: inline-block; -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 210% 100%; padding: 0 .1em 0 .04em; }
+.dg { font: 800 60px MonaW; font-stretch: 125%; letter-spacing: -.035em; white-space: nowrap; line-height: 1.15; }
+.dg .w { display: inline-block; -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 210% 100%; background-repeat: no-repeat; padding: 0 .16em 0 .16em; margin: 0 -.12em; }
 .dg.lt .w { background-image: linear-gradient(100deg, #0b4f8c, #1790d8 55%, #3fb8f2); }
 .dg.dk .w { background-image: linear-gradient(100deg, #9fdcff, #e8f6ff 55%, #9fdcff); }
 .pres { font: 800 30px MonaW; font-stretch: 125%; letter-spacing: .32em; text-transform: uppercase; color: #2f2b28; padding-left: .32em; display: inline-block; }
@@ -209,8 +209,8 @@ function words(el, list, colors = {}) { el.innerHTML = list.map((w, i) => `<span
 
 // "Deep Govern" as an ad title: each word rises out of a mask, a light crosses the italic gradient, then it breathes
 function dgIn(box, t, a) { $$('.w', box).forEach((w, i) => { const k = E(t, a + i * .14, .34);
-    css(w, { transform: `translateY(${(1 - k) * 120}px)`, filter: k < .99 ? `blur(${(1 - k) * 8}px)` : 'none' }); });
-  $$('.w', box).forEach((w, i) => { w.style.backgroundPosition = `${(i ? 100 : 0) + 8 * Math.sin((t - a) * .8)}% 0`; });   // one gradient across both words, breathing
+    css(w, { transform: `translateY(${(1 - k) * 95}px)`, filter: k < .99 ? `blur(${(1 - k) * 8}px)` : 'none' }); });
+  $$('.w', box).forEach((w, i) => { const b = 4 * (1 + Math.sin((t - a) * .8)); w.style.backgroundPosition = `${i ? 100 - b : b}% 0`; });   // one gradient across both words, breathing
 }
 // ================= 0 · Deep Algorithms ident: the website's intro on the cream stage, compressed to the 2.65 s before the voice =================
 // stroke slides in, the bowl sweeps round it, a sheen crosses the mark, the mark steps left as the wordmark wipes in; then "presents"
@@ -554,7 +554,7 @@ scene(tIn, tDis + .02, `
   <div id="z_logo" class="A" style="left:0;right:0;top:330px;display:flex;align-items:center;justify-content:center;gap:34px">
     <div id="z_star" style="width:150px;height:150px;filter:drop-shadow(0 0 30px rgba(23,144,216,.55))">${STAR()}</div>
     <div id="z_wm" style="width:640px;height:54px;background:url(assets/zenstra-wordmark-navy.svg) left center/contain no-repeat"></div></div>
-  <div id="z_dg" class="A" style="left:0;right:0;top:520px;text-align:center;overflow:hidden;height:98px"><span class="dg lt"><span class="w">Deep</span> <span class="w">Govern</span></span></div>
+  <div id="z_dg" class="A" style="left:0;right:0;padding-left:10px;top:520px;text-align:center;overflow:hidden;height:80px"><span class="dg lt"><span class="w">Deep</span> <span class="w">Govern</span></span></div>
   <div id="z_card" class="A" style="overflow:hidden;background:${MESH}">
     <div class="L" style="background-image:radial-gradient(rgba(255,255,255,.10) 1.2px, transparent 1.6px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 50%, #000 20%, transparent 85%)"></div>
     <div id="z_t1" class="A say" style="left:0;right:0;top:420px;text-align:center;font-size:88px;line-height:1.12;letter-spacing:-.035em;white-space:normal;color:#fff;text-shadow:0 2px 30px rgba(4,30,70,.25)"><span style="font:italic 400 98px Newsreader;letter-spacing:-.02em;background:linear-gradient(90deg,#c9eeff,#efe4ff);-webkit-background-clip:text;color:transparent">Governance</span> for the agents<br>your business runs on.</div>
@@ -929,7 +929,7 @@ scene(tEn, TL.total + 1, `
   <div id="n_logo" class="A" style="left:0;right:0;top:360px;display:flex;align-items:center;justify-content:center;gap:34px">
     <div id="n_star" style="width:150px;height:150px;filter:drop-shadow(0 0 40px rgba(63,184,242,.8))">${STAR()}</div>
     <img id="n_wm" src="assets/zenstra-wordmark.svg" style="width:640px"></div>
-  <div id="n_dg" class="A" style="left:0;right:0;top:560px;text-align:center;overflow:hidden;height:98px"><span class="dg dk"><span class="w">Deep</span> <span class="w">Govern</span></span></div>
+  <div id="n_dg" class="A" style="left:0;right:0;padding-left:21px;top:560px;text-align:center;overflow:hidden;height:80px"><span class="dg dk"><span class="w">Deep</span> <span class="w">Govern</span></span></div>
   <div id="n_t" class="A say" style="left:0;right:0;top:690px;text-align:center;color:#fff;font-size:62px">Secure every agent. <span style="color:#6fd0ff">Verify every intent.</span></div>
 `, (t, el) => {
   const rise = EI(t, tEn, .75), bl = E(t, tEn + .7, .6);
