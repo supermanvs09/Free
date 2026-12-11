@@ -271,8 +271,8 @@ scene(T0 - .15, tE + .5, `
     const lk = E(t, tP + .8, .3); if (lk > 0) txt(cb, 'Planning' + ['.', '..', '…'][Math.floor((t - tP) * 4) % 3], x, y + r + 44, '500 34px Inter', '#6f6760', lk);
   }
   if (t >= b2 && out) { const bi = t < b3 ? 1 : 2, t0 = [tB0, b2, b3][bi];
-    BEATS[bi].forEach(([x, y, r, s], i) => { const k = E(t, t0 - .02, .35), fy = Math.sin((t - t0) * 1.4 + i * 1.7) * 9;
-      orb(cb, x, y + fy, r * mix(1.08, 1, k), i + bi, 1); txt(cb, s, x, y + fy + r + 44, '500 34px Inter', '#6f6760', 1); }); }
+    BEATS[bi].forEach(([x, y, r, s], i) => { const k = E(t, t0 - .02, .35), fy = Math.sin((t - t0) * 1.6 + i * 1.7) * 20, fx2 = Math.cos((t - t0) * 1.1 + i * 2.3) * 12;
+      orb(cb, x + fx2, y + fy, r * mix(1.08, 1, k) * (1 + .05 * Math.sin((t - t0) * 2.2 + i)), i + bi, 1); txt(cb, s, x + fx2, y + fy + r + 44, '500 34px Inter', '#6f6760', 1); }); }
 });
 ["Let's", 'talk', 'about'].forEach((w, i) => typeFx(oW[i] - .02, w, 24, 1, .8)); fx(tG - .05, 'whoosh', .8); fx(tG + .05, 'hit', .5);
 fx(tG + .9, 'pop', .7); fx(tG + 1.12, 'swish', .4); fx(tG + 1.75, 'pop', .55); fx(tG + 2.3, 'pop', .6); CX.push(tG + 1.75, tG + 2.3);
@@ -541,7 +541,7 @@ const tIn = A('intro') - .45, cW = WT('itcan');
 scene(tCan, tIn, `<div id="c_big" class="A big" style="top:200px;font-size:700px">Well…</div><div id="c_s" class="A say" style="left:0;right:0;top:506px;text-align:center;font-size:64px;letter-spacing:-.03em"></div>`, (t, el) => {
   const small = t >= cW[1] - .12;   // big and cropped, a slow crawl to the right, then a cut to the small line
   css($('#c_big', el), { left: mix(-120, -60, lin(t, tCan, cW[1] - tCan)) + 'px', opacity: small ? 0 : 1 });
-  const c = $('#c_s', el); c.style.display = small ? 'block' : 'none'; if (small) build(c, ['Well…', 'there', 'is.'], [cW[1] - .3, cW[1], cW[2]], t, {}, .2);
+  const c = $('#c_s', el); c.style.display = small ? 'block' : 'none'; if (small) { build(c, ['Well…', 'there', 'is.'], [cW[1] - .3, cW[1], cW[2]], t, {}, .2); c.style.transform = `scale(${1 + .16 * EI(t, cW[1] - .3, tIn - cW[1] + .3)})`; }   // a steady push: the line never sits
 });
 fx(tCan - .02, 'hit', .9);
 
@@ -651,7 +651,7 @@ scene(tId, tHo, `
   // the apps, the keys struck out, then the gateway hands out one narrow grant
   const ak = t >= yB ? 1 : 0, gw = t >= yC + .3 ? 1 : 0, zoom = t >= tOn + 1.1 ? 1 : 0;
   css($('#y_apps', el), { opacity: ak });
-  $$('.app', el).forEach((a, i) => { const k = E(t, yB + i * .09, .22); css(a, { opacity: k * (zoom && i < 2 ? 0 : 1), left: mix(300 + i * 460, 150 + i * 400, gw) + 'px', transform: `translateY(${(1 - k) * 26}px) ${zoom && i === 2 ? 'translateX(-190px) scale(1.62)' : `scale(${mix(1, .9, gw)})`}`, zIndex: i === 2 ? 3 : 1, filter: i < 2 && zoom > 0 ? `blur(${zoom * 6}px) opacity(${1 - zoom * .5})` : 'none' });
+  $$('.app', el).forEach((a, i) => { const k = E(t, yB + i * .09, .22); css(a, { opacity: k * (zoom && i < 2 ? 0 : 1), left: mix(300 + i * 460, 150 + i * 400, gw) + 'px', transform: `translateY(${(1 - k) * 26 + 14 * Math.sin((t - yB) * 2.2 + i * 2.1) * (1 - gw)}px) rotate(${1.2 * Math.sin((t - yB) * 1.7 + i) * (1 - gw)}deg) ${zoom && i === 2 ? 'translateX(-190px) scale(1.62)' : `scale(${mix(1, .9, gw)})`}`, zIndex: i === 2 ? 3 : 1, filter: i < 2 && zoom > 0 ? `blur(${zoom * 6}px) opacity(${1 - zoom * .5})` : 'none' });
     $('.sk i', a).style.transform = `scaleX(${EI(t, yC + i * .1, .35)})`; const on = t >= tOn + .15 && i === 2, off = t >= tOn + .5 && i < 2;
     $('.sk', a).style.display = on || off ? 'none' : 'inline-block'; $('.gr', a).style.display = on ? 'block' : 'none'; $('.ng', a).style.display = off ? 'block' : 'none';
     if (on) { const s = Math.max(0, 900 - Math.floor((t - tOn) * 1)); $('.cd', a).textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; } });
@@ -878,6 +878,7 @@ scene(tCl, tCs + .05, `
   ${TOOLX.map(([x, y, ic]) => `<div class="A" style="left:${x - 40}px;top:${y - 40}px;width:80px;height:80px;border-radius:20px;background:#fff;display:grid;place-items:center;box-shadow:0 12px 26px -12px rgba(47,40,33,.35)"><img src="${ICON(ic)}" style="width:44px;height:44px"></div>`).join('')}
   <div id="v_cp" class="glass" style="left:1290px;top:40px;width:560px;height:150px;padding:28px 32px"><div style="font:600 27px Inter">Zenstra control plane</div><div class="lbl" style="font-size:20px;margin-top:8px">Receives decisions and redacted evidence only</div></div>`, (t, el) => {
   const k = 1; el.style.opacity = 1;   // hard cuts in and out
+  for (let j = 0; j < 2; j++) { const u = ((t - tCl) / 1.1 + j / 2) % 1; cb.save(); cb.globalAlpha = .55 * (1 - u); cb.strokeStyle = '#3fb8f2'; cb.lineWidth = 4; cb.beginPath(); cb.arc(GX, GY, 95 + 260 * E(u, 0, 1), 0, 7); cb.stroke(); cb.restore(); }   // the gateway is live
   AGS.forEach(([x, y], i) => { orb(cb, x, y + 4 * Math.sin(t * 1.6 + i), 38, i, k); txt(cb, ['ledger-payments', 'support-agent', 'code-review-bot'][i], x - 58, y, '500 26px Inter', '#2f2b28', k, 'right'); });
   // payloads flow agent → gateway → tool, and stay inside
   cb.save(); cb.globalAlpha = k * .35; cb.strokeStyle = '#c9c0b6'; cb.lineWidth = 2;
@@ -910,6 +911,7 @@ scene(tCs, tEn, `
   const ph = t < cW5[7] - .05 ? 1 : t < cW5[11] - .05 ? 2 : t < cW5[13] - .1 ? 3 : 4;   // shots change on cuts
   ['#f1', '#f2', '#f3', '#f4'].forEach((id, i) => { $(id, el).style.display = ph === i + 1 ? 'block' : 'none'; });
   if (ph === 1) {
+    $('#f1', el).style.transform = `scale(${1 + .1 * lin(t, tCs, cW5[7] - tCs)})`;
     if (!el._s) { el._s = 1; $('#f_in', el).innerHTML = SL.map((w) => `<div style="height:114px;line-height:114px;white-space:nowrap">${w}</div>`).join(''); }
     const n = SLt.filter((x) => t >= x).length, pos = Math.max(0, n - 1);
     $('#f_in', el).style.transform = `translateY(${-114 * pos}px)`;
@@ -930,7 +932,7 @@ scene(tEn, TL.total + 1, `
     <div id="n_star" style="width:150px;height:150px;filter:drop-shadow(0 0 40px rgba(63,184,242,.8))">${STAR()}</div>
     <img id="n_wm" src="assets/zenstra-wordmark.svg" style="width:640px"></div>
   <div id="n_dg" class="A" style="left:0;right:0;padding-left:21px;top:560px;text-align:center;overflow:hidden;height:80px"><span class="dg dk"><span class="w">Deep</span> <span class="w">Govern</span></span></div>
-  <div id="n_t" class="A say" style="left:0;right:0;top:690px;text-align:center;color:#fff;font-size:62px">Secure every agent. <span style="color:#6fd0ff">Verify every intent.</span></div>
+  <div id="n_t" class="A say" style="left:0;right:0;top:690px;text-align:center;color:#fff;font-size:62px"></div>
 `, (t, el) => {
   const rise = EI(t, tEn, .75), bl = E(t, tEn + .7, .6);
   if (bl < 1) { const y = mix(1180, 475, rise); ct.save(); ct.globalAlpha = 1 - bl; ct.fillStyle = '#fff'; ct.shadowColor = 'rgba(111,208,255,.9)'; ct.shadowBlur = 40; ct.beginPath(); ct.arc(960, y, 34 + 40 * bl, 0, 7); ct.fill(); ct.restore(); }
@@ -939,7 +941,8 @@ scene(tEn, TL.total + 1, `
   css($('#n_star', el), { opacity: bl, transform: `scale(${mix(.5, 1, bl) * (1 + .025 * Math.sin((t - tEn) * 1.7))})`, filter: `drop-shadow(0 0 ${36 + 16 * Math.sin((t - tEn) * 1.7)}px rgba(63,184,242,.8))` });
   $('#n_wm', el).style.clipPath = `inset(0 ${100 - 100 * EI(t, tEn + 1.0, .8)}% 0 0)`;
   css($('#n_dg', el), { transform: `translateY(${-60 * lg}px)` }); dgIn($('#n_dg', el), t, tEn + 1.2);
-  show($('#n_t', el), E(t, P('end', 0) + .05, .5), 24, 10); $("#n_t", el).style.top = 690 - 60 * lg + 'px';
+  build($('#n_t', el), ['Secure', 'every', 'agent.', 'Verify', 'every', 'intent.'], WT('end').slice(3), t, { 3: '#6fd0ff', 4: '#6fd0ff', 5: '#6fd0ff' }, .24); $("#n_t", el).style.top = 690 - 60 * lg + 'px';
+  const sw = lin(t, WT('end')[8] + .3, .7); $('#n_logo', el).style.filter = sw > 0 && sw < 1 ? `drop-shadow(0 0 ${44 * Math.sin(Math.PI * sw)}px rgba(111,208,255,${.95 * Math.sin(Math.PI * sw)}))` : 'none';   // one last light across the mark, then rest
 });
 // the ending carries no effect: the music alone
 
