@@ -41,6 +41,9 @@ const MESSAGES = [
   'wip: local testing',
 ];
 
+/* Where a service's own code lives: its leaked key belongs in that repository, not a random one. */
+const HOME_REPO = { 'svc-razorpay-webhook': `${GITHUB_ORG}/payments-api` };
+
 function repoFor(cred, r) {
   const want = cred.provider === 'jenkins' || cred.provider === 'vault' ? 'bitbucket' : r.chance(0.7) ? 'github' : 'bitbucket';
   const pool = REPOSITORIES.filter((x) => x.platform === want);
@@ -126,7 +129,8 @@ function build() {
   for (const cred of chosen) {
     const d = DETECTORS[cred.credential_type];
     const identity = ids.find((i) => cred.bound_identities.includes(i.id));
-    const repo = repoFor(cred, r);
+    const drawn = repoFor(cred, r);
+    const repo = REPOSITORIES.find((x) => x.name === HOME_REPO[identity?.name]) ?? drawn;
     const prodLike = identity?.environment === 'production';
     make({
       repo,

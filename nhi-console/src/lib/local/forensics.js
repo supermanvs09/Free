@@ -380,6 +380,8 @@ function build() {
       ],
       data_classes: [],
       exposure_finding: leak?.finding_id ?? null,
+      leak_where: leak ? `${leak.repository}, ${leak.file_path}` : null,
+      leak_before_window: leak ? Date.parse(leak.created_at) < WINDOW.start : false,
     };
     incidents.push(inc);
     const pr = principalIAMUser(rzp, key?.access_key_id);
@@ -595,7 +597,7 @@ const STORIES = {
     technical: 'Amazon SES abuse reconnaissance with a leaked IAM access key',
     targets: [{ name: 'Amazon SES', kind: 'Email sending', outcome: 'blocked', note: 'Sending could not be enabled' }],
     steps: [
-      { stage: 'entry', short: 'Key leaked', title: 'An access key leaked in a repository', detail: 'DATA/airflow-dags, config/settings/production.py - before this assessment window.', match: () => false, outcome: 'exposed' },
+      { stage: 'entry', short: 'Key leaked', title: 'An access key leaked in a repository', detail: (inc) => `${inc.leak_where ?? 'A repository'} - ${inc.leak_before_window ? 'before this assessment window' : 'inside this assessment window'}.`, match: () => false, outcome: 'exposed' },
       { stage: 'entry', short: 'Key used', title: 'Used from an offshore hosting network', detail: 'Seychelles, a range known for SES-abuse tooling.', match: is('GetCallerIdentity') },
       { stage: 'recon', short: 'Email limits', title: 'Checked how much email it could send', detail: 'Sending quota, account status and verified senders - all denied.', match: is('GetSendQuota', 'GetAccount', 'ListIdentities') },
       { stage: 'impact', short: 'Sending on', title: 'Tried to switch email sending on', detail: 'Denied. Nothing was sent.', match: is('UpdateAccountSendingEnabled') },
@@ -1003,7 +1005,7 @@ function storyOf(inc) {
       stage_label: STAGES[step.stage],
       short: step.short,
       title: step.title,
-      detail: step.detail,
+      detail: typeof step.detail === 'function' ? step.detail(inc) : step.detail,
       outcome,
       at: evs.length ? iso(evs[0].at) : null,
       end_at: evs.length ? iso(Math.max(...evs.map((e) => e.at + (e.span_ms ?? 0)))) : null,

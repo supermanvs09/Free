@@ -410,7 +410,7 @@ function DepthMatrix({ o }) {
 }
 
 /* When it happened: a daily view of the whole window (so quiet weeks and
-   bursts are both visible), then the moments that matter, in order, across
+   bursts are both visible), then the moments that matter, latest day first, across
    every attack. */
 const DAY = 86400000;
 const KIND_BAR = {
@@ -444,7 +444,7 @@ function Lanes({ o }) {
   const peak = Math.max(...days.map((d) => d.attack + d.leak + d.response), 1);
   const h = (n) => (n ? Math.max(3, (Math.log10(n + 1) / Math.log10(peak + 1)) * 100) : 0);
   const active = days.filter((d) => d.ids.size).length;
-  const moments = useMemo(() => o.attacks.flatMap((a) => a.story.filter((st) => st.at).map((st) => ({ ...st, attack: a.id, severity: a.severity }))).sort((x, y) => Date.parse(x.at) - Date.parse(y.at)), [o.attacks]);
+  const moments = useMemo(() => o.attacks.flatMap((a) => a.story.filter((st) => st.at).map((st) => ({ ...st, attack: a.id, severity: a.severity }))).sort((x, y) => Math.floor(Date.parse(y.at) / DAY) - Math.floor(Date.parse(x.at) / DAY) || Date.parse(x.at) - Date.parse(y.at)), [o.attacks]);
   const shown = all ? moments : moments.slice(0, 12);
   return (
     <section aria-label="When it happened" className="border-t border-line p-5">
@@ -490,7 +490,9 @@ function Lanes({ o }) {
         </p>
       </div>
 
-      <h3 className="mt-5 text-[12.5px] font-semibold text-ink">In order</h3>
+      <h3 className="mt-5 text-[12.5px] font-semibold text-ink">
+        Day by day <span className="font-normal text-ink-3">· latest day first, each day in order</span>
+      </h3>
       <ol className="mt-1.5">
         {shown.map((m, i) => {
           const day = utc(m.at, { seconds: false }).slice(0, 6);
