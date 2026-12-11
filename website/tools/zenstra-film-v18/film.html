@@ -33,11 +33,11 @@ svg { overflow: visible; }
 #night .g1 { position: absolute; width: 1400px; height: 1000px; border-radius: 50%; filter: blur(70px); background: radial-gradient(closest-side, rgba(63, 150, 220, .16), transparent); }
 #night { overflow: hidden; background: radial-gradient(ellipse 70% 60% at 50% 45%, #2a2622 0%, #1a1715 55%, #100e0c 100%); }   /* warm near-black, the reference's ending */
 /* ad display type: Mona at its widest, heavy, one gradient running across the words */
-.dg { font: 800 108px MonaW; font-stretch: 125%; letter-spacing: -.035em; white-space: nowrap; line-height: 1.15; }
+.dg { font: 800 76px MonaW; font-stretch: 125%; letter-spacing: -.035em; white-space: nowrap; line-height: 1.15; }
 .dg .w { display: inline-block; -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 210% 100%; padding: 0 .1em 0 .04em; }
 .dg.lt .w { background-image: linear-gradient(100deg, #0b4f8c, #1790d8 55%, #3fb8f2); }
 .dg.dk .w { background-image: linear-gradient(100deg, #9fdcff, #e8f6ff 55%, #9fdcff); }
-.pres { font: 800 44px MonaW; font-stretch: 125%; letter-spacing: .32em; text-transform: uppercase; color: #2f2b28; padding-left: .32em; display: inline-block; }
+.pres { font: 800 30px MonaW; font-stretch: 125%; letter-spacing: .32em; text-transform: uppercase; color: #2f2b28; padding-left: .32em; display: inline-block; }
 /* type */
 .big { font: 600 640px/1 Inter; letter-spacing: -.055em; white-space: nowrap; }
 .say { font: 500 46px/1.2 Inter; letter-spacing: -.02em; white-space: nowrap; }
@@ -118,19 +118,38 @@ const LI = { // line icons
   mon: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.5V20"/>',
   chain: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 };
-// the agent character: a small white robot, dark visor, two light eyes (blink: pass k 0..1 for the lid)
+// the agent character: a small white robot with a dark visor. ROBOT(w, blink, pose): blink 0..1 closes the lids;
+// pose = { look: -1..1 (eyes left/right), up: -1..1, al, ar: arm angles in degrees (0 = down, 150 = raised), ant: antenna tilt, glow: 0..1, smile: 0..1, sq: squash }
 let RBN = 0;
-const ROBOT = (w = 120, blink = 0, n = ++RBN) => `<svg width="${w}" height="${w * 1.2}" viewBox="0 0 100 120"><defs>
-  <radialGradient id="rbw${n}" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#f4f1ed"/><stop offset="1" stop-color="#d9d3cc"/></radialGradient>
-  <linearGradient id="rbv${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3344"/><stop offset="1" stop-color="#121722"/></linearGradient></defs>
-  <ellipse cx="50" cy="116" rx="24" ry="3.5" fill="rgba(47,40,33,.16)"/>
-  <line x1="50" y1="5" x2="50" y2="17" stroke="#cfc8c0" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="5" r="4.5" fill="#3fb8f2"/><circle cx="50" cy="5" r="8" fill="rgba(63,184,242,.25)"/>
-  <circle cx="13" cy="44" r="5.5" fill="#e3ddd6"/><circle cx="87" cy="44" r="5.5" fill="#e3ddd6"/>
-  <rect x="14" y="16" width="72" height="56" rx="25" fill="url(#rbw${n})" stroke="rgba(47,40,33,.08)"/>
-  <rect x="23" y="29" width="54" height="30" rx="15" fill="url(#rbv${n})"/>
-  <rect x="35" y="${38 + 5 * blink}" width="9" height="${12 * (1 - blink) + 1.5}" rx="4.5" fill="#7fdcff"/><rect x="56" y="${38 + 5 * blink}" width="9" height="${12 * (1 - blink) + 1.5}" rx="4.5" fill="#7fdcff"/>
-  <path d="M27 34c4-3 9-4 14-4" stroke="rgba(255,255,255,.22)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-  <rect x="29" y="76" width="42" height="34" rx="16" fill="url(#rbw${n})" stroke="rgba(47,40,33,.08)"/><circle cx="50" cy="92" r="4" fill="#1790d8"/></svg>`;
+const ROBOT = (w = 120, blink = 0, o = {}, n = ++RBN) => { const lk = (o.look || 0) * 5, up = (o.up || 0) * 3, al = o.al ?? 12, ar = o.ar ?? 12, gl = o.glow ?? .6, sm = o.smile ?? .5, sq = o.sq || 0;
+  const eh = 12 * (1 - blink) + 1.5, ey = 38 + 5 * blink - up, arm = (x, ang, sgn) => `<g transform="rotate(${sgn * ang} ${x} 82)"><rect x="${x - 4.5}" y="80" width="9" height="22" rx="4.5" fill="url(#rbw${n})" stroke="rgba(47,40,33,.1)"/><circle cx="${x}" cy="103" r="5.5" fill="#e9e4de" stroke="rgba(47,40,33,.1)"/></g>`;
+  return `<svg width="${w}" height="${w * 1.2}" viewBox="0 0 100 120" style="overflow:visible"><defs>
+  <radialGradient id="rbw${n}" cx=".35" cy=".28" r=".95"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f5f2ee"/><stop offset="1" stop-color="#d6cfc7"/></radialGradient>
+  <linearGradient id="rbv${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e3749"/><stop offset="1" stop-color="#0f141e"/></linearGradient>
+  <radialGradient id="rbg${n}"><stop offset="0" stop-color="#7fdcff" stop-opacity=".9"/><stop offset="1" stop-color="#7fdcff" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="50" cy="116" rx="${24 * (1 + sq * .3)}" ry="3.5" fill="rgba(47,40,33,.16)"/>
+  <g transform="translate(0 ${sq * 4}) scale(1 ${1 - sq * .06})" transform-origin="50 112">
+  ${arm(28, al, 1)}${arm(72, ar, -1)}
+  <rect x="29" y="75" width="42" height="35" rx="16" fill="url(#rbw${n})" stroke="rgba(47,40,33,.09)"/>
+  <path d="M36 98h28" stroke="rgba(47,40,33,.08)" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="50" cy="89" r="${7 + 3 * gl}" fill="url(#rbg${n})"/><circle cx="50" cy="89" r="4" fill="#1790d8"/><circle cx="49" cy="88" r="1.3" fill="#bfeaff"/>
+  <rect x="42" y="70" width="16" height="7" rx="3" fill="#ddd6ce"/>
+  <g transform="rotate(${o.ant || 0} 50 17)"><line x1="50" y1="5" x2="50" y2="17" stroke="#cfc8c0" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="50" cy="5" r="${8 + 4 * gl}" fill="rgba(63,184,242,${.18 + .2 * gl})"/><circle cx="50" cy="5" r="4.5" fill="#3fb8f2"/><circle cx="48.8" cy="3.8" r="1.4" fill="#d6f3ff"/></g>
+  <rect x="7" y="36" width="10" height="16" rx="5" fill="#e3ddd6" stroke="rgba(47,40,33,.08)"/><rect x="83" y="36" width="10" height="16" rx="5" fill="#e3ddd6" stroke="rgba(47,40,33,.08)"/>
+  <circle cx="12" cy="44" r="2.4" fill="#3fb8f2" opacity="${.5 + .5 * gl}"/><circle cx="88" cy="44" r="2.4" fill="#3fb8f2" opacity="${.5 + .5 * gl}"/>
+  <rect x="14" y="16" width="72" height="56" rx="25" fill="url(#rbw${n})" stroke="rgba(47,40,33,.09)"/>
+  <rect x="22" y="28" width="56" height="32" rx="16" fill="url(#rbv${n})"/>
+  <rect x="${35 + lk}" y="${ey}" width="9" height="${eh}" rx="4.5" fill="#7fdcff"/><rect x="${56 + lk}" y="${ey}" width="9" height="${eh}" rx="4.5" fill="#7fdcff"/>
+  <rect x="${33 + lk}" y="${ey - 2}" width="13" height="${eh + 4}" rx="6.5" fill="url(#rbg${n})" opacity=".55"/><rect x="${54 + lk}" y="${ey - 2}" width="13" height="${eh + 4}" rx="6.5" fill="url(#rbg${n})" opacity=".55"/>
+  <path d="M${44 + lk} ${53 - up} q6 ${3 * sm} 12 0" stroke="#7fdcff" stroke-width="2" fill="none" stroke-linecap="round" opacity="${.35 + .5 * sm}"/>
+  <path d="M27 33c4-3 9-4 14-4" stroke="rgba(255,255,255,.28)" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M70 56c2-1 4-3 5-6" stroke="rgba(255,255,255,.12)" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g></svg>`; };
+// an idle that never freezes: eyes glance, antenna sways, arms swing a little, the chest light breathes, a blink every couple of seconds
+const RPOSE = (t, seed = 0, o = {}) => { const g = Math.floor(t / 1.3 + seed), gk = E(t, (g - seed) * 1.3, .25), l0 = hash(g - 1 + seed * 9) * 2 - 1, l1 = hash(g + seed * 9) * 2 - 1;
+  return Object.assign({ look: mix(l0, l1, gk) * .8, up: .3 * Math.sin(t * 1.1 + seed), ant: 7 * Math.sin(t * 2.6 + seed), al: 14 + 8 * Math.sin(t * 2.2 + seed), ar: 14 + 8 * Math.sin(t * 2.2 + seed + 2),
+    glow: .5 + .5 * Math.sin(t * 3 + seed), smile: .5 }, o); };
+const RBLINK = (t, seed = 0, per = 2.3) => { const u = ((t + seed * .7) % per) / per; return u > .94 ? Math.sin(Math.PI * (u - .94) / .06) : 0; };
 const SVGI = (n, s = 40, c = 'currentColor', w = 1.5) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${LI[n]}</svg>`;
 
 // ---------- timeline, captions (for the .vtt only: the film itself carries no captions) ----------
@@ -167,6 +186,10 @@ function dot(g, x, y, r, hollow = false, a = 1, col = '#2f2b28') {
   else { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
   g.restore();
 }
+function bd(g, x, y, r, hol, a = 1, bl = 0) {   // a dot with depth: blur for the ones nearest the lens or at the frame edge
+  if (a <= 0 || !(r > 1.2)) return; g.save(); if (bl > .4) g.filter = `blur(${bl}px)`; g.globalAlpha = a;
+  if (hol) { g.strokeStyle = 'rgba(47,43,40,.28)'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r - 1.25, 0, 7); g.stroke(); }
+  else { g.fillStyle = '#2f2b28'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } g.restore(); }
 const txt = (g, s, x, y, font, col, a = 1, al = 'center') => { g.save(); g.globalAlpha = a; g.font = font; g.fillStyle = col; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(s, x, y); g.restore(); };
 function fgDots(t, a, b, seed = 0, n = 2) {   // out-of-focus foreground agents: depth on the paper stage
   const k = vis(t, a, b, .6, .4); if (k <= 0) return;
@@ -186,7 +209,7 @@ function words(el, list, colors = {}) { el.innerHTML = list.map((w, i) => `<span
 
 // "Deep Govern" as an ad title: each word rises out of a mask, a light crosses the italic gradient, then it breathes
 function dgIn(box, t, a) { $$('.w', box).forEach((w, i) => { const k = E(t, a + i * .14, .34);
-    css(w, { transform: `translateY(${(1 - k) * 170}px)`, filter: k < .99 ? `blur(${(1 - k) * 8}px)` : 'none' }); });
+    css(w, { transform: `translateY(${(1 - k) * 120}px)`, filter: k < .99 ? `blur(${(1 - k) * 8}px)` : 'none' }); });
   $$('.w', box).forEach((w, i) => { w.style.backgroundPosition = `${(i ? 100 : 0) + 8 * Math.sin((t - a) * .8)}% 0`; });   // one gradient across both words, breathing
 }
 // ================= 0 · Deep Algorithms ident: the website's intro on the cream stage, compressed to the 2.65 s before the voice =================
@@ -198,7 +221,7 @@ scene(0, T0 - .15, `<div id="da" class="A" style="left:${LKX}px;top:${LKY}px;wid
       <img id="da_s" src="assets/da/mark-stroke.webp" class="A" style="inset:0;width:100%;height:100%;object-fit:contain">
       <i id="da_sh" class="A" style="inset:0;-webkit-mask:url(assets/da/mark-bowl.webp) center/contain no-repeat;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) no-repeat;background-size:260% 100%"></i></div>
     <div id="da_w" class="A" style="left:24.84%;top:0;width:75.16%;height:100%"><img src="assets/da/wordmark.webp" style="width:100%;height:100%;object-fit:contain"></div></div>
-  <div id="da_p" class="A" style="left:0;right:0;top:${LKY + LKH + 46}px;text-align:center;overflow:hidden;height:64px"><span class="pres">presents</span></div>`, (t, el) => {
+  <div id="da_p" class="A" style="left:0;right:0;top:${LKY + LKH + 46}px;text-align:center;overflow:hidden;height:46px"><span class="pres">presents</span></div>`, (t, el) => {
   const ks = E(t, -.08, .3);   // already moving on frame 0
   css($('#da_s', el), { opacity: ks, transform: `translate(${-38 * (1 - ks)}%,${-46 * (1 - ks)}%)`, filter: ks < .99 ? `blur(${5 * (1 - ks)}px)` : 'none' });
   const kb = E(t, .3, .3); css($('#da_b', el), { opacity: t < .3 ? 0 : mix(.3, 1, kb), clipPath: `circle(${150 * kb}% at 22% 0%)` });
@@ -207,7 +230,7 @@ scene(0, T0 - .15, `<div id="da" class="A" style="left:${LKX}px;top:${LKY}px;wid
   $('#da_w', el).style.clipPath = `inset(0 ${100 - 100 * EI(t, 1.28, .45)}% 0 0)`;
   $('#da', el).style.transform = `scale(${1 + .012 * Math.max(0, t - 1.5)})`;
   const p = $('#da_p .pres', el), kp = E(t, 1.62, .32);   // rises out of a mask, a light crosses the gradient
-  css(p, { transform: `translateY(${(1 - kp) * 70}px)`, filter: kp < .99 ? `blur(${(1 - kp) * 6}px)` : 'none', letterSpacing: `${mix(.5, .32, E(t, 1.62, .9))}em` });   // the tracking settles as it lands
+  css(p, { transform: `translateY(${(1 - kp) * 50}px)`, filter: kp < .99 ? `blur(${(1 - kp) * 6}px)` : 'none', letterSpacing: `${mix(.5, .32, E(t, 1.62, .9))}em` });   // the tracking settles as it lands
 }, .02);
 fx(.02, 'swish', .45); fx(.32, 'pop', .4); fx(1.05, 'swish', .4); fx(1.62, 'tick', .45);
 
@@ -344,10 +367,16 @@ scene(tI - .05, tS + .1, `<div id="i_s" class="A say" style="left:0;right:0;top:
       css(w, { opacity: t >= tAs + (c - .5) * .035 ? 1 : 0, transform: `translateX(${(i - 2.5) * 34 * (1 - g)}px)`, filter: 'none' }); }
     if (i === 3) { const red = t >= iW[3] + .1; css(w, { color: red ? '#d93a3f' : '#2f2b28', fontWeight: red ? 600 : 500,
       textDecoration: cut && t > tAs + .25 ? 'underline' : 'none', textDecorationThickness: '3px', textUnderlineOffset: '7px' }); } });
-  box.style.opacity = 1 - lin(t, tS - .05, .15);
+  // reference bridge: the sentence leaves left and a train of agents follows it on its line; a cut to a low row racing right; a cut to the panel
+  const lv = lin(t, tS - .78, .5), sx = -1500 * lv * lv, low = t >= tS - .3;
+  box.style.opacity = low ? 0 : 1; box.style.transform = `translateX(${sx}px)`;
+  if (t >= tS - .78 && !low) { const c = E(t, tS - .8, .3), R0 = 960 + box.scrollWidth / 2 + 0, PAT = [0, 1, 0, 1, 2, 0, 0];
+    PAT.forEach((k, j) => { if (k === 2) return; bd(cb, R0 + 70 + j * 74 + sx + 900 * (1 - c), 536, 19, k === 1); }); }
+  if (low) { const u = t - (tS - .3), sh = 400 + 5200 * u * u * 3;
+    [0, 1, 0, 1, 0, 0, 0].forEach((k, j) => { const x = sh + j * (66 + j * 6) - 600 * u, r = 19 + j * 1.6 + (j === 6 ? 6 : 0); bd(cb, x, 810 + (j > 4 ? (j - 4) * 10 : 0), r, k === 1, 1, Math.min(10, u * 30)); }); }
   if (t < iW[0]) dot(cb, 760, 530, 9 * E(t, tI, .3));
 });
-iW.forEach((w, i) => fx(w - .04, 'tick', i === 3 ? 0 : .45)); fx(iW[3] + .1, 'thud', .9); fx(tAs, 'click', .8);
+iW.forEach((w, i) => fx(w - .04, 'tick', i === 3 ? 0 : .45)); fx(iW[3] + .1, 'thud', .9); fx(tAs, 'click', .8); fx(tS - .78, 'swish', .45); fx(tS - .3, 'whoosh', .45); CX.push(tS - .3);
 
 // ================= 4 · "It never signed the security policy. It never sat the access review." =================
 const tB = P('skip', 0) - .1, tW = A('way') - .4;
@@ -358,17 +387,25 @@ const PANEL = (icon, title, right, sub) => `<div class="A" style="left:0;top:0;w
   <div style="flex:1;padding:44px 60px">${right}</div></div>`;
 scene(tS, tW, `
   <div id="s_a" class="A" style="left:0;top:640px">${PANEL('book', 'Security policy', ['ledger-payments', 'support-agent', 'invoice-ocr'].map((n) => `<div style="display:flex;align-items:center;gap:30px;height:116px;border-bottom:1px solid #efebe6">
-      <div style="width:76px;display:grid;place-items:center">${ROBOT(66)}</div><div class="mono" style="font-size:30px;width:330px;color:#2f2b28">${n}</div><span class="ch n sa" style="height:42px;font-size:19px">○ Not signed</span></div>`).join(''), 'Signed by every employee.')}</div>
-  <div id="s_b" class="A" style="left:1920px;top:640px">${PANEL('shield', 'Access review', `<div style="display:flex;gap:46px;align-items:center;height:340px">${[0, 1, 2, 3].map(() => `<div style="position:relative;width:120px;height:150px;display:grid;place-items:center">${ROBOT(104)}<div class="sx" style="position:absolute;right:-6px;top:4px;width:50px;height:50px;border-radius:50%;background:#d93a3f;box-shadow:0 0 0 5px #f6f2ed;display:grid;place-items:center;color:#fff;font:500 30px Inter">×</div></div>`).join('')}</div>`, 'Done by every employee.')}</div>`, (t, el) => {
+      <div class="rp" style="width:76px;display:grid;place-items:center">${ROBOT(66)}</div><div class="mono" style="font-size:30px;width:330px;color:#2f2b28">${n}</div><span class="ch n sa" style="height:42px;font-size:19px">○ Not signed</span></div>`).join(''), 'Signed by every employee.')}</div>
+  <div id="s_b" class="A" style="left:1920px;top:640px">${PANEL('shield', 'Access review', `<div style="display:flex;gap:46px;align-items:center;height:340px">${[0, 1, 2, 3].map(() => `<div style="position:relative;width:120px;height:150px;display:grid;place-items:center"><div class="ra">${ROBOT(104)}</div><div class="sx" style="position:absolute;right:-6px;top:4px;width:50px;height:50px;border-radius:50%;background:#d93a3f;box-shadow:0 0 0 5px #f6f2ed;display:grid;place-items:center;color:#fff;font:500 30px Inter">×</div></div>`).join('')}</div>`, 'Done by every employee.')}</div>`, (t, el) => {
   const sw = t >= tB ? 1920 : 0;   // panel to panel on a hard cut
   css($('#s_a', el), { transform: `translateX(${-sw}px)` });
   css($('#s_b', el), { transform: `translateX(${-sw}px)` });
   $$('.sa', el).forEach((c, i) => { const f = t >= A('skip') + .5 + i * .34; c.className = 'ch sa ' + (f ? 'r' : 'n'); c.textContent = f ? '✕  Skipped' : '○  Not signed';
     c.style.transform = `scale(${f ? mix(1.18, 1, E(t, A('skip') + .5 + i * .34, .3)) : 1})`; });
+  // the robots react: a shrug as their policy is marked skipped, a slump as the access review crosses them out
+  $$('.rp', el).forEach((r, i) => { const f = A('skip') + .5 + i * .34, sh = E(t, f, .25) * (1 - E(t, f + .9, .4));
+    r.innerHTML = ROBOT(66, RBLINK(t, 10 + i), RPOSE(t, 10 + i, { al: mix(14, 80, sh), ar: mix(14, 80, sh), look: mix(RPOSE(t, 10 + i).look, -1, sh) })); });
+  $$('.ra', el).forEach((r, i) => { const x = E(t, tB + .75 + i * .28, .3);
+    r.innerHTML = ROBOT(104, RBLINK(t, 20 + i), RPOSE(t, 20 + i, x > 0 ? { up: -x, look: mix(0, .6, x), al: 6, ar: 6, glow: mix(.6, .1, x), smile: mix(.5, 0, x), ant: mix(0, 20, x) } : {}));
+    r.style.transform = `translateY(${8 * x}px) rotate(${-5 * x}deg)`; });
   $$('.sx', el).forEach((c, i) => { const k = B(t, tB + .75 + i * .28, .45); css(c, { opacity: cl(k), transform: `scale(${k})` }); });
   // agents streaming past, unbothered
-  for (let i = 0; i < 16; i++) { const x = ((i * 137 + (t - tS) * 240) % 2160) - 120, y = 330 + 90 * Math.sin(i * 1.9 + t * 1.2) + (hash(i) - .5) * 80;
-    dot(cb, x, y, 20 + 12 * hash(i + 9), hash(i + 3) < .3, E(t, tS, .5) * (1 - lin(t, tW - .5, .45))); }
+  // reference grammar: one even row of big agents on a slow wave, gliding left, soft where they enter and leave the frame
+  { const k = (t >= tS ? 1 : 0) * (1 - lin(t, tW - .5, .45));   // there on the cut, never faded in
+    for (let i = 0; i < 14; i++) { const x = ((i * 240 - (t - tS) * 420) % 3360 + 3360) % 3360 - 300, y = 300 + 105 * Math.sin(i * 2 * Math.PI / 7 + .5) + 5 * Math.sin(t * 2 + i);   // 7 to a wave, every third hollow
+      const r = 58 + 12 * hash(i + 9), bl = cl((Math.abs(x - 960) - 640) / 300) * 14; bd(cb, x, y, r, i % 3 === 1, k, bl); } }
 
 });
 fx(tS, 'paper', .8); [0, 1, 2].forEach((i) => fx(A('skip') + .5 + i * .34, 'thud', .55)); fx(tB, 'click', .8); [0, 1, 2, 3].forEach((i) => fx(tB + .75 + i * .28, 'pop', .55));
@@ -379,24 +416,24 @@ scene(tW - .5, tL, `<div id="w_rb" class="A" style="left:875px;top:330px;width:1
   <div id="w_p" class="A" style="left:960px;top:540px;height:120px;padding:0 56px;border-radius:30px;display:flex;align-items:center;font:500 60px Inter;letter-spacing:-.02em;white-space:nowrap"><span id="w_t">Done.</span></div>`, (t, el) => {
   const pr = $('#w_p', el), lite = E(t, tO, .35);
   const thk = E(t, tW - .1, .4) * (1 - lin(t, tC, .2)); css($('#w_th', el), { opacity: thk });
-  const bl = (t - tW) % 2.2 > 2.08 || Math.abs(t - tO - .45) < .06 ? 1 : 0, rb = $('#w_rb', el); if (rb._b !== bl) { rb.innerHTML = ROBOT(170, bl * .85); rb._b = bl; }
+  const rb = $('#w_rb', el), cheer = Math.sin(Math.PI * lin(t, tC + .2, .55)), shrug = E(t, tO, .25) * (1 - E(t, tO + 1.1, .4));
+  rb.innerHTML = ROBOT(170, Math.max(RBLINK(t - tW, 1), Math.abs(t - tO - .5) < .07 ? 1 : 0), RPOSE(t - tW, 1, t < tC ? { up: .9, look: .5 * Math.sin((t - tW) * 1.7), ar: 120 + 10 * Math.sin((t - tW) * 5), al: 16, glow: .5 + .5 * Math.sin((t - tW) * 9) }   // thinking: eyes up, a hand to its head, the light flickering
+    : { al: mix(mix(14, 150, cheer), 75, shrug), ar: mix(mix(14, 150, cheer), 75, shrug), look: mix(-.8, .9, shrug), smile: .5 + .5 * Math.max(cheer, shrug), sq: .5 * Math.sin(Math.PI * lin(t, tO + .3, .2)) }));
   // the robot stays: it steps aside as the chip lands, then hops and turns on "its own way" (the agent's shrug)
   const rk = E(t, tW - .1, .4), sd = E(t, tC - .1, .3), hop = Math.sin(Math.PI * lin(t, tO, .38)), tilt = mix(0, -9, E(t, tO, .3)) + 3 * Math.sin((t - tW) * 1.6) * sd;
   const pw = 716;   // the final chip width ("Done. Its own way."), so the robot never sits under the chip as its text grows
   css(rb, { opacity: rk, transform: `translate(${-(pw / 2 + 70) * sd}px, ${92 * sd - 46 * hop + 5 * Math.sin((t - tW) * 3)}px) rotate(${tilt}deg) scale(${mix(1, 1.1, sd)})`, transformOrigin: '85px 200px' });
   const k = t >= tC + .25 ? 1 : 0, sh = E(t, tC + .25, .22); $('#w_t', el).textContent = t >= tO ? 'Done. Its own way.' : 'Done.';
   css(pr, { opacity: k, filter: sh < .99 ? `blur(${(1 - sh) * 7}px)` : 'none', transform: `translate(calc(-50% + ${60 * sd}px),-50%) scale(${mix(1.12, 1, sh) * (1 + .01 * Math.max(0, t - tC))})`, background: `rgb(${mix(52, 255, lite)},${mix(48, 255, lite)},${mix(45, 255, lite)})`,
-    color: lite > .5 ? '#2f2b28' : '#fff', border: `1.5px solid rgba(47,40,33,${.15 * lite})`, boxShadow: `0 20px 40px -20px rgba(47,40,33,${.4 * lite})` });
+    color: lite > .5 ? '#2f2b28' : '#fff', border: `2px dashed rgba(47,40,33,${.3 * lite})`, boxShadow: `0 20px 40px -20px rgba(47,40,33,${.4 * lite})` });
   // the dots orbit, then fall in
-  const fall = EI(t, tC - .1, .45);
-  // reference 0:14: a wide ring of agents, big and small, filled and hollow, the nearest ones out of focus
-  const fade = 1 - lin(t, tC + .2, .15);
-  for (let i = 0; i < 14; i++) { const an = i / 14 * 6.283 + (t - tW) * .55 + Math.sin(i * 1.7) * .18, wob = 1 + .06 * Math.sin(t * 1.3 + i);
-    const enter = E(t, tW - .5 + i * .025, .7), R = mix(1.9, 1, enter) * (1 - fall) * wob, x = 960 + Math.cos(an) * 560 * R, y = 520 + Math.sin(an) * 330 * R;
-    const r = (30 + 44 * hash(i + 4)) * (1 - fall * .6), hol = hash(i + 1) < .32, soft = !hol && hash(i + 7) > .7, g = soft ? ct : cb;
-    g.save(); g.globalAlpha = fade; if (soft) g.filter = `blur(${7 + 6 * hash(i + 2)}px)`;
-    g.beginPath(); g.arc(x, y, soft ? r * 1.25 : r, 0, 7);
-    if (hol) { g.strokeStyle = 'rgba(47,43,40,.22)'; g.lineWidth = 3; g.stroke(); } else { g.fillStyle = '#2f2b28'; g.fill(); } g.restore(); }
+  const fall = EI(t, tC - .12, .3);
+  // reference 0:14: an even ring of agents converging from a scatter, turning steadily; the nearest ones out of focus; then a fast collapse to the centre
+  const fade = 1 - lin(t, tC + .1, .08), N = 14;
+  for (let i = 0; i < N; i++) { const an = i / N * 6.283 + (t - tW) * .62 + .04 * Math.sin(i * 2.3), enter = E(t, tW - .45 + (i % 5) * .035, .5);
+    const R = mix(1.7 + .5 * hash(i + 11), 1, enter) * (1 - .88 * fall), x = 960 + Math.cos(an) * 560 * R, y = 520 + Math.sin(an) * 320 * R;
+    const r = (24 + 40 * hash(i + 4)) * mix(.35, 1, enter) * (1 - .45 * fall), hol = i % 4 === 1, near = Math.sin(an) > .55 && !hol;
+    bd(near ? ct : cb, x, y, near ? r * 1.2 : r, hol, fade * (1 - .45 * fall), (near ? 8 : 0) + 10 * fall * (1 - fall) * 4); }
 });
 fx(tC - .05, 'swish', .5); fx(tC + .25, 'hit', .55); fx(tO, 'click', .7);
 
@@ -420,11 +457,14 @@ const DCARDS = DC.map((c) => `<div class="dcd A" style="left:${c.x}px;top:${540 
   <div style="position:relative;display:flex;align-items:center;gap:10px;font:500 21px Inter">${SVGI(c.ic, 22, '#6f6760', 1.8)}${c.ti}</div><div style="position:relative">${c.body()}</div></div>`).join('');
 // ================= 6 · "So it grabs any tool…, reuses whatever key…, reads data…, and acts without asking." =================
 const lB = P('loose', 0) + .05, lC = P('loose', 1) + .02, lD = P('loose', 2) + .02, tWh = A('whatif') - .3;
-const PATH = (u) => { const x = mix(-80, 2000, u); return [x, 560 + 230 * Math.sin(u * 7.4 + .6) + 60 * Math.sin(u * 17)]; };
+const PATHP = [[-200, 160], [300, 120], [760, 230], [1180, 300], [1560, 380], [1740, 600], [1560, 860], [1120, 900], [700, 840], [300, 880], [-200, 860]];
+const PATH = (u) => { const n = PATHP.length - 1, f = cl(u, 0, .9999) * n, i = Math.floor(f), q = f - i, P = (k) => PATHP[cl(k, 0, n)];   // a Catmull-Rom loop: in at the top, round the right, back along the bottom
+  const [a, b, c, d] = [P(i - 1), P(i), P(i + 1), P(i + 2)], cr = (j) => .5 * (2 * b[j] + (-a[j] + c[j]) * q + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * q * q + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * q * q * q);
+  return [cr(0), cr(1)]; };
 const TOOLS = ['github', 'slack', 'stripe', 'drive', 'postgres', 'gmail', 'jira', 'snowflake', 'salesforce'];
 const KEYS = [['key', 'API key'], ['user', 'Admin user'], ['gear', 'Service account'], ['token', 'OAuth token']];
 scene(tL, tWh + .32, `
-  <div id="l_a" class="L">${TOOLS.map((n, i) => { const [x, y] = PATH(.08 + i * .105); return `<div class="tool A" style="left:${x - 34}px;top:${y - 120 + (i % 2) * 190}px;width:68px;height:68px;border-radius:18px;background:#fff;display:grid;place-items:center;box-shadow:0 10px 24px -12px rgba(47,40,33,.3)"><img src="${ICON(n)}" style="width:38px;height:38px"><i style="position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:#d93a3f;border:3px solid #f0ebe6"></i></div>`; }).join('')}</div>
+  <div id="l_a" class="L">${TOOLS.map((n, i) => { const [px, py] = PATH(.1 + i * .095), dx = 900 - px, dy = 540 - py, dl = Math.hypot(dx, dy) || 1, o = i % 2 ? 130 : -110, x = px + dx / dl * o, y = py + dy / dl * o; return `<div class="tool A" style="left:${x - 34}px;top:${y - 34}px;width:68px;height:68px;border-radius:18px;background:#fff;display:grid;place-items:center;box-shadow:0 10px 24px -12px rgba(47,40,33,.3)"><img src="${ICON(n)}" style="width:38px;height:38px"><i style="position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:#d93a3f;border:3px solid #f0ebe6"></i></div>`; }).join('')}</div>
   <div id="l_b" class="L" style="transform:scale(1.3);transform-origin:965px 520px">${KEYS.map(([ic, s], i) => `<div class="A" style="left:720px;top:${250 + i * 150}px;width:150px;text-align:center;color:#978f87">${SVGI(ic, 46, '#978f87', 1.4)}<div class="lbl" style="font-size:19px;margin-top:4px">${s}</div></div>
     <div class="A" style="left:880px;top:${284 + i * 150}px;width:200px;border-top:2.5px dashed #cbc3ba"></div>`).join('')}</div>
   <div id="l_c" class="L" style="perspective:2200px">${DCARDS}</div>
@@ -434,9 +474,11 @@ scene(tL, tWh + .32, `
   // a: the path, the tools it grabs
   css($('#l_a', el), { opacity: a });
   if (a > 0) {
-    cb.save(); cb.globalAlpha = a * .6; cb.strokeStyle = '#cbc3ba'; cb.lineWidth = 2.5; cb.setLineDash([3, 12]); cb.lineCap = 'round'; cb.beginPath();
-    for (let u = 0; u <= 1.001; u += .005) { const [x, y] = PATH(u); u ? cb.lineTo(x, y) : cb.moveTo(x, y); } cb.stroke(); cb.restore();
-    for (let j = 0; j < 9; j++) { const u = (j / 9 + (t - tL) * .085) % 1, [x, y] = PATH(u); dot(cb, x, y, 22 + 12 * hash(j + 2), hash(j + 5) < .25, a); }
+    cb.save(); cb.globalAlpha = a; cb.strokeStyle = '#c4bbb1'; cb.lineWidth = 2.5; cb.setLineDash([7, 10]); cb.lineCap = 'round'; cb.beginPath();
+    for (let u = 0; u <= 1.001; u += .002) { const [x, y] = PATH(u); u ? cb.lineTo(x, y) : cb.moveTo(x, y); } cb.stroke(); cb.restore();
+    for (let j = 0; j < 10; j++) { const u = (j / 10 + (t - tL) * .06) % 1, [x, y] = PATH(u), hol = j % 3 === 2;
+      bd(cb, x, y, hol ? 46 : 24 + 14 * hash(j + 2), hol, a, cl((Math.abs(x - 960) - 820) / 160) * 10); }
+    { const u = .86 + (t - tL) * .03, [x, y] = PATH(u); bd(ct, x, y, 82, false, a, 12); }   // one agent close to the lens, out of focus
     $$('.tool', el).forEach((n, i) => { const g = A('loose') + .15 + i * .19, k = E(t, g, .3);
       css(n, { filter: `grayscale(${1 - k}) opacity(${.35 + .65 * k})`, transform: `scale(${1 + .25 * Math.sin(Math.PI * lin(t, g, .35))})`, boxShadow: k > 0 ? `0 0 0 ${3 * k}px rgba(217,58,63,.5), 0 10px 24px -12px rgba(47,40,33,.3)` : '' });
       css($('i', n), { transform: `scale(${B(t, g + .1, .35)})` }); });
@@ -445,8 +487,12 @@ scene(tL, tWh + .32, `
   css($('#l_b', el), { opacity: b });
   cb.save(); cb.translate(965, 520); cb.scale(1.3, 1.3); cb.translate(-965, -520);
   if (b > 0) KEYS.forEach((_, i) => { const y = 284 + i * 150, j = B(t, lB + .25 + i * .3, .45), red = B(t, lB + 1.35 + i * .1, .35);
-    dot(cb, 1160, y, 46, true, b); if (j > 0) { dot(cb, mix(1100, 1160, j), y - 40 * Math.sin(Math.PI * cl(j)), 40 * cl(j), false, b);
-      if (red > 0) { cb.save(); cb.globalAlpha = b; cb.fillStyle = '#d93a3f'; cb.beginPath(); cb.arc(1194, y - 30, 13 * red, 0, 7); cb.fill(); cb.restore(); } } });
+    bd(cb, 1160, y, 46, true, b);
+    if (j > 0) { const m = E(t, lB + .25 + i * .3, .4);   // the agent runs the dashed line from the identity into its slot and lands
+      bd(cb, mix(890, 1160, m), y, 40 * mix(.55, 1, m) * (1 + .1 * Math.sin(Math.PI * lin(t, lB + .25 + i * .3 + .3, .3))), false, b, 6 * (1 - m) * (m > .02));
+      if (red > 0) { cb.save(); cb.globalAlpha = b; cb.fillStyle = '#d93a3f'; cb.strokeStyle = '#f0ebe6'; cb.lineWidth = 4; cb.beginPath(); cb.arc(1192, y - 30, 15 * cl(red, 0, 1.2), 0, 7); cb.fill(); cb.stroke();
+        cb.fillStyle = '#fff'; cb.beginPath(); cb.arc(1192, y - 30, 4.5 * cl(red), 0, 7); cb.fill(); cb.restore(); } }
+    const lab = $$('#l_b > div', el)[i * 2]; if (lab) lab.style.opacity = 1 - .6 * E(t, lB + .55 + i * .3, .3); });
   cb.restore();
   // c: data it should not read
   css($('#l_c', el), { opacity: c });
@@ -460,10 +506,10 @@ scene(tL, tWh + .32, `
       const sp = $('.dsp path', card); if (sp) sp.setAttribute('stroke-dasharray', `${420 * k} 420`); });
     // agents drifting through: sharp ones, hollow ones behind, a large one out of focus in front
     const u = lin(t, lC, lD - lC);
-    [[120, 880, 300, 560, 26], [1500, 1180, 160, 330, 22], [700, 860, 980, 860, 30]].forEach(([x0, x1, y0, y1, r]) => dot(cb, mix(x0, x1, u), mix(y0, y1, u), r, false, c));
-    [[260, 760, 70], [1700, 140, 60], [1000, 990, 46]].forEach(([x, y, r], i) => dot(cb, x + 40 * Math.sin(u * 3 + i), y, r, true, c));
-    ct.save(); ct.filter = 'blur(10px)'; ct.fillStyle = '#2f2b28'; ct.globalAlpha = c; ct.beginPath(); ct.arc(mix(1250, 1050, u), mix(640, 600, u), 105, 0, 7); ct.fill();
-    ct.beginPath(); ct.arc(mix(1840, 1700, u), mix(40, 90, u), 150, 0, 7); ct.fill(); ct.restore(); }
+    const v = t - lC;   // reference 0:23: agents travel through the cards at speed, sharp mid-ground ones, hollow ones behind, big soft ones in front
+    [[60, 300, 300, 80, 24], [1560, 150, -260, 110, 20], [640, 980, 220, -60, 28], [1300, 860, -200, -90, 22], [180, 760, 160, -120, 18]].forEach(([x, y, vx, vy, r]) => bd(cb, x + vx * v, y + vy * v, r, false, c));
+    [[300, 790, 70, 40], [1700, 160, -60, 30], [1020, 1000, 50, -20], [120, 160, 40, 20]].forEach(([x, y, vx, r]) => bd(cb, x + vx * v, y + 6 * Math.sin(v * 3 + x), r, true, c));
+    bd(ct, 1820 - 330 * v, -60 + 300 * v, 120, false, c, 12); bd(ct, 1380 - 160 * v, 560 + 90 * v, 92, false, c, 9); }
 
   // d: actions nobody approved
   css($('#l_d', el), { opacity: d });
@@ -482,7 +528,8 @@ const QG = [[0, 7], [7, 10], [10, 16]];   // the reference builds the question i
 scene(tWh, tCan, QG.map((_, g) => `<div id="q${g}" class="A say" style="left:0;right:0;top:500px;text-align:center;font-size:64px;letter-spacing:-.03em;display:none"></div>`).join('') + `<div id="q_rb" class="A" style="left:0;top:660px;width:150px;filter:drop-shadow(0 12px 20px rgba(47,40,33,.16))">${ROBOT(150)}</div>`, (t, el) => {
   // one agent wanders across under the question, stops beneath "your rules?" and looks up at it
   { const rb = $('#q_rb', el), st = qT[14] - .2, u = EI(t, tWh - .3, st - tWh + .3), x = mix(-180, 1180, u), stop = E(t, st, .4);
-    const bl = (t - tWh) % 1.9 > 1.78 ? 1 : 0; if (rb._b !== bl) { rb.innerHTML = ROBOT(150, bl * .85); rb._b = bl; }
+    const wk = (t - tWh) * 6, stp = E(t, qT[14] - .2, .4), pt = E(t, qT[14] + .15, .3);
+    rb.innerHTML = ROBOT(150, RBLINK(t - tWh, 2), RPOSE(t - tWh, 2, { al: mix(14 + 28 * Math.sin(wk), 14, stp), ar: mix(14 - 28 * Math.sin(wk), mix(14, 140, pt), stp), look: mix(.9, .3, stp), up: mix(0, 1, stp), ant: mix(10 * Math.sin(wk * 2), 7 * Math.sin(t * 2.6), stp), smile: mix(.5, .9, pt) }));
     css(rb, { left: x + 'px', transform: `translateY(${-Math.abs(Math.sin((t - tWh) * 6)) * 14 * (1 - stop) - 6 * Math.sin(t * 2.4) * stop}px) rotate(${(1 - stop) * 7 * Math.sin((t - tWh) * 6) - 10 * stop}deg)`, transformOrigin: '75px 180px' }); }
   const g = QG.findLastIndex(([a]) => t >= qT[a] - .1), G = Math.max(0, g);
   QG.forEach(([a, b], j) => { const e = $('#q' + j, el); e.style.display = j === G ? 'block' : 'none'; if (j === G) build(e, qWords.slice(a, b), qT.slice(a, b), t, {}, .2); });   // measure only while shown
@@ -507,7 +554,7 @@ scene(tIn, tDis + .02, `
   <div id="z_logo" class="A" style="left:0;right:0;top:330px;display:flex;align-items:center;justify-content:center;gap:34px">
     <div id="z_star" style="width:150px;height:150px;filter:drop-shadow(0 0 30px rgba(23,144,216,.55))">${STAR()}</div>
     <div id="z_wm" style="width:640px;height:54px;background:url(assets/zenstra-wordmark-navy.svg) left center/contain no-repeat"></div></div>
-  <div id="z_dg" class="A" style="left:0;right:0;top:520px;text-align:center;overflow:hidden;height:136px"><span class="dg lt"><span class="w">Deep</span> <span class="w">Govern</span></span></div>
+  <div id="z_dg" class="A" style="left:0;right:0;top:520px;text-align:center;overflow:hidden;height:98px"><span class="dg lt"><span class="w">Deep</span> <span class="w">Govern</span></span></div>
   <div id="z_card" class="A" style="overflow:hidden;background:${MESH}">
     <div class="L" style="background-image:radial-gradient(rgba(255,255,255,.10) 1.2px, transparent 1.6px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 50%, #000 20%, transparent 85%)"></div>
     <div id="z_t1" class="A say" style="left:0;right:0;top:420px;text-align:center;font-size:88px;line-height:1.12;letter-spacing:-.035em;white-space:normal;color:#fff;text-shadow:0 2px 30px rgba(4,30,70,.25)"><span style="font:italic 400 98px Newsreader;letter-spacing:-.02em;background:linear-gradient(90deg,#c9eeff,#efe4ff);-webkit-background-clip:text;color:transparent">Governance</span> for the agents<br>your business runs on.</div>
@@ -598,7 +645,8 @@ scene(tId, tHo, `
   // alone, the agent card sits centred; it steps left as its owner arrives
   css($('#y_o', el), { opacity: o }); show($('#y_ag', el), E(t, tId, .2), 0, 8); $('#y_ag', el).style.transform += ` translateX(${315 * (1 - EI(t, A('identity') + .75, .5))}px)`;   show($('#y_ow', el), E(t, A('identity') + 1.1, .25), 20, 8);
   $('#y_ln', el).style.width = 190 * ln + 'px'; css($('#y_ck', el), { opacity: E(t, A('identity') + 1.9, .35), transform: `scale(${B(t, A('identity') + 1.9, .45)})` });
-  { const rb = $('#y_rb', el), bl = (t - tId) % 1.6 > 1.48 ? 1 : 0; if (rb._b !== bl) { rb.innerHTML = ROBOT(104, bl * .85); rb._b = bl; }
+  { const rb = $('#y_rb', el), ow = E(t, A('identity') + 1.0, .3), wv = Math.sin(Math.PI * lin(t, A('identity') + 1.2, 1.1));
+    rb.innerHTML = ROBOT(104, RBLINK(t - tId, 3, 1.7), RPOSE(t - tId, 3, ow > 0 ? { look: mix(0, 1, ow), ar: mix(14, 130 + 22 * Math.sin((t - tId) * 14), wv), smile: .5 + .5 * wv } : {}));
     rb.style.transform = `translateY(${-5 * Math.abs(Math.sin((t - tId) * 4))}px) rotate(${6 * Math.sin((t - tId) * 2)}deg)`; }   // the agent, alive in its card
   // the apps, the keys struck out, then the gateway hands out one narrow grant
   const ak = t >= yB ? 1 : 0, gw = t >= yC + .3 ? 1 : 0, zoom = t >= tOn + 1.1 ? 1 : 0;
@@ -881,8 +929,8 @@ scene(tEn, TL.total + 1, `
   <div id="n_logo" class="A" style="left:0;right:0;top:360px;display:flex;align-items:center;justify-content:center;gap:34px">
     <div id="n_star" style="width:150px;height:150px;filter:drop-shadow(0 0 40px rgba(63,184,242,.8))">${STAR()}</div>
     <img id="n_wm" src="assets/zenstra-wordmark.svg" style="width:640px"></div>
-  <div id="n_dg" class="A" style="left:0;right:0;top:560px;text-align:center;overflow:hidden;height:136px"><span class="dg dk"><span class="w">Deep</span> <span class="w">Govern</span></span></div>
-  <div id="n_t" class="A say" style="left:0;right:0;top:730px;text-align:center;color:#fff;font-size:62px">Secure every agent. <span style="color:#6fd0ff">Verify every intent.</span></div>
+  <div id="n_dg" class="A" style="left:0;right:0;top:560px;text-align:center;overflow:hidden;height:98px"><span class="dg dk"><span class="w">Deep</span> <span class="w">Govern</span></span></div>
+  <div id="n_t" class="A say" style="left:0;right:0;top:690px;text-align:center;color:#fff;font-size:62px">Secure every agent. <span style="color:#6fd0ff">Verify every intent.</span></div>
 `, (t, el) => {
   const rise = EI(t, tEn, .75), bl = E(t, tEn + .7, .6);
   if (bl < 1) { const y = mix(1180, 475, rise); ct.save(); ct.globalAlpha = 1 - bl; ct.fillStyle = '#fff'; ct.shadowColor = 'rgba(111,208,255,.9)'; ct.shadowBlur = 40; ct.beginPath(); ct.arc(960, y, 34 + 40 * bl, 0, 7); ct.fill(); ct.restore(); }
@@ -891,7 +939,7 @@ scene(tEn, TL.total + 1, `
   css($('#n_star', el), { opacity: bl, transform: `scale(${mix(.5, 1, bl) * (1 + .025 * Math.sin((t - tEn) * 1.7))})`, filter: `drop-shadow(0 0 ${36 + 16 * Math.sin((t - tEn) * 1.7)}px rgba(63,184,242,.8))` });
   $('#n_wm', el).style.clipPath = `inset(0 ${100 - 100 * EI(t, tEn + 1.0, .8)}% 0 0)`;
   css($('#n_dg', el), { transform: `translateY(${-60 * lg}px)` }); dgIn($('#n_dg', el), t, tEn + 1.2);
-  show($('#n_t', el), E(t, P('end', 0) + .05, .5), 24, 10); $('#n_t', el).style.top = 730 - 60 * lg + 'px';
+  show($('#n_t', el), E(t, P('end', 0) + .05, .5), 24, 10); $("#n_t", el).style.top = 690 - 60 * lg + 'px';
 });
 // the ending carries no effect: the music alone
 
