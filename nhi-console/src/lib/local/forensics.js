@@ -18,7 +18,27 @@ import { estate, scopeById, person } from './seed';
 import { slice, save } from './state';
 import { keyDeactivated, keyRotated } from './response';
 import { allFindings } from './exposureData';
-import { DAY, HOUR, MIN, NOW, iso, rng } from './util';
+import { B32, DAY, HOUR, MIN, NOW as LOADED, hashB32, iso, rng } from './util';
+
+/* The assessment is a report on logs that were collected once: anchor it to the hour so its timestamps do not move on every reload. */
+const NOW = Math.floor(LOADED / HOUR) * HOUR;
+/* That day, or the Friday before it if it falls on a weekend, at hh:mm UTC. */
+const workday = (ms, h, m) => {
+  let day = Math.floor(ms / DAY) * DAY;
+  while ([0, 6].includes(new Date(day).getUTCDay())) day -= DAY;
+  return day + h * HOUR + m * MIN;
+};
+/* The access-denied error each service really returns, with the IAM action it checked. */
+const ACTION = { ListBuckets: 'ListAllMyBuckets', ListObjectsV2: 'ListBucket', ListFunctions20150331: 'ListFunctions' };
+const deny = (arn, service, name) => {
+  const svc = service.split('.')[0];
+  const act = `${svc}:${ACTION[name] ?? name}`;
+  const why = `User: ${arn} is not authorized to perform: ${act} because no identity-based policy allows the ${act} action`;
+  if (svc === 'ec2') return { error_code: 'Client.UnauthorizedOperation', error_message: `You are not authorized to perform this operation. ${why}` };
+  if (svc === 'sns') return { error_code: 'AuthorizationError', error_message: why };
+  if (['dynamodb', 'lambda', 'secretsmanager', 'glue'].includes(svc) || (svc === 'ses' && name === 'GetAccount')) return { error_code: 'AccessDeniedException', error_message: why };
+  return { error_code: 'AccessDenied', error_message: why };
+};
 
 const P = '482915736104';
 const D = '739204185562';
@@ -126,7 +146,7 @@ function principalRole(roleName, account, session, key) {
 let built = null;
 function build() {
   const r = rng(41020);
-  const tmpKey = () => `ASIA${r.alnum(16)}`;
+  const tmpKey = () => `ASIA${r.alnum(16, B32)}`;
   const reqId = () => r.uuid();
   const incidents = [];
   const events = [];
@@ -142,7 +162,7 @@ function build() {
       outcome: 'Success',
       source: 'cloudtrail',
       ...e,
-      at: Math.round(e.at),
+      at: Math.round(e.at / 1000) * 1000 + (((Math.imul(seq, 2654435761) >>> 0) % 19) - 9 + (hashB32(inc.id ?? e.event_name, 2).charCodeAt(1) % 47)) * 1000,
     };
     if (row.error_code) row.outcome = row.error_code;
     events.push(row);
@@ -180,16 +200,16 @@ function build() {
     push(inc, { ...base, at: t0, service: 'sts.amazonaws.com', event_name: 'GetCallerIdentity', region: 'us-east-1', rule: 'CA-IA-01', phase: 'Initial access', summary: 'First use from 45.137.21.9: confirms the key works and which account it is' });
     push(inc, { ...base, at: t0 + 1.6 * MIN, service: 's3.amazonaws.com', event_name: 'ListBuckets', region: 'us-east-1', rule: 'CA-DI-01', phase: 'Discovery', summary: 'Listed every bucket in the account (allowed by s3:ListAllMyBuckets)', response: { buckets: 14 } });
     const denied = [
-      ['iam.amazonaws.com', 'GetAccountAuthorizationDetails', 'us-east-1', 'AccessDenied'],
-      ['iam.amazonaws.com', 'ListUsers', 'us-east-1', 'AccessDenied'],
-      ['iam.amazonaws.com', 'ListAttachedUserPolicies', 'us-east-1', 'AccessDenied'],
-      ['ec2.amazonaws.com', 'DescribeInstances', 'eu-west-1', 'Client.UnauthorizedOperation'],
-      ['ec2.amazonaws.com', 'DescribeRegions', 'us-east-1', 'Client.UnauthorizedOperation'],
-      ['lambda.amazonaws.com', 'ListFunctions20150331', 'eu-west-1', 'AccessDenied'],
-      ['secretsmanager.amazonaws.com', 'ListSecrets', 'eu-west-1', 'AccessDenied'],
-      ['glue.amazonaws.com', 'GetDatabases', 'eu-west-1', 'AccessDeniedException'],
+      ['iam.amazonaws.com', 'GetAccountAuthorizationDetails', 'us-east-1'],
+      ['iam.amazonaws.com', 'ListUsers', 'us-east-1'],
+      ['iam.amazonaws.com', 'ListAttachedUserPolicies', 'us-east-1'],
+      ['ec2.amazonaws.com', 'DescribeInstances', 'eu-west-1'],
+      ['ec2.amazonaws.com', 'DescribeRegions', 'us-east-1'],
+      ['lambda.amazonaws.com', 'ListFunctions20150331', 'eu-west-1'],
+      ['secretsmanager.amazonaws.com', 'ListSecrets', 'eu-west-1'],
+      ['glue.amazonaws.com', 'GetDatabases', 'eu-west-1'],
     ];
-    denied.forEach(([service, name, region, code], k) => push(inc, { ...base, at: t0 + (2.4 + k * 0.35) * MIN, service, event_name: name, region, error_code: code, error_message: `User: ${pr.arn} is not authorized to perform: ${service.split('.')[0]}:${name.replace(/\d+$/, '')}`, rule: 'CA-DI-02', phase: 'Discovery' }));
+    denied.forEach(([service, name, region], k) => push(inc, { ...base, at: t0 + (2.4 + k * 0.35) * MIN, service, event_name: name, region, ...deny(pr.arn, service, name), rule: 'CA-DI-02', phase: 'Discovery' }));
     for (const [k, region] of ['us-east-1', 'eu-west-1'].entries()) {
       push(inc, { ...base, at: t0 + (5.6 + k * 0.4) * MIN, service: 'ec2.amazonaws.com', event_name: 'RunInstances', region, error_code: 'Client.UnauthorizedOperation', error_message: 'You are not authorized to perform this operation.', request: { instanceType: 'g5.12xlarge', minCount: 1, maxCount: 20, dryRun: true, imageId: 'ami-0e86e20dae9224db8' }, rule: 'CA-IM-01', phase: 'Impact', summary: 'Tried to launch 20 GPU instances (DryRun) - the key has no EC2 access' });
     }
@@ -212,7 +232,7 @@ function build() {
   if (raju) {
     const key = keysOf(raju).sort((a, b) => b.age_days - a.age_days)[0];
     const users = estate().identities.filter((i) => i.account_id === P && String(i.identity_type).startsWith('iam_user')).length;
-    const backdoorKey = `AKIA${r.hex(8).toUpperCase()}Q7ZK${r.hex(4).toUpperCase()}`;
+    const backdoorKey = `AKIA${r.alnum(12, B32)}${hashB32('svc-backup-sync', 4)}`;
     const inc = {
       id: 'CA-1041',
       slug: 'admin-key-backdoor-llmjacking',
@@ -270,7 +290,8 @@ function build() {
   if (fraud) {
     const role = roleOf(fraud);
     const sessionKey = tmpKey();
-    const session = `botocore-session-${Math.floor((NOW - 4 * HOUR) / 1000)}`;
+    const N40 = NOW - 6 * DAY + 2 * HOUR + 17 * MIN;
+    const session = `botocore-session-${Math.floor((N40 - 4 * HOUR - 23 * MIN) / 1000)}`;
     const inc = {
       id: 'CA-1040',
       slug: 'pod-session-from-tor',
@@ -291,18 +312,18 @@ function build() {
     };
     incidents.push(inc);
     const pr = principalRole(role?.name ?? 'fraud-scoring-api-role', P, session, sessionKey);
-    const t0 = NOW - 3 * HOUR - 52 * MIN;
+    const t0 = N40 - 3 * HOUR - 52 * MIN;
     push(inc, { at: t0, source: 'vpc-flow', service: 'vpc-flow-logs', event_name: 'OUTBOUND ACCEPT', count: 52, span_ms: 52 * MIN, account_id: P, region: 'ap-south-1', principal: null, source_ip: '10.0.42.17', dest_ip: '185.220.101.47', dest_port: 443, bytes: 108 * 1024, interface_id: 'eni-0a4f1c9e27b3d5680', rule: 'CA-CC-01', phase: 'Command and control', summary: 'Pod 10.0.42.17 → 185.220.101.47:443, 52 flows, one every 60 s ± 2 s, 2.1 KB each' });
     const base = { account_id: P, region: 'ap-south-1', principal: pr, source_ip: '185.220.101.47', user_agent: UA.botoPod };
-    push(inc, { ...base, at: NOW - 3 * HOUR - 18 * MIN, service: 'sts.amazonaws.com', event_name: 'GetCallerIdentity', rule: 'CA-IA-03', phase: 'Credential access', summary: 'Pod session used from outside the EKS VPC (Tor exit)' });
+    push(inc, { ...base, at: N40 - 3 * HOUR - 18 * MIN, service: 'sts.amazonaws.com', event_name: 'GetCallerIdentity', rule: 'CA-IA-03', phase: 'Credential access', summary: 'Pod session used from outside the EKS VPC (Tor exit)' });
     const denied = [
-      ['dynamodb.amazonaws.com', 'ListTables', 'AccessDenied'],
-      ['dynamodb.amazonaws.com', 'DescribeTable', 'AccessDenied'],
-      ['s3.amazonaws.com', 'ListBuckets', 'AccessDenied'],
-      ['iam.amazonaws.com', 'ListRoles', 'AccessDenied'],
+      ['dynamodb.amazonaws.com', 'ListTables'],
+      ['dynamodb.amazonaws.com', 'DescribeTable'],
+      ['s3.amazonaws.com', 'ListBuckets'],
+      ['iam.amazonaws.com', 'ListRoles'],
     ];
-    denied.forEach(([service, name, code], k) => push(inc, { ...base, at: NOW - 3 * HOUR - (16 - k) * MIN, service, event_name: name, error_code: code, error_message: `User: ${pr.arn} is not authorized to perform: ${service.split('.')[0]}:${name}`, rule: 'CA-DI-02', phase: 'Discovery' }));
-    push(inc, { ...base, at: NOW - 3 * HOUR, service: 'sts.amazonaws.com', event_name: 'AssumeRole', count: 6, span_ms: 3 * MIN, request: { roleArn: `arn:aws:iam::${D}:role/OrganizationAccountAccessRole`, roleSessionName: 'sync' }, error_code: 'AccessDenied', error_message: `User: ${pr.arn} is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::${D}:role/OrganizationAccountAccessRole`, rule: 'CA-LM-01', phase: 'Lateral movement', summary: '6 attempts to step into data-platform, all denied' });
+    denied.forEach(([service, name], k) => push(inc, { ...base, at: N40 - 3 * HOUR - (16 - k) * MIN, service, event_name: name, ...deny(pr.arn, service, name), rule: 'CA-DI-02', phase: 'Discovery' }));
+    push(inc, { ...base, at: N40 - 3 * HOUR, service: 'sts.amazonaws.com', event_name: 'AssumeRole', count: 6, span_ms: 3 * MIN, request: { roleArn: `arn:aws:iam::${D}:role/OrganizationAccountAccessRole`, roleSessionName: 'sync' }, error_code: 'AccessDenied', error_message: `User: ${pr.arn} is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::${D}:role/OrganizationAccountAccessRole`, rule: 'CA-LM-01', phase: 'Lateral movement', summary: '6 attempts to step into data-platform, all denied' });
   }
 
   /* 4 ─ CI role widened its own permissions. */
@@ -330,7 +351,7 @@ function build() {
     incidents.push(inc);
     const pr = principalRole(role?.name ?? 'terraform-runner', P, session, tmpKey());
     const base = { account_id: P, region: 'ap-south-1', principal: pr, source_ip: '13.233.177.42', user_agent: UA.terraform };
-    const t0 = NOW - 14 * HOUR - 6 * MIN;
+    const t0 = workday(NOW - 11 * DAY, 9, 24);
     push(inc, { ...base, at: t0, service: 'codebuild.amazonaws.com', event_name: 'StartBuild', principal: principalRole('github-actions-deploy', P, 'GitHubActions', tmpKey()), source_ip: '20.42.73.150', user_agent: 'aws-sdk-nodejs/2.1691.0 linux/v20.17.0 configure-aws-credentials-for-github-actions', request: { projectName: 'terraform-apply', sourceVersion: 'refs/heads/main' }, phase: 'Initial access', summary: 'GitHub Actions started build terraform-apply:4812 from main' });
     push(inc, { ...base, at: t0 + 3 * MIN, service: 'iam.amazonaws.com', event_name: 'GetRolePolicy', request: { roleName: 'terraform-runner', policyName: 'tf-runner-base' }, phase: 'Discovery' });
     push(inc, { ...base, at: t0 + 6 * MIN, service: 'iam.amazonaws.com', event_name: 'PutRolePolicy', request: { roleName: 'terraform-runner', policyName: 'tf-runner-extra', policyDocument: { Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: 'iam:PassRole', Resource: '*' }] } }, rule: 'CA-PE-03', phase: 'Privilege escalation', summary: 'The role added iam:PassRole on * to itself' });
@@ -375,7 +396,7 @@ function build() {
       ['s3.amazonaws.com', 'ListBuckets', 'CA-DI-02'],
       ['ec2.amazonaws.com', 'DescribeRegions', 'CA-DI-02'],
     ];
-    probes.forEach(([service, name, rule], k) => push(inc, { ...base, at: t0 + (0.7 + k * 0.66) * MIN, service, event_name: name, error_code: service.startsWith('ec2') ? 'Client.UnauthorizedOperation' : 'AccessDenied', error_message: `User: ${pr.arn} is not authorized to perform: ${service.split('.')[0]}:${name}`, rule, phase: name === 'UpdateAccountSendingEnabled' ? 'Impact' : 'Discovery', summary: name === 'UpdateAccountSendingEnabled' ? 'Tried to switch SES sending on - denied' : undefined }));
+    probes.forEach(([service, name, rule], k) => push(inc, { ...base, at: t0 + (0.7 + k * 0.66) * MIN, service, event_name: name, ...deny(pr.arn, service, name), rule, phase: name === 'UpdateAccountSendingEnabled' ? 'Impact' : 'Discovery', summary: name === 'UpdateAccountSendingEnabled' ? 'Tried to switch SES sending on - denied' : undefined }));
   }
 
   /* Normal activity of the same identities over the window: what "new IP",
@@ -435,7 +456,7 @@ function build() {
   const benign = [];
   if (pranav) {
     for (const [k, d] of [3, 9, 16, 24].entries()) {
-      const row = push({ id: null }, { at: NOW - d * DAY - (k + 2) * HOUR, service: 'signin.amazonaws.com', event_name: 'ConsoleLogin', account_id: P, region: 'us-east-1', principal: principalIAMUser(pranav, null), source_ip: '49.207.61.18', user_agent: UA.console, response: { ConsoleLogin: 'Success' }, additional: { MFAUsed: 'No', MobileVersion: 'No' }, rule: 'CA-IA-04', phase: 'Initial access' });
+      const row = push({ id: null }, { at: workday(NOW - d * DAY, ...[[3, 47], [5, 12], [4, 26], [8, 3]][k]), service: 'signin.amazonaws.com', event_name: 'ConsoleLogin', account_id: P, region: 'us-east-1', principal: principalIAMUser(pranav, null), source_ip: '49.207.61.18', user_agent: UA.console, response: { ConsoleLogin: 'Success' }, additional: { MFAUsed: 'No', MobileVersion: 'No' }, rule: 'CA-IA-04', phase: 'Initial access' });
       row.disposition = { status: 'expected', note: 'Human admin, corporate egress IP 49.207.61.18 (Bengaluru office). MFA enforced through IAM Identity Center from Dec 1; legacy IAM user sign-in kept for break-glass.', by: person('pranav').name };
       benign.push(row.id);
     }
@@ -669,8 +690,8 @@ function rawRecord(e) {
   const userIdentity = !p
     ? null
     : p.type === 'IAMUser'
-      ? { type: 'IAMUser', principalId: `AIDA${(p.name.length * 7919).toString(36).toUpperCase().padEnd(17, 'X').slice(0, 17)}`, arn: p.arn, accountId: p.account_id, accessKeyId: p.access_key_id, userName: p.name }
-      : { type: 'AssumedRole', principalId: `AROA${p.name.length.toString(36).toUpperCase().padEnd(17, 'Q')}:${p.name.split('/').pop()}`, arn: p.arn, accountId: p.account_id, accessKeyId: p.access_key_id ?? undefined, sessionContext: { sessionIssuer: { type: 'Role', arn: `arn:aws:iam::${p.account_id}:role/${p.name.split('/')[0]}`, accountId: p.account_id, userName: p.name.split('/')[0] }, attributes: { creationDate: iso(e.at - 23 * MIN), mfaAuthenticated: 'false' } } };
+      ? { type: 'IAMUser', principalId: `AIDA${hashB32(`user/${p.name}`, 17)}`, arn: p.arn, accountId: p.account_id, accessKeyId: p.access_key_id, userName: p.name }
+      : { type: 'AssumedRole', principalId: `AROA${hashB32(`role/${p.name.split('/')[0]}`, 17)}:${p.name.split('/').pop()}`, arn: p.arn, accountId: p.account_id, accessKeyId: p.access_key_id ?? undefined, sessionContext: { sessionIssuer: { type: 'Role', arn: `arn:aws:iam::${p.account_id}:role/${p.name.split('/')[0]}`, accountId: p.account_id, userName: p.name.split('/')[0] }, attributes: { creationDate: iso(e.at - 23 * MIN), mfaAuthenticated: 'false' } } };
   const record = {
     eventVersion: '1.10',
     userIdentity,

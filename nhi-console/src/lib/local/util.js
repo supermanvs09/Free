@@ -40,6 +40,20 @@ export function rng(seed) {
   return api;
 }
 
+/** AWS key and principal IDs use base32 (A-Z, 2-7) after the 4-letter prefix. */
+export const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+/** Stable base32 string derived from text, without consuming draws from a seeded rng. */
+export const hashB32 = (text, n) => {
+  let h = 2166136261;
+  let out = '';
+  for (let k = 0; out.length < n; k += 1) {
+    h ^= text.charCodeAt(k % text.length) + k;
+    h = Math.imul(h, 16777619) >>> 0;
+    out += B32[(h >>> 7) % 32];
+  }
+  return out;
+};
+
 export const MIN = 60 * 1000;
 export const HOUR = 60 * MIN;
 export const DAY = 24 * HOUR;

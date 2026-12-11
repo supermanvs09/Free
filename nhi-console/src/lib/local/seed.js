@@ -5,7 +5,7 @@
  * fixed seed relative to the moment the console loaded, so the estate is the
  * same on every load and its times stay current.
  */
-import { DAY, HOUR, MIN, NOW, ago, iso, rng } from './util';
+import { B32, DAY, HOUR, MIN, NOW, ago, iso, rng } from './util';
 import { enrich, syncOverlay } from './entitlements';
 
 export const ORG = { name: 'Deep Algorithms', domain: 'deepalgorithms.ai', tenantId: 'tnt_7f3a91c2' };
@@ -338,7 +338,7 @@ function build() {
       if (['iam_user_service_account', 'iam_user'].includes(spec.type)) {
         for (let k = 0; k < (spec.keys ?? 1); k += 1) {
           const age = k === 0 ? spec.oldKey ?? r.int(20, 200) : r.int(5, 60);
-          const key = `AKIA${r.alnum(16)}`;
+          const key = `AKIA${r.alnum(16, B32)}`;
           const cred = newCred({
             name: `${spec.name} · ${key.slice(0, 4)}…${key.slice(-4)}`,
             arn: `${arn}/accesskey/${key}`,

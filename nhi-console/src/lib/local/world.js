@@ -7,7 +7,7 @@
 import { enabledProviders } from './apps';
 import { estate, SCOPES, scopeById } from './seed';
 import { slice } from './state';
-import { DAY, HOUR, MIN, NOW, hashString, iso, rng } from './util';
+import { B32, DAY, HOUR, MIN, NOW, hashString, iso, rng } from './util';
 import { anomalySpecsFor, grantsOf, onOverlayChange, resolveResource } from './entitlements';
 
 export function scopeSettings() {
@@ -193,7 +193,7 @@ function makeEvent(identity, { t, action, res, readOnly, cred, ip, errored, r })
     caller_arn: identity.arn,
     caller_type: identity.provider === 'aws' ? (identity.identity_type.startsWith('iam_user') ? 'IAMUser' : 'AssumedRole') : identity.provider === 'azure' ? 'ServicePrincipal' : identity.provider === 'jenkins' ? 'JenkinsJob' : 'VaultEntity',
     session_issuer_arn: cred?.credential_type === 'iam_role' ? cred.arn : null,
-    access_key_id: cred?.access_key_id ?? (cred?.credential_type === 'iam_role' ? `ASIA${r.alnum(16)}` : null),
+    access_key_id: cred?.access_key_id ?? (cred?.credential_type === 'iam_role' ? `ASIA${r.alnum(16, B32)}` : null),
     credential_id: cred?.id ?? null,
     credential_name: cred?.name ?? null,
     credential_arn: cred?.arn ?? null,
