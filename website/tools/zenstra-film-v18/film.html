@@ -868,9 +868,9 @@ scene(tRe, tCl, `
 fx(tRe, 'click', .6); fx(rB, 'click', .6); [0, 1, 2, 3].forEach((i) => fx(rB + .05 + i * .06, 'tick', .3)); fx(rC - .05, 'click', .6); fx(rZ2, 'tick', .4); fx(rEx - .02, 'click', .8); fx(rEx + .35, 'pop', .5);
 
 // ================= 14 · "And it all runs inside your own cloud. Prompts and payloads never leave it." =================
-const cB = P('cloud', 0), tCs = A('close') - .5;
+const cB = P('cloud', 0), tCs = A('close') - .5, cK = WT('cloud')[8] - .15;   // cK: hard cut to the website's Claude frame on "Prompts"
 const GX = 960, GY = 600, AGS = [[530, 450], [530, 600], [530, 750]], TOOLX = [[1440, 450, 'stripe'], [1440, 600, 'salesforce'], [1440, 750, 'postgres']];
-scene(tCl, tCs + .05, `
+scene(tCl, cK, `
   <div id="v_box" class="A" style="left:200px;top:250px;width:1520px;height:700px;border-radius:40px;border:2.5px dashed #c9c0b6;background:rgba(255,255,255,.4)">
     <div style="position:absolute;left:40px;top:28px;font:600 32px Inter;letter-spacing:-.01em;color:#0d62a3">Your cloud</div></div>
   <div class="A" style="left:${GX - 90}px;top:${GY - 90}px;width:180px;height:180px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 20px 60px -20px rgba(13,98,163,.6)"><div style="width:100px;height:100px">${STAR()}</div></div>
@@ -896,7 +896,85 @@ scene(tCl, tCs + .05, `
   for (let j = 0; j < 4; j++) { const u = ((t - tCl) * .4 + j / 4) % 1, x = mix(GX + 30, 1420, u), y = mix(GY - 90, 175, u);
     cb.save(); cb.globalAlpha = k * (1 - u * .3); cb.fillStyle = '#16a36a'; cb.beginPath(); cb.arc(x, y, 6, 0, 7); cb.fill(); cb.restore(); }
 });
-fx(tCl, 'swish', .6); fx(tCl + .1, 'paper', .5); for (let m = 0; m < 4; m++) for (let j = 0; j < 3; j++) { const tb = cB - .4 + (m + .5 - j / 3) / .6; if (tb > cB - .1 && tb < tCs - .3) fx(tb, 'tick', .45); }   // a payload turned back at the boundary
+fx(tCl, 'swish', .6); fx(tCl + .1, 'paper', .5); for (let m = 0; m < 4; m++) for (let j = 0; j < 3; j++) { const tb = cB - .4 + (m + .5 - j / 3) / .6; if (tb > cB - .1 && tb < cK - .1) fx(tb, 'tick', .45); }   // a payload turned back at the boundary
+
+// ================= 14b · "Prompts and payloads never leave it.": the website's ClaudeBlock frame (home page, Agents.jsx) =================
+// a developer pastes a production .env into Claude and presses send; Zenstra blocks it on the device, before it leaves
+const CKA = 'Prod deploy of payments-service fails with AccessDenied. Here’s our .env, can you spot the problem?';
+const ckS = (v, l) => `<span class="ck-sec"><span class="ck-hl"></span><span class="v">${v}</span></span><span class="ck-lab">${l}</span>`;
+const ckSpark = `<svg viewBox="0 0 24 24" fill="currentColor">${Array.from({ length: 12 }, (_, i) => `<rect x="11.1" y="1.5" width="1.8" height="9" rx=".9" transform="rotate(${i * 30} 12 12)"/>`).join('')}</svg>`;
+const ckLock = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V8a3 3 0 0 0-6 0v2z"/></svg>`;
+const ckPlus = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`;
+scene(cK, tCs + .05, `<style>
+  #ck { left:110px; top:60px; width:1700px; height:960px; font:400 25px Inter; transform-origin:960px 600px; }
+  .ck-win { position:absolute; inset:0; border-radius:28px; overflow:hidden; background:#f6f4ef; color:#1f1e1b; box-shadow:0 60px 120px -40px rgba(47,40,33,.45), 0 0 0 1px rgba(47,40,33,.08); }
+  .ck-bar { height:56px; display:flex; align-items:center; gap:12px; padding:0 26px; background:#efede7; border-bottom:1px solid #e4e1d9; }
+  .ck-bar i { width:16px; height:16px; border-radius:50%; background:#ec6a5e; } .ck-bar i:nth-child(2) { background:#f4bf4f; } .ck-bar i:nth-child(3) { background:#61c554; }
+  .ck-url { margin-left:36px; width:560px; height:36px; border-radius:10px; background:#fff; display:flex; align-items:center; gap:10px; padding:0 16px; font-size:20px; color:#45443f; }
+  .ck-url svg { width:16px; height:16px; color:#8a877f; }
+  .ck-rail { position:absolute; left:0; top:56px; bottom:0; width:72px; border-right:1px solid #e7e4dc; display:flex; flex-direction:column; align-items:center; gap:34px; padding-top:30px; color:#8a877f; }
+  .ck-rail svg { width:26px; height:26px; } .ck-rail .lg { width:34px; height:34px; color:#d97757; }
+  .ck-main { position:absolute; left:72px; right:0; top:56px; bottom:0; }
+  .ck-hello { position:absolute; left:0; right:0; top:200px; margin:0; display:flex; justify-content:center; align-items:center; gap:14px; font:400 58px Newsreader; color:#2a2926; }
+  .ck-hello svg { width:48px; height:48px; color:#d97757; }
+  .ck-box { position:absolute; left:120px; right:120px; top:310px; background:#fff; border-radius:26px; border:1.5px solid #e3e0d8; box-shadow:0 10px 40px -14px rgba(60,50,30,.18); padding:30px 32px 24px; }
+  .ck-box.blocked { border-color:#9a8cff; box-shadow:0 0 0 6px rgba(154,140,255,.22), 0 10px 40px -14px rgba(60,50,30,.18); }
+  .ck-q { margin:0; font-size:28px; line-height:1.4; }
+  .ck-env { margin-top:18px; display:grid; gap:11px; font:400 23px Geist, monospace; line-height:1.5; overflow-wrap:anywhere; }
+  .ck-env .k { color:#8a877f; }
+  .ck-sec { position:relative; } .ck-sec .v { position:relative; }
+  .ck-hl { position:absolute; inset:-3px -5px; border-radius:7px; background:rgba(225,60,70,.14); border:1.5px solid rgba(214,60,70,.7); opacity:0; }
+  .ck-lab { display:inline-block; margin:0 8px 0 12px; padding:5px 11px; border-radius:7px; background:#d4363f; color:#fff; font:600 19px/1 Inter; vertical-align:2px; opacity:0; }
+  .ck-foot { display:flex; align-items:center; justify-content:space-between; margin-top:24px; }
+  .ck-plus { width:52px; height:52px; border-radius:13px; border:1.5px solid #e3e0d8; display:grid; place-items:center; color:#6b6963; } .ck-plus svg { width:24px; height:24px; }
+  .ck-model { display:flex; align-items:center; gap:20px; font-size:24px; color:#3a3935; } .ck-model small { color:#8a877f; font-size:24px; }
+  .ck-send { position:relative; width:52px; height:52px; border-radius:13px; }
+  .ck-send > span { position:absolute; inset:0; border-radius:inherit; display:grid; place-items:center; color:#fff; } .ck-send svg { width:24px; height:24px; }
+  .ck-send .go { background:#d97757; } .ck-send .lock { background:#6d63f0; }
+  .ck-note { position:absolute; left:6px; bottom:-56px; margin:0; display:flex; align-items:center; gap:12px; font:600 25px Inter; color:#4b44b8; }
+  .ck-note i { width:12px; height:12px; border-radius:50%; background:#6d63f0; }
+  .ck-toast { position:absolute; left:120px; right:120px; top:60px; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:24px; padding:24px 30px; border-radius:24px; background:#fff; border:1px solid #ebe8e0; box-shadow:0 30px 60px -24px rgba(40,30,20,.3); }
+  .ck-toast .ic { width:66px; height:66px; border-radius:16px; background:#0d1526; display:grid; place-items:center; } .ck-toast .ic div { width:42px; height:42px; }
+  .ck-toast b { font:600 31px Inter; letter-spacing:-.01em; } .ck-toast b em { font-style:normal; color:#d4363f; }
+  .ck-toast p { margin:6px 0 0; font-size:24px; color:#77746c; }
+  .ck-pol { margin:0; text-align:right; font-size:22px; color:#77746c; } .ck-pol strong { display:block; margin-top:6px; color:#1f1e1b; font-weight:600; font-size:24px; }
+  #ck_ptr { position:absolute; width:40px; height:40px; z-index:4; filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+</style>
+<div id="ck" class="A"><div class="ck-win">
+  <div class="ck-bar"><i></i><i></i><i></i><span class="ck-url">${ckLock}claude.ai/new</span></div>
+  <div class="ck-rail"><span class="lg">${ckSpark}</span>${ckPlus}</div>
+  <div class="ck-main">
+    <p class="ck-hello">${ckSpark}Good evening, Priya</p>
+    <div class="ck-toast"><span class="ic"><div>${STAR()}</div></span>
+      <div><b><em>Blocked</em> This prompt contains credentials, API keys and tokens.</b><p>It was not sent.</p></div>
+      <p class="ck-pol">Policy<strong>Sensitive credential protection</strong></p></div>
+    <div class="ck-box"><p class="ck-q">${CKA}</p>
+      <div class="ck-env">
+        <div><span class="k">NODE_ENV=</span>production</div>
+        <div><span class="k">AWS_ACCESS_KEY_ID=</span>${ckS('AKIAIOSFODNN7EXAMPLE', 'AWS access key')}</div>
+        <div><span class="k">AWS_SECRET_ACCESS_KEY=</span>${ckS('wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY', 'AWS secret key')}</div>
+        <div><span class="k">DATABASE_URL=</span>postgres://payments_admin:${ckS('Pr0d#Settle!2026', 'Production password')}@prod-db.internal:5432/payments</div></div>
+      <div class="ck-foot"><span class="ck-plus">${ckPlus}</span><span class="ck-model">Opus <small>High ⌄</small><span class="ck-send"><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span class="lock">${ckLock}</span></span></span></div>
+      <svg id="ck_ptr" viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L16 20l-2.6 1.2-3.2-7.4L5 18z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      <p class="ck-note"><i></i>Not sent · decision recorded by Zenstra AI</p></div>
+  </div></div></div>`, (t, el) => {
+  const cw = WT('cloud'), tPr = cK + .4, tBk = cw[10] - .05;   // the press lands under "Prompts", the block on "payloads"
+  const blk = t >= tBk;
+  // the camera: already moving on the cut, it pushes in on the composer as the decision lands
+  $('#ck', el).style.transform = `scale(${1.02 + .14 * EI(t, cK, tCs - cK + .3)})`;
+  $('.ck-box', el).classList.toggle('blocked', blk);
+  const hk = E(t, tBk, .3); css($('.ck-hello', el), { opacity: 1 - hk, transform: `translateY(${-14 * hk}px)` });
+  const tk = E(t, tBk + .08, .4); css($('.ck-toast', el), { opacity: tk, transform: `translateY(${(1 - tk) * -40}px) scale(${mix(1.06, 1, tk)})`, filter: tk < .99 ? `blur(${(1 - tk) * 6}px)` : 'none' });
+  const lk = E(t, tBk, .15); $('.ck-send .go', el).style.opacity = 1 - lk; $('.ck-send .lock', el).style.opacity = lk;
+  $('.ck-send', el).style.transform = `scale(${t > tPr - .04 && t < tPr + .1 ? .9 : 1})`;
+  $$('.ck-hl', el).forEach((h, i) => { h.style.opacity = E(t, tBk + .25 + i * .14, .2); });
+  $$('.ck-lab', el).forEach((l, i) => { const k = E(t, tBk + .35 + i * .14, .25); css(l, { opacity: k, transform: `scale(${mix(.6, 1, k)})` }); });
+  const nk = E(t, cw[11], .35); css($('.ck-note', el), { opacity: nk, transform: `translateY(${(1 - nk) * 12}px)` });
+  // the pointer parks on send, presses, then leaves once the prompt is held
+  const mv = E(t, cK - .25, .55), out = lin(t, tBk + .35, .3), b = $('.ck-box', el);
+  css($('#ck_ptr', el), { left: mix(b.offsetWidth + 80, b.offsetWidth - 52, mv) + 'px', top: mix(b.offsetHeight + 120, b.offsetHeight - 52, mv) + 'px', opacity: 1 - out, transform: `scale(${t > tPr - .04 && t < tPr + .1 ? .82 : 1})` });
+});
+fx(cK, 'paper', .6); fx(cK + .4, 'click', .7); fx(WT('cloud')[10] - .05, 'thud', .8); [0, 1, 2].forEach((i) => fx(WT('cloud')[10] + .3 + i * .14, 'tick', .4)); CX.push(cK);
 
 // ================= 15 · "So your agents and your people both get the work done. Turns out, control is what lets AI move fast." =================
 // reference grammar: a slot line, a cut to a check chip, a cut to a giant cropped word, a cut to the small closing line
