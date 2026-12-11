@@ -37,7 +37,7 @@ svg { overflow: visible; }
 .dg .w { display: inline-block; -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 210% 100%; background-repeat: no-repeat; padding: 0 .16em 0 .16em; margin: 0 -.12em; }
 .dg.lt .w { background-image: linear-gradient(100deg, #0b4f8c, #1790d8 55%, #3fb8f2); }
 .dg.dk .w { background-image: linear-gradient(100deg, #9fdcff, #e8f6ff 55%, #9fdcff); }
-.pres { font: 800 30px MonaW; font-stretch: 125%; letter-spacing: .32em; text-transform: uppercase; color: #2f2b28; padding-left: .32em; display: inline-block; }
+.pres { font: 800 24px MonaW; font-stretch: 125%; letter-spacing: .1em; text-transform: uppercase; color: #2f2b28; padding-left: .1em; display: inline-block; }
 /* type */
 .big { font: 600 640px/1 Inter; letter-spacing: -.055em; white-space: nowrap; }
 .say { font: 500 46px/1.2 Inter; letter-spacing: -.02em; white-space: nowrap; }
@@ -214,7 +214,7 @@ function dgIn(box, t, a) { $$('.w', box).forEach((w, i) => { const k = E(t, a + 
 }
 // ================= 0 · Deep Algorithms ident: the website's intro on the cream stage, compressed to the 2.65 s before the voice =================
 // stroke slides in, the bowl sweeps round it, a sheen crosses the mark, the mark steps left as the wordmark wipes in; then "presents"
-const T0 = A('open'), LKW = 760, LKH = LKW * 142 / 640, LKX = 960 - LKW / 2, LKY = 440 - LKH / 2;
+const T0 = A('open'), LKW = 760, LKH = LKW * 142 / 640, LKX = 960 + 11 - LKW / 2, LKY = 508 - LKH / 2;   // measured: the art's padding put the group 11 px left and the logo+presents block high
 scene(0, T0 - .15, `<div id="da" class="A" style="left:${LKX}px;top:${LKY}px;width:${LKW}px;height:${LKH}px">
     <div id="da_m" class="A" style="left:0;top:0;width:20.47%;height:100%">
       <img id="da_b" src="assets/da/mark-bowl.webp" class="A" style="inset:0;width:100%;height:100%;object-fit:contain">
@@ -230,7 +230,7 @@ scene(0, T0 - .15, `<div id="da" class="A" style="left:${LKX}px;top:${LKY}px;wid
   $('#da_w', el).style.clipPath = `inset(0 ${100 - 100 * EI(t, 1.28, .45)}% 0 0)`;
   $('#da', el).style.transform = `scale(${1 + .012 * Math.max(0, t - 1.5)})`;
   const p = $('#da_p .pres', el), kp = E(t, 1.62, .32);   // rises out of a mask, a light crosses the gradient
-  css(p, { transform: `translateY(${(1 - kp) * 50}px)`, filter: kp < .99 ? `blur(${(1 - kp) * 6}px)` : 'none', letterSpacing: `${mix(.5, .32, E(t, 1.62, .9))}em` });   // the tracking settles as it lands
+  css(p, { transform: `translateY(${(1 - kp) * 50}px)`, filter: kp < .99 ? `blur(${(1 - kp) * 6}px)` : 'none', letterSpacing: `${mix(.24, .1, E(t, 1.62, .9))}em` });   // the tracking settles as it lands
 }, .02);
 fx(.02, 'swish', .45); fx(.32, 'pop', .4); fx(1.05, 'swish', .4); fx(1.62, 'tick', .45);
 
@@ -353,7 +353,7 @@ fx(tE - .1, 'swish', .7); WT('every').slice(0, 5).forEach((w, i) => fx(w, 'tick'
 fx(eP, 'paper', .8); fx(eP + eD, 'paper', .8); fx(eP + 2 * eD, 'paper', .8); typeFx(eP + eD + .06, TCMD, 70, 3, .7);
 
 // ================= 3 · "But an agent isn't an employee." =================
-const iW = WT('isnt'); const tS = A('skip') - .45, tAs = WT('isnt')[5] + .3;
+const iW = WT('isnt'); const tS = A('skip') - .2, tAs = WT('isnt')[5] + .2;   // the snapped sentence gets ~0.8 s to be read before it leaves
 // reference grammar: words land in a tight tilted cluster, then snap into one small sentence
 const CLU = [[-300, -10, -7], [-140, -85, -8], [-10, 40, 3], [150, -60, 6], [80, 110, -5], [310, 25, 8]];
 scene(tI - .05, tS + .1, `<div id="i_s" class="A say" style="left:0;right:0;top:512px;text-align:center"></div>`, (t, el) => {
@@ -368,15 +368,15 @@ scene(tI - .05, tS + .1, `<div id="i_s" class="A say" style="left:0;right:0;top:
     if (i === 3) { const red = t >= iW[3] + .1; css(w, { color: red ? '#d93a3f' : '#2f2b28', fontWeight: red ? 600 : 500,
       textDecoration: cut && t > tAs + .25 ? 'underline' : 'none', textDecorationThickness: '3px', textUnderlineOffset: '7px' }); } });
   // reference bridge: the sentence leaves left and a train of agents follows it on its line; a cut to a low row racing right; a cut to the panel
-  const lv = lin(t, tS - .78, .5), sx = -1500 * lv * lv, low = t >= tS - .3;
-  box.style.opacity = low ? 0 : 1; box.style.transform = `translateX(${sx}px)`;
-  if (t >= tS - .78 && !low) { const c = E(t, tS - .8, .3), R0 = 960 + box.scrollWidth / 2 + 0, PAT = [0, 1, 0, 1, 2, 0, 0];
+  const lv = lin(t, tS - .55, .38), sx = -1500 * lv * lv, low = t >= tS - .22;
+  box.style.opacity = low ? 0 : 1; box.style.transform = `translateX(${sx}px) scale(${1 + .05 * lin(t, tAs, tS - .55 - tAs)})`;
+  if (t >= tS - .55 && !low) { const c = E(t, tS - .57, .25), R0 = 960 + box.scrollWidth / 2 + 0, PAT = [0, 1, 0, 1, 2, 0, 0];
     PAT.forEach((k, j) => { if (k === 2) return; bd(cb, R0 + 70 + j * 74 + sx + 900 * (1 - c), 536, 19, k === 1); }); }
-  if (low) { const u = t - (tS - .3), sh = 400 + 5200 * u * u * 3;
+  if (low) { const u = t - (tS - .22), sh = 400 + 5200 * u * u * 3;
     [0, 1, 0, 1, 0, 0, 0].forEach((k, j) => { const x = sh + j * (66 + j * 6) - 600 * u, r = 19 + j * 1.6 + (j === 6 ? 6 : 0); bd(cb, x, 810 + (j > 4 ? (j - 4) * 10 : 0), r, k === 1, 1, Math.min(10, u * 30)); }); }
   if (t < iW[0]) dot(cb, 760, 530, 9 * E(t, tI, .3));
 });
-iW.forEach((w, i) => fx(w - .04, 'tick', i === 3 ? 0 : .45)); fx(iW[3] + .1, 'thud', .9); fx(tAs, 'click', .8); fx(tS - .78, 'swish', .45); fx(tS - .3, 'whoosh', .45); CX.push(tS - .3);
+iW.forEach((w, i) => fx(w - .04, 'tick', i === 3 ? 0 : .45)); fx(iW[3] + .1, 'thud', .9); fx(tAs, 'click', .8); fx(tS - .55, 'swish', .45); fx(tS - .22, 'whoosh', .45); CX.push(tS - .22);
 
 // ================= 4 · "It never signed the security policy. It never sat the access review." =================
 const tB = P('skip', 0) - .1, tW = A('way') - .4;
