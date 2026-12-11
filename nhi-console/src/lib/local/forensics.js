@@ -439,7 +439,7 @@ function build() {
     const pr = principalRole(role?.name ?? 'fraud-scoring-api-role', P, 'botocore-session-pod', null);
     const e = { account_id: P, region: 'ap-south-1', principal: pr, source_ip: '10.0.42.17', user_agent: UA.botoPod };
     baseline(fraud, [
-      { hour: 0, n: [24, 24], span: 23 * HOUR, e: { ...e, service: 'sts.amazonaws.com', event_name: 'AssumeRoleWithWebIdentity', principal: { ...pr, name: 'system:serviceaccount:fraud:fraud-scoring-api', type: 'WebIdentityUser', arn: 'system:serviceaccount:fraud:fraud-scoring-api' } } },
+      { hour: 0, n: [24, 24], span: 23 * HOUR, e: { ...e, service: 'sts.amazonaws.com', event_name: 'AssumeRoleWithWebIdentity', request: { roleArn: `arn:aws:iam::${P}:role/${role?.name ?? 'fraud-scoring-api-role'}`, roleSessionName: 'botocore-session-pod' }, principal: { ...pr, name: 'system:serviceaccount:fraud:fraud-scoring-api', type: 'WebIdentityUser', arn: 'system:serviceaccount:fraud:fraud-scoring-api' } } },
       { hour: 0.2, n: [2800, 3400], span: 23 * HOUR, e: { ...e, service: 'kms.amazonaws.com', event_name: 'Decrypt', resource: 'payments-cmk' } },
     ]);
   }
@@ -691,9 +691,11 @@ function rawRecord(e) {
   const p = e.principal;
   const userIdentity = !p
     ? null
-    : p.type === 'IAMUser'
+    : p.type === 'WebIdentityUser'
+      ? { type: 'WebIdentityUser', principalId: `arn:aws:iam::${p.account_id}:oidc-provider/oidc.eks.${e.region}.amazonaws.com/id/${hashB32('eks/fraud', 32)}:sts.amazonaws.com:${p.name}`, userName: p.name, identityProvider: `arn:aws:iam::${p.account_id}:oidc-provider/oidc.eks.${e.region}.amazonaws.com/id/${hashB32('eks/fraud', 32)}` }
+      : p.type === 'IAMUser'
       ? { type: 'IAMUser', principalId: `AIDA${hashB32(`user/${p.name}`, 17)}`, arn: p.arn, accountId: p.account_id, accessKeyId: p.access_key_id, userName: p.name }
-      : { type: 'AssumedRole', principalId: `AROA${hashB32(`role/${p.name.split('/')[0]}`, 17)}:${p.name.split('/').pop()}`, arn: p.arn, accountId: p.account_id, accessKeyId: p.access_key_id ?? undefined, sessionContext: { sessionIssuer: { type: 'Role', arn: `arn:aws:iam::${p.account_id}:role/${p.name.split('/')[0]}`, accountId: p.account_id, userName: p.name.split('/')[0] }, attributes: { creationDate: iso(e.at - 23 * MIN), mfaAuthenticated: 'false' } } };
+      : { type: 'AssumedRole', principalId: `AROA${hashB32(`role/${p.name.split('/')[0]}`, 17)}:${p.name.split('/').pop()}`, arn: p.arn, accountId: p.account_id, accessKeyId: p.access_key_id ?? undefined, sessionContext: { sessionIssuer: { type: 'Role', arn: `arn:aws:iam::${p.account_id}:role/${p.name.startsWith('AWSReservedSSO_') ? 'aws-reserved/sso.amazonaws.com/ap-south-1/' : ''}${p.name.split('/')[0]}`, accountId: p.account_id, userName: p.name.split('/')[0] }, attributes: { creationDate: iso(e.at - 23 * MIN), mfaAuthenticated: 'false' } } };
   const record = {
     eventVersion: '1.10',
     userIdentity,
@@ -709,7 +711,7 @@ function rawRecord(e) {
     ...(e.additional ? { additionalEventData: e.additional } : {}),
     requestID: e.request_id,
     eventID: e.event_id,
-    readOnly: /^(Get|List|Describe)/.test(e.event_name),
+    readOnly: /^(Get|List|Describe|Head|Lookup|Decrypt|GenerateDataKey|AssumeRole|InvokeModel|Converse|Search)/.test(e.event_name),
     eventType: e.event_name === 'ConsoleLogin' ? 'AwsConsoleSignIn' : 'AwsApiCall',
     managementEvent: e.source !== 'cloudtrail-data',
     recipientAccountId: e.account_id,

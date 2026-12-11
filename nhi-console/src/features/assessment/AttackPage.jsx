@@ -61,7 +61,7 @@ export default function AttackPage() {
         }
         actions={
           <>
-            <Button variant="ghost" as={Link} to="/assessment" icon={ArrowLeft}>
+            <Button variant="ghost" as={Link} to="/assessment?case=case_breach" icon={ArrowLeft}>
               All attacks
             </Button>
             <Button variant="secondary" icon={FileDown} onClick={() => briefAttack(a)}>
