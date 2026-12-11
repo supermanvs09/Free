@@ -1,5 +1,5 @@
 {
- "total": 104.4,
+ "total": 103.69,
  "lines": [
   {
    "k": "open",
@@ -561,12 +561,12 @@
   },
   {
    "k": "identity",
-   "text": "Each agent is bound to an accountable owner. Instead of standing keys, every task gets a narrow grant that expires in fifteen minutes.",
+   "text": "Each agent is bound to an accountable owner. Instead of standing keys, every task gets a narrow grant that lasts for minutes.",
    "at": 51.11,
-   "end": 59.56,
+   "end": 58.85,
    "pauses": [
-    2.86,
-    4.615
+    2.8,
+    4.525
    ],
    "words": [
     [
@@ -587,87 +587,83 @@
     ],
     [
      "to",
-     52.29
+     52.25
     ],
     [
      "an",
-     52.61
+     52.55
     ],
     [
      "accountable",
-     52.71
+     52.69
     ],
     [
      "owner.",
-     53.15
+     53.11
     ],
     [
      "Instead",
-     54.31
+     54.23
     ],
     [
      "of",
-     54.53
+     54.45
     ],
     [
      "standing",
-     54.65
+     54.57
     ],
     [
      "keys,",
-     54.99
+     54.91
     ],
     [
      "every",
-     55.95
+     55.85
     ],
     [
      "task",
-     56.13
+     56.03
     ],
     [
      "gets",
-     56.51
+     56.41
     ],
     [
      "a",
-     56.77
+     56.67
     ],
     [
      "narrow",
-     56.95
+     56.87
     ],
     [
      "grant",
-     57.23
+     57.13
     ],
     [
      "that",
-     57.65
+     57.53
     ],
     [
-     "expires",
-     57.91
+     "lasts",
+     57.81
     ],
     [
-     "in",
-     58.33
-    ],
-    [
-     "fifteen",
-     58.68
+     "for",
+     58.07
     ],
     [
      "minutes.",
-     59.03
+     58.33
     ]
    ]
   },
   {
    "k": "hold",
    "text": "High-impact actions wait for a person. An eighteen thousand four hundred dollar payout is held until its owner approves.",
-   "at": 60.66,
-   "end": 68.15,
+   "at": 59.95,
+   "end": 67.44,
    "pauses": [
     1.44,
     2.865,
@@ -676,87 +672,87 @@
    "words": [
     [
      "High-impact",
-     60.99
+     60.28
     ],
     [
      "actions",
-     61.32
+     60.61
     ],
     [
      "wait",
-     61.94
+     61.23
     ],
     [
      "for",
-     62.4
+     61.69
     ],
     [
      "a",
-     62.64
+     61.93
     ],
     [
      "person.",
-     62.78
+     62.07
     ],
     [
      "An",
-     63.86
+     63.15
     ],
     [
      "eighteen",
-     64.083
+     63.373
     ],
     [
      "thousand",
-     64.307
+     63.597
     ],
     [
      "four",
-     64.53
+     63.82
     ],
     [
      "hundred",
-     64.753
+     64.043
     ],
     [
      "dollar",
-     64.977
+     64.267
     ],
     [
      "payout",
-     65.2
+     64.49
     ],
     [
      "is",
-     65.72
+     65.01
     ],
     [
      "held",
-     66.16
+     65.45
     ],
     [
      "until",
-     66.5
+     65.79
     ],
     [
      "its",
-     66.98
+     66.27
     ],
     [
      "owner",
-     67.14
+     66.43
     ],
     [
      "approves.",
-     67.44
+     66.73
     ]
    ]
   },
   {
    "k": "intent",
    "text": "Valid credentials aren't enough, so every call is checked against the agent's task. A hidden instruction to export customer data is blocked.",
-   "at": 69.35,
-   "end": 78.12,
+   "at": 68.64,
+   "end": 77.41,
    "pauses": [
     1.82,
     5.085
@@ -764,99 +760,99 @@
    "words": [
     [
      "Valid",
-     69.35
+     68.64
     ],
     [
      "credentials",
-     69.71
+     69.0
     ],
     [
      "aren't",
-     70.25
+     69.54
     ],
     [
      "enough,",
-     70.61
+     69.9
     ],
     [
      "so",
-     71.25
+     70.54
     ],
     [
      "every",
-     71.47
+     70.76
     ],
     [
      "call",
-     71.79
+     71.08
     ],
     [
      "is",
-     72.09
+     71.38
     ],
     [
      "checked",
-     72.33
+     71.62
     ],
     [
      "against",
-     72.67
+     71.96
     ],
     [
      "the",
-     72.99
+     72.28
     ],
     [
      "agent's",
-     73.23
+     72.52
     ],
     [
      "task.",
-     73.69
+     72.98
     ],
     [
      "A",
-     74.73
+     74.02
     ],
     [
      "hidden",
-     74.81
+     74.1
     ],
     [
      "instruction",
-     74.97
+     74.26
     ],
     [
      "to",
-     75.55
+     74.84
     ],
     [
      "export",
-     75.85
+     75.14
     ],
     [
      "customer",
-     76.23
+     75.52
     ],
     [
      "data",
-     76.71
+     76.0
     ],
     [
      "is",
-     77.07
+     76.36
     ],
     [
      "blocked.",
-     77.49
+     76.78
     ]
    ]
   },
   {
    "k": "record",
    "text": "Every decision is on record. One hash-chained trail, ready for your auditors.",
-   "at": 79.22,
-   "end": 83.87,
+   "at": 78.51,
+   "end": 83.16,
    "pauses": [
     1.71,
     3.385
@@ -864,126 +860,126 @@
    "words": [
     [
      "Every",
-     79.22
+     78.51
     ],
     [
      "decision",
-     79.5
+     78.79
     ],
     [
      "is",
-     79.84
+     79.13
     ],
     [
      "on",
-     80.1
+     79.39
     ],
     [
      "record.",
-     80.26
+     79.55
     ],
     [
      "One",
-     81.14
+     80.43
     ],
     [
      "hash-chained",
-     81.57
+     80.86
     ],
     [
      "trail,",
-     82.0
+     81.29
     ],
     [
      "ready",
-     82.42
+     81.71
     ],
     [
      "for",
-     82.86
+     82.15
     ],
     [
      "your",
-     83.1
+     82.39
     ],
     [
      "auditors.",
-     83.22
+     82.51
     ]
    ]
   },
   {
    "k": "cloud",
    "text": "And it all runs inside your own cloud. Prompts and payloads never leave it.",
-   "at": 85.07,
-   "end": 89.27,
+   "at": 84.36,
+   "end": 88.56,
    "pauses": [
     2.15
    ],
    "words": [
     [
      "And",
-     85.07
+     84.36
     ],
     [
      "it",
-     85.19
+     84.48
     ],
     [
      "all",
-     85.27
+     84.56
     ],
     [
      "runs",
-     85.47
+     84.76
     ],
     [
      "inside",
-     85.81
+     85.1
     ],
     [
      "your",
-     86.21
+     85.5
     ],
     [
      "own",
-     86.39
+     85.68
     ],
     [
      "cloud.",
-     86.55
+     85.84
     ],
     [
      "Prompts",
-     87.61
+     86.9
     ],
     [
      "and",
-     87.81
+     87.1
     ],
     [
      "payloads",
-     87.93
+     87.22
     ],
     [
      "never",
-     88.55
+     87.84
     ],
     [
      "leave",
-     88.71
+     88.0
     ],
     [
      "it.",
-     88.97
+     88.26
     ]
    ]
   },
   {
    "k": "close",
    "text": "So your agents and your people both get the work done. Turns out, control is what lets AI move fast.",
-   "at": 90.57,
-   "end": 96.97,
+   "at": 89.86,
+   "end": 96.26,
    "pauses": [
     2.805,
     3.81
@@ -991,91 +987,91 @@
    "words": [
     [
      "So",
-     90.57
+     89.86
     ],
     [
      "your",
-     90.73
+     90.02
     ],
     [
      "agents",
-     90.85
+     90.14
     ],
     [
      "and",
-     91.25
+     90.54
     ],
     [
      "your",
-     91.51
+     90.8
     ],
     [
      "people",
-     91.63
+     90.92
     ],
     [
      "both",
-     91.91
+     91.2
     ],
     [
      "get",
-     92.17
+     91.46
     ],
     [
      "the",
-     92.43
+     91.72
     ],
     [
      "work",
-     92.55
+     91.84
     ],
     [
      "done.",
-     92.75
+     92.04
     ],
     [
      "Turns",
-     93.71
+     93.0
     ],
     [
      "out,",
-     93.83
+     93.12
     ],
     [
      "control",
-     94.63
+     93.92
     ],
     [
      "is",
-     94.93
+     94.22
     ],
     [
      "what",
-     95.17
+     94.46
     ],
     [
      "lets",
-     95.35
+     94.64
     ],
     [
      "AI",
-     95.59
+     94.88
     ],
     [
      "move",
-     96.01
+     95.3
     ],
     [
      "fast.",
-     96.31
+     95.6
     ]
    ]
   },
   {
    "k": "end",
    "text": "Zenstra Deep Govern. Secure every agent. Verify every intent.",
-   "at": 98.37,
-   "end": 102.76,
+   "at": 97.66,
+   "end": 102.05,
    "pauses": [
     1.335,
     2.79
@@ -1083,39 +1079,39 @@
    "words": [
     [
      "Zenstra",
-     98.63
+     97.92
     ],
     [
      "Deep",
-     98.89
+     98.18
     ],
     [
      "Govern.",
-     99.09
+     98.38
     ],
     [
      "Secure",
-     99.97
+     99.26
     ],
     [
      "every",
-     100.15
+     99.44
     ],
     [
      "agent.",
-     100.49
+     99.78
     ],
     [
      "Verify",
-     101.35
+     100.64
     ],
     [
      "every",
-     101.59
+     100.88
     ],
     [
      "intent.",
-     102.13
+     101.42
     ]
    ]
   }

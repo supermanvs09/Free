@@ -9,7 +9,7 @@ LEAD = 2.8                                            # brand ident and music be
 GAP = {'open': 2.2, 'every': .9, 'isnt': 1.0, 'skip': .9, 'way': 1.3, 'loose': 1.1, 'whatif': .5, 'itcan': 1.2, 'intro': 1.8, 'discover': 1.1, 'identity': 1.1, 'hold': 1.2, 'intent': 1.1, 'record': 1.2, 'cloud': 1.3, 'close': 1.4}   # pause after a line
 # espeak slips, fixed in the phonemes: "uh-JEN-tik" not "AY-jen-tik", no linking r in "tamper-evident", "mul-tee", I-S-O without dot pauses
 PHFIX = [('eɪdʒˈɛntɪk', 'ɐdʒˈɛntɪk'), ('tˈæmpɚɹˈɛvɪdənt', 'tˈæmpɚ ˈɛvɪdənt'), ('mˈʌltaɪfˈæktɚ', 'mˈʌltifˈæktɚ'), ('ˈaɪ.ˈɛs.ˈoʊ.', 'ˌaɪˌɛsˈoʊ'), ('sᵻkjˈʊɹɹᵻɾi', 'sᵻkjˈʊɹᵻɾi')]
-TAIL = 5.0                                            # end card
+TAIL = 1.64                                           # end card
 POLISH = 'highpass=f=70,equalizer=f=300:t=q:w=1:g=-2,equalizer=f=4500:t=q:w=1.2:g=1.5,deesser=i=0.35,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=150:makeup=1.5'
 SR = 24000
 sc = json.load(open(os.path.join(HERE, 'script.json'))); keys = [k for k, _ in sc]

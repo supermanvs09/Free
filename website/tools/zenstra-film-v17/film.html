@@ -529,7 +529,7 @@ scene(tDis, tId + .3, `
 [0, 1, 2, 3, 4].forEach((i) => fx(tDis + .1 + i * .07, 'tick', .4)); fx(tDis + .5, 'paper', .8); fx(dB, 'swish', .5); fx(dB + .05, 'tick', .4); fx(dC, 'swish', .5); fx(dC + .05, 'tick', .4);
 fx(dZ, 'click', .7); [0, 1, 2].forEach((i) => fx(dZ + 1.0 + i * .3, 'pop', .4));
 
-// ================= 11 · "Each agent is bound to an accountable owner. Instead of standing keys, every task gets a narrow grant that expires in fifteen minutes." =================
+// ================= 11 · "Each agent is bound to an accountable owner. Instead of standing keys, every task gets a narrow grant that lasts for minutes." =================
 const yB = P('identity', 0) + .05, yC = P('identity', 1) + .1, tHo = A('hold') - .4, tOn = yC + 1.6;
 const APPS = [['salesforce', 'Salesforce', 'read:accounts'], ['slack', 'Slack', 'chat:write'], ['stripe', 'Stripe', 'payouts:create']];
 scene(tId, tHo, `
@@ -550,7 +550,7 @@ scene(tId, tHo, `
       <div style="display:flex;align-items:center;gap:14px;font:600 26px Inter"><div style="width:40px;height:40px">${STAR()}</div>Grant gateway</div>
       <div class="mono" style="font-size:17px;color:#8a827a;margin:20px 0 8px;letter-spacing:.08em">TASK</div><div style="font:500 23px Inter">Pay invoice #4471</div>
       ${APPS.map(([ic, n, sc]) => `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:34px"><div><div style="font:500 23px Inter">${n}</div><div class="mono" style="font-size:18px;color:#8a827a;margin-top:4px">${sc}</div></div><div class="tg"><i></i></div></div>`).join('')}
-      <div class="mono" style="position:absolute;left:34px;bottom:30px;font-size:17px;color:#8a827a">Expires when the task ends · max 15 min</div></div>
+      <div class="mono" style="position:absolute;left:34px;bottom:30px;font-size:17px;color:#8a827a">Expires when the task ends</div></div>
     <div id="y_cur" class="cur">${CUR('Policy')}</div></div>`, (t, el) => {
   const o = t >= tId && t < yB ? 1 : 0, ln = EI(t, A('identity') + .7, .45);   // shots change on cuts
   css($('#y_o', el), { opacity: o }); show($('#y_ag', el), E(t, tId, .2), 0, 8); show($('#y_ow', el), E(t, A('identity') + 1.1, .25), 20, 8);
@@ -634,7 +634,7 @@ scene(k0, tRe, `
           <span id="k_apc" class="ch a" style="height:46px;font-size:19px;padding:0 18px">⏸&nbsp; Waiting for Dana</span></div>
         <div style="font:600 118px/1 Inter;letter-spacing:-.045em;margin-top:46px">$18,400.00</div>
         <div style="font:400 28px Inter;color:#6f6760;margin-top:14px">to Northwind Supply · invoice #4471</div>
-        <div style="margin-top:34px">${[['Policy', 'Payouts over $10,000 need the owner'], ['Tool', `${TILE('stripe', 34)}<span class="mono" style="font-size:22px;margin-left:12px">stripe.payouts.create</span>`], ['Grant', 'payouts:create · expires in 15 min']].map(([k, v]) => `<div style="display:flex;align-items:center;height:64px;border-top:1px solid #efebe6;font:400 23px Inter"><span style="width:170px;color:#a59d95">${k}</span><span style="display:flex;align-items:center">${v}</span></div>`).join('')}</div>
+        <div style="margin-top:34px">${[['Policy', 'Payouts over $10,000 need the owner'], ['Tool', `${TILE('stripe', 34)}<span class="mono" style="font-size:22px;margin-left:12px">stripe.payouts.create</span>`], ['Grant', 'payouts:create · expires when the task ends']].map(([k, v]) => `<div style="display:flex;align-items:center;height:64px;border-top:1px solid #efebe6;font:400 23px Inter"><span style="width:170px;color:#a59d95">${k}</span><span style="display:flex;align-items:center">${v}</span></div>`).join('')}</div>
         <div style="position:absolute;left:52px;right:52px;bottom:44px;display:flex;gap:20px"><span class="btn" style="flex:1;height:76px;font-size:26px;background:#efebe6;color:#6f6760">Decline</span><span id="k_apb" class="btn" style="flex:1;height:76px;font-size:26px;background:#2f2b28;color:#fff">Approve</span></div></div></div>
     <div id="k_apcur" class="cur">${CUR('Dana')}</div></div></div>
   <div id="k_dz" class="L" style="background:#f0ebe6"><div id="k_dzp" class="A" style="left:360px;top:110px;width:1200px;height:880px;border-radius:26px;background:#fff;box-shadow:0 60px 120px -50px rgba(47,40,33,.45), 0 0 0 1px rgba(47,40,33,.06);padding:56px 70px;overflow:hidden;transform-origin:960px 742px">
@@ -851,8 +851,8 @@ scene(tEn, TL.total + 1, `
 });
 // the ending carries no effect: the music alone
 
-// picture cuts measured on the v15 render (look.py); the shot camera restarts on each (scene starts are not used: many overlap)
-const CUTS = [...new Set([0, 4.233, 4.667, 6.433, 6.567, 8.067, 8.6, 9.1, 9.933, 26.3, 27.8, 30.467, 34.767, 35.333, 36.733, 38.5, 41.5, 43.4, 47.1, 50.733, 56.133, 58.533, 61.133, 61.967, 66.167, 66.7, 68.633, 74.633, 75.567, 76.033, 77.5, 78.833, 80.833, 82.467, 83.033, 84.7, 90.1, 93.667, 94.533, ...CX])].sort((a, b) => a - b);
+// picture cuts measured on the v15 render (look.py), those after the identity line moved 0.71 s earlier (v17 re-voice); the shot camera restarts on each (scene starts are not used: many overlap)
+const CUTS = [...new Set([0, 4.233, 4.667, 6.433, 6.567, 8.067, 8.6, 9.1, 9.933, 26.3, 27.8, 30.467, 34.767, 35.333, 36.733, 38.5, 41.5, 43.4, 47.1, 50.733, 56.133, 58.533, 60.423, 61.257, 65.457, 65.99, 67.923, 73.923, 74.857, 75.323, 76.79, 78.123, 80.123, 81.757, 82.323, 83.99, 89.39, 92.957, 93.823, ...CX])].sort((a, b) => a - b);
 for (const f of SFX) { const c = CUTS.find((c) => c > 0 && Math.abs(c - f.t) < .12); if (c !== undefined) f.t = +c.toFixed(3); }   // an effect near a cut lands on it
 for (const c of CUTS) if (c > 1 && !SFX.some((f) => Math.abs(f.t - c) < .15)) fx(c, 'tick', .3);   // and a cut with none gets a soft tick
 window.CUTS = CUTS; window.SCN = SC.map((s) => [s.a, s.b]);

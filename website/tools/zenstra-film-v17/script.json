@@ -41,7 +41,7 @@
  ],
  [
   "identity",
-  "Each agent is bound to an accountable owner. Instead of standing keys, every task gets a narrow grant that expires in fifteen minutes."
+  "Each agent is bound to an accountable owner. Instead of standing keys, every task gets a narrow grant that lasts for minutes."
  ],
  [
   "hold",
