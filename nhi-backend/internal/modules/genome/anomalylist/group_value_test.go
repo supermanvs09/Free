@@ -245,9 +245,9 @@ func TestGroupJSONDoesNotExposeCountDisplay(t *testing.T) {
 func TestSeverityCountsRepresentGroups(t *testing.T) {
 	c := SeverityCounts{}
 	critical, low := "Critical", "Low"
-	addGroupSeverity(&c, &critical)
-	addGroupSeverity(&c, &low)
-	addGroupSeverity(&c, nil)
+	addGroupSeverity(&c, &critical, 1)
+	addGroupSeverity(&c, &low, 1)
+	addGroupSeverity(&c, nil, 1)
 	if c.Critical != 1 || c.Low != 1 || c.Unknown != 1 || c.High != 0 {
 		t.Fatalf("wrong group severity counts: %+v", c)
 	}

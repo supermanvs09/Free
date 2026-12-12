@@ -992,6 +992,24 @@ const (
 // only; without it, the bounds still prune months. Events outside their
 // alert's padded range are then read by id, so none is missed.
 func (e *MonitoringEvents) AlertRiskEvents(ctx context.Context, refs []AlertEventRef) (map[string]map[string]AlertRiskEvent, error) {
+	return e.alertRiskEvents(ctx, refs, 0)
+}
+
+// riskEventLatePad is how far AlertRiskEventsBounded looks for an event
+// outside its alert's padded range.
+const riskEventLatePad = 24 * time.Hour
+
+// AlertRiskEventsBounded is AlertRiskEvents for the background severity sync:
+// an event outside its alert's padded range is looked for within a day of it
+// rather than across the account's history, and further away counts as not
+// found. The unbounded read of 2500 ids that are not in ClickHouse at all
+// (expired, never ingested) outlasted the query timeout on every retry.
+func (e *MonitoringEvents) AlertRiskEventsBounded(ctx context.Context, refs []AlertEventRef) (map[string]map[string]AlertRiskEvent, error) {
+	return e.alertRiskEvents(ctx, refs, riskEventLatePad)
+}
+
+// alertRiskEvents reads misses by id alone when latePad is 0.
+func (e *MonitoringEvents) alertRiskEvents(ctx context.Context, refs []AlertEventRef, latePad time.Duration) (map[string]map[string]AlertRiskEvent, error) {
 	out := map[string]map[string]AlertRiskEvent{}
 	if len(refs) == 0 || !e.Enabled() {
 		return out, nil
@@ -1010,7 +1028,11 @@ func (e *MonitoringEvents) AlertRiskEvents(ctx context.Context, refs []AlertEven
 	if len(missing) == 0 {
 		return out, nil
 	}
-	if err := e.readRiskEvents(ctx, out, missing, nil); err != nil {
+	var late []timeRange
+	if latePad > 0 {
+		late = mergeRanges(missing, latePad, riskEventRanges)
+	}
+	if err := e.readRiskEvents(ctx, out, missing, late); err != nil {
 		return nil, err
 	}
 	return out, nil

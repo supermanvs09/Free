@@ -8,6 +8,7 @@ import (
 
 	"github.com/lib/pq"
 
+	"nhi-backend-api/internal/modules/genome/common"
 	"nhi-backend-api/internal/modules/genome/summarycommon"
 	"nhi-backend-api/internal/platform/scope"
 )
@@ -121,6 +122,35 @@ func (r *IdentityTimelineRepository) AlertDimensions(
 		ORDER BY
 			totals.latest_occurred_at DESC,
 			totals.dimension ASC`
+
+	// Ready rollup: per-hour groups instead of every alert of the identity
+	// (a frequency storm is lakhs of alerts on one identity).
+	if common.RollupReady(ctx, resolved) {
+		query = `
+		WITH requested_keys AS (
+			SELECT DISTINCT key.source_type, key.identity_name
+			FROM unnest($1::text[], $2::text[]) AS key(source_type, identity_name)
+		),
+		dimension_totals AS (
+			SELECT
+				g.dimension,
+				SUM(g.alerts)::bigint AS alert_count,
+				COALESCE(SUM(g.alerts) FILTER (WHERE LOWER(TRIM(g.status)) = 'open'), 0)::bigint AS open_count,
+				MAX(g.last_at) AS latest_occurred_at,
+				(array_agg(g.last_id ORDER BY g.last_at DESC, g.last_id DESC))[1] AS latest_id
+			FROM ` + resolved.Table("alert_groups_hourly") + ` AS g
+			JOIN requested_keys AS requested
+			  ON requested.source_type = g.source_type
+			 AND requested.identity_name = g.identity_name
+			WHERE g.account_id = ANY($3::text[])
+			GROUP BY g.dimension
+		)
+		SELECT totals.dimension, totals.alert_count, totals.open_count, totals.latest_occurred_at,
+		       totals.latest_id, COALESCE(alert.reason, '')
+		FROM dimension_totals AS totals
+		JOIN ` + resolved.Table("alerts") + ` AS alert ON alert.id = totals.latest_id
+		ORDER BY totals.latest_occurred_at DESC, totals.dimension ASC`
+	}
 
 	rows, err := resolved.DB.QueryContext(
 		ctx,

@@ -3,6 +3,8 @@ package anomalylist
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -43,6 +45,12 @@ type Filter struct {
 }
 
 func filterSQL(f Filter, includeCursor bool) ([]string, []any) {
+	return filterSQLOn(f, includeCursor, "a.identity_metadata->>'display_name'")
+}
+
+// filterSQLOn is filterSQL with the display-name column searched (the rollup
+// keeps the newest alert's display_name as a column).
+func filterSQLOn(f Filter, includeCursor bool, displayName string) ([]string, []any) {
 	var where []string
 	var args []any
 	arg := func(value any) string {
@@ -94,7 +102,7 @@ func filterSQL(f Filter, includeCursor bool) ([]string, []any) {
 		types, names := common.KeyArrays(f.SearchKeys)
 		where = append(where,
 			"(a.identity_name ILIKE "+arg(pattern)+
-				" OR a.identity_metadata->>'display_name' ILIKE "+arg(pattern)+
+				" OR "+displayName+" ILIKE "+arg(pattern)+
 				" OR (a.source_type, a.identity_name) IN (SELECT * FROM unnest("+
 				arg(types)+"::text[], "+arg(names)+"::text[])))")
 	}
@@ -193,4 +201,167 @@ func (r *Repository) Batch(ctx context.Context, sc *scope.DataScope, f Filter, a
 		out = append(out, a)
 	}
 	return out, rows.Err()
+}
+
+// pageQuery is what GroupPage returns of the window's groups.
+type pageQuery struct {
+	Severity              int                          // keep only this rank; -1 keeps all
+	Page, Limit           int                          // identities; Limit 0 reads only the totals
+	GroupPage, GroupLimit int                          // > 0: each identity's groups worst first, one page; else the newest groupSample per dimension
+	Scoped                []common.ScopedMonitoringKey // nil: every identity
+}
+
+type pageIdentity struct {
+	AccountID    string  `json:"account_id"`
+	SourceType   string  `json:"source_type"`
+	IdentityName string  `json:"identity_name"`
+	DisplayName  *string `json:"display_name"`
+}
+
+type pageDim struct {
+	pageIdentity
+	Dimension string    `json:"dimension"`
+	Groups    int       `json:"groups"`
+	Alerts    int64     `json:"alerts"`
+	Rank      int       `json:"rank"`
+	Unrated   int       `json:"unrated"`
+	LastAt    time.Time `json:"last_at"`
+}
+
+type pageGroup struct {
+	pageIdentity
+	Dimension string          `json:"dimension"`
+	Status    string          `json:"status"`
+	Alerts    int64           `json:"alerts"`
+	FirstAt   time.Time       `json:"first_at"`
+	LastAt    time.Time       `json:"last_at"`
+	LastID    int64           `json:"last_id"`
+	Rank      int             `json:"rank"`
+	Observed  json.RawMessage `json:"observed"`
+}
+
+type pageResult struct {
+	Total, Identities, Critical int
+	Complete                    bool
+	Severity                    map[string]int // rank -> groups, before the severity filter
+	Page                        []pageIdentity
+	Dims                        []pageDim
+	Groups                      []pageGroup
+}
+
+// GroupPage groups the window [f.From, f.To) in one statement: full UTC
+// hours from alert_groups_hourly, the partial first and last hour from
+// alerts (severity from alert_severity). Postgres counts, orders and pages;
+// only the page's identities, their dimension totals and the groups shown
+// come back, so the cost no longer includes shipping every group (2M on a
+// 30-day worst case) to the API. f.EventID and the cursor are not supported.
+func (r *Repository) GroupPage(ctx context.Context, sc *scope.DataScope, f Filter, opt pageQuery) (*pageResult, error) {
+	out := &pageResult{Complete: true, Severity: map[string]int{}}
+	if f.From == nil || f.To == nil || len(f.Accounts) == 0 || (opt.Scoped != nil && len(opt.Scoped) == 0) {
+		return out, nil
+	}
+	from, to := f.From.UTC(), f.To.UTC()
+	h1, h2 := common.HourEdges(from, to)
+	f.From, f.To, f.After, f.EventID = nil, nil, nil, ""
+	where, args := filterSQLOn(f, false, "a.display_name")
+	arg := func(value any) string {
+		args = append(args, value)
+		return "$" + strconv.Itoa(len(args))
+	}
+	if opt.Scoped != nil {
+		accounts := make(pq.StringArray, 0, len(opt.Scoped))
+		types := make(pq.StringArray, 0, len(opt.Scoped))
+		names := make(pq.StringArray, 0, len(opt.Scoped))
+		for _, k := range opt.Scoped {
+			accounts, types, names = append(accounts, k.AccountID), append(types, k.SourceType), append(names, k.IdentityName)
+		}
+		where = append(where, "(a.account_id, a.source_type, a.identity_name) IN (SELECT * FROM unnest("+arg(accounts)+"::text[], "+arg(types)+"::text[], "+arg(names)+"::text[]))")
+	}
+	cond := strings.Join(where, " AND ")
+	ph1, ph2 := arg(h1), arg(h2)
+	sev := arg(opt.Severity)
+	limit, offset := arg(opt.Limit), arg(max(0, (opt.Page-1)*opt.Limit))
+	// picked: which of the page identities' groups are returned.
+	partition, order, keep := "account_id, source_type, identity_name, dimension", "last_at DESC, status, value_hash", "rn <= "+strconv.Itoa(groupSample)
+	if opt.GroupPage > 0 {
+		partition = "account_id, source_type, identity_name"
+		order = "CASE rank WHEN 6 THEN 0 WHEN 5 THEN 1 WHEN 4 THEN 2 WHEN 3 THEN 3 ELSE 4 END, last_at DESC, status, value_hash"
+		keep = "rn > " + strconv.Itoa((opt.GroupPage-1)*opt.GroupLimit) + " AND rn <= " + strconv.Itoa(opt.GroupPage*opt.GroupLimit)
+	}
+	alerts := sc.Table("alerts")
+	kept := sev + "::int = -1 OR rank = " + sev + "::int"
+	// g aggregates only what a hash table holds cheaply: on a 30-day worst
+	// case it is 5M hourly rows into 1.9M groups. The newest alert of a
+	// group (its id, observed value, display name) is looked up afterwards
+	// for the groups returned only, by the exact created_at = last_at.
+	q := `WITH src AS (
+	SELECT a.account_id, a.source_type, a.identity_name, a.dimension, a.status, a.value_hash,
+	       a.alerts, a.first_at, a.last_at, a.max_rank
+	FROM ` + sc.Table("alert_groups_hourly") + ` a
+	WHERE a.hour >= ` + ph1 + ` AND a.hour < ` + ph2 + ` AND ` + cond + `
+	UNION ALL
+	SELECT a.account_id, a.source_type, a.identity_name, a.dimension, a.status, ` + common.AlertGroupHashSQL + `,
+	       1, a.created_at, a.created_at, COALESCE(s.rank, 0)
+	FROM (SELECT al.*, al.identity_metadata->>'display_name' AS display_name FROM ` + alerts + ` al
+	      WHERE (al.created_at >= ` + arg(from) + ` AND al.created_at < ` + ph1 + `)
+	         OR (al.created_at >= ` + ph2 + ` AND al.created_at < ` + arg(to) + `)) a
+	LEFT JOIN ` + sc.Table("alert_severity") + ` s ON s.alert_id = a.id
+	WHERE ` + cond + `
+), g AS MATERIALIZED (
+	SELECT account_id, source_type, identity_name, dimension, status, value_hash,
+	       sum(alerts)::bigint AS alerts, min(first_at) AS first_at, max(last_at) AS last_at, max(max_rank)::int AS rank
+	FROM src GROUP BY 1, 2, 3, 4, 5, 6
+), ranks AS MATERIALIZED (
+	SELECT rank, count(*) AS n FROM g GROUP BY rank
+), f AS NOT MATERIALIZED (
+	SELECT * FROM g WHERE ` + kept + `
+), ident AS MATERIALIZED (
+	SELECT account_id, source_type, identity_name, max(last_at) AS last_at FROM f GROUP BY 1, 2, 3
+), page AS MATERIALIZED (
+	SELECT i.*, row_number() OVER (ORDER BY i.last_at DESC, i.account_id, i.source_type, i.identity_name) AS pos
+	FROM ident i ORDER BY pos LIMIT ` + limit + ` OFFSET ` + offset + `
+), pf AS MATERIALIZED (
+	SELECT f.* FROM f JOIN page p USING (account_id, source_type, identity_name)
+), picked AS MATERIALIZED (
+	SELECT * FROM (SELECT pf.*, row_number() OVER (PARTITION BY ` + partition + ` ORDER BY ` + order + `) AS rn FROM pf) x WHERE ` + keep + `
+)
+SELECT json_build_object(
+	'total', (SELECT COALESCE(sum(n), 0) FROM ranks WHERE ` + kept + `),
+	'identities', (SELECT count(*) FROM ident),
+	'critical', (SELECT COALESCE(sum(n), 0) FROM ranks WHERE (` + kept + `) AND rank = 6),
+	'complete', NOT EXISTS (SELECT 1 FROM ranks WHERE (` + kept + `) AND rank = 0),
+	'severity', (SELECT COALESCE(json_object_agg(rank, n), '{}'::json) FROM ranks),
+	'page', (SELECT COALESCE(json_agg(json_build_object('account_id', p.account_id, 'source_type', p.source_type, 'identity_name', p.identity_name,
+	         'display_name', l.display_name) ORDER BY p.pos), '[]'::json)
+	         FROM page p LEFT JOIN LATERAL (SELECT a.identity_metadata->>'display_name' AS display_name FROM ` + alerts + ` a
+	           WHERE a.source_type = p.source_type AND a.identity_name = p.identity_name AND a.created_at = p.last_at AND a.account_id = p.account_id
+	           ORDER BY a.id DESC LIMIT 1) l ON true),
+	'dims', (SELECT COALESCE(json_agg(d), '[]'::json) FROM (SELECT account_id, source_type, identity_name, dimension, count(*) AS groups,
+	         sum(alerts) AS alerts, max(rank) AS rank, count(*) FILTER (WHERE rank <= 2) AS unrated, max(last_at) AS last_at FROM pf GROUP BY 1, 2, 3, 4) d),
+	'groups', (SELECT COALESCE(json_agg(json_build_object('account_id', x.account_id, 'source_type', x.source_type, 'identity_name', x.identity_name,
+	         'dimension', x.dimension, 'status', x.status, 'alerts', x.alerts, 'first_at', x.first_at, 'last_at', x.last_at, 'last_id', COALESCE(l.id, 0),
+	         'rank', x.rank, 'observed', COALESCE(l.observed_value, 'null'::jsonb)) ORDER BY x.account_id, x.source_type, x.identity_name, x.rn), '[]'::json)
+	         FROM picked x LEFT JOIN LATERAL (SELECT a.id, a.observed_value FROM ` + alerts + ` a
+	           WHERE a.source_type = x.source_type AND a.identity_name = x.identity_name AND a.created_at = x.last_at
+	             AND a.account_id = x.account_id AND a.dimension = x.dimension AND a.status = x.status
+	             AND ` + common.AlertGroupHashSQL + ` = x.value_hash
+	           ORDER BY a.id DESC LIMIT 1) l ON true))`
+	var raw []byte
+	err := common.HashGrouped(ctx, sc.DB, func(tx *sql.Tx) error { return tx.QueryRowContext(ctx, q, args...).Scan(&raw) })
+	if err != nil {
+		return nil, common.WrapMonitoringErr(ctx, "anomaly groups", err)
+	}
+	var doc struct {
+		Total, Identities, Critical int
+		Complete                    bool
+		Severity                    map[string]int
+		Page                        []pageIdentity
+		Dims                        []pageDim
+		Groups                      []pageGroup
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return nil, fmt.Errorf("decode anomaly groups: %w", err)
+	}
+	*out = pageResult(doc)
+	return out, nil
 }

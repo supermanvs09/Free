@@ -193,6 +193,35 @@ func (s *DashboardSummaryService) GetSummary(
 		out.Cards.BaselineCoveragePercent = summarycommon.FloatPtr(summarycommon.Round1(float64(established) / float64(len(ids)) * 100))
 	}
 
+	// The card groups, the daily chart and the critical count each group the
+	// whole window (30 days: 7-11s apiece), independently: they run at once,
+	// not one after another.
+	type dayResult struct {
+		days map[string]int
+		err  error
+	}
+	type criticalResult struct {
+		counts anomalylist.GroupSummary
+		err    error
+	}
+	daysCh := make(chan dayResult, 1)
+	go func() {
+		days, err := common.DailyAnomalyGroups(ctx, sc, scopedKeys, p.Charts.From, p.Charts.To)
+		daysCh <- dayResult{days, err}
+	}()
+	// With the rollup ready the card groups carry each group's stored
+	// severity, so the critical count needs no read of its own.
+	ranked := common.RollupReady(ctx, sc)
+	var criticalCh chan criticalResult
+	if len(scopedKeys) > 0 && s.anomalies != nil && !ranked {
+		criticalCh = make(chan criticalResult, 1)
+		go func() {
+			from, to := p.Cards.From, p.Cards.To
+			counts, err := s.anomalies.Summarize(ctx, userID, tenantID, dbName, anomalylist.Params{From: &from, To: &to, State: "open", ScopedKeys: scopedKeys})
+			criticalCh <- criticalResult{counts, err}
+		}()
+	}
+
 	cardStats, cardErr := common.GroupedAnomalyStats(ctx, sc, scopedKeys, p.Cards.From, p.Cards.To)
 	if summarycommon.ReadOK(ctx, "dashboard grouped open anomalies", cardErr) {
 		n := 0
@@ -202,6 +231,18 @@ func (s *DashboardSummaryService) GetSummary(
 			}
 		}
 		out.Cards.OpenAnomalies = summarycommon.IntPtr(n)
+		if ranked {
+			critical, complete := 0, true
+			for _, g := range cardStats {
+				if g.State == "open" {
+					critical += g.Critical
+					complete = complete && g.Ranked && g.Unranked == 0
+				}
+			}
+			if complete {
+				out.Cards.CriticalAnomalies = summarycommon.IntPtr(critical)
+			}
+		}
 	}
 
 	// ---- most anomalous identities -----------------------------------------
@@ -287,10 +328,10 @@ func (s *DashboardSummaryService) GetSummary(
 		})
 	}
 	// Distinct anomalies seen on each UTC day.
-	if days, err := common.DailyAnomalyGroups(ctx, sc, scopedKeys, p.Charts.From, p.Charts.To); !summarycommon.ReadOK(ctx, "dashboard anomalies by day", err) {
+	if r := <-daysCh; !summarycommon.ReadOK(ctx, "dashboard anomalies by day", r.err) {
 		out.AnomaliesByDay = nil
 	} else {
-		for d, n := range days {
+		for d, n := range r.days {
 			out.AnomaliesByDay = append(out.AnomaliesByDay, DashboardDayCount{Day: d, Count: n})
 		}
 		sort.Slice(out.AnomaliesByDay, func(i, j int) bool { return out.AnomaliesByDay[i].Day < out.AnomaliesByDay[j].Day })
@@ -325,16 +366,17 @@ func (s *DashboardSummaryService) GetSummary(
 		}
 	}
 
-	// Last: grading every open group's severity is the costliest read (a
-	// ClickHouse lookup per group), so when it overruns the budget only this
-	// card goes blank instead of starving the reads after it.
+	// The critical count can run longest (raw fallback: a ClickHouse lookup
+	// per group); when it overruns the budget only this card goes blank.
+	if ranked {
+		return out, nil // the critical card was set from the card groups
+	}
 	if len(scopedKeys) == 0 && cardErr == nil {
 		out.Cards.CriticalAnomalies = summarycommon.IntPtr(0)
-	} else if s.anomalies != nil {
-		from, to := p.Cards.From, p.Cards.To
-		counts, err := s.anomalies.Summarize(ctx, userID, tenantID, dbName, anomalylist.Params{From: &from, To: &to, State: "open", ScopedKeys: scopedKeys})
-		if summarycommon.ReadOK(ctx, "dashboard critical anomaly groups", err) && counts.SeverityComplete {
-			out.Cards.CriticalAnomalies = summarycommon.IntPtr(counts.Critical)
+	} else if criticalCh != nil {
+		r := <-criticalCh
+		if summarycommon.ReadOK(ctx, "dashboard critical anomaly groups", r.err) && r.counts.SeverityComplete {
+			out.Cards.CriticalAnomalies = summarycommon.IntPtr(r.counts.Critical)
 		}
 	}
 

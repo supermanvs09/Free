@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"nhi-backend-api/internal/modules/alerts"
+	"nhi-backend-api/internal/modules/correlation"
 	"nhi-backend-api/internal/modules/genome/anomalylist"
 	"os"
 	"os/signal"
@@ -480,6 +481,10 @@ func main() {
 	defer stop()
 	serveErr := make(chan error, 1)
 	corrApp.start(sigCtx) // the run-queue poller stops with the server
+	// Alert rollups (migrations/tenant/020): builds each migrated tenant's
+	// rollup and copies alert severities from ClickHouse; pages read raw
+	// alerts until a tenant's rollup is ready.
+	go (&genomefullcommon.AlertRollupWorker{DB: db.DB, Tenants: correlation.TenantSchemas(db.DB, db.GlobalSchema()), Events: genomeAlertEvents}).Run(sigCtx)
 	go func() { serveErr <- server.ListenAndServe() }()
 	slog.Info("API server listening", "addr", server.Addr, "log_level", cfg.Logging.Level, "log_format", cfg.Logging.Format)
 

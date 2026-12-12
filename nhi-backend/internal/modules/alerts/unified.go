@@ -178,16 +178,6 @@ func (h *Handler) inbox(ctx context.Context, ds *scope.DataScope, userID, tenant
 
 	// Genome: one alert per identity with open anomalies.
 	if h.genome != nil {
-		type agg struct {
-			a     Alert
-			kinds map[string]int
-			worst int
-		}
-		byID := map[string]*agg{}
-		/* One read of up to genomeLimit open anomalies. The list service
-		   rebuilds the monitored fleet and queries the event store once per
-		   call, so ten pages of 100 cost ten fleet builds; one page of 1000
-		   costs one. */
 		ok := true
 		// Its own budget: when the event store is slow, the inbox answers
 		// with posture and exposure instead of waiting for it.
@@ -199,53 +189,8 @@ func (h *Handler) inbox(ctx context.Context, ds *scope.DataScope, userID, tenant
 			ok = false
 			res = &anomalylist.Response{}
 		}
-		{
-			for _, it := range res.Items {
-				id := it.AccountID + "|" + it.Identity.SourceType + "|" + it.Identity.IdentityName
-				g := byID[id]
-				if g == nil {
-					name := it.Identity.DisplayName
-					if name == "" {
-						name = it.Identity.IdentityName
-					}
-					g = &agg{kinds: map[string]int{}, a: Alert{Key: SourceGenome + ":" + id, Source: SourceGenome, Subject: name, SubjectType: it.Identity.SourceType, AccountID: it.AccountID, Facts: map[string]string{"source_type": it.Identity.SourceType, "identity_name": it.Identity.IdentityName}}}
-					byID[id] = g
-				}
-				for _, dimension := range it.Dimensions {
-					for _, group := range dimension.Groups {
-						g.a.Count++
-						g.kinds[dimension.Dimension]++
-						if group.LatestDetectedAt.After(g.a.DetectedAt) {
-							g.a.DetectedAt = group.LatestDetectedAt
-							g.a.Facts["latest"] = dimension.Dimension
-						}
-						sev := "medium"
-						if group.Severity != nil {
-							sev = normSeverity(*group.Severity)
-						}
-						if r := severityRank(sev); r > g.worst {
-							g.worst, g.a.Severity = r, sev
-							g.a.Facts["worst_dimension"] = dimension.Dimension
-						}
-					}
-				}
-			}
-
-		}
 		out.Summary.Available[SourceGenome] = ok
-		for _, g := range byID {
-			if g.a.Severity == "" {
-				g.a.Severity = "medium"
-			}
-			dims := make([]string, 0, len(g.kinds))
-			for k := range g.kinds {
-				dims = append(dims, strings.ReplaceAll(k, "_", " "))
-			}
-			sort.Strings(dims)
-			g.a.Title = fmt.Sprintf("Behaviour departed from its baseline (%d)", g.a.Count)
-			g.a.Summary = fmt.Sprintf("%d %s: %s", len(dims), plural(len(dims), "kind", "kinds"), strings.Join(dims, ", "))
-			out.Alerts = append(out.Alerts, g.a)
-		}
+		out.Alerts = append(out.Alerts, genomeAlerts(res.Items)...)
 	}
 
 	// Credential exposure: each live-looking credential found in code.
@@ -289,10 +234,69 @@ func (h *Handler) inbox(ctx context.Context, ds *scope.DataScope, userID, tenant
 	return out, nil
 }
 
-// genomeOpen reads every page of open anomalies, up to genomeLimit
-// identities: the list serves at most 100 a page (asking for 1000 returned
-// 100, so the badge missed the rest). Pages after the first reuse the list's
-// grouped read.
+// genomeAlerts is one alert per identity with open anomalies, from each
+// dimension's totals (the read carries no groups). A group with no severity
+// (unknown, pending, not found) counts as medium.
+func genomeAlerts(items []anomalylist.IdentityItem) []Alert {
+	type agg struct {
+		a     Alert
+		kinds map[string]int
+		worst int
+	}
+	byID := map[string]*agg{}
+	var order []*agg
+	for _, it := range items {
+		id := it.AccountID + "|" + it.Identity.SourceType + "|" + it.Identity.IdentityName
+		g := byID[id]
+		if g == nil {
+			name := it.Identity.DisplayName
+			if name == "" {
+				name = it.Identity.IdentityName
+			}
+			g = &agg{kinds: map[string]int{}, a: Alert{Key: SourceGenome + ":" + id, Source: SourceGenome, Subject: name, SubjectType: it.Identity.SourceType, AccountID: it.AccountID, Facts: map[string]string{"source_type": it.Identity.SourceType, "identity_name": it.Identity.IdentityName}}}
+			byID[id] = g
+			order = append(order, g)
+		}
+		for _, dimension := range it.Dimensions {
+			g.a.Count += dimension.GroupCount
+			g.kinds[dimension.Dimension] += dimension.GroupCount
+			if dimension.LatestDetectedAt.After(g.a.DetectedAt) {
+				g.a.DetectedAt = dimension.LatestDetectedAt
+				g.a.Facts["latest"] = dimension.Dimension
+			}
+			sev := "medium"
+			if dimension.Severity != nil {
+				sev = normSeverity(*dimension.Severity)
+			}
+			if dimension.UnratedCount > 0 && severityRank(sev) < severityRank("medium") {
+				sev = "medium"
+			}
+			if r := severityRank(sev); r > g.worst {
+				g.worst, g.a.Severity = r, sev
+				g.a.Facts["worst_dimension"] = dimension.Dimension
+			}
+		}
+	}
+	out := make([]Alert, 0, len(order))
+	for _, g := range order {
+		if g.a.Severity == "" {
+			g.a.Severity = "medium"
+		}
+		dims := make([]string, 0, len(g.kinds))
+		for k := range g.kinds {
+			dims = append(dims, strings.ReplaceAll(k, "_", " "))
+		}
+		sort.Strings(dims)
+		g.a.Title = fmt.Sprintf("Behaviour departed from its baseline (%d)", g.a.Count)
+		g.a.Summary = fmt.Sprintf("%d %s: %s", len(dims), plural(len(dims), "kind", "kinds"), strings.Join(dims, ", "))
+		out = append(out, g.a)
+	}
+	return out
+}
+
+// genomeOpen reads the open anomalies of up to genomeLimit identities, as
+// dimension totals only (no groups). The list answers them in one page; the
+// loop stays for a lister that pages smaller.
 func genomeOpen(ctx context.Context, g GenomeLister, userID, tenantID, dbName string) (*anomalylist.Response, error) {
 	out := &anomalylist.Response{}
 	// The last 24 h ending at the next whole minute, as the console's genome
@@ -300,7 +304,7 @@ func genomeOpen(ctx context.Context, g GenomeLister, userID, tenantID, dbName st
 	to := time.Now().UTC().Truncate(time.Minute).Add(time.Minute)
 	from := to.Add(-24 * time.Hour)
 	for page := 1; len(out.Items) < genomeLimit; page++ {
-		res, _, err := g.List(ctx, userID, tenantID, dbName, anomalylist.Params{State: "open", Page: page, Limit: 100, From: &from, To: &to})
+		res, _, err := g.List(ctx, userID, tenantID, dbName, anomalylist.Params{State: "open", Page: page, Limit: genomeLimit, From: &from, To: &to, GroupPage: 1, GroupLimit: 0})
 		if err != nil {
 			return nil, err
 		}

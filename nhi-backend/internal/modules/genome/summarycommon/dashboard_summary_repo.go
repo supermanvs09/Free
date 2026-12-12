@@ -428,7 +428,7 @@ func (r *DashboardSummaryRepository) RecentlyBaselined(ctx context.Context, reso
 	        UNION ALL
 	        SELECT v.account_id, v.source_type, v.identity_name, 'baseline_version_published', v.published_at, v.version
 	        FROM ` + resolved.Table("baseline_versions") + ` v` + KeyJoin("v") + ` WHERE v.account_id = ANY($4::text[])
-	      ) e ORDER BY occurred_at DESC LIMIT $3`
+	      ) e ORDER BY occurred_at DESC, account_id, source_type, identity_name, version DESC NULLS LAST LIMIT $3` // ties (one bulk baselining) keep one order
 	rows, err := resolved.DB.QueryContext(ctx, q, types, names, limit, pq.Array(accounts))
 	if err != nil {
 		return nil, WrapMonitoringErr("recently baselined", err)

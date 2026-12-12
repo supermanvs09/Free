@@ -42,6 +42,8 @@ var allowed = map[string]struct{}{
 	"to":            {},
 	"page":          {},
 	"limit":         {},
+	"group_page":    {},
+	"group_limit":   {},
 	"event_id":      {},
 	"cursor":        {}, // retained for backward compatibility
 }
@@ -131,6 +133,18 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 	}
 	if params.Limit > 100 {
 		params.Limit = 100
+	}
+	if value := strings.TrimSpace(q.Get("group_page")); value != "" {
+		gp, parseErr := strconv.Atoi(value)
+		if parseErr != nil || gp < 1 {
+			common.WriteError(w, http.StatusBadRequest, common.CodeValidation, "group_page must be a positive integer", rid)
+			return
+		}
+		params.GroupPage = gp
+		if params.GroupLimit, err = common.ParseLimit(q, "group_limit", 100); err != nil {
+			common.WriteError(w, http.StatusBadRequest, common.CodeValidation, err.Error(), rid)
+			return
+		}
 	}
 
 	if h.ResolveKeys != nil && params.SourceType != "" && params.IdentityName != "" {

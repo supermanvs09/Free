@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"nhi-backend-api/internal/modules/genome/common"
+	"nhi-backend-api/internal/platform/scope"
 )
 
 const (
@@ -41,6 +42,7 @@ type Params struct {
 	Severity, Dimension, State, SourceType, IdentityName, EventID, Search, AccountID, Region string
 	From, To                                                                                 *time.Time
 	Page, Limit                                                                              int
+	GroupPage, GroupLimit                                                                    int // see shapeGroups; GroupPage 1, GroupLimit 0: dimension totals, no groups
 }
 type identityKey struct{ account, source, name string }
 type groupedKey struct {
@@ -68,21 +70,36 @@ func (s *Service) List(ctx context.Context, userID, tenantID, dbName string, p P
 	if p.Limit < 1 {
 		p.Limit = 25
 	}
-	if p.Limit > 100 {
-		p.Limit = 100
+	// HTTP callers are held to common.IdentityPageMax by the handler; the
+	// alerts inbox reads its identities (up to 1000) in one call.
+	if p.Limit > 1000 {
+		p.Limit = 1000
 	}
 	from, to, err := boundedWindow(p.From, p.To, time.Now().UTC().Truncate(time.Second))
 	p.From, p.To = from, to
 	if err != nil {
 		return nil, nil, err
 	}
-	groups, err := s.groupAlerts(ctx, userID, tenantID, dbName, p)
+	sc, set, filter, err := s.prepare(ctx, userID, tenantID, dbName, p)
+	if err != nil {
+		return nil, nil, err
+	}
+	// An event id is not in the rollup; everything else reads it when built.
+	if p.EventID == "" && common.RollupReady(ctx, sc) {
+		out, err := s.rollupList(ctx, sc, set, filter, p.ScopedKeys, p)
+		if err == nil {
+			err = common.BudgetExceeded(ctx, "anomaly list")
+		}
+		return out, nil, err
+	}
+	groups, err := s.groupAlerts(ctx, userID, tenantID, dbName, p, sc, set, filter)
 	if err != nil {
 		return nil, nil, err
 	}
 	out := nestedResponse(groups, p.Severity, p.Page, p.Limit)
+	shapeGroups(out, p.GroupPage, p.GroupLimit)
 	for _, g := range groups {
-		addGroupSeverity(&out.SeverityCounts, g.item.Severity)
+		addGroupSeverity(&out.SeverityCounts, g.item.Severity, 1)
 	}
 	if err := common.BudgetExceeded(ctx, "anomaly list"); err != nil {
 		return nil, nil, err
@@ -101,7 +118,14 @@ func (s *Service) Summarize(ctx context.Context, userID, tenantID, dbName string
 	if p.From == nil || p.To == nil || !p.From.Before(*p.To) {
 		return GroupSummary{}, fmt.Errorf("invalid anomaly time window")
 	}
-	groups, err := s.groupAlerts(ctx, userID, tenantID, dbName, p)
+	sc, set, filter, err := s.prepare(ctx, userID, tenantID, dbName, p)
+	if err != nil {
+		return GroupSummary{}, err
+	}
+	if p.EventID == "" && common.RollupReady(ctx, sc) {
+		return s.rollupSummary(ctx, sc, filter, p.ScopedKeys)
+	}
+	groups, err := s.groupAlerts(ctx, userID, tenantID, dbName, p, sc, set, filter)
 	if err != nil {
 		return GroupSummary{}, err
 	}
@@ -120,16 +144,17 @@ func (s *Service) Summarize(ctx context.Context, userID, tenantID, dbName string
 
 // groupAlerts is readGroups shared: the list, its count badge, the alerts
 // inbox and the dashboard ask for the same window within seconds.
-func (s *Service) groupAlerts(ctx context.Context, userID, tenantID, dbName string, p Params) (map[groupedKey]*aggregate, error) {
+func (s *Service) groupAlerts(ctx context.Context, userID, tenantID, dbName string, p Params, sc *scope.DataScope, set *common.IdentityIndex, filter Filter) (map[groupedKey]*aggregate, error) {
 	return s.groups.get(ctx, groupCacheKey(userID, tenantID, dbName, p), func(c context.Context) (map[groupedKey]*aggregate, error) {
-		return s.readGroups(c, userID, tenantID, dbName, p)
+		return s.readGroups(c, sc, set, filter, p)
 	})
 }
 
-func (s *Service) readGroups(ctx context.Context, userID, tenantID, dbName string, p Params) (map[groupedKey]*aggregate, error) {
+// prepare resolves the caller's scope and fleet and the alert filter of p.
+func (s *Service) prepare(ctx context.Context, userID, tenantID, dbName string, p Params) (*scope.DataScope, *common.IdentityIndex, Filter, error) {
 	sc, fleet, err := s.lookup.Fleet(ctx, userID, tenantID, dbName)
 	if err != nil {
-		return nil, err
+		return nil, nil, Filter{}, err
 	}
 	set := common.NewIdentityIndex(fleet)
 	filter := Filter{Dimension: p.Dimension, Status: p.State, SourceType: p.SourceType, IdentityName: p.IdentityName, Keys: p.IdentityKeys, EventID: p.EventID, Search: p.Search, From: p.From, To: p.To, Accounts: sc.AccountIDs}
@@ -144,6 +169,10 @@ func (s *Service) readGroups(ctx context.Context, userID, tenantID, dbName strin
 			}
 		}
 	}
+	return sc, set, filter, nil
+}
+
+func (s *Service) readGroups(ctx context.Context, sc *scope.DataScope, set *common.IdentityIndex, filter Filter, p Params) (map[groupedKey]*aggregate, error) {
 	// Batches are read and staged in order; their ClickHouse severity lookups
 	// run up to lookupsInFlight at a time and are applied in batch order, so
 	// the result is the sequential one. One lookup after another was ~20 s of
@@ -222,7 +251,7 @@ func (s *Service) readGroups(ctx context.Context, userID, tenantID, dbName strin
 				ev, err := s.events.AlertRiskEvents(ctx, ids)
 				if err != nil {
 					if ctx.Err() == nil && severityDown.CompareAndSwap(false, true) {
-						slog.WarnContext(ctx, "anomaly list: ClickHouse severity lookup failed, severity shown as unknown", "tenant_id", tenantID, "err", err)
+						slog.WarnContext(ctx, "anomaly list: ClickHouse severity lookup failed, severity shown as unknown", "tenant_id", sc.TenantID, "err", err)
 					}
 					return
 				}
@@ -353,6 +382,9 @@ func stageBatch(rows []scopedAlert, refs map[identityKey]common.AnomalyIdentityR
 		value, raw, err := canonicalJSON(a.Row.ObservedValue)
 		if err != nil {
 			return nil, nil, err
+		}
+		if a.Row.Dimension == common.FrequencyDimension {
+			value = "" // a running count: one group per identity, showing the newest
 		}
 		gk := groupedKey{key, a.Row.Dimension, a.Row.Status, value}
 		count := counts[gk]
@@ -489,23 +521,23 @@ func nestedResponse(groups map[groupedKey]*aggregate, severity string, page, lim
 }
 
 // SeverityCounts remain available, now counting distinct groups rather than alert rows.
-func addGroupSeverity(c *SeverityCounts, s *string) {
+func addGroupSeverity(c *SeverityCounts, s *string, n int) {
 	if s == nil {
-		c.Unknown++
+		c.Unknown += n
 		return
 	}
 	switch strings.ToLower(*s) {
 	case "critical":
-		c.Critical++
+		c.Critical += n
 	case "high":
-		c.High++
+		c.High += n
 	case "medium":
-		c.Medium++
+		c.Medium += n
 	case "low":
-		c.Low++
+		c.Low += n
 	case "pending":
-		c.Pending++
+		c.Pending += n
 	default:
-		c.Unknown++
+		c.Unknown += n
 	}
 }

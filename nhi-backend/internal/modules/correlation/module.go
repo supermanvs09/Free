@@ -23,7 +23,7 @@ func New(db *sql.DB, globalSchema string, ch *clickhouse.Client, cfg config.Corr
 	eng := engine.NewEngine(engine.NewPGRepo(cloudTrail(ch)))
 	runs := engine.NewRunStore(db)
 	handler := NewHandler(NewService(db, eng, runs))
-	poller := engine.NewPoller(db, runs, eng, tenantSchemas(db, globalSchema), cfg.PollInterval).
+	poller := engine.NewPoller(db, runs, eng, TenantSchemas(db, globalSchema), cfg.PollInterval).
 		WithTenantContext(clickhouse.WithTenant).
 		WithCachePurge(func(ctx context.Context, schema string) (int64, error) {
 			return engine.PurgeExpiredCache(ctx, db, schema)
@@ -31,9 +31,9 @@ func New(db *sql.DB, globalSchema string, ch *clickhouse.Client, cfg config.Corr
 	return handler, poller
 }
 
-// tenantSchemas lists the schemas of the registered tenants. A name that is not
+// TenantSchemas lists the schemas of the registered tenants. A name that is not
 // a safe identifier is skipped (and logged), never used.
-func tenantSchemas(db *sql.DB, globalSchema string) engine.TenantLister {
+func TenantSchemas(db *sql.DB, globalSchema string) engine.TenantLister {
 	query := fmt.Sprintf(`SELECT db_name FROM %s WHERE db_name IS NOT NULL ORDER BY db_name`,
 		engine.QualifiedTable(globalSchema, "tenants"))
 	return func(ctx context.Context) ([]string, error) {

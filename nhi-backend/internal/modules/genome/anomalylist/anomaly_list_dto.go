@@ -32,9 +32,18 @@ type IdentityItem struct {
 	Dimensions []Dimension               `json:"dimensions"`
 }
 
+// Dimension's totals cover ALL of its groups in the window; Groups holds at
+// most groupSample of them (newest first) or, with group_page, the identity's
+// page of groups (worst first) that falls in this dimension.
 type Dimension struct {
-	Dimension string  `json:"dimension"`
-	Groups    []Group `json:"groups"`
+	Dimension        string    `json:"dimension"`
+	Groups           []Group   `json:"groups"`
+	GroupCount       int       `json:"group_count"`
+	AlertCount       int64     `json:"alert_count"`
+	AlertCountCapped bool      `json:"alert_count_capped"` // raw read: a group stopped counting at 99+
+	Severity         *string   `json:"severity"`           // the worst of its groups
+	UnratedCount     int       `json:"unrated_count"`      // groups with no Low..Critical severity (unknown, pending, not found)
+	LatestDetectedAt time.Time `json:"latest_detected_at"`
 }
 
 type Group struct {

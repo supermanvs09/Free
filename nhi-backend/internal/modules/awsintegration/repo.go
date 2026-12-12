@@ -754,7 +754,9 @@ func (r *AWSIntegrationRepository) DeleteAccount(ctx context.Context, tenantID, 
 
 // purgeKeep are tenant tables that hold an account_id but are not the
 // account's data: the accounts row itself is deleted last by the caller.
-var purgeKeep = map[string]bool{accountsTable: true}
+// alert_groups_hourly is derived from alerts (migrations/tenant/020): the
+// triggers on alerts update it when an account's alerts leave or come back.
+var purgeKeep = map[string]bool{accountsTable: true, "alert_groups_hourly": true}
 
 // purgeSkipped prefixes, in DeleteAccount's result, a table whose delete was
 // refused and rolled back (its value is -1).
