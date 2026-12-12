@@ -30,7 +30,7 @@ export function Overview({ a, s, job, onRerun }) {
 
 /* ── Verdict ───────────────────────────────────────────────────────────── */
 function Verdict({ a, job, onRerun }) {
-  const { go } = useCaseNav();
+  const { go, openFinding } = useCaseNav();
   const v = VERDICT[a.verdict];
   const Icon = v.icon;
   const banner = a.stale ? 'New logs were added after this analysis.' : a.outdated ? 'Detection rules were updated after this analysis.' : null;
@@ -47,15 +47,24 @@ function Verdict({ a, job, onRerun }) {
             <p className="mt-1.5 max-w-3xl text-[12.5px] leading-relaxed text-ink-2">{v.note}</p>
             {a.reasons.length > 0 && (
               <ul className="mt-2 flex flex-col gap-1 text-[12.5px] text-ink">
-                {a.reasons.map((r) => (
-                  <li key={r} className="flex gap-2">
-                    <span aria-hidden="true" className="mt-[7px] size-1 shrink-0 rounded-full bg-ink-3" />
-                    <span>{r}</span>
-                  </li>
-                ))}
+                {a.reasons.map((r, i) => {
+                  const ref = a.reason_refs?.[i];
+                  return (
+                    <li key={r} className="flex gap-2">
+                      <span aria-hidden="true" className="mt-[7px] size-1 shrink-0 rounded-full bg-ink-3" />
+                      {ref?.finding ? (
+                        <button type="button" onClick={() => openFinding(ref.finding)} title="Open the finding behind this" className="text-left hover:text-aws-link hover:underline">
+                          {r}
+                        </button>
+                      ) : (
+                        <span>{r}</span>
+                      )}
+                    </li>
+                  );
+                })}
                 {a.more_reasons > 0 && (
                   <li>
-                    <button type="button" onClick={() => go('findings')} className="pl-3 text-[12px] font-medium text-brand hover:underline">
+                    <button type="button" onClick={() => go('findings')} className="pl-3 text-[12px] font-medium text-aws-link hover:underline">
                       and {a.more_reasons} more in Findings
                     </button>
                   </li>
@@ -68,7 +77,7 @@ function Verdict({ a, job, onRerun }) {
               {a.cleared > 0 && (
                 <>
                   ·{' '}
-                  <button type="button" onClick={() => go('findings', { status: 'cleared' })} className="hover:text-brand hover:underline">
+                  <button type="button" onClick={() => go('findings', { status: 'cleared' })} className="hover:text-aws-link hover:underline">
                     {a.cleared} reviewed and cleared
                   </button>
                 </>
@@ -154,7 +163,7 @@ function Stories({ a }) {
 }
 
 function Story({ s }) {
-  const { openFinding } = useCaseNav();
+  const { go, openFinding } = useCaseNav();
   const [all, setAll] = useState(false);
   const steps = all ? s.steps : s.steps.slice(0, 3);
   return (
@@ -165,15 +174,15 @@ function Story({ s }) {
           <h3 className="text-[14px] font-semibold text-ink">{s.title}</h3>
           <Pill title="How sure the analysis is that these steps belong to one attack">{s.label}</Pill>
           {s.attack_id && (
-            <Link to={`/assessment/attacks/${s.attack_id}`} className="ml-auto inline-flex items-center gap-1 text-[12px] font-medium text-brand hover:underline">
+            <Link to={`/assessment/attacks/${s.attack_id}`} className="ml-auto inline-flex items-center gap-1 text-[12px] font-medium text-aws-link hover:underline">
               Attack page and remediation plan <ArrowRight aria-hidden="true" className="size-3.5" />
             </Link>
           )}
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-ink-3">
-          <span className="flex items-center gap-1.5" data-numeric="">
+          <button type="button" onClick={() => go('events', { from: s.first, to: s.last })} title="Show every event in this time window" className="flex items-center gap-1.5 hover:text-aws-link hover:underline" data-numeric="">
             <Clock3 aria-hidden="true" className="size-3.5" /> {ts(s.first)} → {ts(s.last)} UTC
-          </span>
+          </button>
           {s.ips.length > 0 && (
             <span className="flex flex-wrap items-center gap-1.5">
               <Globe2 aria-hidden="true" className="size-3.5" />
@@ -196,9 +205,9 @@ function Story({ s }) {
         </div>
         <ol className="relative mt-3 ml-[5px] border-l border-line">
           {steps.map((st) => (
-            <li key={st.finding_id} className="relative">
+            <li key={st.finding_id} className="group relative flex items-start rounded-[6px] hover:bg-surface-2/70">
               <span aria-hidden="true" className={cn('absolute top-[11px] -left-[5px] size-[9px] rounded-full border-2 bg-surface', SEV[st.severity].border)} />
-              <button type="button" onClick={() => openFinding(st.finding_id)} className="grid w-full grid-cols-1 gap-x-3 gap-y-0.5 rounded-[6px] py-1.5 pr-2 pl-4 text-left hover:bg-surface-2/70 sm:grid-cols-[128px_76px_minmax(0,1fr)]">
+              <button type="button" onClick={() => openFinding(st.finding_id)} title="Open this finding" className="grid min-w-0 flex-1 grid-cols-1 gap-x-3 gap-y-0.5 py-1.5 pr-2 pl-4 text-left sm:grid-cols-[128px_76px_minmax(0,1fr)]">
                 <span className="font-mono text-[11.5px] text-ink-3">{ts(st.time)}</span>
                 <span>
                   <SevTag value={st.severity} />
@@ -208,11 +217,22 @@ function Story({ s }) {
                   <span className="block truncate text-[12px] text-ink-3">{st.summary}</span>
                 </span>
               </button>
+              {st.events > 0 && (
+                <button
+                  type="button"
+                  onClick={() => go('events', { finding: st.finding_id })}
+                  title="Show the events behind this step"
+                  className="mt-1 mr-1.5 shrink-0 rounded-[5px] px-1.5 py-0.5 text-[11.5px] whitespace-nowrap text-ink-3 hover:bg-aws-select hover:text-aws-link"
+                  data-numeric=""
+                >
+                  {n(st.events)} {st.events === 1 ? 'event' : 'events'} →
+                </button>
+              )}
             </li>
           ))}
         </ol>
         {s.steps.length > 3 && (
-          <button type="button" onClick={() => setAll((x) => !x)} className="mt-1 ml-4 text-[12px] font-medium text-brand hover:underline">
+          <button type="button" onClick={() => setAll((x) => !x)} className="mt-1 ml-4 text-[12px] font-medium text-aws-link hover:underline">
             {all ? 'Show fewer steps' : `Show all ${s.steps.length} steps`}
           </button>
         )}
@@ -221,31 +241,107 @@ function Story({ s }) {
   );
 }
 
+/* A link inside a tile's small line. */
+function L({ onClick, children, title }) {
+  return (
+    <button type="button" onClick={onClick} title={title} className="rounded-[3px] text-ink-3 hover:text-aws-link hover:underline">
+      {children}
+    </button>
+  );
+}
+
 /* ── Log data ──────────────────────────────────────────────────────────── */
 function LogData({ s, a }) {
+  const { go } = useCaseNav();
   const src = s.by_source;
+  /* Each tile's small line holds the links: a click opens those events. */
+  const list = (items, key, label) =>
+    items.map((x, i) => (
+      <span key={x.v}>
+        {i > 0 && ', '}
+        <L onClick={() => go('events', { [key]: x.v })} title={`Show events in ${label} ${x.name ?? x.v}`}>
+          {x.name ?? x.v}
+        </L>
+      </span>
+    ));
   const tiles = [
-    ['Events', n(s.events), `${n(s.errors)} with errors`],
-    ['Time span', `${s.days_total} days`, `${ts(s.first).slice(0, 10)} → ${ts(s.last).slice(0, 10)}`],
-    ['Days without events', s.gap_days.length, s.gap_days.length ? s.gap_days.map((d) => d.slice(5)).join(', ') : 'None', s.gap_days.length > 0],
-    ['Identities', n(s.distinct_actors), `${a.identities.total} shown in Identities`],
-    ['Accounts', s.accounts.length, s.accounts.map((x) => x.name ?? x.v).join(', ')],
-    ['Regions', s.regions.length, s.regions.map((x) => x.v).join(', ')],
-    ['From trail files', n(src.trail), `Event history ${n(src.event_history)} · export ${n(src.export)}`],
-    ['Digest files', n(s.digests), s.digests ? 'Integrity can be proven' : 'Integrity cannot be proven', !s.digests],
+    {
+      label: 'Events',
+      v: n(s.events),
+      sub: s.errors ? (
+        <L onClick={() => go('events', { errors: '1' })} title="Show events that failed">
+          {n(s.errors)} with errors
+        </L>
+      ) : (
+        'No errors'
+      ),
+      go: () => go('events'),
+    },
+    {
+      label: 'Time span',
+      v: `${s.days_total} days`,
+      sub: `${ts(s.first).slice(0, 10)} → ${ts(s.last).slice(0, 10)}`,
+    },
+    {
+      label: 'Days without events',
+      v: s.gap_days.length,
+      sub: s.gap_days.length ? s.gap_days.map((d) => d.slice(5)).join(', ') : 'None',
+      warn: s.gap_days.length > 0,
+    },
+    {
+      label: 'Identities',
+      v: n(s.distinct_actors),
+      sub: <L onClick={() => go('identities')}>{a.identities.total} shown in Identities</L>,
+      go: () => go('identities'),
+    },
+    {
+      label: 'Accounts',
+      v: s.accounts.length,
+      sub: list(s.accounts, 'account', 'account'),
+      title: s.accounts.map((x) => x.name ?? x.v).join(', '),
+    },
+    {
+      label: 'Regions',
+      v: s.regions.length,
+      sub: list(s.regions, 'region', 'region'),
+      title: s.regions.map((x) => x.v).join(', '),
+    },
+    {
+      label: 'From trail files',
+      v: n(src.trail),
+      sub: (
+        <L onClick={() => go('files')}>
+          Event history {n(src.event_history)} · export {n(src.export)}
+        </L>
+      ),
+      go: () => go('files'),
+    },
+    {
+      label: 'Digest files',
+      v: n(s.digests),
+      sub: s.digests ? 'Integrity can be proven' : 'Integrity cannot be proven',
+      warn: !s.digests,
+      go: () => go('files'),
+    },
   ];
   return (
     <section aria-label="Log data">
       <h2 className="mb-2 text-[11px] font-semibold tracking-[0.07em] text-ink-3 uppercase">Log data</h2>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 2xl:grid-cols-8">
-        {tiles.map(([label, v, sub, warn]) => (
-          <div key={label} className="min-w-0 rounded-[10px] border border-line bg-surface px-3 py-2.5">
-            <p className="text-[11px] text-ink-3">{label}</p>
-            <p className={cn('mt-0.5 text-[16px] leading-tight font-semibold', warn ? 'text-medium' : 'text-ink')} data-numeric="">
-              {v}
-            </p>
-            <p className="mt-0.5 truncate text-[11px] text-ink-3" title={sub}>
-              {sub}
+        {tiles.map((t) => (
+          <div key={t.label} className="min-w-0 rounded-[10px] border border-line bg-surface px-3 py-2.5">
+            <p className="text-[11px] text-ink-3">{t.label}</p>
+            {t.go ? (
+              <button type="button" onClick={t.go} className={cn('mt-0.5 block text-[16px] leading-tight font-semibold hover:text-aws-link', t.warn ? 'text-sev-medium-ink' : 'text-ink')} data-numeric="">
+                {t.v}
+              </button>
+            ) : (
+              <p className={cn('mt-0.5 text-[16px] leading-tight font-semibold', t.warn ? 'text-sev-medium-ink' : 'text-ink')} data-numeric="">
+                {t.v}
+              </p>
+            )}
+            <p className="mt-0.5 truncate text-[11px] text-ink-3" title={t.title ?? (typeof t.sub === 'string' ? t.sub : undefined)}>
+              {t.sub}
             </p>
           </div>
         ))}
@@ -287,7 +383,7 @@ function Daily({ s }) {
               {s.daily.map((d) => (
                 <tr key={d.day} className="border-t border-line/70 hover:bg-surface-2/60">
                   <td className="px-3 py-1">
-                    <button type="button" className="font-mono hover:text-brand hover:underline" onClick={() => openDay(d.day)}>
+                    <button type="button" className="font-mono hover:text-aws-link hover:underline" onClick={() => openDay(d.day)}>
                       {d.day}
                     </button>
                     {!d.n && <span className="ml-2 text-medium">no events</span>}
@@ -304,18 +400,8 @@ function Daily({ s }) {
         <div className="mt-4">
           <div className="flex h-28 items-end gap-[2px] border-b border-line" role="img" aria-label={`Events per day over ${s.daily.length} days`}>
             {s.daily.map((d) => (
-              <button
-                key={d.day}
-                type="button"
-                onClick={() => openDay(d.day)}
-                title={`${d.day}: ${n(d.n)} events${d.n ? '' : ' (no events: a gap in the logs)'}`}
-                className="group flex h-full min-w-0 flex-1 flex-col justify-end"
-              >
-                {d.n ? (
-                  <span className="rounded-t-[2px] bg-brand/55 group-hover:bg-brand/80" style={{ height: `${h(d.n)}%` }} />
-                ) : (
-                  <span className="h-2 rounded-t-[1px] bg-medium/70" />
-                )}
+              <button key={d.day} type="button" onClick={() => openDay(d.day)} title={`${d.day}: ${n(d.n)} events${d.n ? '' : ' (no events: a gap in the logs)'}`} className="group flex h-full min-w-0 flex-1 flex-col justify-end">
+                {d.n ? <span className="rounded-t-[2px] bg-aws-chart/75 group-hover:bg-aws-chart" style={{ height: `${h(d.n)}%` }} /> : <span className="h-2 rounded-t-[1px] bg-medium/70" />}
               </button>
             ))}
           </div>
@@ -328,7 +414,7 @@ function Daily({ s }) {
           </div>
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-ink-3">
             <span className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2 rounded-[2px] bg-brand/55" /> Events
+              <span aria-hidden="true" className="size-2 rounded-[2px] bg-aws-chart/75" /> Events
             </span>
             <span className="flex items-center gap-1.5">
               <span aria-hidden="true" className="size-2 rounded-[2px] bg-medium/70" /> No events (gap)
@@ -341,17 +427,17 @@ function Daily({ s }) {
 }
 
 /* ── Coverage and integrity ────────────────────────────────────────────── */
-const LEVEL = { good: ['Good', 'text-low', 'bg-low-soft/80'], partial: ['Partial', 'text-medium', 'bg-medium-soft/80'], poor: ['Poor', 'text-critical', 'bg-critical-soft/80'] };
+const LEVEL = {
+  good: ['Good', 'text-low', 'bg-low-soft/80'],
+  partial: ['Partial', 'text-medium', 'bg-medium-soft/80'],
+  poor: ['Poor', 'text-critical', 'bg-critical-soft/80'],
+};
 function CoverageCard({ c }) {
   const [label, tone, bg] = LEVEL[c.level];
   const integ = c.integrity;
   return (
     <Panel>
-      <PanelHeader
-        prominence="quiet"
-        title="Coverage and integrity"
-        actions={<span className={cn('rounded-full px-2 py-0.5 text-[11.5px] font-semibold', tone, bg)}>{label}</span>}
-      />
+      <PanelHeader prominence="quiet" title="Coverage and integrity" actions={<span className={cn('rounded-full px-2 py-0.5 text-[11.5px] font-semibold', tone, bg)}>{label}</span>} />
       {c.notes.length > 0 && (
         <ul className="mt-3 flex flex-col gap-1.5 text-[12.5px] text-ink-2">
           {c.notes.map((x) => (
@@ -432,9 +518,14 @@ function TopList({ title, k, rows, fmt, total }) {
         <ul className="mt-1">
           {rows.map((r) => (
             <li key={r.v}>
-              <button type="button" onClick={() => go('events', { [k]: r.v })} className="group relative flex w-full items-center gap-2 overflow-hidden rounded-[4px] px-1.5 py-[3px] text-left text-[12px] hover:bg-surface-2" title={`${r.v}${r.net ? `\n${[r.net.kind, r.net.country].filter(Boolean).join(', ')}` : ''}`}>
-                <span aria-hidden="true" className="absolute inset-y-0.5 left-0 rounded-[3px] bg-brand/10" style={{ width: `${Math.max(2, (r.n / total) * 100)}%` }} />
-                <span className={cn('relative min-w-0 flex-1 truncate', k === 'actor' || k === 'ip' ? 'font-mono text-[11.5px]' : '', r.net?.hostile && 'text-critical')}>{fmt(r.v)}</span>
+              <button
+                type="button"
+                onClick={() => go('events', { [k]: r.v })}
+                className="group relative flex w-full items-center gap-2 overflow-hidden rounded-[4px] px-1.5 py-[3px] text-left text-[12px] hover:bg-surface-2"
+                title={`${r.v}${r.net ? `\n${[r.net.kind, r.net.country].filter(Boolean).join(', ')}` : ''}`}
+              >
+                <span aria-hidden="true" className="absolute inset-y-0.5 left-0 rounded-[3px] bg-aws-chart/15" style={{ width: `${Math.max(2, (r.n / total) * 100)}%` }} />
+                <span className={cn('relative min-w-0 flex-1 truncate', k === 'actor' || k === 'ip' ? 'font-mono text-[11.5px]' : '', r.net?.hostile && 'text-sev-critical-ink')}>{fmt(r.v)}</span>
                 {r.net && <span className="relative hidden shrink-0 truncate text-[11px] text-ink-3 sm:inline">{r.net.kind}</span>}
                 <span className="relative shrink-0 text-ink-3" data-numeric="">
                   {n(r.n)}

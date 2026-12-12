@@ -21,6 +21,7 @@ export const fetchFindings = (id, params = {}, signal) => get(`${C(id)}/findings
 export const fetchFinding = (id, fid, signal) => get(`${C(id)}/findings/${enc(fid)}`, {}, signal);
 export const fetchIdentities = (id, signal) => get(`${C(id)}/identities`, {}, signal);
 export const fetchEvents = (id, params = {}, signal) => get(`${C(id)}/events`, clean(params), signal);
+export const fetchEventValues = (id, field, params = {}, signal) => get(`${C(id)}/event-values`, clean({ ...params, field }), signal);
 export const fetchEvent = (id, eid, signal) => get(`${C(id)}/events/${enc(eid)}`, {}, signal);
 export const fetchFiles = (id, params = {}, signal) => get(`${C(id)}/files`, clean(params), signal);
 
@@ -36,7 +37,12 @@ export async function deleteCase(id) {
 }
 export const startAnalysis = async (id) => unwrapMain(await client.post(`${C(id)}/analyze`, {}));
 export async function setDisposition(id, fid, status, note) {
-  const data = unwrapMain(await client.post(`${C(id)}/findings/${enc(fid)}/disposition`, { status, note }));
+  const data = unwrapMain(
+    await client.post(`${C(id)}/findings/${enc(fid)}/disposition`, {
+      status,
+      note,
+    }),
+  );
   refreshEverywhere();
   return data;
 }

@@ -412,7 +412,12 @@ function build() {
         if (row.weekdays && [0, 6].includes(new Date(day).getUTCDay())) continue;
         const at = day + row.hour * HOUR + r.int(0, 50) * MIN;
         if (at > WINDOW.end) continue;
-        push({ id: null }, { ...row.e, at, count: r.int(row.n[0], row.n[1]), span_ms: row.span ?? 0, baseline: true });
+        /* A batch spread over hours stops at the end of the window: today's
+           batch is cut short (fewer events), never dated in the future. */
+        const span = row.span ?? 0;
+        const fit = span ? Math.min(1, (WINDOW.end - at) / span) : 1;
+        const count = Math.max(1, Math.round(r.int(row.n[0], row.n[1]) * fit));
+        push({ id: null }, { ...row.e, at, count, span_ms: Math.round(span * fit), baseline: true });
       }
     }
   };

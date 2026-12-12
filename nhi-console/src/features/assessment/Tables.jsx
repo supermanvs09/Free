@@ -16,7 +16,8 @@ export function IdentitiesTab({ filters, setFilters }) {
   const nature = ['human', 'non-human'].includes(filters.nature) ? filters.nature : '';
   const q = useQuery((signal) => fetchIdentities(caseId, signal), [caseId]);
   const all = q.data?.identities;
-  const rows = all?.filter((x) => !nature || x.nature === nature);
+  const kind = filters.kind ?? '';
+  const rows = all?.filter((x) => (!nature || x.nature === nature) && (!kind || x.kind === kind));
   const count = (v) => all?.filter((x) => !v || x.nature === v).length ?? 0;
   return (
     <Panel flush className="overflow-hidden">
@@ -31,7 +32,15 @@ export function IdentitiesTab({ filters, setFilters }) {
             { value: 'non-human', label: `Non-human ${count('non-human')}` },
           ]}
         />
-        <p className="ml-auto text-[12px] text-ink-3">Origin is who handed the identity its credentials, worked out from AssumeRole calls in these logs.</p>
+        {kind && (
+          <span className="inline-flex h-6 items-stretch overflow-hidden rounded-[6px] border border-aws-link/60 bg-aws-select text-[12px] text-ink">
+            <span className="flex items-center pr-1.5 pl-2">Type = {kind}</span>
+            <button type="button" aria-label={`Remove filter Type = ${kind}`} onClick={() => setFilters({ kind: undefined })} className="flex items-center border-l border-aws-link/40 px-1.5 text-ink-3 hover:bg-aws-link/10 hover:text-aws-link">
+              ×
+            </button>
+          </span>
+        )}
+        <p className="ml-auto text-[12px] text-ink-3">Click a type to filter by it. Origin is who handed the identity its credentials, worked out from AssumeRole calls in these logs.</p>
       </div>
       {q.isError && !all ? (
         <ErrorState error={q.error} onRetry={q.refetch} compact />
@@ -60,17 +69,43 @@ export function IdentitiesTab({ filters, setFilters }) {
                     </Mono>
                   </td>
                   <td className={cn(TD, 'whitespace-nowrap text-ink-2')}>{x.nature === 'human' ? 'Human' : 'Non-human'}</td>
-                  <td className={cn(TD, 'whitespace-nowrap text-ink-2')}>{x.kind}</td>
+                  <td className={cn(TD, 'whitespace-nowrap text-ink-2')}>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setFilters({ kind: x.kind });
+                      }}
+                      title={`Show only ${x.kind} identities`}
+                      className="hover:text-aws-link hover:underline"
+                    >
+                      {x.kind}
+                    </button>
+                  </td>
                   <Num v={x.events} />
-                  <Num v={x.errors} warn={x.errors > 0} />
+                  <Num v={x.errors} warn={x.errors > 0} onClick={x.errors ? () => go('events', { actor: x.actor, errors: '1' }) : null} title="Show this identity's failed events" />
                   <Num v={x.ips} />
                   <Num v={x.keys} />
                   <Num v={x.findings} />
                   <td className={TD}>{x.max_severity ? <SevTag value={x.max_severity} /> : <span className="text-ink-3">-</span>}</td>
                   <td className={cn(TD, 'max-w-[300px]')}>
-                    <Mono className={cn('block truncate', x.origin.startsWith('(') && 'font-sans text-ink-3')} title={x.origin}>
-                      {x.origin === x.actor ? 'Own credentials' : short(x.origin)}
-                    </Mono>
+                    {x.origin === x.actor || x.origin.startsWith('(') || !all.some((y) => y.actor === x.origin) ? (
+                      <Mono className={cn('block truncate', (x.origin.startsWith('(') || x.origin === x.actor) && 'font-sans text-ink-3')} title={x.origin}>
+                        {x.origin === x.actor ? 'Own credentials' : short(x.origin)}
+                      </Mono>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          go('events', { actor: x.origin });
+                        }}
+                        title={`${x.origin}\nShow this origin's events`}
+                        className="block max-w-full truncate text-left font-mono text-[11.5px] text-ink-2 hover:text-aws-link hover:underline"
+                      >
+                        {short(x.origin)}
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -81,28 +116,42 @@ export function IdentitiesTab({ filters, setFilters }) {
     </Panel>
   );
 }
-function Num({ v, warn }) {
+function Num({ v, warn, onClick, title }) {
   return (
-    <td className={cn(TD, 'text-right', warn ? 'text-high' : v ? 'text-ink' : 'text-ink-3')} data-numeric="">
-      {n(v)}
+    <td className={cn(TD, 'text-right', warn ? 'text-aws-error' : v ? 'text-ink' : 'text-ink-3')} data-numeric="">
+      {onClick ? (
+        <button
+          type="button"
+          title={title}
+          onClick={(e) => {
+            e.stopPropagation();
+            onClick();
+          }}
+          className="hover:underline"
+        >
+          {n(v)}
+        </button>
+      ) : (
+        n(v)
+      )}
     </td>
   );
 }
 
 /* ── Files ─────────────────────────────────────────────────────────────── */
 const STATUS = {
-  parsed: ['Read', 'text-low'],
-  uploaded: ['Waiting', 'text-brand'],
+  parsed: ['Read', 'text-aws-success'],
+  uploaded: ['Waiting', 'text-aws-link'],
   duplicate: ['Duplicate', 'text-ink-3'],
   digest: ['Digest', 'text-ink-2'],
   other: ['Other AWS log', 'text-ink-2'],
-  unknown: ['Not recognised', 'text-medium'],
-  error: ['Error', 'text-critical'],
+  unknown: ['Not recognised', 'text-sev-medium-ink'],
+  error: ['Error', 'text-aws-error'],
 };
 const PAGE = 200;
 
 export function FilesTab({ filters, setFilters }) {
-  const { caseId } = useCaseNav();
+  const { caseId, go } = useCaseNav();
   const status = filters.status ?? '';
   const [offset, setOffset] = useState(0);
   const q = useQuery((signal) => fetchFiles(caseId, { status, limit: PAGE, offset }, signal), [caseId, status, offset]);
@@ -119,7 +168,7 @@ export function FilesTab({ filters, setFilters }) {
               setOffset(0);
               setFilters({ status: k || undefined });
             }}
-            className={cn('rounded-full border px-2.5 py-0.5 text-[12px]', status === k ? 'border-brand/40 bg-info-soft/60 font-medium text-ink' : 'border-line text-ink-2 hover:bg-surface-2')}
+            className={cn('rounded-full border px-2.5 py-0.5 text-[12px]', status === k ? 'border-aws-link/60 bg-aws-select font-medium text-ink' : 'border-line text-ink-2 hover:bg-surface-2')}
           >
             {label} <span className="text-ink-3">{n(v)}</span>
           </button>
@@ -159,49 +208,54 @@ export function FilesTab({ filters, setFilters }) {
                 </tr>
               </thead>
               <tbody>
-                {d.rows.map((f) => (
-                  <tr key={f.id} className="hover:bg-surface-2/50">
-                    <td className={cn(TD, 'py-1.5 text-right text-ink-3')} data-numeric="">
-                      {f.id}
-                    </td>
-                    <td className={cn(TD, 'py-1.5')}>
-                      <Mono className="block truncate text-ink" title={f.rel_path}>
-                        {f.account ? f.rel_path.split('/').pop().replace(`${f.account}_`, '') : f.rel_path.split('/').pop()}
-                      </Mono>
-                      {f.rel_path.includes('/') && !f.rel_path.includes('/CloudTrail') && (
-                        <span className="block truncate text-[11px] text-ink-3" title={f.rel_path}>
-                          {f.rel_path.split('/').slice(0, -1).join('/')}
-                        </span>
-                      )}
-                    </td>
-                    <td className={cn(TD, 'truncate py-1.5 text-ink-2')} title={f.format}>{f.format.replace('CloudTrail trail file', 'Trail file')}</td>
-                    <td className={cn(TD, 'py-1.5 whitespace-nowrap', STATUS[f.status]?.[1])}>{STATUS[f.status]?.[0] ?? f.status}</td>
-                    <td className={cn(TD, 'py-1.5 text-right')} data-numeric="">
-                      {f.records == null ? '-' : n(f.records)}
-                    </td>
-                    <td className={cn(TD, 'py-1.5 text-right')} data-numeric="">
-                      {n(f.new_events)}
-                    </td>
-                    <td className={cn(TD, 'py-1.5 font-mono text-[11.5px]')}>{f.account ?? '-'}</td>
-                    <td className={cn(TD, 'py-1.5 whitespace-nowrap')}>{f.region ?? '-'}</td>
-                    <td className={cn(TD, 'py-1.5 text-right whitespace-nowrap')} data-numeric="">
-                      {bytes(f.size)}
-                    </td>
-                    <td className={cn(TD, 'py-1.5')}>
-                      {f.sha256 ? (
-                        <span className="flex items-center gap-1">
-                          <Mono title={f.sha256}>{f.sha256.slice(0, 12)}…</Mono>
-                          <CopyButton value={f.sha256} label="Copy SHA-256" size="sm" />
-                        </span>
-                      ) : (
-                        <span className="text-ink-3">Too large to hash here</span>
-                      )}
-                    </td>
-                    <td className={cn(TD, 'truncate py-1.5 text-ink-3')} title={f.note ?? ''}>
-                      {f.note ?? ''}
-                    </td>
-                  </tr>
-                ))}
+                {d.rows.map((f) => {
+                  const open = f.status === 'parsed' && f.new_events > 0 ? () => go('events', { file: f.rel_path }) : null;
+                  return (
+                    <tr key={f.id} onClick={open ?? undefined} title={open ? 'Show the events read from this file' : undefined} className={cn('hover:bg-surface-2/50', open && 'cursor-pointer')}>
+                      <td className={cn(TD, 'py-1.5 text-right text-ink-3')} data-numeric="">
+                        {f.id}
+                      </td>
+                      <td className={cn(TD, 'py-1.5')}>
+                        <Mono className="block truncate text-ink" title={f.rel_path}>
+                          {f.account ? f.rel_path.split('/').pop().replace(`${f.account}_`, '') : f.rel_path.split('/').pop()}
+                        </Mono>
+                        {f.rel_path.includes('/') && !f.rel_path.includes('/CloudTrail') && (
+                          <span className="block truncate text-[11px] text-ink-3" title={f.rel_path}>
+                            {f.rel_path.split('/').slice(0, -1).join('/')}
+                          </span>
+                        )}
+                      </td>
+                      <td className={cn(TD, 'truncate py-1.5 text-ink-2')} title={f.format}>
+                        {f.format.replace('CloudTrail trail file', 'Trail file')}
+                      </td>
+                      <td className={cn(TD, 'py-1.5 whitespace-nowrap', STATUS[f.status]?.[1])}>{STATUS[f.status]?.[0] ?? f.status}</td>
+                      <td className={cn(TD, 'py-1.5 text-right')} data-numeric="">
+                        {f.records == null ? '-' : n(f.records)}
+                      </td>
+                      <td className={cn(TD, 'py-1.5 text-right')} data-numeric="">
+                        {open ? <span className="text-aws-link hover:underline">{n(f.new_events)}</span> : n(f.new_events)}
+                      </td>
+                      <td className={cn(TD, 'py-1.5 font-mono text-[11.5px]')}>{f.account ?? '-'}</td>
+                      <td className={cn(TD, 'py-1.5 whitespace-nowrap')}>{f.region ?? '-'}</td>
+                      <td className={cn(TD, 'py-1.5 text-right whitespace-nowrap')} data-numeric="">
+                        {bytes(f.size)}
+                      </td>
+                      <td className={cn(TD, 'py-1.5')} onClick={(e) => e.stopPropagation()}>
+                        {f.sha256 ? (
+                          <span className="flex items-center gap-1">
+                            <Mono title={f.sha256}>{f.sha256.slice(0, 12)}…</Mono>
+                            <CopyButton value={f.sha256} label="Copy SHA-256" size="sm" />
+                          </span>
+                        ) : (
+                          <span className="text-ink-3">Too large to hash here</span>
+                        )}
+                      </td>
+                      <td className={cn(TD, 'truncate py-1.5 text-ink-3')} title={f.note ?? ''}>
+                        {f.note ?? ''}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

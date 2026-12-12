@@ -163,7 +163,7 @@ export function FindingDrawer({ id, onClose }) {
                 {f.technique && (
                   <>
                     {' · '}
-                    <a href={`https://attack.mitre.org/techniques/${f.technique.replace('.', '/')}/`} target="_blank" rel="noreferrer" className="font-mono text-brand hover:underline">
+                    <a href={`https://attack.mitre.org/techniques/${f.technique.replace('.', '/')}/`} target="_blank" rel="noreferrer" className="font-mono text-aws-link hover:underline">
                       {f.technique}
                     </a>
                   </>
@@ -295,7 +295,7 @@ function Plan({ plan, attackId }) {
           </div>
         ))}
       </div>
-      <Link to={`/assessment/attacks/${attackId}#plan`} className="mt-2.5 inline-flex items-center gap-1 text-[12px] font-medium text-brand hover:underline">
+      <Link to={`/assessment/attacks/${attackId}#plan`} className="mt-2.5 inline-flex items-center gap-1 text-[12px] font-medium text-aws-link hover:underline">
         Work through the plan on the attack page <ArrowRight aria-hidden="true" className="size-3.5" />
       </Link>
     </div>

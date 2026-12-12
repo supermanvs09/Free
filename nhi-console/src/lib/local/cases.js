@@ -24,23 +24,64 @@ const DEMOS = [
 ];
 const STAGES = ['Loading detection rules', 'Scanning events', 'Checking identities and attack sequences', 'Verifying log integrity', 'Building attack stories', 'Saving results'];
 
-const store = () => slice('assessmentCases', () => ({ created: [], hidden: [], uploads: {}, runs: {}, notes: {} }));
+const store = () =>
+  slice('assessmentCases', () => ({
+    created: [],
+    hidden: [],
+    uploads: {},
+    runs: {},
+    notes: {},
+  }));
 const built = new Map();
 
 /* ── What an IP address is (enrichment the analysis server adds) ─────── */
 const KNOWN_NETS = {
-  '49.207.61.18': { kind: 'Office network', country: 'India', cc: 'IN', note: 'Bengaluru office egress' },
-  '13.233.41.207': { kind: 'AWS NAT gateway', country: 'India', cc: 'IN', note: 'prod-core VPC egress (ap-south-1)' },
-  '13.233.152.9': { kind: 'AWS EC2', country: 'India', cc: 'IN', note: 'Tally sync server (ap-south-1)' },
-  '103.211.18.77': { kind: 'Broadband ISP', country: 'India', cc: 'IN', note: 'No reports; first use by any key in this case' },
+  '49.207.61.18': {
+    kind: 'Office network',
+    country: 'India',
+    cc: 'IN',
+    note: 'Bengaluru office egress',
+  },
+  '13.233.41.207': {
+    kind: 'AWS NAT gateway',
+    country: 'India',
+    cc: 'IN',
+    note: 'prod-core VPC egress (ap-south-1)',
+  },
+  '13.233.152.9': {
+    kind: 'AWS EC2',
+    country: 'India',
+    cc: 'IN',
+    note: 'Tally sync server (ap-south-1)',
+  },
+  '103.211.18.77': {
+    kind: 'Broadband ISP',
+    country: 'India',
+    cc: 'IN',
+    note: 'No reports; first use by any key in this case',
+  },
 };
 export function ipInfo(ip) {
   if (!ip) return null;
   if (NETWORKS[ip]) return { ...NETWORKS[ip], hostile: true };
   if (KNOWN_NETS[ip]) return KNOWN_NETS[ip];
-  if (ip.endsWith('.amazonaws.com') || ip === 'AWS Internal') return { kind: 'AWS service', note: 'Call made by an AWS service on your behalf' };
-  if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip)) return { kind: 'Private address', note: 'Inside a VPC (through a VPC endpoint)' };
-  if (/^(3\.(6|7|108|109|110|111)|13\.(126|127|232|233|234|235)|15\.206|43\.204|52\.66|65\.0|65\.1)\./.test(ip)) return { kind: 'AWS EC2', country: 'India', cc: 'IN', note: 'AWS ap-south-1 address range' };
+  if (ip.endsWith('.amazonaws.com') || ip === 'AWS Internal')
+    return {
+      kind: 'AWS service',
+      note: 'Call made by an AWS service on your behalf',
+    };
+  if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip))
+    return {
+      kind: 'Private address',
+      note: 'Inside a VPC (through a VPC endpoint)',
+    };
+  if (/^(3\.(6|7|108|109|110|111)|13\.(126|127|232|233|234|235)|15\.206|43\.204|52\.66|65\.0|65\.1)\./.test(ip))
+    return {
+      kind: 'AWS EC2',
+      country: 'India',
+      cc: 'IN',
+      note: 'AWS ap-south-1 address range',
+    };
   if (/^(20\.|40\.|52\.(1|2)\d\d\.)/.test(ip)) return { kind: 'Cloud provider', note: 'Azure address range' };
   return { kind: 'Internet', note: null };
 }
@@ -108,13 +149,38 @@ function caseOf(id) {
     const byRec = new Map(rows.map((x) => [x.rec, x]));
     const findings = raw.findings.map((f) => {
       const ev = f.evidence.map((rec) => byRec.get(rec)).filter(Boolean);
-      return { ...f, actor: ev[0] ? ev[0].actor : f.actor, ev, evidence: undefined, evidence_total: f.evidence_total ?? ev.length };
+      return {
+        ...f,
+        actor: ev[0] ? ev[0].actor : f.actor,
+        ev,
+        evidence: undefined,
+        evidence_total: f.evidence_total ?? ev.length,
+      };
     });
-    c = { ...raw, demo: true, rows, findings, events: undefined, fileOf: fileLocator(raw, rows) };
+    c = {
+      ...raw,
+      demo: true,
+      rows,
+      findings,
+      events: undefined,
+      fileOf: fileLocator(raw, rows),
+    };
   } else {
     const meta = store().created.find((x) => x.id === id);
     if (!meta) return null;
-    c = { id, name: meta.name, created_at: meta.created_at, demo: false, rows: [], findings: [], stories: [], files: [], coverage: { blind_spots: [] }, ran_at: null, fileOf: () => null };
+    c = {
+      id,
+      name: meta.name,
+      created_at: meta.created_at,
+      demo: false,
+      rows: [],
+      findings: [],
+      stories: [],
+      files: [],
+      coverage: { blind_spots: [] },
+      ran_at: null,
+      fileOf: () => null,
+    };
   }
   c.rows.sort((a, b) => a.t - b.t);
   c.index = new Map(c.rows.map((x) => [x.id, x]));
@@ -145,7 +211,11 @@ const runOf = (c) => store().runs[c.id] ?? null;
 function sourcesOf(c) {
   const parsed = c.files.filter((f) => f.status === 'parsed');
   const n = (kind) => parsed.filter((f) => f.kind === kind).reduce((s, f) => s + f.new_events, 0);
-  return { trail: n('trail'), event_history: n('event-history'), export: n('export') };
+  return {
+    trail: n('trail'),
+    event_history: n('event-history'),
+    export: n('export'),
+  };
 }
 
 function isCleared(c, f) {
@@ -173,7 +243,15 @@ export function listCases() {
 }
 
 function caseMeta(c) {
-  return { id: c.id, name: c.name, created_at: c.created_at, events: c.rows.length, files: c.files.length + uploads(c.id).length, verdict: analysed(c) ? verdictOf(c).verdict : null, demo: c.demo };
+  return {
+    id: c.id,
+    name: c.name,
+    created_at: c.created_at,
+    events: c.rows.length,
+    files: c.files.length + uploads(c.id).length,
+    verdict: analysed(c) ? verdictOf(c).verdict : null,
+    demo: c.demo,
+  };
 }
 
 export function createCase(name, user) {
@@ -182,7 +260,12 @@ export function createCase(name, user) {
   if (n.length > 120) return { error: 'Keep the name under 120 characters.' };
   if (listCases().some((x) => x.name.toLowerCase() === n.toLowerCase())) return { error: 'A case with this name already exists.' };
   const id = `case_${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`;
-  store().created.push({ id, name: n, created_at: iso(Date.now()), by: user?.full_name ?? null });
+  store().created.push({
+    id,
+    name: n,
+    created_at: iso(Date.now()),
+    by: user?.full_name ?? null,
+  });
   save();
   return { data: caseMeta(caseOf(id)) };
 }
@@ -210,7 +293,10 @@ const top = (rows, key, n = 12) => {
     if (v == null || v === '') continue;
     m.set(v, (m.get(v) ?? 0) + 1);
   }
-  return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([v, n2]) => ({ v, n: n2 }));
+  return [...m.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n)
+    .map(([v, n2]) => ({ v, n: n2 }));
 };
 const dayOf = (t) => iso(t).slice(0, 10);
 
@@ -245,7 +331,10 @@ export function summary(id) {
     gap_days: gap,
     distinct_actors: new Set(rows.map((r) => r.actor)).size,
     identity_types: top(rows, 'atype'),
-    accounts: top(rows, 'acct', 20).map((x) => ({ ...x, name: accountName(x.v) })),
+    accounts: top(rows, 'acct', 20).map((x) => ({
+      ...x,
+      name: accountName(x.v),
+    })),
     regions: top(rows, 'region', 20),
     by_source: sourcesOf(c),
     digests: files.filter((f) => f.kind === 'digest').length,
@@ -285,7 +374,15 @@ function storyOut(c, s) {
     actors: [...new Set(fs.map((f) => f.actor))],
     tactics: [...new Set(fs.map((f) => f.tactic))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)),
     steps: fs
-      .map((f) => ({ finding_id: f.id, time: f.ev[0] ? iso(f.ev[0].t) : null, severity: f.severity, title: f.title, summary: f.summary, attempted: Boolean(f.attempted) }))
+      .map((f) => ({
+        finding_id: f.id,
+        time: f.ev[0] ? iso(f.ev[0].t) : null,
+        severity: f.severity,
+        title: f.title,
+        summary: f.summary,
+        attempted: Boolean(f.attempted),
+        events: f.ev.length,
+      }))
       .sort((a, b) => Date.parse(a.time) - Date.parse(b.time)),
   };
 }
@@ -296,17 +393,51 @@ function coverageOf(c) {
   const files = [...c.files, ...uploads(c.id)];
   const digests = files.filter((f) => f.kind === 'digest');
   const trailFiles = c.files.filter((f) => f.kind === 'trail' && f.status === 'parsed');
-  if (s.days_total < 85) notes2.push({ level: 'warn', text: `Logs cover ${s.days_total} days. A full review needs about 90.` });
-  if (s.gap_days.length) notes2.push({ level: 'warn', text: `${s.gap_days.length} day${s.gap_days.length === 1 ? '' : 's'} without any events.` });
-  if (!s.regions.some((x) => x.v === 'us-east-1')) notes2.push({ level: 'warn', text: 'No us-east-1 events: IAM, STS and console sign-ins are logged there.' });
-  if (!trailFiles.length) notes2.push({ level: 'warn', text: 'Only Event history or exports: management events only, no data events, no integrity proof.' });
+  if (s.days_total < 85)
+    notes2.push({
+      level: 'warn',
+      text: `Logs cover ${s.days_total} days. A full review needs about 90.`,
+    });
+  if (s.gap_days.length)
+    notes2.push({
+      level: 'warn',
+      text: `${s.gap_days.length} day${s.gap_days.length === 1 ? '' : 's'} without any events.`,
+    });
+  if (!s.regions.some((x) => x.v === 'us-east-1'))
+    notes2.push({
+      level: 'warn',
+      text: 'No us-east-1 events: IAM, STS and console sign-ins are logged there.',
+    });
+  if (!trailFiles.length)
+    notes2.push({
+      level: 'warn',
+      text: 'Only Event history or exports: management events only, no data events, no integrity proof.',
+    });
   const cats = c.rows.reduce((m, r) => ((m[r.cat] = (m[r.cat] ?? 0) + 1), m), {});
-  if (trailFiles.length && !cats.Data) notes2.push({ level: 'warn', text: 'The trail has no data events: S3 object access and Lambda invocations are not visible.' });
+  if (trailFiles.length && !cats.Data)
+    notes2.push({
+      level: 'warn',
+      text: 'The trail has no data events: S3 object access and Lambda invocations are not visible.',
+    });
   const missing = (c.coverage.blind_spots ?? []).filter((b) => /not provided/.test(b));
-  if (missing.length) notes2.push({ level: 'warn', text: `Log types missing in ${missing.length} account${missing.length === 1 ? '' : 's'}: ${missing.map((b) => b.split(':')[0]).join(', ')}. Details under What these logs cannot show.` });
+  if (missing.length)
+    notes2.push({
+      level: 'warn',
+      text: `Log types missing in ${missing.length} account${missing.length === 1 ? '' : 's'}: ${missing.map((b) => b.split(':')[0]).join(', ')}. Details under What these logs cannot show.`,
+    });
   const verified = digests.length ? trailFiles.length : 0;
   const integrity = digests.length
-    ? { digests: digests.length, status: 'Verified', verified, modified: 0, listed_missing: 0, unlisted: 0, chain_ok: digests.length, chain_broken: 0, signatures: 'valid' }
+    ? {
+        digests: digests.length,
+        status: 'Verified',
+        verified,
+        modified: 0,
+        listed_missing: 0,
+        unlisted: 0,
+        chain_ok: digests.length,
+        chain_broken: 0,
+        signatures: 'valid',
+      }
     : { digests: 0, status: 'Not provable' };
   const bad = s.days_total < 14 || !c.rows.length;
   return {
@@ -327,13 +458,25 @@ export function analysis(id) {
   const ranAt = run?.ran_at ?? c.ran_at;
   const lastUpload = uploads(id).reduce((m, f) => Math.max(m, Date.parse(f.uploaded_at)), 0);
   const stories = c.stories.map((s) => storyOut(c, s));
+  /* Each reason points at what it came from: a story (its top finding opens)
+     or a single finding. */
   const reasons = [];
-  for (const s of stories) reasons.push(`${s.title} (${s.label.toLowerCase()}, ${s.severity})`);
+  const refs = [];
+  for (const s of stories) {
+    const top = s.steps.find((x) => x.severity === s.severity) ?? s.steps[0];
+    reasons.push(`${s.title} (${s.label.toLowerCase()}, ${s.severity})`);
+    refs.push({ story: s.id, finding: top?.finding_id ?? null });
+  }
   const inStory = new Set(c.stories.flatMap((s) => s.findings));
-  for (const f of c.findings) if (!inStory.has(f.id) && !isCleared(c, f) && SEV[f.severity] >= 2) reasons.push(`${f.title}: ${short(f.actor)} (${f.confidence.toLowerCase()}, ${f.severity})`);
+  for (const f of c.findings)
+    if (!inStory.has(f.id) && !isCleared(c, f) && SEV[f.severity] >= 2) {
+      reasons.push(`${f.title}: ${short(f.actor)} (${f.confidence.toLowerCase()}, ${f.severity})`);
+      refs.push({ story: null, finding: f.id });
+    }
   return {
     verdict: v.verdict,
     reasons: reasons.slice(0, 6),
+    reason_refs: refs.slice(0, 6),
     more_reasons: Math.max(0, reasons.length - 6),
     counts: v.counts,
     cleared: v.cleared,
@@ -415,7 +558,12 @@ export function setDisposition(id, fid, { status, note }, user) {
   if (!f) return null;
   const s = store();
   s.notes[id] ??= {};
-  s.notes[id][fid] = { status: status === 'expected' ? 'expected' : 'open', note: String(note ?? '').slice(0, 400), by: user?.full_name ?? 'You', at: iso(Date.now()) };
+  s.notes[id][fid] = {
+    status: status === 'expected' ? 'expected' : 'open',
+    note: String(note ?? '').slice(0, 400),
+    by: user?.full_name ?? 'You',
+    at: iso(Date.now()),
+  };
   save();
   return finding(id, fid);
 }
@@ -447,7 +595,17 @@ function identityMap(c) {
     }
     let x = m.get(r.actor);
     if (!x) {
-      x = { actor: r.actor, atype: r.atype, events: 0, errors: 0, ips: new Set(), keys: new Set(), console: 0, sso: false, linked: false };
+      x = {
+        actor: r.actor,
+        atype: r.atype,
+        events: 0,
+        errors: 0,
+        ips: new Set(),
+        keys: new Set(),
+        console: 0,
+        sso: false,
+        linked: false,
+      };
       m.set(r.actor, x);
     }
     x.events += 1;
@@ -487,39 +645,102 @@ export function identities(id) {
     .map((x) => {
       const fs = open.filter((f) => f.actor === x.actor);
       const max = fs.reduce((best, f) => (SEV[f.severity] > SEV[best ?? 'info'] ? f.severity : best), null);
-      return { actor: x.actor, kind: x.kind, nature: x.nature, events: x.events, errors: x.errors, ips: x.ips.size, keys: x.keys.size, findings: fs.length, max_severity: max, origin: x.origin };
+      return {
+        actor: x.actor,
+        kind: x.kind,
+        nature: x.nature,
+        events: x.events,
+        errors: x.errors,
+        ips: x.ips.size,
+        keys: x.keys.size,
+        findings: fs.length,
+        max_severity: max,
+        origin: x.origin,
+      };
     })
-    .sort((a, b) => (SEV[b.max_severity ?? 'info'] - SEV[a.max_severity ?? 'info']) || b.findings - a.findings || b.events - a.events);
+    .sort((a, b) => SEV[b.max_severity ?? 'info'] - SEV[a.max_severity ?? 'info'] || b.findings - a.findings || b.events - a.events);
 }
 
 /* ── Events ────────────────────────────────────────────────────────────── */
 function evRow(r) {
-  return { event_id: r.id, event_time: iso(r.t), actor: r.actor, session_name: r.session, event_name: r.name, event_source: r.src, source_ip: r.ip, aws_region: r.region, error_code: r.err, account: r.acct, write: r.write, access_key: r.key };
+  return {
+    event_id: r.id,
+    event_time: iso(r.t),
+    actor: r.actor,
+    session_name: r.session,
+    event_name: r.name,
+    event_source: r.src,
+    source_ip: r.ip,
+    aws_region: r.region,
+    error_code: r.err,
+    account: r.acct,
+    write: r.write,
+    access_key: r.key,
+  };
 }
 
-export function events(id, q = {}) {
-  const c = caseOf(id);
+/* Fields the Events filter understands: URL key → row value. Each can be
+   matched (`region=eu-west-1`) or excluded (`not_region=eu-west-1`). */
+const EV_FIELDS = {
+  actor: (r) => r.actor,
+  ip: (r) => r.ip,
+  key: (r) => r.key,
+  source: (r) => r.src,
+  region: (r) => r.region,
+  type: (r) => r.atype,
+  error: (r) => r.err,
+  account: (r) => r.acct,
+  event_name: (r) => r.name,
+  session: (r) => r.session,
+};
+const RANGES = {
+  '1h': 3600e3,
+  '6h': 6 * 3600e3,
+  '24h': DAY,
+  '7d': 7 * DAY,
+  '30d': 30 * DAY,
+};
+const EV_SORT = {
+  time: (r) => r.t,
+  actor: (r) => r.actor,
+  event: (r) => r.name,
+  service: (r) => r.src,
+  region: (r) => r.region ?? '',
+  error: (r) => r.err ?? '',
+  ip: (r) => r.ip ?? '',
+};
+
+/* A bound may be a day (2026-12-01) or an exact time (2026-12-01T09:24:00Z). */
+function bound(v, end) {
+  const s = String(v);
+  if (s.includes('T')) return Date.parse(/Z|[+-]\d\d:?\d\d$/.test(s) ? s : `${s}Z`) + (end ? 1 : 0);
+  return Date.parse(`${s}T00:00:00Z`) + (end ? DAY : 0);
+}
+
+function filterRows(c, q) {
   let rows = c.rows;
   const has = (k) => q[k] != null && q[k] !== '';
-  if (has('actor')) rows = rows.filter((r) => r.actor === q.actor);
-  if (has('ip')) rows = rows.filter((r) => r.ip === q.ip);
-  if (has('key')) rows = rows.filter((r) => r.key === q.key);
-  if (has('source')) rows = rows.filter((r) => r.src === q.source);
-  if (has('region')) rows = rows.filter((r) => r.region === q.region);
-  if (has('type')) rows = rows.filter((r) => r.atype === q.type);
-  if (has('error')) rows = rows.filter((r) => r.err === q.error);
-  if (has('account')) rows = rows.filter((r) => r.acct === q.account);
-  if (has('event_name')) rows = rows.filter((r) => r.name === q.event_name);
+  for (const [k, get] of Object.entries(EV_FIELDS)) {
+    if (has(k)) rows = rows.filter((r) => get(r) === q[k]);
+    if (has(`not_${k}`)) rows = rows.filter((r) => get(r) !== q[`not_${k}`]);
+  }
+  /* A preset range counts back from the last event in the logs, not from
+     now: uploaded logs can be months old. */
+  if (has('range') && RANGES[q.range] && c.rows.length) {
+    const t = c.rows[c.rows.length - 1].t - RANGES[q.range];
+    rows = rows.filter((r) => r.t >= t);
+  }
   if (has('from')) {
-    const t = Date.parse(`${q.from}T00:00:00Z`);
+    const t = bound(q.from, false);
     rows = rows.filter((r) => r.t >= t);
   }
   if (has('to')) {
-    const t = Date.parse(`${q.to}T00:00:00Z`) + DAY;
+    const t = bound(q.to, true);
     rows = rows.filter((r) => r.t < t);
   }
   if (q.errors === '1') rows = rows.filter((r) => r.err);
   if (q.writes === '1') rows = rows.filter((r) => r.write);
+  if (has('file')) rows = rows.filter((r) => c.fileOf(r) === q.file);
   if (has('finding')) {
     const f = c.findings.find((x) => x.id === q.finding);
     const set = new Set(f?.ev.map((r) => r.id) ?? []);
@@ -527,14 +748,65 @@ export function events(id, q = {}) {
   }
   if (has('q')) {
     const n = String(q.q).toLowerCase();
-    rows = rows.filter((r) => r.name.toLowerCase().includes(n) || r.actor.toLowerCase().includes(n) || (r.ip ?? '').toLowerCase().includes(n) || (r.key ?? '').toLowerCase().includes(n) || r.ua.toLowerCase().includes(n) || (r.session ?? '').toLowerCase().includes(n));
+    rows = rows.filter(
+      (r) => r.name.toLowerCase().includes(n) || r.actor.toLowerCase().includes(n) || (r.ip ?? '').toLowerCase().includes(n) || (r.key ?? '').toLowerCase().includes(n) || r.ua.toLowerCase().includes(n) || (r.session ?? '').toLowerCase().includes(n),
+    );
   }
+  return rows;
+}
+
+export function events(id, q = {}) {
+  const c = caseOf(id);
+  let rows = filterRows(c, q);
   const total = rows.length;
   const limit = Math.min(500, Number(q.limit) || 100);
   const offset = Math.max(0, Number(q.offset) || 0);
+  /* Rows are kept oldest first; the default view is newest first. */
+  const sortKey = String(q.sort ?? '-time');
+  const desc = sortKey.startsWith('-');
+  const get = EV_SORT[sortKey.replace(/^-/, '')] ?? EV_SORT.time;
+  if (get !== EV_SORT.time) {
+    rows = [...rows].sort((a, b) => {
+      const x = get(a);
+      const y = get(b);
+      return x < y ? -1 : x > y ? 1 : a.t - b.t;
+    });
+  }
   const page = [];
-  for (let i = total - 1 - offset; i >= 0 && page.length < limit; i -= 1) page.push(evRow(rows[i]));
-  return { rows: page, total, offset, limit };
+  if (desc) for (let i = total - 1 - offset; i >= 0 && page.length < limit; i -= 1) page.push(evRow(rows[i]));
+  else for (let i = offset; i < total && page.length < limit; i += 1) page.push(evRow(rows[i]));
+  return {
+    rows: page,
+    total,
+    offset,
+    limit,
+    all: c.rows.length,
+    first: c.rows[0] ? iso(c.rows[0].t) : null,
+    last: c.rows.length ? iso(c.rows[c.rows.length - 1].t) : null,
+  };
+}
+
+/* Values a filter field takes in this case, most common first, for the
+   filter bar's suggestions. Counted within the other active filters. */
+export function eventValues(id, field, q = {}) {
+  const c = caseOf(id);
+  const get = EV_FIELDS[field];
+  if (!get) return { field, values: [] };
+  const rest = { ...q };
+  delete rest[field];
+  delete rest[`not_${field}`];
+  delete rest.limit;
+  delete rest.offset;
+  const counts = new Map();
+  for (const r of filterRows(c, rest)) {
+    const v = get(r);
+    if (v) counts.set(v, (counts.get(v) ?? 0) + 1);
+  }
+  const values = [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 200)
+    .map(([value, count]) => ({ value, count }));
+  return { field, values };
 }
 
 export function eventDetail(id, eid) {
@@ -544,8 +816,24 @@ export function eventDetail(id, eid) {
   const file = c.fileOf(r);
   const f = c.files.find((x) => x.rel_path === file);
   const label = f?.kind === 'trail' ? 'Trail' : f?.kind === 'event-history' ? 'Event history' : 'Export';
-  const inFindings = c.findings.filter((x) => x.ev.some((e) => e.id === eid)).map((x) => ({ id: x.id, title: x.title, severity: x.severity, cleared: isCleared(c, x) }));
-  return { event: r.rec, actor: r.actor, session_name: r.session, sources: label, partial: false, file, findings: inFindings, net: ipInfo(r.ip) };
+  const inFindings = c.findings
+    .filter((x) => x.ev.some((e) => e.id === eid))
+    .map((x) => ({
+      id: x.id,
+      title: x.title,
+      severity: x.severity,
+      cleared: isCleared(c, x),
+    }));
+  return {
+    event: r.rec,
+    actor: r.actor,
+    session_name: r.session,
+    sources: label,
+    partial: false,
+    file,
+    findings: inFindings,
+    net: ipInfo(r.ip),
+  };
 }
 
 /* ── Files ─────────────────────────────────────────────────────────────── */
@@ -554,7 +842,11 @@ export function files(id, { status = '', limit = 200, offset = 0 } = {}) {
   const all = [...c.files, ...uploads(id)].map((f, i) => ({ id: i + 1, ...f }));
   const counts = all.reduce((m, f) => ((m[f.status] = (m[f.status] ?? 0) + 1), m), {});
   const rows = status ? all.filter((f) => f.status === status) : all;
-  return { rows: rows.slice(Number(offset) || 0, (Number(offset) || 0) + (Number(limit) || 200)), total: rows.length, counts };
+  return {
+    rows: rows.slice(Number(offset) || 0, (Number(offset) || 0) + (Number(limit) || 200)),
+    total: rows.length,
+    counts,
+  };
 }
 
 /* ── Upload (screen only: files are fingerprinted and listed) ──────────── */
@@ -608,10 +900,21 @@ export function startAnalysis(id) {
   const running = jobs.get(id);
   if (running?.state === 'running') return running;
   const total = c.rows.length;
-  const job = { state: 'running', stage_no: 1, stage: STAGES[0], pct: 1, done: 0, total, started: Date.now() };
+  const job = {
+    state: 'running',
+    stage_no: 1,
+    stage: STAGES[0],
+    pct: 1,
+    done: 0,
+    total,
+    started: Date.now(),
+  };
   jobs.set(id, job);
   if (!total) {
-    Object.assign(job, { state: 'error', error: 'No events in this case yet. Uploaded files are read by the assessment server, which is not connected here.' });
+    Object.assign(job, {
+      state: 'error',
+      error: 'No events in this case yet. Uploaded files are read by the assessment server, which is not connected here.',
+    });
     return job;
   }
   const r = rng(Date.now() % 100000);
@@ -623,7 +926,14 @@ export function startAnalysis(id) {
       store().runs[id] = { ran_at: iso(Date.now()), seconds };
       save();
       const v = verdictOf(c);
-      Object.assign(job, { state: 'done', pct: 100, verdict: v.verdict, counts: v.counts, elapsed: seconds, total });
+      Object.assign(job, {
+        state: 'done',
+        pct: 100,
+        verdict: v.verdict,
+        counts: v.counts,
+        elapsed: seconds,
+        total,
+      });
       return;
     }
     Object.assign(job, { stage_no: k + 1, stage: STAGES[k] });

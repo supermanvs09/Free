@@ -40,7 +40,7 @@ export const STATUS = {
 };
 export const SEVERITY = { critical: { label: 'Critical', tone: 'critical' }, high: { label: 'High', tone: 'high' }, medium: { label: 'Medium', tone: 'medium' }, low: { label: 'Low', tone: 'low' } };
 export const LOG = { cloudtrail: 'CloudTrail', 'cloudtrail-data': 'CloudTrail (data)', 's3-access': 'S3 access log', 'vpc-flow': 'VPC flow log', 'code-scan': 'Code scan' };
-export const RAIL = { critical: 'before:bg-critical', high: 'before:bg-high', medium: 'before:bg-medium', low: 'before:bg-low' };
+export const RAIL = { critical: 'before:bg-sev-critical', high: 'before:bg-sev-high', medium: 'before:bg-sev-medium', low: 'before:bg-sev-low' };
 
 export const OutcomeTag = ({ value, size = 'sm' }) => {
   const o = OUTCOME[value] ?? OUTCOME.seen;

@@ -12,6 +12,7 @@ import { Tabs } from '../../ui/Tabs';
 import { useToast } from '../../ui/Toast';
 import { CaseBox, CaseNameForm } from './CaseBox';
 import { EventDrawer, EventsTab } from './Events';
+import { EVENT_FILTER_KEYS } from './FilterBar';
 import { FindingDrawer, FindingsTab } from './Findings';
 import { Overview } from './Overview';
 import { FilesTab, IdentitiesTab } from './Tables';
@@ -24,7 +25,7 @@ import { CaseNav, n, short, ts } from './caseKit';
  * top left picks the case; everything below it is that case only.
  */
 const TABS = ['overview', 'findings', 'identities', 'events', 'files', 'upload'];
-const FILTER_KEYS = ['min', 'q', 'status', 'nature', 'actor', 'ip', 'key', 'source', 'region', 'type', 'error', 'account', 'finding', 'event_name', 'from', 'to', 'errors', 'writes'];
+const FILTER_KEYS = [...new Set(['min', 'q', 'status', 'nature', 'kind', 'sort', ...EVENT_FILTER_KEYS])];
 const LAST = 'nhi.assessment.case';
 const remember = (id) => {
   try {
@@ -55,7 +56,8 @@ export default function AssessmentPage() {
   const s = summary.data;
   const empty = meta && !meta.events;
   const tab = TABS.includes(params.get('tab')) ? params.get('tab') : empty ? 'upload' : 'overview';
-  const filters = useMemo(() => Object.fromEntries(FILTER_KEYS.map((k) => [k, params.get(k)]).filter(([, v]) => v)), [params]);
+  /* In URL order, so the newest filter is last ("Remove last filter"). */
+  const filters = useMemo(() => Object.fromEntries([...params].filter(([k, v]) => FILTER_KEYS.includes(k) && v)), [params]);
 
   useEffect(() => {
     if (caseId) remember(caseId);
@@ -112,13 +114,31 @@ export default function AssessmentPage() {
         if (j.state === 'running') timer.current = setTimeout(poll, 250);
         else if (j.state === 'done') {
           refreshEverywhere();
-          notify({ variant: 'success', title: `Analysis finished: ${j.verdict}`, description: `${n(j.total)} events in ${j.elapsed}s.` });
-        } else if (j.state === 'error') notify({ variant: 'error', title: 'Analysis could not run', description: j.error });
+          notify({
+            variant: 'success',
+            title: `Analysis finished: ${j.verdict}`,
+            description: `${n(j.total)} events in ${j.elapsed}s.`,
+          });
+        } else if (j.state === 'error')
+          notify({
+            variant: 'error',
+            title: 'Analysis could not run',
+            description: j.error,
+          });
       };
       if (j.state === 'running') timer.current = setTimeout(poll, 250);
-      else if (j.state === 'error') notify({ variant: 'error', title: 'Analysis could not run', description: j.error });
+      else if (j.state === 'error')
+        notify({
+          variant: 'error',
+          title: 'Analysis could not run',
+          description: j.error,
+        });
     } catch (err) {
-      notify({ variant: 'error', title: 'Analysis could not start', description: err?.message });
+      notify({
+        variant: 'error',
+        title: 'Analysis could not start',
+        description: err?.message,
+      });
     }
   };
 
@@ -136,7 +156,10 @@ export default function AssessmentPage() {
     return () => window.removeEventListener('keydown', on);
   }, []);
 
-  const nav = useMemo(() => ({ caseId, go, openFinding, openEvent }), [caseId, go, openFinding, openEvent]);
+  /* Add filters to the Events tab: merged when Events is open, a fresh view
+     from any other tab. */
+  const addFilter = useCallback((patch) => (tab === 'events' ? setFilters(patch) : go('events', patch)), [tab, setFilters, go]);
+  const nav = useMemo(() => ({ caseId, go, openFinding, openEvent, addFilter }), [caseId, go, openFinding, openEvent, addFilter]);
 
   if (cases.isError && !list) return <ErrorState error={cases.error} onRetry={cases.refetch} />;
   if (list && !list.length) return <FirstCase onCreated={(c) => selectCase(c.id)} />;
@@ -147,7 +170,11 @@ export default function AssessmentPage() {
       <div className="flex flex-col gap-4">
         <header className="-mx-3 -mt-4 border-b border-line bg-surface px-3 pt-4 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
           <div className="mx-auto flex w-full max-w-[1760px] flex-col gap-3 pb-1 lg:flex-row lg:items-start">
-            {list ? <CaseBox cases={list} current={caseId} onSelect={selectCase} onCreated={(c) => selectCase(c.id)} onDeleted={() => setParams(new URLSearchParams())} /> : <div className="h-[132px] w-[300px] animate-pulse rounded-[10px] bg-surface-2" />}
+            {list ? (
+              <CaseBox cases={list} current={caseId} onSelect={selectCase} onCreated={(c) => selectCase(c.id)} onDeleted={() => setParams(new URLSearchParams())} />
+            ) : (
+              <div className="h-[132px] w-[300px] animate-pulse rounded-[10px] bg-surface-2" />
+            )}
             <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-6 gap-y-3 lg:pt-1">
               <div className="min-w-0">
                 <h1 className="text-[20px] leading-tight font-semibold tracking-[-0.02em] text-ink">Compromise assessment</h1>
@@ -183,10 +210,26 @@ export default function AssessmentPage() {
             <Tabs
               tabs={[
                 { value: 'overview', label: 'Overview' },
-                { value: 'findings', label: 'Findings', count: a ? a.counts.critical + a.counts.high + a.counts.medium + a.counts.low : undefined },
-                { value: 'identities', label: 'Identities', count: s ? s.distinct_actors : undefined },
-                { value: 'events', label: 'Events', count: s ? n(s.events) : undefined },
-                { value: 'files', label: 'Files', count: files == null ? undefined : n(files) },
+                {
+                  value: 'findings',
+                  label: 'Findings',
+                  count: a ? a.counts.critical + a.counts.high + a.counts.medium + a.counts.low : undefined,
+                },
+                {
+                  value: 'identities',
+                  label: 'Identities',
+                  count: s ? s.distinct_actors : undefined,
+                },
+                {
+                  value: 'events',
+                  label: 'Events',
+                  count: s ? n(s.events) : undefined,
+                },
+                {
+                  value: 'files',
+                  label: 'Files',
+                  count: files == null ? undefined : n(files),
+                },
               ]}
               value={tab === 'upload' ? '' : tab}
               onChange={(v) => go(v)}
@@ -250,7 +293,9 @@ function NoResults({ onUpload, hasFiles }) {
   return (
     <Panel className="flex flex-col items-start gap-3">
       <p className="text-[13.5px] font-semibold text-ink">{hasFiles ? 'Waiting for the analysis' : 'No logs in this case yet'}</p>
-      <p className="max-w-xl text-[12.5px] text-ink-3">{hasFiles ? 'The files are stored with their SHA-256. Results appear here once the assessment server has read them and run the analysis.' : 'Upload CloudTrail logs, an Event history export or lookup-events output to start.'}</p>
+      <p className="max-w-xl text-[12.5px] text-ink-3">
+        {hasFiles ? 'The files are stored with their SHA-256. Results appear here once the assessment server has read them and run the analysis.' : 'Upload CloudTrail logs, an Event history export or lookup-events output to start.'}
+      </p>
       <Button variant="primary" size="sm" icon={Upload} onClick={onUpload}>
         Upload logs
       </Button>
@@ -263,7 +308,12 @@ async function downloadReport(caseId, meta, a, s) {
   const { findings } = await fetchFindings(caseId, { status: 'all' });
   const L = [];
   L.push(`# Compromise assessment: ${meta.name}`, '');
-  L.push(`Verdict: ${a.verdict}`, `Analysed: ${ts(a.ran_at)} UTC · ${n(a.events_analyzed)} events · ${a.rules} rules`, `Logs: ${ts(s.first)} → ${ts(s.last)} UTC (${s.days_total} days) · accounts ${s.accounts.map((x) => `${x.name ?? ''} ${x.v}`.trim()).join(', ')} · regions ${s.regions.map((x) => x.v).join(', ')}`, '');
+  L.push(
+    `Verdict: ${a.verdict}`,
+    `Analysed: ${ts(a.ran_at)} UTC · ${n(a.events_analyzed)} events · ${a.rules} rules`,
+    `Logs: ${ts(s.first)} → ${ts(s.last)} UTC (${s.days_total} days) · accounts ${s.accounts.map((x) => `${x.name ?? ''} ${x.v}`.trim()).join(', ')} · regions ${s.regions.map((x) => x.v).join(', ')}`,
+    '',
+  );
   L.push(`Findings: ${a.counts.critical} critical, ${a.counts.high} high, ${a.counts.medium} medium, ${a.counts.low} low${a.cleared ? `, ${a.cleared} cleared` : ''}`, '');
   if (a.reasons.length) L.push('## Why', ...a.reasons.map((r) => `- ${r}`), '');
   for (const st of a.stories) {
@@ -273,7 +323,12 @@ async function downloadReport(caseId, meta, a, s) {
   }
   L.push('## All findings');
   for (const f of findings) L.push(`- [${f.severity}] ${f.title} · ${short(f.actor)} · ${f.target} · ${n(f.count)} events · first ${ts(f.first)} UTC · ${f.confidence}${f.cleared ? ` · CLEARED by ${f.cleared.by}: ${f.cleared.note}` : ''}`);
-  L.push('', `## Coverage: ${a.coverage.level}`, ...a.coverage.notes.map((x) => `- ${x.text}`), `- Integrity: ${a.coverage.integrity.digests ? `${n(a.coverage.integrity.verified)} files verified against ${n(a.coverage.integrity.digests)} digests` : 'not provable (no digest files)'}`);
+  L.push(
+    '',
+    `## Coverage: ${a.coverage.level}`,
+    ...a.coverage.notes.map((x) => `- ${x.text}`),
+    `- Integrity: ${a.coverage.integrity.digests ? `${n(a.coverage.integrity.verified)} files verified against ${n(a.coverage.integrity.digests)} digests` : 'not provable (no digest files)'}`,
+  );
   if (a.coverage.blind_spots.length) L.push('', 'What these logs cannot show:', ...a.coverage.blind_spots.map((b) => `- ${b}`));
   const url = URL.createObjectURL(new Blob([L.join('\n')], { type: 'text/markdown' }));
   const el = document.createElement('a');

@@ -90,6 +90,28 @@
   --t-neutral: #737373;
   --t-neutral-soft: #f5f5f5;
 
+  /* Reference colours from the AWS console's design system (Cloudscape):
+     severity fills, link/selection blue and status red/green. Used by the
+     compromise assessment; backgrounds stay ours. Text variants are
+     darkened where the fill alone is too light to read. */
+  --t-sev-critical: #870303;
+  --t-sev-critical-ink: #870303;
+  --t-sev-critical-soft: #fbeaea;
+  --t-sev-high: #ce3311;
+  --t-sev-high-ink: #b52d0f;
+  --t-sev-high-soft: #fdeee9;
+  --t-sev-medium: #f89256;
+  --t-sev-medium-ink: #a1480f;
+  --t-sev-medium-soft: #fef2ea;
+  --t-sev-low: #f2cd54;
+  --t-sev-low-ink: #7a5c00;
+  --t-sev-low-soft: #fdf8e3;
+  --t-aws-link: #0972d3;
+  --t-aws-select: #f2f8fd;
+  --t-aws-error: #d91515;
+  --t-aws-success: #037f0c;
+  --t-aws-chart: #688ae8;
+
   /* Categorical series - fixed slot order, validated for CVD separation and
      contrast against the light surface. Slot 8 is a reserved neutral used for
      "Unclassified"/"Other" and is never treated as a hue. */
@@ -192,6 +214,24 @@
   --t-neutral: #9a9aa5;
   --t-neutral-soft: rgba(154, 154, 165, 0.14);
 
+  --t-sev-critical: #d63f38;
+  --t-sev-critical-ink: #ff8f89;
+  --t-sev-critical-soft: rgba(214, 63, 56, 0.18);
+  --t-sev-high: #fe6e73;
+  --t-sev-high-ink: #ff9ea1;
+  --t-sev-high-soft: rgba(254, 110, 115, 0.15);
+  --t-sev-medium: #f89256;
+  --t-sev-medium-ink: #f9ab7c;
+  --t-sev-medium-soft: rgba(248, 146, 86, 0.15);
+  --t-sev-low: #f2cd54;
+  --t-sev-low-ink: #f2cd54;
+  --t-sev-low-soft: rgba(242, 205, 84, 0.13);
+  --t-aws-link: #539fe5;
+  --t-aws-select: rgba(83, 159, 229, 0.12);
+  --t-aws-error: #ff5d64;
+  --t-aws-success: #29ad32;
+  --t-aws-chart: #8ea9ff;
+
   --t-series-1: #3d93d4;
   --t-series-2: #c96c24;
   --t-series-3: #1e9c7d;
@@ -257,6 +297,23 @@
   --color-info-soft: var(--t-info-soft);
   --color-neutral: var(--t-neutral);
   --color-neutral-soft: var(--t-neutral-soft);
+  --color-sev-critical: var(--t-sev-critical);
+  --color-sev-critical-ink: var(--t-sev-critical-ink);
+  --color-sev-critical-soft: var(--t-sev-critical-soft);
+  --color-sev-high: var(--t-sev-high);
+  --color-sev-high-ink: var(--t-sev-high-ink);
+  --color-sev-high-soft: var(--t-sev-high-soft);
+  --color-sev-medium: var(--t-sev-medium);
+  --color-sev-medium-ink: var(--t-sev-medium-ink);
+  --color-sev-medium-soft: var(--t-sev-medium-soft);
+  --color-sev-low: var(--t-sev-low);
+  --color-sev-low-ink: var(--t-sev-low-ink);
+  --color-sev-low-soft: var(--t-sev-low-soft);
+  --color-aws-link: var(--t-aws-link);
+  --color-aws-select: var(--t-aws-select);
+  --color-aws-error: var(--t-aws-error);
+  --color-aws-success: var(--t-aws-success);
+  --color-aws-chart: var(--t-aws-chart);
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;

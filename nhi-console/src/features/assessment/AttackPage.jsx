@@ -14,7 +14,8 @@ import { ErrorState } from '../../ui/States';
 import { Tabs } from '../../ui/Tabs';
 import { Tag } from '../../ui/Tag';
 import { cn } from '../../ui/cn';
-import { ATTACK_OUTCOME, Chip, LOG, OUTCOME, OutcomeTag, PHASE, PlanStep, RecordDrawer, SEVERITY, STATUS, briefAttack, duration, shortArn, utc } from './parts';
+import { ATTACK_OUTCOME, Chip, LOG, OUTCOME, OutcomeTag, PHASE, PlanStep, RecordDrawer, STATUS, briefAttack, duration, shortArn, utc } from './parts';
+import { SevTag } from './caseKit';
 
 /*
  * One attack, laid out the way incident pages in security consoles are read:
@@ -53,7 +54,7 @@ export default function AttackPage() {
         lede={
           <span className="flex flex-wrap items-center gap-1.5">
             <span className="font-mono text-[12px] text-ink-3">{a.id}</span>
-            <Chip map={SEVERITY} value={a.severity} />
+            <SevTag value={a.severity} />
             <Chip map={ATTACK_OUTCOME} value={a.outcome} />
             <Chip map={STATUS} value={a.status} />
             <span className="text-[12px] text-ink-3">{a.technical}</span>
