@@ -57,6 +57,7 @@ function Investigation({ item, summary, onOpen, onBack }) {
     }
     return out;
   }, [rows]);
+  const hidden = summary.dims.reduce((a, d) => a + d.groups, 0) - rows.length;
   const top = summary.top;
   const topSev = severityMeta(summary.worst ?? '');
   const kinds = summary.dims.length;
@@ -157,6 +158,12 @@ function Investigation({ item, summary, onOpen, onBack }) {
             </ol>
           </section>
         ))}
+        {hidden > 0 && (
+          <p className="mt-2 text-[12.5px] text-ink-3">
+            {formatNumber(hidden)} older {hidden === 1 ? 'departure is' : 'departures are'} not shown here. Open the identity in Genome: its Anomalies tab pages
+            through all of them.
+          </p>
+        )}
       </div>
     </div>
   );
@@ -168,20 +175,18 @@ function Investigation({ item, summary, onOpen, onBack }) {
    service's rollup (dimensions, each with its observed-value/state groups).
    No individual events are loaded here: priority, the worst departure, the
    lead dimension and recency all come from the group counts. */
-/* The service caps a group's count and sends the capped value as the string
-   "99+"; below the cap it is a number. */
-const CAP = 100;
-const groupCount = (c) => (c === '99+' ? CAP : Number(c) || 0);
+/* A raw read caps each group's count at 100 (shown "99+"); a dimension's
+   alert_count then sums the capped values and alert_count_capped is set. */
 const countLabel = (n, capped) => (capped ? `${formatNumber(n - 1)}+` : formatNumber(n));
 
 function summarizeItem(item) {
+  /* From each dimension's totals: its groups are only the newest 20. */
   const dims = (item.dimensions ?? []).map((d) => {
-    const groups = d.groups ?? [];
-    const worst = Math.max(0, ...groups.map((g) => SEV_WEIGHT[String(g.severity ?? '').toUpperCase()] ?? 0));
-    const count = groups.reduce((a, g) => a + groupCount(g.count), 0);
-    const capped = groups.some((g) => g.count === '99+');
-    const last = Math.max(0, ...groups.map((g) => new Date(g.latest_detected_at).getTime() || 0));
-    return { dimension: d.dimension, worst, count, capped, last };
+    const worst = SEV_WEIGHT[String(d.severity ?? '').toUpperCase()] ?? 0;
+    const count = Number(d.alert_count) || 0;
+    const capped = Boolean(d.alert_count_capped);
+    const last = new Date(d.latest_detected_at).getTime() || 0;
+    return { dimension: d.dimension, worst, count, capped, last, groups: Number(d.group_count) || 0 };
   });
   dims.sort((a, b) => b.worst - a.worst || b.count - a.count || b.last - a.last);
   const count = dims.reduce((a, d) => a + d.count, 0);

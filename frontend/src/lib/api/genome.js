@@ -418,7 +418,7 @@ export async function fetchGenomePeers(sourceType, identityName, signal) {
  * accountId, search) are applied by the service; nothing is loaded client-side.
  */
 export async function fetchAnomalies(
-  { state, dimension, sourceType, identityName, accountId, severity, search, from, to, eventId, limit = 25, page = 1 } = {},
+  { state, dimension, sourceType, identityName, accountId, severity, search, from, to, eventId, limit = 25, page = 1, groupPage, groupLimit } = {},
   signal,
 ) {
   const { data } = unwrapGenome(
@@ -437,6 +437,10 @@ export async function fetchAnomalies(
         event_id: eventId,
         limit,
         page,
+        /* With group_page each identity carries one page of its groups,
+           worst first; without it, the newest 20 of each dimension. */
+        group_page: groupPage,
+        group_limit: groupPage ? groupLimit : undefined,
       }),
       signal,
     }),

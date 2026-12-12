@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Layers, Repeat2 } from 'lucide-react';
 import { severityMeta } from '../../lib/domain';
 import { formatDateTime, formatNumber, formatRelative } from '../../lib/format';
@@ -220,35 +220,20 @@ export function GroupRow({ row, onOpen }) {
 export const byPriority = (a, b) => SEVERITY_ORDER.indexOf(sevKey(a.severity)) - SEVERITY_ORDER.indexOf(sevKey(b.severity)) || b.last - a.last;
 
 /**
- * One identity's departures as repeating groups (the identity page's tab),
- * worst first, a page at a time: a 30-day window can hold hundreds of groups.
- * Remount it (key) to go back to page 1 when the rows are for another filter.
+ * One page of an identity's departures as repeating groups (the identity
+ * page's tab), worst first. The server pages them (a 30-day window can hold
+ * lakhs of groups); `total` counts them all.
  */
-export function AnomalyGroupList({ rows, onOpen }) {
+export function AnomalyGroupList({ rows, page, pageSize, total, onPageChange, onPageSizeChange, onOpen }) {
   const sorted = useMemo(() => [...rows].sort(byPriority), [rows]);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
-  /* A verdict can close groups on a refetch; stay on the last page that exists. */
-  const current = Math.min(page, Math.max(1, Math.ceil(sorted.length / pageSize)));
-  const shown = sorted.slice((current - 1) * pageSize, current * pageSize);
   return (
     <section className="overflow-hidden rounded-[var(--radius-panel)] border border-line bg-surface shadow-[var(--t-shadow-sm)]">
       <ul className="divide-y divide-line">
-        {shown.map((row) => (
+        {sorted.map((row) => (
           <GroupRow key={row.key} row={row} onOpen={onOpen} />
         ))}
       </ul>
-      <Pagination
-        page={current}
-        pageSize={pageSize}
-        total={sorted.length}
-        unit="anomaly groups"
-        onPageChange={setPage}
-        onPageSizeChange={(size) => {
-          setPageSize(size);
-          setPage(1);
-        }}
-      />
+      <Pagination page={page} pageSize={pageSize} total={total} unit="anomaly groups" onPageChange={onPageChange} onPageSizeChange={onPageSizeChange} />
     </section>
   );
 }
