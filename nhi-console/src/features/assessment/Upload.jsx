@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Check, CircleDashed, FileUp, FolderOpen, Loader2, PlugZap, Upload as UploadIcon } from 'lucide-react';
+import { Check, CircleDashed, FileUp, FolderOpen, Loader2, Upload as UploadIcon } from 'lucide-react';
 import { fetchFiles, sha256, uploadFiles } from '../../lib/api/cases';
 import { useQuery } from '../../lib/hooks';
 import { Button } from '../../ui/Button';
@@ -30,7 +30,7 @@ async function walk(entry, prefix = '') {
   return out;
 }
 
-export function UploadView({ onConnect }) {
+export function UploadView() {
   const { caseId, go } = useCaseNav();
   const fq = useQuery((signal) => fetchFiles(caseId, { limit: 100000 }, signal), [caseId]);
   const files = fq.data?.rows ?? [];
@@ -109,9 +109,6 @@ export function UploadView({ onConnect }) {
         </div>
         <input ref={pick} type="file" multiple hidden onChange={fromInput} accept=".json,.gz,.zip,.tgz,.tar,.csv" />
         <input ref={folder} type="file" multiple hidden onChange={fromInput} webkitdirectory="" directory="" />
-        <button type="button" onClick={onConnect} className="mt-3 inline-flex items-center gap-1.5 text-[12px] text-ink-3 hover:text-brand">
-          <PlugZap aria-hidden="true" className="size-3.5" /> Or read them from an S3 bucket instead
-        </button>
       </div>
 
       {run ? <Progress run={run} onFiles={() => go('files')} /> : files.length > 0 && <LastIngest last={last} files={files.length} go={go} />}

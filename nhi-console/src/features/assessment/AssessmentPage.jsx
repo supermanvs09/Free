@@ -11,7 +11,6 @@ import { ErrorState } from '../../ui/States';
 import { Tabs } from '../../ui/Tabs';
 import { useToast } from '../../ui/Toast';
 import { CaseBox, CaseNameForm } from './CaseBox';
-import { ConnectLogs } from './Coverage';
 import { EventDrawer, EventsTab } from './Events';
 import { FindingDrawer, FindingsTab } from './Findings';
 import { Overview } from './Overview';
@@ -137,7 +136,6 @@ export default function AssessmentPage() {
     return () => window.removeEventListener('keydown', on);
   }, []);
 
-  const [connect, setConnect] = useState(false);
   const nav = useMemo(() => ({ caseId, go, openFinding, openEvent }), [caseId, go, openFinding, openEvent]);
 
   if (cases.isError && !list) return <ErrorState error={cases.error} onRetry={cases.refetch} />;
@@ -192,7 +190,7 @@ export default function AssessmentPage() {
               <DetailSkeleton rows={8} />
             </Panel>
           ) : tab === 'upload' ? (
-            <UploadView key={caseId} onConnect={() => setConnect(true)} />
+            <UploadView key={caseId} />
           ) : tab === 'files' ? (
             <FilesTab filters={filters} setFilters={setFilters} />
           ) : !a ? (
@@ -209,7 +207,6 @@ export default function AssessmentPage() {
         </div>
         <FindingDrawer id={params.get('f')} onClose={() => setParams((prev) => withParam(prev, 'f', null, 'e'))} />
         <EventDrawer id={params.get('e')} onClose={() => setParams((prev) => withParam(prev, 'e', null))} />
-        <ConnectLogs open={connect} onClose={() => setConnect(false)} />
       </div>
     </CaseNav.Provider>
   );

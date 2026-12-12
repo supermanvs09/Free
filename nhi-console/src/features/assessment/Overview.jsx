@@ -297,7 +297,6 @@ function Daily({ s }) {
               <tr className="text-left text-[11px] text-ink-3">
                 <th className="sticky top-0 bg-surface-2 px-3 py-1.5 font-medium">Day</th>
                 <th className="sticky top-0 bg-surface-2 px-3 py-1.5 text-right font-medium">Events</th>
-                <th className="sticky top-0 bg-surface-2 px-3 py-1.5 text-right font-medium">In medium+ findings</th>
               </tr>
             </thead>
             <tbody>
@@ -312,9 +311,6 @@ function Daily({ s }) {
                   <td className="px-3 py-1 text-right" data-numeric="">
                     {n(d.n)}
                   </td>
-                  <td className={cn('px-3 py-1 text-right', d.flagged ? 'text-critical' : 'text-ink-3')} data-numeric="">
-                    {n(d.flagged)}
-                  </td>
                 </tr>
               ))}
             </tbody>
@@ -328,13 +324,11 @@ function Daily({ s }) {
                 key={d.day}
                 type="button"
                 onClick={() => openDay(d.day)}
-                title={`${d.day}: ${n(d.n)} events${d.flagged ? `, ${n(d.flagged)} in medium+ findings` : ''}${d.n ? '' : ' (no events: a gap in the logs)'}`}
+                title={`${d.day}: ${n(d.n)} events${d.n ? '' : ' (no events: a gap in the logs)'}`}
                 className="group flex h-full min-w-0 flex-1 flex-col justify-end"
               >
                 {d.n ? (
-                  <span className="flex flex-col overflow-hidden rounded-t-[2px] bg-brand/55 group-hover:bg-brand/80" style={{ height: `${h(d.n)}%` }}>
-                    {d.flagged > 0 && <span className="mt-auto bg-critical" style={{ height: `${Math.max(8, (d.flagged / d.n) * 100)}%` }} />}
-                  </span>
+                  <span className="rounded-t-[2px] bg-brand/55 group-hover:bg-brand/80" style={{ height: `${h(d.n)}%` }} />
                 ) : (
                   <span className="h-2 rounded-t-[1px] bg-medium/70" />
                 )}
@@ -351,9 +345,6 @@ function Daily({ s }) {
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-ink-3">
             <span className="flex items-center gap-1.5">
               <span aria-hidden="true" className="size-2 rounded-[2px] bg-brand/55" /> Events
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2 rounded-[2px] bg-critical" /> Share in medium+ findings
             </span>
             <span className="flex items-center gap-1.5">
               <span aria-hidden="true" className="size-2 rounded-[2px] bg-medium/70" /> No events (gap)

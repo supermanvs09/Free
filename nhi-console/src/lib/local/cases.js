@@ -217,24 +217,20 @@ const dayOf = (t) => iso(t).slice(0, 10);
 export function summary(id) {
   const c = caseOf(id);
   const rows = c.rows;
-  const flagged = new Set();
-  for (const f of c.findings) if (!isCleared(c, f) && SEV[f.severity] >= 2) for (const r of f.ev) flagged.add(r.id);
   const daily = [];
   const gap = [];
   if (rows.length) {
     const first = Math.floor(rows[0].t / DAY) * DAY;
     const last = Math.floor(rows.at(-1).t / DAY) * DAY;
     const counts = new Map();
-    const hits = new Map();
     for (const r of rows) {
       const d = dayOf(r.t);
       counts.set(d, (counts.get(d) ?? 0) + 1);
-      if (flagged.has(r.id)) hits.set(d, (hits.get(d) ?? 0) + 1);
     }
     for (let t = first; t <= last; t += DAY) {
       const d = dayOf(t);
       const n = counts.get(d) ?? 0;
-      daily.push({ day: d, n, flagged: hits.get(d) ?? 0 });
+      daily.push({ day: d, n });
       if (!n) gap.push(d);
     }
   }
@@ -259,7 +255,6 @@ export function summary(id) {
     top_ips: top(rows, 'ip').map((x) => ({ ...x, net: ipInfo(x.v) })),
     top_errors: top(rows, 'err'),
     files: Object.entries(files.reduce((m, f) => ((m[f.status] = (m[f.status] ?? 0) + 1), m), {})).map(([status, n]) => ({ status, n })),
-    flagged: flagged.size,
   };
 }
 
