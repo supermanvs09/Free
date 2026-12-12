@@ -135,7 +135,20 @@ export function FilesTab({ filters, setFilters }) {
       ) : (
         <>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1280px] text-[12px]">
+            <table className="w-full min-w-[1220px] table-fixed text-[12px]">
+              <colgroup>
+                <col className="w-[44px]" />
+                <col />
+                <col className="w-[124px]" />
+                <col className="w-[76px]" />
+                <col className="w-[60px]" />
+                <col className="w-[48px]" />
+                <col className="w-[108px]" />
+                <col className="w-[100px]" />
+                <col className="w-[66px]" />
+                <col className="w-[124px]" />
+                <col className="w-[132px]" />
+              </colgroup>
               <thead>
                 <tr>
                   {['#', 'File', 'Kind', 'Status', 'Events', 'New', 'Account', 'Region', 'Size', 'SHA-256', 'Note'].map((h) => (
@@ -151,12 +164,17 @@ export function FilesTab({ filters, setFilters }) {
                     <td className={cn(TD, 'py-1.5 text-right text-ink-3')} data-numeric="">
                       {f.id}
                     </td>
-                    <td className={cn(TD, 'max-w-[380px] py-1.5')}>
-                      <Mono className="block truncate" title={f.rel_path}>
-                        {f.rel_path}
+                    <td className={cn(TD, 'py-1.5')}>
+                      <Mono className="block truncate text-ink" title={f.rel_path}>
+                        {f.account ? f.rel_path.split('/').pop().replace(`${f.account}_`, '') : f.rel_path.split('/').pop()}
                       </Mono>
+                      {f.rel_path.includes('/') && !f.rel_path.includes('/CloudTrail') && (
+                        <span className="block truncate text-[11px] text-ink-3" title={f.rel_path}>
+                          {f.rel_path.split('/').slice(0, -1).join('/')}
+                        </span>
+                      )}
                     </td>
-                    <td className={cn(TD, 'py-1.5 whitespace-nowrap text-ink-2')}>{f.format}</td>
+                    <td className={cn(TD, 'truncate py-1.5 text-ink-2')} title={f.format}>{f.format.replace('CloudTrail trail file', 'Trail file')}</td>
                     <td className={cn(TD, 'py-1.5 whitespace-nowrap', STATUS[f.status]?.[1])}>{STATUS[f.status]?.[0] ?? f.status}</td>
                     <td className={cn(TD, 'py-1.5 text-right')} data-numeric="">
                       {f.records == null ? '-' : n(f.records)}
@@ -165,7 +183,7 @@ export function FilesTab({ filters, setFilters }) {
                       {n(f.new_events)}
                     </td>
                     <td className={cn(TD, 'py-1.5 font-mono text-[11.5px]')}>{f.account ?? '-'}</td>
-                    <td className={cn(TD, 'py-1.5')}>{f.region ?? '-'}</td>
+                    <td className={cn(TD, 'py-1.5 whitespace-nowrap')}>{f.region ?? '-'}</td>
                     <td className={cn(TD, 'py-1.5 text-right whitespace-nowrap')} data-numeric="">
                       {bytes(f.size)}
                     </td>
@@ -179,7 +197,9 @@ export function FilesTab({ filters, setFilters }) {
                         <span className="text-ink-3">Too large to hash here</span>
                       )}
                     </td>
-                    <td className={cn(TD, 'max-w-[280px] py-1.5 text-ink-3')}>{f.note ?? ''}</td>
+                    <td className={cn(TD, 'truncate py-1.5 text-ink-3')} title={f.note ?? ''}>
+                      {f.note ?? ''}
+                    </td>
                   </tr>
                 ))}
               </tbody>

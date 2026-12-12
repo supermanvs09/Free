@@ -1,12 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, ArrowRight, ChevronRight, Clock3, Globe2, Info, RefreshCw, ShieldCheck, TriangleAlert, Users } from 'lucide-react';
-import { fetchAttacks } from '../../lib/api/assessment';
-import { useQuery } from '../../lib/hooks';
 import { Button } from '../../ui/Button';
 import { Panel, PanelHeader } from '../../ui/Panel';
 import { cn } from '../../ui/cn';
-import { DepthMatrix } from './Depth';
 import { RAIL } from './parts';
 import { IpChip, Pill, SEV, SEV_ORDER, SevTag, VERDICT, ago, n, short, ts, useCaseNav } from './caseKit';
 
@@ -16,16 +13,14 @@ import { IpChip, Pill, SEV, SEV_ORDER, SevTag, VERDICT, ago, n, short, ts, useCa
  * matches the Findings, Identities, Events and Files tabs.
  */
 export function Overview({ a, s, job, onRerun }) {
-  const showDepth = a.stories.some((x) => x.attack_id);
   return (
     <div className="flex flex-col gap-4">
       <Verdict a={a} job={job} onRerun={onRerun} />
       {job?.state === 'running' && <Job job={job} />}
       <Stories a={a} />
-      {showDepth && <Depth />}
       <LogData s={s} a={a} />
       <Daily s={s} />
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <CoverageCard c={a.coverage} />
         <TopActivity s={s} />
       </div>
@@ -161,7 +156,7 @@ function Stories({ a }) {
 function Story({ s }) {
   const { openFinding } = useCaseNav();
   const [all, setAll] = useState(false);
-  const steps = all ? s.steps : s.steps.slice(0, 5);
+  const steps = all ? s.steps : s.steps.slice(0, 3);
   return (
     <Panel flush className={cn('relative overflow-hidden before:absolute before:inset-y-0 before:left-0 before:w-[3px]', RAIL[s.severity])}>
       <div className="p-4">
@@ -216,23 +211,12 @@ function Story({ s }) {
             </li>
           ))}
         </ol>
-        {s.steps.length > 5 && (
+        {s.steps.length > 3 && (
           <button type="button" onClick={() => setAll((x) => !x)} className="mt-1 ml-4 text-[12px] font-medium text-brand hover:underline">
             {all ? 'Show fewer steps' : `Show all ${s.steps.length} steps`}
           </button>
         )}
       </div>
-    </Panel>
-  );
-}
-
-/* How far they got: only for cases whose stories are full attacks. */
-function Depth() {
-  const q = useQuery((signal) => fetchAttacks(signal), []);
-  if (!q.data) return null;
-  return (
-    <Panel>
-      <DepthMatrix o={q.data} />
     </Panel>
   );
 }

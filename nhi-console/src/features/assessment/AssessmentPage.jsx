@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { FileDown, FolderSearch, RefreshCw, Upload } from 'lucide-react';
+import { Building2, CalendarDays, FileDown, FolderSearch, Globe2, RefreshCw, Upload } from 'lucide-react';
 import { fetchAnalysis, fetchAnalyzeStatus, fetchCases, fetchFindings, fetchSummary, startAnalysis } from '../../lib/api/cases';
 import { refreshEverywhere } from '../../lib/local/state';
 import { useQuery } from '../../lib/hooks';
@@ -151,10 +151,20 @@ export default function AssessmentPage() {
             <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-6 gap-y-3 lg:pt-1">
               <div className="min-w-0">
                 <h1 className="text-[20px] leading-tight font-semibold tracking-[-0.02em] text-ink">Compromise assessment</h1>
-                <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-ink-2">
-                  {meta ? <span className="font-medium text-ink">{meta.name}</span> : 'Loading'}
-                  {s?.events ? ` · ${ts(s.first).slice(0, 10)} → ${ts(s.last).slice(0, 10)} UTC · ${s.accounts.map((x) => x.name ?? x.v).join(', ')}` : ''}. Did an attacker get in, how far, and how complete are the logs?
-                </p>
+                <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-ink-2">Did an attacker get in, how far did they get, and how complete are the logs?</p>
+                {s?.events > 0 && (
+                  <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-ink-3">
+                    <span className="flex items-center gap-1.5" data-numeric="">
+                      <CalendarDays aria-hidden="true" className="size-3.5" /> {ts(s.first).slice(0, 10)} → {ts(s.last).slice(0, 10)} UTC
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <Building2 aria-hidden="true" className="size-3.5" /> {s.accounts.map((x) => x.name ?? x.v).join(', ')}
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <Globe2 aria-hidden="true" className="size-3.5" /> {s.regions.map((x) => x.v).join(', ')}
+                    </span>
+                  </p>
+                )}
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button variant={tab === 'upload' ? 'primary' : 'secondary'} size="sm" icon={Upload} onClick={() => go('upload')}>

@@ -64,7 +64,17 @@ export function FindingsTab({ counts, cleared, filters, setFilters }) {
         <EmptyState compact title={status === 'cleared' ? 'Nothing cleared' : 'No findings match'} description={filters.q ? 'Try another search, or a lower severity.' : 'Nothing at this severity in this case.'} />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1080px] text-[12.5px]">
+          <table className="w-full min-w-[1080px] table-fixed text-[12.5px]">
+            <colgroup>
+              <col className="w-[92px]" />
+              <col />
+              <col className="w-[210px]" />
+              <col className="w-[170px]" />
+              <col className="w-[72px]" />
+              <col className="w-[132px]" />
+              <col className="w-[104px]" />
+              <col className="w-[128px]" />
+            </colgroup>
             <thead>
               <tr>
                 {['Severity', 'Finding', 'Identity', 'Target', 'Events', 'First seen (UTC)', 'Confidence', 'Tactic'].map((h) => (
@@ -80,19 +90,21 @@ export function FindingsTab({ counts, cleared, filters, setFilters }) {
                   <td className={TD}>
                     <SevTag value={f.severity} />
                   </td>
-                  <td className={cn(TD, 'max-w-[420px]')}>
+                  <td className={TD}>
                     <button type="button" className="text-left font-medium text-ink hover:text-brand" onClick={() => openFinding(f.id)}>
                       {f.title}
                     </button>
-                    <span className="mt-0.5 line-clamp-2 block text-[12px] text-ink-3">{f.summary}</span>
+                    <span className="mt-0.5 line-clamp-2 text-[12px] text-ink-3" title={f.summary}>
+                      {f.summary}
+                    </span>
                     {f.cleared && <span className="mt-0.5 block text-[11.5px] text-low">Cleared by {f.cleared.by}</span>}
                   </td>
-                  <td className={cn(TD, 'max-w-[230px]')}>
+                  <td className={cn(TD, 'truncate')}>
                     <Pivot k="actor" v={f.actor}>
                       {short(f.actor)}
                     </Pivot>
                   </td>
-                  <td className={cn(TD, 'max-w-[200px] truncate text-ink-2')} title={f.target}>
+                  <td className={cn(TD, 'truncate text-ink-2')} title={f.target}>
                     {f.target}
                   </td>
                   <td className={cn(TD, 'text-right')} data-numeric="">
@@ -102,7 +114,7 @@ export function FindingsTab({ counts, cleared, filters, setFilters }) {
                   <td className={TD}>
                     <Pill>{f.confidence}</Pill>
                   </td>
-                  <td className={cn(TD, 'whitespace-nowrap text-ink-2')}>{f.tactic}</td>
+                  <td className={cn(TD, 'text-ink-2')}>{f.tactic}</td>
                 </tr>
               ))}
             </tbody>

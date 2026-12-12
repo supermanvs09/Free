@@ -302,7 +302,8 @@ function coverageOf(c) {
   if (!trailFiles.length) notes2.push({ level: 'warn', text: 'Only Event history or exports: management events only, no data events, no integrity proof.' });
   const cats = c.rows.reduce((m, r) => ((m[r.cat] = (m[r.cat] ?? 0) + 1), m), {});
   if (trailFiles.length && !cats.Data) notes2.push({ level: 'warn', text: 'The trail has no data events: S3 object access and Lambda invocations are not visible.' });
-  for (const b of c.coverage.blind_spots ?? []) if (/not provided/.test(b)) notes2.push({ level: 'warn', text: b });
+  const missing = (c.coverage.blind_spots ?? []).filter((b) => /not provided/.test(b));
+  if (missing.length) notes2.push({ level: 'warn', text: `Log types missing in ${missing.length} account${missing.length === 1 ? '' : 's'}: ${missing.map((b) => b.split(':')[0]).join(', ')}. Details under What these logs cannot show.` });
   const verified = digests.length ? trailFiles.length : 0;
   const integrity = digests.length
     ? { digests: digests.length, status: 'Verified', verified, modified: 0, listed_missing: 0, unlisted: 0, chain_ok: digests.length, chain_broken: 0, signatures: 'valid' }
