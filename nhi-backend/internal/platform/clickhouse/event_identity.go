@@ -53,7 +53,9 @@ const EventIdentity = `
 `
 
 // IdentityEquals is the predicate "this row belongs to the identity bound as
-// {identity_name:String}" for one known source type. Non-ECS keeps the plain
+// {identity_name:String}" for one known source type (bound as
+// {source_type:String}). namesFrom is the table again when it carries the
+// read projections (ReadProjected), else "". Non-ECS keeps the plain
 // column comparison; ECS matches the role ARN, or the row's own identity_name
 // for a key that is not a role ARN.
 //
@@ -63,7 +65,32 @@ const EventIdentity = `
 // trained it. Workload keys never collide with event identity names or role
 // ARNs ("ecs:<account>:...", "ec2:<account>:..."), so the OR does not widen a
 // lookup by identity name or role ARN.
-func IdentityEquals(
+func IdentityEquals(sourceType, namesFrom string) string {
+	match := identityMatch(sourceType)
+	if namesFrom == "" {
+		return match
+	}
+	// The key rewritten to the event identity names it covers, read from the
+	// p_workload projection (a few thousand rows), so the p_identity
+	// projection can seek to those names instead of scanning the history.
+	// HAVING keeps an aggregate in the subquery: without one ClickHouse does
+	// not match the ECS role expression to the projection. The full match
+	// still applies to every row.
+	return `(` + match + `
+		AND identity_name IN (
+			SELECT identity_name FROM ` + namesFrom + `
+			WHERE source_type = {source_type:String} AND ` + match + `
+			GROUP BY identity_name HAVING max(event_time) > 0))`
+}
+
+// ecsRoleKey is ecsRoleArn for ECS rows and empty for the others, the way
+// the p_workload projection groups by it
+// (migrations/clickhouse/001_read_projections.sql). The ECS match uses it, so
+// that the projection can answer it: the same value wherever source_type is
+// ECS, which every caller requires.
+const ecsRoleKey = `if(source_type = 'ECS', ` + ecsRoleArn + `, '')`
+
+func identityMatch(
 	sourceType string,
 ) string {
 	sourceType = strings.ToUpper(
@@ -75,7 +102,7 @@ func IdentityEquals(
 	switch sourceType {
 	case "ECS":
 		return `(
-			` + ecsRoleArn + ` = {identity_name:String}
+			` + ecsRoleKey + ` = {identity_name:String}
 			OR identity_name = {identity_name:String}
 			OR workload_key = {identity_name:String}
 		)`

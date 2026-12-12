@@ -70,7 +70,7 @@ func (c *Repository) queryEvents(ctx context.Context, sub Subject, sc Scope, err
 	// directly (native-protocol typed parameters reject numeric LIMIT values).
 	q := fmt.Sprintf(`SELECT %s FROM %s WHERE %s
 		ORDER BY event_time DESC, event_id
-		LIMIT %d OFFSET %d`, eventColumns, c.tbl(ctx), where, limit, offset)
+		LIMIT %d OFFSET %d`, eventColumns, c.from(ctx, sub, sc), where, limit, offset)
 
 	ctx, cancel := c.withTimeout(ctx)
 	defer cancel()
@@ -114,7 +114,7 @@ func (c *Repository) CountEvents(ctx context.Context, sub Subject, sc Scope) (ui
 	ctx, cancel := c.withTimeout(ctx)
 	defer cancel()
 	var n uint64
-	if err := c.conn.QueryRow(ctx, fmt.Sprintf("SELECT count() FROM %s WHERE %s", c.tbl(ctx), where), args...).Scan(&n); err != nil {
+	if err := c.conn.QueryRow(ctx, fmt.Sprintf("SELECT count() FROM %s WHERE %s", c.from(ctx, sub, sc), where), args...).Scan(&n); err != nil {
 		return 0, fmt.Errorf("clickhouse count: %w", err)
 	}
 	return n, nil
@@ -127,7 +127,7 @@ func (c *Repository) VolumeChart(ctx context.Context, sub Subject, sc Scope) ([]
 		return nil, nil
 	}
 	q := fmt.Sprintf(`SELECT toDate(event_time) AS date, count() AS count
-		FROM %s WHERE %s GROUP BY date ORDER BY date`, c.tbl(ctx), where)
+		FROM %s WHERE %s GROUP BY date ORDER BY date`, c.from(ctx, sub, sc), where)
 
 	ctx, cancel := c.withTimeout(ctx)
 	defer cancel()

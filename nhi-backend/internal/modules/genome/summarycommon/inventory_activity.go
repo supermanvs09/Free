@@ -101,7 +101,7 @@ func (a *InventoryActivity) Analytics(ctx context.Context, accounts []string, ke
 	}
 	q := `SELECT source_ip, region, event_source, event_name, toHour(event_time) AS hour, uniqExact(event_id) AS calls
 	      FROM ` + e.tbl(ctx) + `
-	      WHERE` + identityWindowSQL(key.SourceType) + `
+	      WHERE` + e.identityWindowSQL(ctx, key.SourceType) + `
 	      GROUP BY source_ip, region, event_source, event_name, hour
 	      ORDER BY calls DESC
 	      LIMIT 20000`

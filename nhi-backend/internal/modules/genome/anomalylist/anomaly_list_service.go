@@ -216,19 +216,17 @@ func (s *Service) readGroups(ctx context.Context, userID, tenantID, dbName strin
 			}
 			go func() {
 				defer func() { <-sem; close(p.done) }()
-				for account, eventIDs := range ids {
-					if severityDown.Load() {
-						return
-					}
-					ev, err := s.events.AlertRiskEventsForAccount(ctx, account, eventIDs)
-					if err != nil {
-						if ctx.Err() == nil && severityDown.CompareAndSwap(false, true) {
-							slog.WarnContext(ctx, "anomaly list: ClickHouse severity lookup failed, severity shown as unknown", "tenant_id", tenantID, "err", err)
-						}
-						return
-					}
-					p.events[account] = ev
+				if len(ids) == 0 || severityDown.Load() {
+					return
 				}
+				ev, err := s.events.AlertRiskEvents(ctx, ids)
+				if err != nil {
+					if ctx.Err() == nil && severityDown.CompareAndSwap(false, true) {
+						slog.WarnContext(ctx, "anomaly list: ClickHouse severity lookup failed, severity shown as unknown", "tenant_id", tenantID, "err", err)
+					}
+					return
+				}
+				p.events = ev
 			}()
 			select {
 			case queue <- p:
@@ -335,9 +333,9 @@ func keepScoped(rows []scopedAlert, scoped map[identityKey]bool) []scopedAlert {
 // counts is each group's capped count so far; the caller keeps one map for
 // the whole scan and stageBatch advances it, so a batch can be staged before
 // the previous one is applied.
-func stageBatch(rows []scopedAlert, refs map[identityKey]common.AnomalyIdentityRef, counts map[groupedKey]int64, search string) ([]stagedAlert, map[string][]string, error) {
+func stageBatch(rows []scopedAlert, refs map[identityKey]common.AnomalyIdentityRef, counts map[groupedKey]int64, search string) ([]stagedAlert, []common.AlertEventRef, error) {
 	staged := make([]stagedAlert, 0, len(rows))
-	ids := map[string][]string{}
+	var ids []common.AlertEventRef
 	seen := map[string]map[string]bool{}
 	needle := strings.ToLower(search)
 	for _, a := range rows {
@@ -370,7 +368,7 @@ func stageBatch(rows []scopedAlert, refs map[identityKey]common.AnomalyIdentityR
 				seen[a.AccountID] = map[string]bool{}
 			}
 			if !seen[a.AccountID][id] {
-				ids[a.AccountID] = append(ids[a.AccountID], id)
+				ids = append(ids, common.AlertEventRefFor(a.AccountID, a.Row))
 				seen[a.AccountID][id] = true
 			}
 		}

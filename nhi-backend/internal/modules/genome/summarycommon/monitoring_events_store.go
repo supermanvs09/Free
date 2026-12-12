@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
 	ch "github.com/ClickHouse/clickhouse-go/v2"
@@ -34,146 +33,10 @@ type MonitoringEvents struct {
 	client  *chclient.Client
 }
 
-type AlertRiskEvent struct {
-	EventID           string
-	RiskStatus        string
-	EventRiskSeverity string
-	Region            string
-}
-
 // ErrMonitoringEventsNotConfigured is returned by every reader when no
 // monitoring ClickHouse is configured (NHI_MONITORING_CLICKHOUSE_HOST empty)
 // or it is not answering right now.
 var ErrMonitoringEventsNotConfigured = errors.New("monitoring clickhouse is not configured")
-
-func (
-	e *MonitoringEvents,
-) AlertRiskEvents(
-	ctx context.Context,
-	eventIDs []string,
-) (
-	map[string]AlertRiskEvent,
-	error,
-) {
-	output := make(
-		map[string]AlertRiskEvent,
-		len(eventIDs),
-	)
-
-	if len(eventIDs) == 0 {
-		return output, nil
-	}
-
-	if !e.Enabled() {
-		return output, nil
-	}
-
-	queryCtx, cancel :=
-		e.queryContext(ctx)
-
-	defer cancel()
-
-	query := `
-		SELECT
-			toString(eid) AS event_id,
-
-			tupleElement(
-				latest,
-				1
-			) AS risk_status,
-
-			tupleElement(
-				latest,
-				2
-			) AS event_risk_severity
-
-		FROM
-		(
-			SELECT
-				event_id AS eid, -- not aliased event_id: WHERE would resolve to the alias and miss the key
-
-				argMax(
-					tuple(
-						ifNull(
-							risk_status,
-							''
-						),
-
-						ifNull(
-							event_risk_severity,
-							''
-						)
-					),
-
-					tuple(
-						ingested_at,
-						event_time
-					)
-				) AS latest
-
-			FROM ` + e.tbl(queryCtx) + `
-
-			WHERE event_id IN {event_ids:Array(String)} -- the column itself: log_events is ORDER BY (account_id, event_id), so the key prunes the read
-
-			GROUP BY
-				event_id
-		)
-	`
-
-	rows, err := e.client.Conn().Query(
-		queryCtx,
-		query,
-		ch.Named(
-			"event_ids",
-			eventIDs,
-		),
-	)
-	if err != nil {
-		return nil, err
-	}
-
-	defer rows.Close()
-
-	for rows.Next() {
-		var event AlertRiskEvent
-
-		if err := rows.Scan(
-			&event.EventID,
-			&event.RiskStatus,
-			&event.EventRiskSeverity,
-		); err != nil {
-			return nil, err
-		}
-
-		event.EventID =
-			strings.TrimSpace(
-				event.EventID,
-			)
-
-		event.RiskStatus =
-			strings.TrimSpace(
-				event.RiskStatus,
-			)
-
-		event.EventRiskSeverity =
-			strings.TrimSpace(
-				event.EventRiskSeverity,
-			)
-
-		if event.EventID == "" {
-			continue
-		}
-
-		output[event.EventID] =
-			event
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return output, nil
-}
 
 // NewMonitoringEvents wraps the monitoring ClickHouse client. database is
 // the configured database name; a nil client yields a nil *MonitoringEvents,
@@ -211,18 +74,24 @@ func (e *MonitoringEvents) Table() string {
 	return e.table
 }
 
+// namesFrom is this tenant's table when it carries the read projections
+// (chclient.IdentityEquals), else "".
+func (e *MonitoringEvents) namesFrom(ctx context.Context) string {
+	return chclient.ReadProjected(ctx, e.conn, e.tbl(ctx), "p_identity", "p_workload")
+}
+
 // queryContext applies the configured per-query timeout.
 func (e *MonitoringEvents) queryContext(ctx context.Context) (context.Context, context.CancelFunc) {
 	return context.WithTimeout(ctx, e.timeout)
 }
 
-// identityWindowSQL(sourceType) is the contract's per-identity predicate (§5.3/§5.4):
+// e.identityWindowSQL(ctx, sourceType) is the contract's per-identity predicate (§5.3/§5.4):
 // one identity of the caller's accounts, half-open [from, to) on
 // event_time. The account predicate keeps two tenants with a same-named role
 // apart. Values are bound as server-side query parameters, never interpolated.
-func identityWindowSQL(sourceType string) string {
+func (e *MonitoringEvents) identityWindowSQL(ctx context.Context, sourceType string) string {
 	return ` source_type = {source_type:String}
-	  AND ` + chclient.IdentityEquals(sourceType) + `
+	  AND ` + chclient.IdentityEquals(sourceType, e.namesFrom(ctx)) + `
 	  AND has({accounts:Array(String)}, account_id)
 	  AND event_time >= {from:DateTime64(3)}
 	  AND event_time < {to:DateTime64(3)} `
@@ -245,7 +114,7 @@ func (e *MonitoringEvents) TotalCalls(ctx context.Context, accounts []string, so
 	if !e.Enabled() {
 		return 0, ErrMonitoringEventsNotConfigured
 	}
-	q := `SELECT uniqExact(event_id) FROM ` + e.tbl(ctx) + ` WHERE` + identityWindowSQL(sourceType)
+	q := `SELECT uniqExact(event_id) FROM ` + e.tbl(ctx) + ` WHERE` + e.identityWindowSQL(ctx, sourceType)
 	ctx, cancel := e.queryContext(ctx)
 	defer cancel()
 	var total uint64
@@ -255,24 +124,21 @@ func (e *MonitoringEvents) TotalCalls(ctx context.Context, accounts []string, so
 	return total, nil
 }
 
-// LastSeen is §10.2 last_seen: MAX(event_time) over the latest row per
-// event_id of the identity, resolved events only (is_resolved = 1), across
-// all stored history. nil when the identity has no resolved event.
+// LastSeen is §10.2 last_seen: MAX(event_time) over the identity's resolved
+// events (is_resolved = 1) in accounts, across all stored history. nil when
+// the identity has no resolved event.
 func (e *MonitoringEvents) LastSeen(ctx context.Context, accounts []string, sourceType, identityName string) (*time.Time, error) {
 	if !e.Enabled() {
 		return nil, ErrMonitoringEventsNotConfigured
 	}
-	q := `SELECT maxOrNull(event_time)
-	      FROM (
-	          SELECT event_id,
-	                 argMax(event_time, ingested_at)  AS event_time,
-	                 argMax(is_resolved, ingested_at) AS is_resolved
-	          FROM ` + e.tbl(ctx) + `
-	          WHERE source_type = {source_type:String} AND ` + chclient.IdentityEquals(sourceType) + `
-	            AND has({accounts:Array(String)}, account_id)
-	          GROUP BY event_id
-	      )
-	      WHERE is_resolved = 1`
+	// Written as the p_workload projection's aggregate (as WorkloadFacts reads
+	// last_seen), so ClickHouse answers it from one row per workload instead
+	// of the identity's whole history. The pipeline writes is_resolved with
+	// the event and its risk re-inserts keep it.
+	q := `SELECT maxOrNullIf(event_time, is_resolved = 1)
+	      FROM ` + e.tbl(ctx) + `
+	      WHERE source_type = {source_type:String} AND ` + chclient.IdentityEquals(sourceType, e.namesFrom(ctx)) + `
+	        AND has({accounts:Array(String)}, account_id)`
 	ctx, cancel := e.queryContext(ctx)
 	defer cancel()
 	var last *time.Time

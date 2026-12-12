@@ -6,6 +6,8 @@ import (
 	"time"
 
 	ch "github.com/ClickHouse/clickhouse-go/v2"
+
+	chclient "nhi-backend-api/internal/platform/clickhouse"
 )
 
 // Subject identifies whose events to look at: a set of keys, each an identity
@@ -101,4 +103,25 @@ func ServiceName(eventSource string) string {
 // withTimeout applies the per-query timeout from the client config.
 func (c *Repository) withTimeout(ctx context.Context) (context.Context, context.CancelFunc) {
 	return context.WithTimeout(ctx, c.timeout)
+}
+
+// from is the events table to read sub's events from. The subject matches on
+// caller_arn OR session_issuer_arn OR access_key_id, and no index serves an
+// OR across columns, so every read scanned the accounts' window. When the
+// table has the read projections (migrations/clickhouse/001_read_projections.sql)
+// it is instead the union of three exclusive branches, each on one column,
+// which ClickHouse answers from that column's projection. The callers'
+// WHERE still applies on top, so the rows are exactly the same.
+func (c *Repository) from(ctx context.Context, sub Subject, sc Scope) string {
+	t := c.tbl(ctx)
+	if sub.IssuerOnly || chclient.ReadProjected(ctx, c.conn, t, "p_caller", "p_issuer", "p_access_key") == "" {
+		return t
+	}
+	tc, _ := timeFilter(sc)
+	scope := " AND account_id IN {accounts:Array(String)}" + tc
+	return `(SELECT * FROM ` + t + ` WHERE caller_arn IN {keys:Array(String)}` + scope + `
+		UNION ALL SELECT * FROM ` + t + ` WHERE session_issuer_arn IN {keys:Array(String)}
+			AND caller_arn NOT IN {keys:Array(String)}` + scope + `
+		UNION ALL SELECT * FROM ` + t + ` WHERE access_key_id IN {keys:Array(String)}
+			AND caller_arn NOT IN {keys:Array(String)} AND session_issuer_arn NOT IN {keys:Array(String)}` + scope + `)`
 }

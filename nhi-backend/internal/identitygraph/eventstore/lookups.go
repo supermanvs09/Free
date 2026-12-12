@@ -49,7 +49,7 @@ func (c *Repository) UsedPermissions(ctx context.Context, sub Subject, sc Scope)
 			groupUniqArray(source_ip), groupUniqArray(aws_region)
 		FROM %s WHERE %s AND error_code = ''
 		GROUP BY event_source, event_name, resource_arn
-		ORDER BY count() DESC LIMIT %d`, c.tbl(ctx), where, maxUsedPermissions)
+		ORDER BY count() DESC LIMIT %d`, c.from(ctx, sub, sc), where, maxUsedPermissions)
 
 	ctx, cancel := c.withTimeout(ctx)
 	defer cancel()
@@ -84,7 +84,7 @@ func (c *Repository) LastSeenAt(ctx context.Context, sub Subject, sc Scope) (*ti
 	defer cancel()
 	var last time.Time
 	var n uint64
-	q := fmt.Sprintf("SELECT max(event_time), count() FROM %s WHERE %s", c.tbl(ctx), where)
+	q := fmt.Sprintf("SELECT max(event_time), count() FROM %s WHERE %s", c.from(ctx, sub, sc), where)
 	if err := c.conn.QueryRow(ctx, q, args...).Scan(&last, &n); err != nil {
 		return nil, fmt.Errorf("clickhouse last seen: %w", err)
 	}
@@ -132,7 +132,7 @@ func (c *Repository) LastSeenByKeys(ctx context.Context, keys []string, sc Scope
 			WHERE account_id IN {accounts:Array(String)}%s
 			  AND (caller_arn IN {keys:Array(String)} OR session_issuer_arn IN {keys:Array(String)}
 			       OR access_key_id IN {keys:Array(String)})
-		) WHERE k IN {keys:Array(String)} GROUP BY k`, c.tbl(ctx), tc)
+		) WHERE k IN {keys:Array(String)} GROUP BY k`, c.from(ctx, Subject{}, sc), tc)
 
 	for _, chunk := range keyChunks(keys) {
 		args := append([]any{ch.Named("accounts", sc.Accounts), ch.Named("keys", chunk)}, targs...)
@@ -221,7 +221,7 @@ func (c *Repository) AccessEdges(ctx context.Context, sub Subject, sc Scope) ([]
 			max(event_time), groupUniqArray(event_source)
 		FROM %s WHERE %s AND resource_arn != '' AND error_code = ''
 		GROUP BY resource_arn, resource_type
-		ORDER BY call_count DESC LIMIT %d`, c.tbl(ctx), where, maxAccessEdges)
+		ORDER BY call_count DESC LIMIT %d`, c.from(ctx, sub, sc), where, maxAccessEdges)
 
 	ctx, cancel := c.withTimeout(ctx)
 	defer cancel()
@@ -306,7 +306,7 @@ func (c *Repository) UsedActionsByKeys(ctx context.Context, keys []string, accou
 			WHERE account_id IN {accounts:Array(String)} AND error_code = ''%s
 			  AND (caller_arn IN {keys:Array(String)} OR session_issuer_arn IN {keys:Array(String)}
 			       OR access_key_id IN {keys:Array(String)})
-		) WHERE k IN {keys:Array(String)} GROUP BY k, event_source, event_name`, c.tbl(ctx), timeClause)
+		) WHERE k IN {keys:Array(String)} GROUP BY k, event_source, event_name`, c.from(ctx, Subject{}, Scope{Start: since}), timeClause)
 
 	for _, chunk := range keyChunks(keys) {
 		if err := func() error {

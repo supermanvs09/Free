@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
@@ -140,17 +141,23 @@ func (e *MonitoringEvents) Table() string {
 	return e.table
 }
 
+// namesFrom is this tenant's table when it carries the read projections
+// (chclient.IdentityEquals), else "".
+func (e *MonitoringEvents) namesFrom(ctx context.Context) string {
+	return chclient.ReadProjected(ctx, e.conn, e.tbl(ctx), "p_identity", "p_workload")
+}
+
 // queryContext applies the configured per-query timeout.
 func (e *MonitoringEvents) queryContext(ctx context.Context) (context.Context, context.CancelFunc) {
 	return context.WithTimeout(ctx, e.timeout)
 }
 
-// identityWindowSQL(sourceType) is the per-identity predicate: one identity, half-open
+// e.identityWindowSQL(ctx, sourceType) is the per-identity predicate: one identity, half-open
 // [from, to) on event_time. Values are bound as server-side query
 // parameters, never interpolated.
-func identityWindowSQL(sourceType string) string {
+func (e *MonitoringEvents) identityWindowSQL(ctx context.Context, sourceType string) string {
 	return ` source_type = {source_type:String}
-	  AND ` + chclient.IdentityEquals(sourceType) + `
+	  AND ` + chclient.IdentityEquals(sourceType, e.namesFrom(ctx)) + `
 	  AND event_time >= {from:DateTime64(3)}
 	  AND event_time < {to:DateTime64(3)} `
 }
@@ -173,7 +180,7 @@ func (e *MonitoringEvents) TotalCalls(ctx context.Context, sourceType, identityN
 	if !e.Enabled() {
 		return 0, ErrMonitoringEventsNotConfigured
 	}
-	q := `SELECT uniqExact(event_id) FROM ` + e.tbl(ctx) + ` WHERE` + identityWindowSQL(sourceType)
+	q := `SELECT uniqExact(event_id) FROM ` + e.tbl(ctx) + ` WHERE` + e.identityWindowSQL(ctx, sourceType)
 	ctx, cancel := e.queryContext(ctx)
 	defer cancel()
 	var total uint64
@@ -206,111 +213,6 @@ type AlertEventRow struct {
 	RiskStatus           string
 	RiskReasonsJSON      string
 	RiskComponentsJSON   string
-}
-
-func (e *MonitoringEvents) AlertRiskEvents(
-	ctx context.Context,
-	eventIDs []string,
-) (map[string]AlertRiskEvent, error) {
-	out := make(
-		map[string]AlertRiskEvent,
-		len(eventIDs),
-	)
-
-	if len(eventIDs) == 0 {
-		return out, nil
-	}
-
-	if !e.Enabled() {
-		return out, nil
-	}
-
-	queryCtx, cancel := e.queryContext(ctx)
-	defer cancel()
-
-	query := `
-		SELECT
-			toString(eid) AS event_id,
-			tupleElement(latest, 1) AS risk_status,
-			tupleElement(latest, 2) AS event_risk_severity,
-			tupleElement(latest, 3) AS region
-		FROM
-		(
-			SELECT
-				event_id AS eid, -- not aliased event_id: WHERE would resolve to the alias and miss the key
-
-				argMax(
-					tuple(
-						ifNull(risk_status, ''),
-						ifNull(event_risk_severity, ''),
-						ifNull(region, '')
-					),
-					tuple(
-						ingested_at,
-						event_time
-					)
-				) AS latest
-
-			FROM ` + e.tbl(queryCtx) + `
-
-			WHERE event_id IN {event_ids:Array(String)} -- the column itself: log_events is ORDER BY (account_id, event_id), so the key prunes the read
-
-			GROUP BY
-				event_id
-		)
-	`
-
-	rows, err := e.client.Conn().Query(
-		queryCtx,
-		query,
-		ch.Named(
-			"event_ids",
-			eventIDs,
-		),
-	)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	for rows.Next() {
-		var event AlertRiskEvent
-
-		if err := rows.Scan(
-			&event.EventID,
-			&event.RiskStatus,
-			&event.EventRiskSeverity,
-			&event.Region,
-		); err != nil {
-			return nil, err
-		}
-
-		event.EventID =
-			strings.TrimSpace(event.EventID)
-
-		event.RiskStatus =
-			strings.TrimSpace(event.RiskStatus)
-
-		event.EventRiskSeverity =
-			strings.TrimSpace(
-				event.EventRiskSeverity,
-			)
-
-		event.Region =
-			strings.TrimSpace(event.Region)
-
-		if event.EventID == "" {
-			continue
-		}
-
-		out[event.EventID] = event
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return out, nil
 }
 
 // EventsByID reads the latest version (FINAL on the event_id key) of every
@@ -554,23 +456,20 @@ func (e *MonitoringEvents) LastSeenByIdentity(ctx context.Context, keys []Monito
 	return out, nil
 }
 
-// LastSeen is MAX(event_time) over the latest row per event_id of the
-// identity, resolved events only (is_resolved = 1), across all stored
-// history. nil when the identity has no resolved event.
+// LastSeen is MAX(event_time) over the identity's resolved events
+// (is_resolved = 1), across all stored history. nil when the identity has no
+// resolved event.
 func (e *MonitoringEvents) LastSeen(ctx context.Context, sourceType, identityName string) (*time.Time, error) {
 	if !e.Enabled() {
 		return nil, ErrMonitoringEventsNotConfigured
 	}
-	q := `SELECT maxOrNull(event_time)
-	      FROM (
-	          SELECT event_id,
-	                 argMax(event_time, ingested_at)  AS event_time,
-	                 argMax(is_resolved, ingested_at) AS is_resolved
-	          FROM ` + e.tbl(ctx) + `
-	          WHERE source_type = {source_type:String} AND ` + chclient.IdentityEquals(sourceType) + `
-	          GROUP BY event_id
-	      )
-	      WHERE is_resolved = 1`
+	// Written as the p_workload projection's aggregate (as WorkloadFacts reads
+	// last_seen), so ClickHouse answers it from one row per workload instead
+	// of the identity's whole history. The pipeline writes is_resolved with
+	// the event and its risk re-inserts keep it.
+	q := `SELECT maxOrNullIf(event_time, is_resolved = 1)
+	      FROM ` + e.tbl(ctx) + `
+	      WHERE source_type = {source_type:String} AND ` + chclient.IdentityEquals(sourceType, e.namesFrom(ctx))
 	ctx, cancel := e.queryContext(ctx)
 	defer cancel()
 	var last *time.Time
@@ -609,7 +508,7 @@ func (e *MonitoringEvents) Volume(ctx context.Context, sourceType, identityName 
 	}
 	q := `SELECT ` + fn + `(event_time) AS bucket, uniqExact(event_id) AS calls
 	      FROM ` + e.tbl(ctx) + `
-	      WHERE` + identityWindowSQL(sourceType) + `
+	      WHERE` + e.identityWindowSQL(ctx, sourceType) + `
 	      GROUP BY bucket
 	      ORDER BY bucket`
 	ctx, cancel := e.queryContext(ctx)
@@ -676,9 +575,10 @@ func (e *MonitoringEvents) RecentCalls(ctx context.Context, sourceType, identity
 	}
 	args = append(args, ch.Named("limit", uint32(limit)))
 	q := `SELECT event_id, event_time, event_name, event_source, source_ip, region, resource_arns, risk_status, event_risk_score
-	      FROM ` + e.tbl(ctx) + ` FINAL
-	      WHERE` + identityWindowSQL(sourceType) + cursor + `
-	      ORDER BY event_time DESC, event_id DESC
+	      FROM ` + e.tbl(ctx) + `
+	      WHERE` + e.identityWindowSQL(ctx, sourceType) + cursor + `
+	      ORDER BY event_time DESC, event_id DESC, ingested_at DESC
+	      LIMIT 1 BY event_id -- each event's newest version; FINAL would stop ClickHouse using the p_identity projection
 	      LIMIT {limit:UInt32}`
 	ctx, cancel := e.queryContext(ctx)
 	defer cancel()
@@ -721,7 +621,7 @@ func (e *MonitoringEvents) TypicalActions(ctx context.Context, sourceType, ident
 	}
 	q := `SELECT event_source, event_name, uniqExact(event_id) AS calls
 	      FROM ` + e.tbl(ctx) + `
-	      WHERE` + identityWindowSQL(sourceType) + `
+	      WHERE` + e.identityWindowSQL(ctx, sourceType) + `
 	      GROUP BY event_source, event_name
 	      ORDER BY calls DESC, event_source, event_name
 	      LIMIT {limit:UInt32}`
@@ -770,7 +670,7 @@ func (e *MonitoringEvents) TypicalResources(ctx context.Context, sourceType, ide
 	                     trim(arrayJoin(splitByChar(',', resource_arns))) AS resource_arn,
 	                     JSONExtractString(dimensions_json, 'resource_type') AS resource_type
 	              FROM ` + e.tbl(ctx) + `
-	              WHERE` + identityWindowSQL(sourceType) + `
+	              WHERE` + e.identityWindowSQL(ctx, sourceType) + `
 	                AND resource_arns != ''
 	          )
 	          WHERE resource_arn != ''
@@ -815,7 +715,7 @@ func (e *MonitoringEvents) ActivitySchedule(ctx context.Context, sourceType, ide
 	}
 	q := `SELECT toDayOfWeek(event_time) AS day_of_week, toHour(event_time) AS hour, uniqExact(event_id) AS calls
 	      FROM ` + e.tbl(ctx) + `
-	      WHERE` + identityWindowSQL(sourceType) + `
+	      WHERE` + e.identityWindowSQL(ctx, sourceType) + `
 	      GROUP BY day_of_week, hour
 	      ORDER BY day_of_week, hour`
 	ctx, cancel := e.queryContext(ctx)
@@ -865,7 +765,7 @@ func (e *MonitoringEvents) Fingerprint(ctx context.Context, sourceType, identity
 	          FROM (
 	              SELECT event_id, arrayJoin(JSONExtractKeysAndValuesRaw(dimensions_json)) AS kv
 	              FROM ` + e.tbl(ctx) + `
-	              WHERE` + identityWindowSQL(sourceType) + `
+	              WHERE` + e.identityWindowSQL(ctx, sourceType) + `
 	          )
 	          WHERE has({dimensions:Array(String)}, kv.1)
 	      )
@@ -1051,109 +951,170 @@ func (e *MonitoringEvents) WorkloadFacts(ctx context.Context, accounts []string,
 	return out, nil
 }
 
-func (e *MonitoringEvents) AlertRiskEventsForAccount(
-	ctx context.Context,
-	accountID string,
-	eventIDs []string,
-) (map[string]AlertRiskEvent, error) {
-	out := make(
-		map[string]AlertRiskEvent,
-		len(eventIDs),
-	)
+// AlertEventRef is one alert's event_id and the time its event can have.
+// The pipeline sets an alert's window_start to the event time (catch-up) or
+// to the time it processed the event (live), and created_at is when it wrote
+// the alert, so the event lies around [min(window_start, created_at),
+// max(window_end, created_at)].
+type AlertEventRef struct {
+	AccountID, EventID string
+	From, To           time.Time
+}
 
-	if len(eventIDs) == 0 {
+// AlertEventRefFor is the AlertEventRef of one alert row of accountID.
+func AlertEventRefFor(accountID string, a AlertRow) AlertEventRef {
+	from, to := a.WindowStart, a.WindowEnd
+	if a.CreatedAt.Before(from) {
+		from = a.CreatedAt
+	}
+	if a.CreatedAt.After(to) {
+		to = a.CreatedAt
+	}
+	return AlertEventRef{AccountID: accountID, EventID: strings.TrimSpace(a.EventID), From: from, To: to}
+}
+
+// riskEventPad widens every alert's range for events delivered late
+// (CloudTrail delivers within minutes); an event later than that is found by
+// the by-id read. riskEventRanges caps how many time ranges one lookup
+// filters on.
+const (
+	riskEventPad    = time.Hour
+	riskEventRanges = 32
+)
+
+// AlertRiskEvents reads the latest risk_status, severity and region of the
+// alerts' events, by account and event_id. log_events is ORDER BY (account_id,
+// event_id) and event ids are random, so a read by id alone opened one
+// granule per id: every lookup of a few thousand alerts read the account's
+// whole history (10M rows). The read is therefore bounded to the alerts'
+// time ranges first, which the p_event_time projection
+// (migrations/clickhouse/001_read_projections.sql) answers from those hours
+// only; without it, the bounds still prune months. Events outside their
+// alert's padded range are then read by id, so none is missed.
+func (e *MonitoringEvents) AlertRiskEvents(ctx context.Context, refs []AlertEventRef) (map[string]map[string]AlertRiskEvent, error) {
+	out := map[string]map[string]AlertRiskEvent{}
+	if len(refs) == 0 || !e.Enabled() {
 		return out, nil
 	}
-
-	if !e.Enabled() {
-		return out, nil
-	}
-
-	queryCtx, cancel := e.queryContext(ctx)
+	ctx, cancel := e.queryContext(ctx)
 	defer cancel()
-
-	query := `
-		SELECT
-			toString(eid) AS event_id,
-			tupleElement(latest, 1) AS risk_status,
-			tupleElement(latest, 2) AS event_risk_severity,
-			tupleElement(latest, 3) AS region
-		FROM
-		(
-			SELECT
-				event_id AS eid, -- not aliased event_id: WHERE would resolve to the alias and miss the key
-
-				argMax(
-					tuple(
-						ifNull(risk_status, ''),
-						ifNull(event_risk_severity, ''),
-						ifNull(region, '')
-					),
-					tuple(
-						ingested_at,
-						event_time
-					)
-				) AS latest
-
-			FROM ` + e.tbl(queryCtx) + `
-
-			WHERE event_id IN {event_ids:Array(String)} -- the column itself: log_events is ORDER BY (account_id, event_id), so the key prunes the read
-
-			AND account_id = {account_id:String}
-
-			GROUP BY
-				event_id
-		)
-	`
-
-	rows, err := e.client.Conn().Query(
-		queryCtx,
-		query,
-		ch.Named("event_ids", eventIDs), ch.Named("account_id", accountID),
-	)
-	if err != nil {
+	if err := e.readRiskEvents(ctx, out, refs, mergeRanges(refs, riskEventPad, riskEventRanges)); err != nil {
 		return nil, err
 	}
-	defer rows.Close()
-
-	for rows.Next() {
-		var event AlertRiskEvent
-
-		if err := rows.Scan(
-			&event.EventID,
-			&event.RiskStatus,
-			&event.EventRiskSeverity,
-			&event.Region,
-		); err != nil {
-			return nil, err
+	var missing []AlertEventRef
+	for _, r := range refs {
+		if _, ok := out[r.AccountID][r.EventID]; !ok {
+			missing = append(missing, r)
 		}
+	}
+	if len(missing) == 0 {
+		return out, nil
+	}
+	if err := e.readRiskEvents(ctx, out, missing, nil); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
 
-		event.EventID =
-			strings.TrimSpace(event.EventID)
+// timeRange is a closed [from, to] on event_time.
+type timeRange struct{ from, to time.Time }
 
-		event.RiskStatus =
-			strings.TrimSpace(event.RiskStatus)
-
-		event.EventRiskSeverity =
-			strings.TrimSpace(
-				event.EventRiskSeverity,
-			)
-
-		event.Region =
-			strings.TrimSpace(event.Region)
-
-		if event.EventID == "" {
+// mergeRanges is the refs' ranges widened by pad, overlaps merged, and then
+// the closest neighbours merged until at most max remain.
+func mergeRanges(refs []AlertEventRef, pad time.Duration, max int) []timeRange {
+	rs := make([]timeRange, 0, len(refs))
+	for _, r := range refs {
+		rs = append(rs, timeRange{r.From.Add(-pad), r.To.Add(pad)})
+	}
+	sort.Slice(rs, func(i, j int) bool { return rs[i].from.Before(rs[j].from) })
+	var out []timeRange
+	for _, r := range rs {
+		if n := len(out); n > 0 && !r.from.After(out[n-1].to) {
+			if r.to.After(out[n-1].to) {
+				out[n-1].to = r.to
+			}
 			continue
 		}
-
-		out[event.EventID] = event
+		out = append(out, r)
 	}
-
-	if err := rows.Err(); err != nil {
-		return nil, err
+	// ponytail: quadratic in the ranges left after merging overlaps, a few
+	// dozen for a month of alerts.
+	for len(out) > max {
+		best := 1
+		for i := 2; i < len(out); i++ {
+			if out[i].from.Sub(out[i-1].to) < out[best].from.Sub(out[best-1].to) {
+				best = i
+			}
+		}
+		out[best-1].to = out[best].to
+		out = append(out[:best], out[best+1:]...)
 	}
+	return out
+}
 
-	return out, nil
+// readRiskEvents adds to out the latest risk columns of the refs' events,
+// restricted to ranges when there are any.
+func (e *MonitoringEvents) readRiskEvents(ctx context.Context, out map[string]map[string]AlertRiskEvent, refs []AlertEventRef, ranges []timeRange) error {
+	ids := make([]string, 0, len(refs))
+	var accounts []string
+	want := make(map[string]map[string]bool)
+	for _, r := range refs {
+		if want[r.AccountID] == nil {
+			want[r.AccountID] = map[string]bool{}
+			accounts = append(accounts, r.AccountID)
+		}
+		if !want[r.AccountID][r.EventID] {
+			want[r.AccountID][r.EventID] = true
+			ids = append(ids, r.EventID)
+		}
+	}
+	args := []any{ch.Named("event_ids", ids), ch.Named("accounts", accounts)}
+	var within []string
+	for i, r := range ranges {
+		within = append(within, fmt.Sprintf("event_time BETWEEN {f%d:DateTime64(3)} AND {t%d:DateTime64(3)}", i, i))
+		args = append(args, ch.DateNamed(fmt.Sprintf("f%d", i), r.from.UTC(), ch.MilliSeconds), ch.DateNamed(fmt.Sprintf("t%d", i), r.to.UTC(), ch.MilliSeconds))
+	}
+	where := ""
+	if len(within) > 0 {
+		where = " AND (" + strings.Join(within, " OR ") + ")"
+	}
+	query := `
+		SELECT acct, toString(eid), latest.1, latest.2, latest.3
+		FROM (
+			SELECT account_id AS acct, event_id AS eid, -- not aliased as the columns: WHERE would resolve to the alias and miss the key
+			       argMax((ifNull(risk_status, ''), ifNull(event_risk_severity, ''), ifNull(region, '')),
+			              (ingested_at, event_time)) AS latest
+			FROM ` + e.tbl(ctx) + `
+			WHERE account_id IN {accounts:Array(String)}
+			  AND event_id IN {event_ids:Array(String)}` + where + `
+			GROUP BY account_id, event_id
+		)`
+	rows, err := e.client.Conn().Query(ctx, query, args...)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var (
+			ev   AlertRiskEvent
+			acct string
+		)
+		if err := rows.Scan(&acct, &ev.EventID, &ev.RiskStatus, &ev.EventRiskSeverity, &ev.Region); err != nil {
+			return err
+		}
+		ev.EventID = strings.TrimSpace(ev.EventID)
+		ev.RiskStatus = strings.TrimSpace(ev.RiskStatus)
+		ev.EventRiskSeverity = strings.TrimSpace(ev.EventRiskSeverity)
+		ev.Region = strings.TrimSpace(ev.Region)
+		if !want[acct][ev.EventID] {
+			continue // another account's event of a requested id
+		}
+		if out[acct] == nil {
+			out[acct] = map[string]AlertRiskEvent{}
+		}
+		out[acct][ev.EventID] = ev
+	}
+	return rows.Err()
 }
 
 // EventsByID reads the latest version (FINAL on the event_id key) of every

@@ -40,7 +40,7 @@ func (e *MonitoringEvents) Volume(ctx context.Context, accounts []string, source
 	}
 	q := `SELECT ` + fn + `(event_time) AS bucket, uniqExact(event_id) AS calls
 	      FROM ` + e.tbl(ctx) + `
-	      WHERE` + identityWindowSQL(sourceType) + `
+	      WHERE` + e.identityWindowSQL(ctx, sourceType) + `
 	      GROUP BY bucket
 	      ORDER BY bucket`
 	ctx, cancel := e.queryContext(ctx)
@@ -106,9 +106,10 @@ func (e *MonitoringEvents) RecentCalls(ctx context.Context, accounts []string, s
 	}
 	args = append(args, ch.Named("limit", uint32(limit)))
 	q := `SELECT event_id, event_time, event_name, event_source, source_ip, region, resource_arns, risk_status, event_risk_score
-	      FROM ` + e.tbl(ctx) + ` FINAL
-	      WHERE` + identityWindowSQL(sourceType) + cursor + `
-	      ORDER BY event_time DESC, event_id DESC
+	      FROM ` + e.tbl(ctx) + `
+	      WHERE` + e.identityWindowSQL(ctx, sourceType) + cursor + `
+	      ORDER BY event_time DESC, event_id DESC, ingested_at DESC
+	      LIMIT 1 BY event_id -- each event's newest version; FINAL would stop ClickHouse using the p_identity projection
 	      LIMIT {limit:UInt32}`
 	ctx, cancel := e.queryContext(ctx)
 	defer cancel()

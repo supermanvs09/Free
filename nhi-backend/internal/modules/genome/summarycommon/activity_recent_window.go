@@ -12,8 +12,9 @@ import (
 
 // LatestActivityTime finds the latest event visible to the same account,
 // source type and exact previous-code identity key used by RecentCallsPage.
-// It is independent of the volume window. FINAL matches the event rows used
-// for recent_calls. This all-history lookup can be expensive on a cold store.
+// It is independent of the volume window. Every version of an event has the
+// same event_time, so it reads without FINAL (which would stop ClickHouse
+// using the p_identity projection).
 func (e *MonitoringEvents) LatestActivityTime(ctx context.Context, accounts []string, sourceType, identityName string, asOf time.Time) (*time.Time, error) {
 	if !e.Enabled() {
 		return nil, ErrMonitoringEventsNotConfigured
@@ -24,8 +25,8 @@ func (e *MonitoringEvents) LatestActivityTime(ctx context.Context, accounts []st
 	if strings.TrimSpace(sourceType) == "" || strings.TrimSpace(identityName) == "" {
 		return nil, fmt.Errorf("source type and identity name are required")
 	}
-	predicate := chclient.IdentityEquals(sourceType)
-	query := `SELECT maxOrNull(event_time) FROM ` + e.tbl(ctx) + ` FINAL
+	predicate := chclient.IdentityEquals(sourceType, e.namesFrom(ctx))
+	query := `SELECT maxOrNull(event_time) FROM ` + e.tbl(ctx) + `
        WHERE source_type = {source_type:String}
          AND has({accounts:Array(String)}, account_id)
          AND ` + predicate + `
@@ -58,7 +59,7 @@ func (e *MonitoringEvents) RecentCallsPage(ctx context.Context, accounts []strin
 	if len(accounts) == 0 {
 		return []IdentityRecentCall{}, nil
 	}
-	where := identityWindowSQL(sourceType)
+	where := e.identityWindowSQL(ctx, sourceType)
 	args := identityWindowArgs(accounts, sourceType, identityName, from, to)
 	cursor := ""
 	if before != nil {
@@ -67,8 +68,10 @@ func (e *MonitoringEvents) RecentCallsPage(ctx context.Context, accounts []strin
 	}
 	args = append(args, ch.Named("limit", uint32(limit)), ch.Named("offset", offset))
 	query := `SELECT event_id, event_time, event_name, event_source, source_ip, region, resource_arns, risk_status, event_risk_score
-      FROM ` + e.tbl(ctx) + ` FINAL WHERE` + where + cursor + `
-      ORDER BY event_time DESC, event_id DESC LIMIT {limit:UInt32} OFFSET {offset:UInt64}`
+      FROM ` + e.tbl(ctx) + ` WHERE` + where + cursor + `
+      ORDER BY event_time DESC, event_id DESC, ingested_at DESC
+      LIMIT 1 BY event_id -- each event's newest version; FINAL would stop ClickHouse using the p_identity projection
+      LIMIT {limit:UInt32} OFFSET {offset:UInt64}`
 	ctx, cancel := e.queryContext(ctx)
 	defer cancel()
 	rows, err := e.conn.Query(ctx, query, args...)
@@ -91,7 +94,7 @@ func (e *MonitoringEvents) RecentCallsPage(ctx context.Context, accounts []strin
 	return out, nil
 }
 
-// RecentCallCount uses the same FINAL rows and window as RecentCallsPage.
+// RecentCallCount counts the events of the same window as RecentCallsPage.
 func (e *MonitoringEvents) RecentCallCount(ctx context.Context, accounts []string, sourceType, identityName string, from, to time.Time) (uint64, error) {
 	if !e.Enabled() {
 		return 0, ErrMonitoringEventsNotConfigured
@@ -99,9 +102,9 @@ func (e *MonitoringEvents) RecentCallCount(ctx context.Context, accounts []strin
 	if len(accounts) == 0 {
 		return 0, nil
 	}
-	where := identityWindowSQL(sourceType)
+	where := e.identityWindowSQL(ctx, sourceType)
 	args := identityWindowArgs(accounts, sourceType, identityName, from, to)
-	query := `SELECT uniqExact(event_id) FROM ` + e.tbl(ctx) + ` FINAL WHERE` + where
+	query := `SELECT uniqExact(event_id) FROM ` + e.tbl(ctx) + ` WHERE` + where
 	ctx, cancel := e.queryContext(ctx)
 	defer cancel()
 	var n uint64
@@ -119,7 +122,7 @@ func (e *MonitoringEvents) DailyActivityVolume(ctx context.Context, accounts []s
 	if len(accounts) == 0 {
 		return []IdentityVolumePoint{}, nil
 	}
-	q := `SELECT toStartOfDay(event_time, 'UTC') AS bucket, uniqExact(event_id) AS calls FROM ` + e.tbl(ctx) + ` WHERE` + identityWindowSQL(sourceType) + ` GROUP BY bucket ORDER BY bucket`
+	q := `SELECT toStartOfDay(event_time, 'UTC') AS bucket, uniqExact(event_id) AS calls FROM ` + e.tbl(ctx) + ` WHERE` + e.identityWindowSQL(ctx, sourceType) + ` GROUP BY bucket ORDER BY bucket`
 	ctx, cancel := e.queryContext(ctx)
 	defer cancel()
 	rows, err := e.conn.Query(ctx, q, identityWindowArgs(accounts, sourceType, identityName, from, to)...)

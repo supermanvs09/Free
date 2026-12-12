@@ -200,8 +200,8 @@ func TestStageBatchSkipsSeverityLookupsAfterFirst99AcrossBatches(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(ids["acct"]) != 98 {
-		t.Fatalf("expected 98 lookups, got %d", len(ids["acct"]))
+	if len(ids) != 98 {
+		t.Fatalf("expected 98 lookups, got %d", len(ids))
 	}
 	sev := "Low"
 	for _, v := range staged {
@@ -212,7 +212,7 @@ func TestStageBatchSkipsSeverityLookupsAfterFirst99AcrossBatches(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(ids["acct"]) != 1 || ids["acct"][0] != "22" || !staged[0].needsSeverity || staged[1].needsSeverity || staged[2].needsSeverity {
+	if len(ids) != 1 || ids[0].EventID != "22" || ids[0].AccountID != "acct" || !staged[0].needsSeverity || staged[1].needsSeverity || staged[2].needsSeverity {
 		t.Fatalf("incorrect 99 cutoff: %+v %+v", staged, ids)
 	}
 }
