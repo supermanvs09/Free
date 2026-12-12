@@ -78,6 +78,7 @@ export function IdentityAnomalies({ sourceType, identityName, window, openQuery 
             </Panel>
           ) : (
             <AnomalyGroupList
+              key={`${state}|${window}|${sourceType}|${identityName}`}
               rows={rows}
               onOpen={(anomaly, row) => {
                 setSelected(anomaly);
