@@ -42,7 +42,9 @@ func RollupReady(ctx context.Context, sc *scope.DataScope) bool {
 // from 5M hourly rows on a 30-day worst case). The planner estimates ~6x
 // fewer groups and sorts with an external merge (12-19s); the hash
 // aggregate it then rejects takes 6s. Sorts with no alternative (ORDER BY,
-// window functions) still run.
+// window functions) still run. jit is off with it: the disabled sort's
+// cost (1e10) puts every such plan past jit_above_cost, and compiling it
+// took 0.5-1s per statement, more than a 24-hour page takes to run.
 // ponytail: planner override, drop it if a daily rollup tier replaces the hourly scan.
 func HashGrouped(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error {
 	tx, err := db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
@@ -51,6 +53,9 @@ func HashGrouped(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error 
 	}
 	defer tx.Rollback()
 	if _, err := tx.ExecContext(ctx, "SET LOCAL enable_sort = off"); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, "SET LOCAL jit = off"); err != nil {
 		return err
 	}
 	return fn(tx)

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/lib/pq"
@@ -16,7 +17,27 @@ import (
 	"nhi-backend-api/internal/platform/scope"
 )
 
-type Repository struct{}
+type Repository struct {
+	mu    sync.Mutex
+	index map[string]windowIndex // see GroupPage
+	keys  int                    // identities held in index
+}
+
+// windowIndex is a window's totals and its identities in list order, kept
+// from page 1 so the pages after it group only their own identities.
+type windowIndex struct {
+	at                          time.Time
+	total, identities, critical int
+	complete                    bool
+	severity                    map[string]int
+	order                       []common.ScopedMonitoringKey
+}
+
+// indexTTL: the console asks for windows ending on a whole minute, so a
+// page-1 read answers the clicks through the other pages for that minute.
+const indexTTL = time.Minute
+
+const indexKeys = 200_000
 
 func NewRepository() *Repository { return &Repository{} }
 
@@ -209,6 +230,7 @@ type pageQuery struct {
 	Page, Limit           int                          // identities; Limit 0 reads only the totals
 	GroupPage, GroupLimit int                          // > 0: each identity's groups worst first, one page; else the newest groupSample per dimension
 	Scoped                []common.ScopedMonitoringKey // nil: every identity
+	pageOnly              bool                         // pageFrom's read: no index, no cache
 }
 
 type pageIdentity struct {
@@ -260,6 +282,7 @@ func (r *Repository) GroupPage(ctx context.Context, sc *scope.DataScope, f Filte
 	if f.From == nil || f.To == nil || len(f.Accounts) == 0 || (opt.Scoped != nil && len(opt.Scoped) == 0) {
 		return out, nil
 	}
+	whole := f // pageFrom regroups with the caller's filter
 	from, to := f.From.UTC(), f.To.UTC()
 	h1, h2 := common.HourEdges(from, to)
 	f.From, f.To, f.After, f.EventID = nil, nil, nil, ""
@@ -278,6 +301,20 @@ func (r *Repository) GroupPage(ctx context.Context, sc *scope.DataScope, f Filte
 		where = append(where, "(a.account_id, a.source_type, a.identity_name) IN (SELECT * FROM unnest("+arg(accounts)+"::text[], "+arg(types)+"::text[], "+arg(names)+"::text[]))")
 	}
 	cond := strings.Join(where, " AND ")
+	// Pages after the first, within a minute of it: the window's totals and
+	// identity order come from page 1, and only this page's identities are
+	// grouped (30 days: one identity page instead of 1.9M groups). Page 1
+	// always groups the whole window, so a refetch after a verdict is fresh.
+	var key strings.Builder
+	fmt.Fprint(&key, sc.Schema, "|", cond, "|", from.UnixNano(), "|", to.UnixNano(), "|", opt.Severity)
+	for _, a := range args { // one by one: fmt prints a nested pq.Array pointer as its address
+		fmt.Fprint(&key, "|", a)
+	}
+	if opt.Page > 1 && opt.Limit > 0 && !opt.pageOnly {
+		if idx, ok := r.cached(key.String()); ok {
+			return r.pageFrom(ctx, sc, whole, opt, idx)
+		}
+	}
 	ph1, ph2 := arg(h1), arg(h2)
 	sev := arg(opt.Severity)
 	limit, offset := arg(opt.Limit), arg(max(0, (opt.Page-1)*opt.Limit))
@@ -290,6 +327,11 @@ func (r *Repository) GroupPage(ctx context.Context, sc *scope.DataScope, f Filte
 	}
 	alerts := sc.Table("alerts")
 	kept := sev + "::int = -1 OR rank = " + sev + "::int"
+	indexJSON := "NULL"
+	if opt.Limit > 0 && !opt.pageOnly {
+		indexJSON = `(SELECT json_agg(json_build_object('AccountID', account_id, 'SourceType', source_type, 'IdentityName', identity_name)
+	         ORDER BY last_at DESC, account_id, source_type, identity_name) FROM ident)`
+	}
 	// g aggregates only what a hash table holds cheaply: on a 30-day worst
 	// case it is 5M hourly rows into 1.9M groups. The newest alert of a
 	// group (its id, observed value, display name) is looked up afterwards
@@ -326,6 +368,7 @@ func (r *Repository) GroupPage(ctx context.Context, sc *scope.DataScope, f Filte
 	SELECT * FROM (SELECT pf.*, row_number() OVER (PARTITION BY ` + partition + ` ORDER BY ` + order + `) AS rn FROM pf) x WHERE ` + keep + `
 )
 SELECT json_build_object(
+	'index', ` + indexJSON + `,
 	'total', (SELECT COALESCE(sum(n), 0) FROM ranks WHERE ` + kept + `),
 	'identities', (SELECT count(*) FROM ident),
 	'critical', (SELECT COALESCE(sum(n), 0) FROM ranks WHERE (` + kept + `) AND rank = 6),
@@ -358,10 +401,55 @@ SELECT json_build_object(
 		Page                        []pageIdentity
 		Dims                        []pageDim
 		Groups                      []pageGroup
+		Index                       []common.ScopedMonitoringKey
 	}
 	if err := json.Unmarshal(raw, &doc); err != nil {
 		return nil, fmt.Errorf("decode anomaly groups: %w", err)
 	}
-	*out = pageResult(doc)
+	if doc.Index != nil {
+		r.store(key.String(), windowIndex{total: doc.Total, identities: doc.Identities, critical: doc.Critical, complete: doc.Complete, severity: doc.Severity, order: doc.Index})
+	}
+	*out = pageResult{Total: doc.Total, Identities: doc.Identities, Critical: doc.Critical, Complete: doc.Complete, Severity: doc.Severity,
+		Page: doc.Page, Dims: doc.Dims, Groups: doc.Groups}
 	return out, nil
+}
+
+// pageFrom answers a page from a window's index: its identities are grouped
+// alone (their order within the page is the window's: last alert first),
+// the totals are the index's.
+func (r *Repository) pageFrom(ctx context.Context, sc *scope.DataScope, f Filter, opt pageQuery, idx windowIndex) (*pageResult, error) {
+	start := min((opt.Page-1)*opt.Limit, len(idx.order))
+	keys := idx.order[start:min(start+opt.Limit, len(idx.order))]
+	res := &pageResult{Severity: map[string]int{}}
+	if len(keys) > 0 {
+		one := opt
+		one.Page, one.Limit, one.Scoped, one.pageOnly = 1, len(keys), keys, true
+		var err error
+		if res, err = r.GroupPage(ctx, sc, f, one); err != nil {
+			return nil, err
+		}
+	}
+	res.Total, res.Identities, res.Critical, res.Complete, res.Severity = idx.total, idx.identities, idx.critical, idx.complete, idx.severity
+	return res, nil
+}
+
+func (r *Repository) cached(key string) (windowIndex, bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	idx, ok := r.index[key]
+	return idx, ok && time.Since(idx.at) < indexTTL
+}
+
+// ponytail: one map per API process, emptied when it would hold more than
+// indexKeys identities (tens of MB); with several API instances a page
+// click served by another one regroups the window (correct, slower).
+func (r *Repository) store(key string, idx windowIndex) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.index == nil || r.keys+len(idx.order) > indexKeys {
+		r.index, r.keys = map[string]windowIndex{}, 0
+	}
+	r.keys += len(idx.order) - len(r.index[key].order)
+	idx.at = time.Now()
+	r.index[key] = idx
 }
