@@ -62,7 +62,7 @@ function draw(t, el) {
   const tx = hl && hl.width ? hl : { left: x0, top: y0, width: L };
   const fx = mix(x0, tx.left, fly), fy = mix(y0, tx.top, fly), fs = mix(1, tx.width / L, fly), kLock = .2047 * L / 308;
   const land = mix(3, 1, ex(lin(t, CUT, .55))) * (1 + .015 * lin(t, CUT + .5, 1.2)), lk = eio(lin(t, LOCK, .55));
-  const row = eio(lin(t, ROW, .5)) * (1 - eio(lin(t, GOV + .1, .45))), rowDx = -(phone ? 1.25 : 1.5) * u * row;
+  const row = eio(lin(t, ROW, .5)) * (1 - eio(lin(t, GOV + .1, .45))), rowDx = -(phone ? 1.25 : 1.42) * u * row;
   const pulse = 1 + .06 * Math.sin(Math.PI * lin(t, GOV + .36, .3));
   const k = mix(kBig * land * pulse, kLock * fs, lk);
   const mx = mix(cx + rowDx - 154 * kBig * land * pulse, fx, lk), my = mix(cy - 162 * kBig * land * pulse, fy + (LH - 322 * kLock) / 2 * fs, lk);
@@ -71,7 +71,7 @@ function draw(t, el) {
   // the page shows through as the lockup flies home
   el.paper.style.opacity = t < CUT ? 0 : 1 - lin(t, F0, .35);
   // 3 · the products pop in beside the D, then fold into it
-  const gcx = mx + 100 * k, gcy = my + 175 * k, isz = (phone ? .55 : .78) * u, step = phone ? .68 : 1.02, x0p = phone ? -.15 : -.08;
+  const gcx = mx + 100 * k, gcy = my + 175 * k, isz = (phone ? .55 : .78) * u, step = phone ? .68 : .95, x0p = phone ? -.15 : -.3;
   el.prods.forEach((p, i) => {
     const a = KIT + i * .15, pu = ex(lin(t, a, .5)), gu = ei(lin(t, GOV + i * .05, .34));
     const hx = cx + (x0p + i * step) * u, hy = cy + Math.sin((t - a) * 2.4 + i) * u * .012 * pu;
