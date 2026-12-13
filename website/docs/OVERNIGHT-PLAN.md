@@ -1,0 +1,40 @@
+# Overnight plan, 13–14 Dec 2026
+
+Brief from the user: work like a concept designer. Understand the site first, use our own product icons (not invented shapes), audit, improve and repeat. Every page. Image animations, modern fashion/editorial design, not routine cybersecurity themes. Light, not dark. Fresh, beautiful site by 8am on 14 Dec.
+
+## What the site is about (the concept's raw material)
+
+- Deep Algorithms secures **every human, machine and AI agent identity**, and protects each from AI-driven threats ("Continuous AI Security Posture Management").
+- Three product lines, each with its own icon in `public/brand/products/`:
+  - **adapID AI**: the shield with a lock. Human and machine identity risk, fraud prevention, NHI for AWS, AD security.
+  - **ICMS**: the folded shield. PII and DPDPA compliance.
+  - **Zenstra AI**: the four-point star. AI agents, MCP and copilots.
+- The D mark: a deep-blue bowl cut by a cyan slash. The slash is the brand's single gesture.
+- Who it serves: Indian banks, hospitals, government and digital platforms. Customers include MeitY, Canara Bank, IIT Kanpur and others. ISO 27001, SOC 2, ISO 42001.
+
+## Design direction: "Editorial identity"
+
+Not shields on navy. A fashion-magazine layout for a security company:
+
+- Warm white paper (#f6f4f0 / #ffffff), near-black ink, one blue. The cyan slash is the only accent gesture.
+- Huge display type set tight, with editorial captions and numbered sections in small text (no tracked-caps labels).
+- The product icons as objects with material: they appear large, cropped and animated, like product shots in a lookbook.
+- Image animations: clip-path reveals at the slash angle (53°), slow parallax, a mask that "verifies" pictures like a scan.
+- One motion grammar: things land fast and settle long (expo out); reveals cut along the slash angle.
+
+## Steps (commit and push after each)
+
+- [ ] 1. Intro H: the Magnific/Bytebase concept with the three real product icons in place of the invented shapes. Audit stills, iterate twice, record at 60 fps.
+- [ ] 2. Wire intro H into `src/home/Intro.jsx` (light, once per session, skippable, reduced-motion safe).
+- [ ] 3. Make light the default theme site-wide and audit every page for dark leftovers.
+- [ ] 4. Home hero: editorial composition with the D and the product icons animated; not an empty centred headline.
+- [ ] 5. Home sections: product trio as lookbook spreads, logo marquee in colour, rolling counters, CTA at the slash angle.
+- [ ] 6. Motion system components: slash reveal, magnetic button, rolling digits, marquee; applied across pages.
+- [ ] 7. Product pages (Zenstra, adapID, NHI, Fraud, AD, ICMS): hero with the product's icon as the image; stock photos of people replaced with animated product pictures.
+- [ ] 8. PromptBreak: make it feel like a game (level path, verdict stamps, podium).
+- [ ] 9. Solutions, Why, Blog, Article, Demo, legal, 404: the same system applied.
+- [ ] 10. QA: desktop and phone screenshots of all 31 pages, reduced motion, e2e tests, console errors. Then a second audit-and-improve loop over the weakest pages.
+
+## Log
+
+(Each step: what changed, what the audit found, what's next.)
