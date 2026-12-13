@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro F · the cut</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* the logo's own world: white paper, deep blue, cyan blade, near-black ink */
+  html, body { background: #ffffff; color: #141820; }
+  #bg { position: fixed; inset: 0; background: radial-gradient(120% 90% at 50% 38%, #ffffff 45%, #eef3f8 100%); }
+  #sv { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 3; overflow: visible; }
+  #wd { position: fixed; left: 0; top: 0; z-index: 4; transform-origin: 0 0; }
+  #line { position: fixed; left: 0; right: 0; z-index: 4; text-align: center; font-weight: 450; color: #5b6472; letter-spacing: -.01em; opacity: 0; }
+  #line .cyc { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0 .04em .1em; }
+  #line b { display: inline-block; font-weight: 600; color: #0068a8; }
+  #hdr nav { color: #3a414d; } #hero h1 { color: #11151c; } #hero .sub { color: #5b6472; }
+  .ghost { border-color: rgba(17,21,28,.2); color: #11151c; } .cta { background: #0068a8; }
+  #replay { background: rgba(0,0,0,.05); color: #333; border-color: rgba(0,0,0,.12); }
+</style></head>
+<body>
+<div id="bg"></div>
+<svg id="sv" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="cA"><polygon id="pA"/></clipPath><clipPath id="cB"><polygon id="pB"/></clipPath>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0b3a66" flood-opacity=".14"/></filter>
+  </defs>
+  <g id="m" filter="url(#sh)">
+    <g id="hA"><g clip-path="url(#cA)"><path fill="#0068a8" fill-rule="evenodd" d="M11,11 L10,12 L10,311 L13,313 L23,313 L24,312 L142,312 L143,311 L153,311 L158,309 L164,309 L168,307 L173,307 L176,305 L179,305 L183,303 L187,303 L189,301 L192,301 L195,299 L202,297 L204,295 L206,295 L216,289 L219,289 L230,305 L231,305 L234,310 L238,313 L241,313 L242,312 L244,313 L253,313 L254,312 L297,313 L298,311 L295,306 L293,305 L289,298 L287,297 L283,290 L281,289 L277,282 L275,281 L271,274 L269,273 L265,266 L263,265 L259,258 L257,257 L257,255 L259,252 L261,251 L265,243 L269,238 L269,236 L271,234 L271,232 L273,230 L273,228 L277,221 L277,218 L281,209 L281,206 L283,202 L283,197 L285,193 L285,186 L287,181 L287,160 L288,159 L287,133 L285,128 L285,123 L283,119 L283,114 L281,111 L279,102 L273,89 L261,70 L259,69 L257,65 L245,53 L225,38 L223,38 L221,36 L205,28 L203,28 L195,24 L192,24 L189,22 L186,22 L182,20 L178,20 L175,18 L170,18 L169,17 L160,16 L155,14 L147,14 L146,13 L140,13 L139,12 L92,11 L123,53 L127,57 L145,57 L150,59 L156,59 L159,61 L164,61 L176,65 L195,75 L203,81 L204,83 L214,92 L222,103 L222,105 L228,115 L228,117 L230,120 L230,123 L232,126 L234,138 L235,139 L235,144 L236,145 L236,158 L237,159 L236,180 L235,181 L234,190 L232,197 L230,200 L230,203 L227,209 L224,212 L221,209 L217,202 L215,201 L211,194 L209,193 L205,186 L203,185 L199,178 L197,177 L193,170 L191,169 L187,162 L185,161 L181,154 L179,153 L175,146 L173,145 L169,138 L167,137 L163,130 L161,129 L157,122 L155,121 L155,119 L153,116 L151,115 L139,98 L137,97 L135,92 L133,91 L129,84 L127,83 L123,76 L121,75 L117,68 L115,67 L111,60 L109,59 L105,52 L103,51 L99,44 L97,43 L93,36 L91,35 L87,28 L83,24 L81,20 L79,19 L75,12 L73,11Z M63,82 L66,84 L70,91 L72,92 L76,99 L78,100 L82,107 L84,108 L88,115 L90,116 L94,123 L96,124 L100,131 L102,132 L106,139 L108,140 L112,147 L114,148 L118,155 L120,156 L124,163 L126,164 L130,171 L132,172 L136,179 L138,180 L142,187 L144,188 L148,195 L150,196 L154,203 L156,204 L157,207 L160,211 L162,212 L166,219 L176,231 L176,233 L178,234 L188,248 L187,250 L173,257 L158,262 L155,262 L150,264 L145,264 L140,266 L126,267 L125,268 L90,268 L89,269 L88,268 L68,268 L67,267 L64,267 L62,265 L62,88 L61,87Z"/></g></g>
+    <g id="hB"><g clip-path="url(#cB)"><path fill="#0068a8" fill-rule="evenodd" d="M11,11 L10,12 L10,311 L13,313 L23,313 L24,312 L142,312 L143,311 L153,311 L158,309 L164,309 L168,307 L173,307 L176,305 L179,305 L183,303 L187,303 L189,301 L192,301 L195,299 L202,297 L204,295 L206,295 L216,289 L219,289 L230,305 L231,305 L234,310 L238,313 L241,313 L242,312 L244,313 L253,313 L254,312 L297,313 L298,311 L295,306 L293,305 L289,298 L287,297 L283,290 L281,289 L277,282 L275,281 L271,274 L269,273 L265,266 L263,265 L259,258 L257,257 L257,255 L259,252 L261,251 L265,243 L269,238 L269,236 L271,234 L271,232 L273,230 L273,228 L277,221 L277,218 L281,209 L281,206 L283,202 L283,197 L285,193 L285,186 L287,181 L287,160 L288,159 L287,133 L285,128 L285,123 L283,119 L283,114 L281,111 L279,102 L273,89 L261,70 L259,69 L257,65 L245,53 L225,38 L223,38 L221,36 L205,28 L203,28 L195,24 L192,24 L189,22 L186,22 L182,20 L178,20 L175,18 L170,18 L169,17 L160,16 L155,14 L147,14 L146,13 L140,13 L139,12 L92,11 L123,53 L127,57 L145,57 L150,59 L156,59 L159,61 L164,61 L176,65 L195,75 L203,81 L204,83 L214,92 L222,103 L222,105 L228,115 L228,117 L230,120 L230,123 L232,126 L234,138 L235,139 L235,144 L236,145 L236,158 L237,159 L236,180 L235,181 L234,190 L232,197 L230,200 L230,203 L227,209 L224,212 L221,209 L217,202 L215,201 L211,194 L209,193 L205,186 L203,185 L199,178 L197,177 L193,170 L191,169 L187,162 L185,161 L181,154 L179,153 L175,146 L173,145 L169,138 L167,137 L163,130 L161,129 L157,122 L155,121 L155,119 L153,116 L151,115 L139,98 L137,97 L135,92 L133,91 L129,84 L127,83 L123,76 L121,75 L117,68 L115,67 L111,60 L109,59 L105,52 L103,51 L99,44 L97,43 L93,36 L91,35 L87,28 L83,24 L81,20 L79,19 L75,12 L73,11Z M63,82 L66,84 L70,91 L72,92 L76,99 L78,100 L82,107 L84,108 L88,115 L90,116 L94,123 L96,124 L100,131 L102,132 L106,139 L108,140 L112,147 L114,148 L118,155 L120,156 L124,163 L126,164 L130,171 L132,172 L136,179 L138,180 L142,187 L144,188 L148,195 L150,196 L154,203 L156,204 L157,207 L160,211 L162,212 L166,219 L176,231 L176,233 L178,234 L188,248 L187,250 L173,257 L158,262 L155,262 L150,264 L145,264 L140,266 L126,267 L125,268 L90,268 L89,269 L88,268 L68,268 L67,267 L64,267 L62,265 L62,88 L61,87Z"/></g></g>
+    <g id="blade"><polygon points="12,12 75,12 297,312 236,312" fill="#00a8e8"/></g>
+  </g>
+</svg>
+<img id="wd" src="/public/brand/wordmark.webp" alt="">
+<p id="line">Securing identity for <span class="cyc"><b id="lw">Banking</b></span></p>
+<script type="module">
+import { REC, cl, lin, ex, eo, eio, ei, mix, $, run, mountHero, heroIn } from './common.js';
+if (REC) document.documentElement.classList.add('rec');
+mountHero(); $('#hdr-logo').src = '/public/brand/logo-lockup.webp';
+const C0 = [43.5, 12], C1 = [266.5, 312], DL = Math.hypot(223, 300), D = [223 / DL, 300 / DL], N = [D[1], -D[0]];
+const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k], P = (p) => p.map((q) => q.join(',')).join(' ');
+{ const far = 2000, a0 = add(C0, D, -far), a1 = add(C1, D, far);   // the two halves of the D, either side of the blade's centre line
+  $('#pA').setAttribute('points', P([a0, a1, add(a1, N, far), add(a0, N, far)]));
+  $('#pB').setAttribute('points', P([a0, a1, add(a1, N, -far), add(a0, N, -far)])); }
+const WORDS = ['Banking', 'Healthcare', 'Government', 'AI Agents'];
+const T = { blade: 0, halves: .3, lock: 1.25, wipe: 1.72, line: 2.15, w0: 2.27, ws: .42 };
+const F0 = T.w0 + WORDS.length * T.ws + .1;
+
+function draw(t) {
+  const W = innerWidth, H = innerHeight;
+  const creep = 1 + .05 * eio(lin(t, 1.3, 3.0)), L = Math.min(W * .46, 860) * creep, LH = L * 142 / 640, x0 = (W - L) / 2, y0 = (H - LH) / 2 - H * .03;
+  const fly = eio(lin(t, F0, .6)), hl = $('#hdr-logo').getBoundingClientRect();
+  const fx = mix(x0, hl.left, fly), fy = mix(y0, hl.top, fly), fs = mix(1, hl.width / L, fly);
+  const kLock = .2047 * L / 308, kBig = Math.min(H * .34, W * .24) / 322;
+  // camera: arrives from 3.2x on the blade and settles; a slow breath while it holds
+  const cam = mix(3.2, 1, ex(lin(t, 0, .95))) * (1 + .012 * lin(t, .9, 1.2));
+  const lk = eio(lin(t, T.lock, .6));
+  const k = mix(kBig * cam, kLock * fs, lk);
+  const bigMx = W / 2 - 154 * k, bigMy = H / 2 - 162 * k - H * .03;
+  const lockMx = fx, lockMy = fy + (LH - 322 * kLock) / 2 * fs;
+  const mx = mix(bigMx, lockMx, lk), my = mix(bigMy, lockMy, lk);
+  $('#m').setAttribute('transform', `translate(${mx} ${my}) scale(${k})`);
+  // 1. the blade slices in along its own axis, fast then long tail
+  const bu = ex(lin(t, T.blade, .55)), bo = -620 * (1 - bu);
+  $('#blade').setAttribute('transform', `translate(${D[0] * bo} ${D[1] * bo})`);
+  // 2. the D's halves close onto the blade from either side and land together
+  const hu = ex(lin(t, T.halves, .62)), off = 560 * (1 - hu);
+  $('#hA').setAttribute('transform', `translate(${N[0] * off} ${N[1] * off})`); $('#hB').setAttribute('transform', `translate(${-N[0] * off} ${-N[1] * off})`);
+  const ho = t < T.halves ? 0 : 1; $('#hA').style.opacity = ho; $('#hB').style.opacity = ho;
+  // 3. the wordmark unmasks behind an edge at the blade's angle
+  const kw = ex(lin(t, T.wipe, .7)), wd = $('#wd'), ww = .7516 * L;
+  wd.style.width = ww + 'px'; wd.style.transform = `translate(${fx + .2484 * L * fs}px, ${fy}px) scale(${fs})`;
+  const sl = 100 * .7467 * LH / ww, e = mix(-sl, 100 + sl, kw);   // the wipe edge leans like the blade
+  wd.style.clipPath = `polygon(0 0, ${e + sl}% 0, ${e}% 100%, 0 100%)`; wd.style.opacity = t < F0 + .62 ? 1 : 0;
+  // 4. the line: who we protect, one word at a time
+  const ln = $('#line'), fsz = Math.max(18, Math.min(34, W * .018)), li = ex(lin(t, T.line, .5)), lo = ei(lin(t, F0 - .12, .25));
+  ln.style.fontSize = fsz + 'px'; ln.style.top = (y0 + LH + H * .05) + 'px'; ln.style.opacity = li * (1 - lo);
+  ln.style.transform = `translateY(${(1 - li) * 12 - lo * 8}px)`;
+  const wi = Math.min(WORDS.length - 1, Math.max(0, Math.floor((t - T.w0) / T.ws))), wu = t < T.w0 ? 1 : ((t - T.w0) % T.ws) / T.ws, lw = $('#lw');
+  if (lw.textContent !== WORDS[wi]) lw.textContent = WORDS[wi];
+  const win = t < T.w0 ? 1 : ex(cl(wu / .3)), wout = wi < WORDS.length - 1 && t >= T.w0 ? ei(cl((wu - .8) / .2)) : 0;
+  lw.style.transform = `translateY(${(1 - win) * 100 - wout * 100}%)`;
+  $('#sv').style.opacity = t < F0 + .62 ? 1 : 0; $('#hdr-logo').style.opacity = t < F0 + .62 ? 0 : 1;
+  heroIn(t, F0 + .3);
+}
+run(draw);
+window.ready = true;
+</script>
+</body></html>
