@@ -1,0 +1,137 @@
+{
+ "total": 109.58,
+ "lines": [
+  {
+   "k": "intro",
+   "text": "A single data breach now costs an Indian enterprise twenty-five and a half crore rupees on average. And protecting every identity falls to one security team.",
+   "at": 1.0,
+   "end": 11.56
+  },
+  {
+   "k": "flood",
+   "text": "Every day, Microsoft records more than six hundred million identity attacks. Phishing written by AI. Passwords tried at machine speed. Sessions stolen and replayed. And AI agents hijacked through a hidden prompt.",
+   "at": 14.16,
+   "end": 28.77
+  },
+  {
+   "k": "stat",
+   "text": "Seventy-one percent of organizations suffered an identity-related breach in the past year.",
+   "at": 29.67,
+   "end": 35.17
+  },
+  {
+   "k": "target",
+   "text": "Every one of these attacks targets the same thing: identity.",
+   "at": 35.97,
+   "end": 39.4
+  },
+  {
+   "k": "ratio",
+   "text": "And identity now reaches far beyond your people. Machine identities outnumber employees eighty-two to one, and AI agents now carry identities of their own.",
+   "at": 40.4,
+   "end": 50.96
+  },
+  {
+   "k": "agents",
+   "text": "They access sensitive data, call critical systems and act with real credentials, often with no accountable owner.",
+   "at": 51.46,
+   "end": 59.05
+  },
+  {
+   "k": "valid",
+   "text": "Most breaches now begin with a sign-in that looks entirely legitimate.",
+   "at": 60.05,
+   "end": 64.34
+  },
+  {
+   "k": "pains",
+   "text": "Unreviewed admin access. Keys without owners. Unapproved AI agents.",
+   "at": 65.04,
+   "end": 70.03
+  },
+  {
+   "k": "behave",
+   "text": "Passwords and MFA prove who signed in. Not who is still there.",
+   "at": 70.73,
+   "end": 74.53
+  },
+  {
+   "k": "rhythm",
+   "text": "Every person has a rhythm: how they type, swipe and hold the phone. Every service account has one too: what it calls, and when. No one watches that rhythm, so a hijacked session looks exactly like the real one.",
+   "at": 75.23,
+   "end": 88.48
+  },
+  {
+   "k": "rasp",
+   "text": "And on the customer's phone, the banking app can't protect itself while it runs. A scammer watches through screen sharing. A fake overlay steals the pin. Malware hooks into the app. And the app still says: no threats detected.",
+   "at": 89.38,
+   "end": 103.23
+  },
+  {
+   "k": "outro",
+   "text": "",
+   "at": 103.38,
+   "end": 103.38
+  },
+  {
+   "k": "solution",
+   "text": "The answer?",
+   "at": 1110.03,
+   "end": 1110.95
+  },
+  {
+   "k": "name",
+   "text": "Continuous AI Security Posture Management, from Deep Algorithms. It identifies every weakness, remediates it, and keeps your security posture strong.",
+   "at": 1112.35,
+   "end": 1122.5
+  },
+  {
+   "k": "command",
+   "text": "One command view of every human, machine and AI agent identity, assessed continuously, not once a quarter.",
+   "at": 1123.7,
+   "end": 1130.93
+  },
+  {
+   "k": "graph",
+   "text": "The identity graph maps every identity to the accounts, keys and agents it controls, revealing the path an attacker would take, before they take it.",
+   "at": 1131.93,
+   "end": 1141.06
+  },
+  {
+   "k": "zenstra",
+   "text": "Every AI agent receives its own identity, an accountable owner and a defined scope. Zenstra AI verifies each action against its task before it runs, and stops a compromised agent instantly.",
+   "at": 1142.16,
+   "end": 1155.92
+  },
+  {
+   "k": "act",
+   "text": "When signals from your security tools indicate rising risk, adap I D responds in seconds. It steps up verification, holds the session, or revokes access everywhere, and opens the case automatically.",
+   "at": 1157.02,
+   "end": 1170.76
+  },
+  {
+   "k": "comply",
+   "text": "I C M S maintains audit-ready evidence for the D P D P Act, R B I and SOC 2, available on demand.",
+   "at": 1171.76,
+   "end": 1179.65
+  },
+  {
+   "k": "posture",
+   "text": "Admins reviewed. Keys with owners. Agents approved. Every session watched, every app shielded. Your security posture moves from weak to strong, across people, machines and AI agents.",
+   "at": 1180.85,
+   "end": 1193.59
+  },
+  {
+   "k": "safe",
+   "text": "Your people, machines and AI agents stay protected, seamlessly, and your security team stays in control.",
+   "at": 1194.79,
+   "end": 1201.79
+  },
+  {
+   "k": "tagline",
+   "text": "Secure every identity. Verify every intent, with Deep Algorithms.",
+   "at": 1203.09,
+   "end": 1207.72
+  }
+ ]
+}

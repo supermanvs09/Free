@@ -1,0 +1,663 @@
+{
+ "title": "Okta Resource Hub: Identity & Access Management (IAM) Guides",
+ "meta": "Access authoritative resources from Okta on Identity and Access Management (IAM). Learn about Workforce Identity Cloud, Customer Identity (Auth0), and Zero Trust security framework.",
+ "out": [
+  "CTA: Skip to content",
+  "h1: Resources you need",
+  "p: Dive into all things identity and security. Explore our comprehensive webinars, videos, podcasts, guides, ebooks, and more.",
+  "h2: Latest webinars on-demand",
+  "p: WEBINAR",
+  "h3: The blueprint for the secure agentic enterprise",
+  "CTA: WEBINAR Technical Demo: Auth0 for AI Agents Watch now",
+  "h3: Technical Demo: Auth0 for AI Agents",
+  "CTA: WEBINAR Technical Demo: Okta for AI Agents Watch now",
+  "h3: Technical Demo: Okta for AI Agents",
+  "CTA: WEBINAR Why AI agents break Zero Trust Watch now",
+  "h3: Why AI agents break Zero Trust",
+  "h2: Browse resources",
+  "h2: Search and filter",
+  "h3: Topics",
+  "div: All",
+  "h3: Industries",
+  "h3: Resource Types",
+  "CTA: 1731 Results",
+  "h2: Hmm... No results. Please check your filters and try again!",
+  "CTA: GUIDE The Anatomy of Modern Identity Attacks Cheatsheet",
+  "h3: The Anatomy of Modern Identity Attacks Cheatsheet",
+  "h3: Anatomy of Modern Identity Attacks: Public Sector Cheat Sheet",
+  "CTA: DATASHEET Identity Governance: What You Need to Know",
+  "h3: Identity Governance: What You Need to Know",
+  "h3: The Agentic Artificial Intelligence (AI) Blueprint Maturity Model",
+  "h3: Secure AI Agents from Third-Party Identity Providers with Okta",
+  "CTA: GUIDE Securing AI Agents from Identity to Execution",
+  "h3: Securing AI Agents from Identity to Execution",
+  "CTA: DATASHEET Okta Workflows Datasheet",
+  "h3: Okta Workflows Datasheet",
+  "CTA: EBOOK Overcoming Identity Sprawl in Higher Education",
+  "h3: Overcoming Identity Sprawl in Higher Education",
+  "CTA: DATASHEET Okta for AI Agents: What You Need to Know",
+  "h3: Okta for AI Agents: What You Need to Know",
+  "h3: Governing Agentic Execution: Okta's Identity-First Blueprint",
+  "CTA: EBOOK AI at Work Report 2024",
+  "h3: AI at Work Report 2024",
+  "h3: Okta for AI Agents: Mapped to NIST's Agent Identity Tenets",
+  "li: 1",
+  "li: 2",
+  "li: 3",
+  "li: 4",
+  "li: 5",
+  "li: ...",
+  "li: 145",
+  "h2: Continue your Identity journey",
+  "p: Start a free trial or talk with us—the next step is all yours.",
+  "CTA: Free Trial",
+  "CTA: Talk to us"
+ ],
+ "imgs": [
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--5bb8d631-a96b-4799-aec8-a990675bee79/okta-streamcast-special-agentic-enterprise-blueprint-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--5bb8d631-a96b-4799-aec8-a990675bee79/okta-streamcast-special-agentic-enterprise-blueprint-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--2acba02d-a8a4-428f-9a7e-8d267e1c7c0a/technical-demo-auth0-for-ai-agents-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--2acba02d-a8a4-428f-9a7e-8d267e1c7c0a/technical-demo-auth0-for-ai-agents-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--07cc7ef8-7f51-4e84-9872-09a14a57828c/technical-demo-okta-for-ai-agents-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--07cc7ef8-7f51-4e84-9872-09a14a57828c/technical-demo-okta-for-ai-agents-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--3eb8c9bb-422f-45b1-ad93-34ea503244b7/okta-streamcast-episode-5-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--3eb8c9bb-422f-45b1-ad93-34ea503244b7/okta-streamcast-episode-5-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--f8a09640-bdda-47cc-b152-a820cca4c498/yaelz64zem3n-card-image-jpg.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 960
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--c6bec638-7464-4264-ae70-0fa7140b5a2f/Guide-png.webp?width=1280&preferwebp=true",
+   "alt": "'Anatomy of Modern Identity Attacks: Public Sector Cheat Sheet' card image",
+   "w": 419,
+   "h": 236
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--363cebf4-e451-4d72-a816-73286c1df56b/identity-governance-what-you-need-to-know-card-png.webp?width=1280&preferwebp=true",
+   "alt": "'Identity Governance: What You Need to Know' card image",
+   "w": 1200,
+   "h": 560
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--bea85c08-a24c-4a93-b181-68ece1c5dea0/agentic-ai-blueprint-maturity-model-thumbnail-card-png.webp?width=1280&preferwebp=true",
+   "alt": "'The Agentic Artificial Intelligence (AI) Blueprint Maturity Model' card image",
+   "w": 1200,
+   "h": 560
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--061a9980-49a3-4930-95b1-dc086906dc44/okta-for-ai-agents-for-third-party-identity-providers-thumbnail-png.webp?width=1280&preferwebp=true",
+   "alt": "Okta datasheet detailing how Okta for AI Agents secures and governs AI agents across third-party identity providers.",
+   "w": 1000,
+   "h": 1248
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--c6bec638-7464-4264-ae70-0fa7140b5a2f/Guide-png.webp?width=1280&preferwebp=true",
+   "alt": "'Securing AI Agents from Identity to Execution' card image",
+   "w": 419,
+   "h": 236
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--54fcd390-d2da-44c9-90f9-e4a80fa3605c/okta-workflows-datasheet-october-2026-card-png.webp?width=1280&preferwebp=true",
+   "alt": "'Okta Workflows Datasheet' card image",
+   "w": 1200,
+   "h": 560
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--a0c9eb1c-c09f-4b3c-bc29-707847e8a326/overcoming-identity-sprawl-in-higher-education-card-png.webp?width=1280&preferwebp=true",
+   "alt": "'Overcoming identity sprawl in higher education' card",
+   "w": 1280,
+   "h": 597
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--473310c2-14ab-432b-90cf-3221b821f6f1/okta-for-ai-agents-what-you-need-to-know-card-png.webp?width=1280&preferwebp=true",
+   "alt": "'Okta for AI Agents: What You Need to Know' datasheet card image",
+   "w": 1280,
+   "h": 597
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--ae443cb6-74df-4c92-bffd-9d8fffecf2bc/okta-governing-agentic-execution-card-png.webp?width=1280&preferwebp=true",
+   "alt": "'Governing Agentic Execution: Okta's Identity-First Blueprint' card image",
+   "w": 1280,
+   "h": 597
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--d6e34a51-3cc0-47e4-afd1-88fef163a1fd/ai-at-work-us-card-png.webp?width=1280&preferwebp=true",
+   "alt": "'AI at Work Report 2024' card image",
+   "w": 1200,
+   "h": 560
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--5790d5e7-eb70-4c86-818a-08340e1d08da/okta-ai-agents-nist-identity-tenets-card-png.webp?width=1280&preferwebp=true",
+   "alt": "'Okta for AI Agents: Mapped to NIST's Agent Identity Tenets' card image",
+   "w": 1200,
+   "h": 560
+  }
+ ],
+ "links": [
+  "https://www.okta.com/resources/discovery/",
+  "https://pages.okta.com/2026-12-WBN-Okta-Streamcast-ThreatIntel-LP.html",
+  "tel:+1%20(800)%20588-1656",
+  "https://www.okta.com/search",
+  "https://www.okta.com/en-au/resources/discovery/",
+  "https://www.okta.com/pt-br/resources/discovery/",
+  "https://www.okta.com/en-ca/resources/discovery/",
+  "https://www.okta.com/fr-fr/resources/discovery/",
+  "https://www.okta.com/de-de/resources/discovery/",
+  "https://www.okta.com/en-in/resources/discovery/",
+  "https://www.okta.com/ja-jp/resources/discovery/",
+  "https://www.okta.com/ko-kr/resources/discovery/",
+  "https://www.okta.com/es-mx/resources/discovery/",
+  "https://www.okta.com/en-nl/resources/discovery/",
+  "https://www.okta.com/en-sg/resources/discovery/",
+  "https://www.okta.com/es-es/resources/discovery/",
+  "https://www.okta.com/en-se/resources/discovery/",
+  "https://www.okta.com/en-gb/resources/discovery/",
+  "https://login.okta.com/",
+  "https://www.okta.com/",
+  "https://www.okta.com/free-trial/",
+  "https://okta.com/contact-sales/",
+  "https://www.okta.com/pricing/",
+  "https://www.okta.com/blog/product-innovations/",
+  "https://www.okta.com/services/training/",
+  "https://www.okta.com/products/govern-ai-agent-identity/",
+  "https://auth0.com/ai-identity/b2b",
+  "https://auth0.com/ai-identity/commerce",
+  "https://www.okta.com/solutions/cross-app-access/",
+  "https://www.okta.com/products/single-sign-on-workforce-identity/",
+  "https://www.okta.com/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/products/device-access/",
+  "https://www.okta.com/products/api-access-management/",
+  "https://www.okta.com/products/secure-partner-access/",
+  "https://www.okta.com/products/access-gateway/",
+  "https://www.okta.com/products/universal-directory/",
+  "https://www.okta.com/products/privileged-access/",
+  "https://www.okta.com/products/identity-security-posture-management/",
+  "https://www.okta.com/products/identity-threat-protection/",
+  "https://www.auth0.com/",
+  "https://www.okta.com/products/okta-customer-identity/",
+  "https://www.okta.com/products/lifecycle-management/",
+  "https://www.okta.com/products/identity-governance/",
+  "https://www.okta.com/solutions/okta-integration-network/",
+  "https://www.okta.com/integrations/secure-identity/",
+  "https://www.okta.com/products/workforce-identity/",
+  "https://www.okta.com/products/customer-identity/",
+  "https://www.okta.com/solutions/",
+  "https://auth0.com/",
+  "https://www.okta.com/solutions/secure-ai/",
+  "https://www.okta.com/solutions/protect-non-human-identities/",
+  "https://www.okta.com/industries/public-sector/",
+  "https://www.okta.com/industries/financial-services",
+  "https://www.okta.com/industries/healthcare/",
+  "https://www.okta.com/industries/manufacturing/",
+  "https://www.okta.com/industries/retail/",
+  "https://www.okta.com/industries/travel-hospitality/",
+  "https://www.okta.com/industries/technology/",
+  "https://www.okta.com/industries/nonprofits/",
+  "https://www.okta.com/industries/energy/",
+  "https://www.okta.com/solutions/small-business/",
+  "https://www.okta.com/customers/box/",
+  "https://www.okta.com/webinars/hub/",
+  "https://www.okta.com/blog/",
+  "https://www.okta.com/newsroom/",
+  "https://www.okta.com/customers/",
+  "https://www.okta.com/identity-101/",
+  "https://www.okta.com/events/",
+  "https://www.okta.com/services/support-center-overview/",
+  "https://support.okta.com/help/s/knowledge?language=en_US",
+  "https://support.okta.com/help/s/product-hub",
+  "https://support.okta.com/help/s/?language=en_US",
+  "https://www.okta.com/services/success-and-support/",
+  "https://www.okta.com/services/professional-services/",
+  "https://www.okta.com/services/certification/",
+  "https://www.okta.com/partners/",
+  "https://www.okta.com/services/customer-first/",
+  "https://support.okta.com/help/s/questions?language=en_US",
+  "https://support.okta.com/help/s/group/CollaborationGroup/Recent?language=en_US",
+  "https://support.okta.com/help/s/blogs?language=en_US",
+  "https://support.okta.com/help/s/okta-ideas-overview?language=en_US",
+  "https://support.okta.com/help/s/community?language=en_US",
+  "https://developer.okta.com/",
+  "https://www.okta.com/products/release-overview/",
+  "https://help.okta.com/en-us/content/index.htm",
+  "https://devforum.okta.com/",
+  "https://status.okta.com/",
+  "https://auth0.com/marketplace",
+  "https://developer.auth0.com/resources",
+  "https://community.auth0.com/",
+  "https://support.auth0.com/",
+  "https://status.auth0.com/",
+  "https://partnercommunity.okta.com/partner/registration",
+  "http://partner.okta.com/",
+  "https://www.okta.com/partners/meet-our-partners/",
+  "https://www.okta.com/blueprint-alliance/",
+  "https://www.okta.com/contact-sales/",
+  "https://www.okta.com/company/",
+  "https://www.okta.com/company/leadership/",
+  "https://investor.okta.com/",
+  "https://www.okta.com/company/okta-ventures/",
+  "https://www.okta.com/company/careers/",
+  "https://www.okta.com/company/talent-connection-community/",
+  "https://www.okta.com/company/responsibility/",
+  "https://www.okta.com/company/okta-for-good/",
+  "https://trust.okta.com/",
+  "https://www.okta.com/accessibility/",
+  "https://www.okta.com/secure-identity-commitment/",
+  "https://www.okta.com/webinars/hub/okta-streamcast-special-agentic-enterprise-blueprint/",
+  "https://www.okta.com/webinars/hub/technical-demo-auth0-for-ai-agents/",
+  "https://www.okta.com/webinars/hub/technical-demo-okta-for-ai-agents/",
+  "https://www.okta.com/webinars/hub/okta-streamcast-episode-5/",
+  "https://www.okta.com/resources/ebooks/the-anatomy-of-modern-identity-attacks-cheatsheet/",
+  "https://www.okta.com/resources/whitepapers/anatomy-of-modern-identity-attacks-public-sector-cheat-sheet/",
+  "https://www.okta.com/resources/datasheets/identity-governance-what-you-need-to-know/",
+  "https://www.okta.com/resources/whitepapers/agentic-ai-blueprint-maturity-model/",
+  "https://www.okta.com/resources/datasheets/okta-for-ai-agents-for-third-party-identity-providers/",
+  "https://www.okta.com/resources/guides/securing-ai-agents-from-identity-to-execution/",
+  "https://www.okta.com/resources/datasheets/okta-workflows-datasheet/",
+  "https://www.okta.com/resources/ebooks/overcoming-identity-sprawl-in-higher-education/",
+  "https://www.okta.com/resources/datasheets/okta-for-ai-agents-what-you-need-to-know/",
+  "https://www.okta.com/resources/whitepapers/governing-agentic-execution-oktas-identity-first-blueprint/",
+  "https://www.okta.com/resources/ebooks/ai-at-work/",
+  "https://www.okta.com/resources/datasheets/how-okta-for-ai-agents-maps-to-nist-ten-design-tenets/",
+  "https://www.okta.com/resources/discovery/?page=1",
+  "https://www.okta.com/resources/discovery/?page=2",
+  "https://www.okta.com/resources/discovery/?page=3",
+  "https://www.okta.com/resources/discovery/?page=4",
+  "https://www.okta.com/resources/discovery/?page=5",
+  "https://www.okta.com/resources/discovery/?page=145",
+  "tel:+18004251267",
+  "https://www.youtube.com/OktaInc",
+  "https://x.com/okta",
+  "https://www.linkedin.com/company/okta-inc-/",
+  "https://support.okta.com/help/",
+  "https://www.okta.com/contact/",
+  "https://www.okta.com/agreements/",
+  "https://www.okta.com/privacy-policy/",
+  "https://www.okta.com/terms-of-service/",
+  "https://www.okta.com/html-sitemap/",
+  "https://www.okta.com/your-privacy-choices/",
+  "javascript:void(0)",
+  "https://www.okta.com/legal/privacy-policy/",
+  "https://www.onetrust.com/solutions/consent-and-preferences/"
+ ],
+ "height": 3481,
+ "url": "https://www.okta.com/resources/discovery/",
+ "status": 200
+}

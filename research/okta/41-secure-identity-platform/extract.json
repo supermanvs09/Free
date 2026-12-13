@@ -1,0 +1,671 @@
+{
+ "title": "Govern Every Identity a Centralized Security Strategy | Okta",
+ "meta": "Bring access, governance, and threat protection together with Okta's Identity Security Fabric. Govern humans, non-human identities, and AI agents with confidence.",
+ "out": [
+  "CTA: Skip to content",
+  "h1: Shadow AI is the new shadow IT but with higher stakes",
+  "p: Agentic readiness begins with identity readiness. Securing identity is the foundation to enterprise security in the AI era.",
+  "CTA: Get the guide opens in a new tab",
+  "h2: AI is moving faster than your security strategy",
+  "p: Adoption is accelerating. Governance isn’t. The result? A widening identity gap that increases organizational risk.",
+  "div: 91% of organizations are using AI agents, yet only 10% have a strategy to secure them 45% of workers in the US have leveraged AI on the job without telling their employer 20% reduction in yearly cyber loss for organizations using end-to-end identity solutions",
+  "div: 91% of organizations are using AI agents, yet only 10% have a strategy to secure them",
+  "span: 91%",
+  "div: of organizations are using AI agents, yet only 10% have a strategy to secure them",
+  "div: 45% of workers in the US have leveraged AI on the job without telling their employer",
+  "span: 45%",
+  "div: of workers in the US have leveraged AI on the job without telling their employer",
+  "div: 20% reduction in yearly cyber loss for organizations using end-to-end identity solutions",
+  "span: 20%",
+  "div: reduction in yearly cyber loss for organizations using end-to-end identity solutions",
+  "h2: One Fabric. Total Governance. Every Identity.",
+  "p: Govern your AI agents with the same trusted standards as your workforce.",
+  "p: See how it works",
+  "li: Enable non-human identities without losing visibility or control.",
+  "li: Gain real-time visibility into all identity threats.",
+  "li: Detect threats early and trigger automated response actions.",
+  "li: Strengthen defenses with phishing-resistant authentication.",
+  "li: Apply consistent policies across users, devices, and applications.",
+  "li: Automate identity governance processes to reduce manual effort.",
+  "li: Support compliance with standards such as GDPR, CCPA, and HIPAA.",
+  "li: Drive return-on-investment through modern identity governance.",
+  "li: Extend governance controls to privileged and high-risk resources.",
+  "CTA: Enable non-human identities",
+  "CTA: centralized security",
+  "li: Get full visibility",
+  "li: Scale access confidently",
+  "h2: You're in great company",
+  "p: “We have one place where we can validate our security posture. Dev teams now have just one token to worry about. They do authentication and authorization in a consistent way no matter where they’re deployed.”",
+  "p: Trey Ray",
+  "p: Manager, Cybersecurity",
+  "CTA: Read their story",
+  "CTA: ➔",
+  "p: “Any new application adopted by Sephora is immediately integrated with Okta. The technical process of integrating a new application into our IT system used to take weeks or even months, but with Okta it now takes no more than a day.”",
+  "p: Arnaud Feyssaguet",
+  "p: IT Infrastructure Manager",
+  "p: “Okta Access Gateway was the right technology for transforming our legacy authentication infrastructure without disrupting the legacy systems.\"",
+  "p: Ashish Sanghrajka",
+  "p: Chief Information Officer of Hitachi Americas and EMEA",
+  "h2: Explore the future of identity security",
+  "p: Practical guides and resources to help you secure every identity type.",
+  "li: Trending now",
+  "li: Manage AI",
+  "li: Stop Breaches",
+  "li: Scale Faster",
+  "CTA: AI ASSESMENT The AI Blueprint",
+  "p: AI ASSESMENT",
+  "h3: The AI Blueprint",
+  "CTA: VIDEOCAST The Security Strategy Podcast",
+  "p: VIDEOCAST",
+  "h3: The Security Strategy Podcast",
+  "p: BLOG",
+  "h3: What CISOs typically miss about AI agent security",
+  "h2: Ready to get started?",
+  "p: Start a free trial or talk with us — the next step is all yours.",
+  "CTA: Try for free opens in a new tab",
+  "CTA: Let's talk opens in a new tab"
+ ],
+ "imgs": [
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--e661d32d-d3ce-4867-804b-05f16edcbc7a/secure-identity-hero-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 833
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--eaa60cb2-2c4b-4316-866d-79864c1d4dce/secure-identity-tab-1-nhi-png.webp?width=1280&preferwebp=true",
+   "alt": "Manage your AI workforce ",
+   "w": 1264,
+   "h": 1200
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--5be653a8-70f7-4b71-8c23-c205ca0ea809/secure-identity-tab-2-identity-threats-png.webp?width=1280&preferwebp=true",
+   "alt": "Get full visibility",
+   "w": 1264,
+   "h": 1200
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--4ff219cb-8519-4ef5-907f-71ce01f5fb50/secure-identity-tab-3-governance-png.webp?width=1280&preferwebp=true",
+   "alt": "Scale access confidently",
+   "w": 1264,
+   "h": 1200
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--eaa60cb2-2c4b-4316-866d-79864c1d4dce/secure-identity-tab-1-nhi-png.webp?width=1280&preferwebp=true",
+   "alt": "Manage your AI workforce ",
+   "w": 1264,
+   "h": 1200
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--5be653a8-70f7-4b71-8c23-c205ca0ea809/secure-identity-tab-2-identity-threats-png.webp?width=1280&preferwebp=true",
+   "alt": "Get full visibility",
+   "w": 1264,
+   "h": 1200
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--4ff219cb-8519-4ef5-907f-71ce01f5fb50/secure-identity-tab-3-governance-png.webp?width=1280&preferwebp=true",
+   "alt": "Scale access confidently",
+   "w": 1264,
+   "h": 1200
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--51040bb0-e990-424b-8648-bb3f6ad115ed/wic-fedex-testimonial-jpg.webp?width=1280&preferwebp=true",
+   "alt": "Background Image",
+   "w": 1280,
+   "h": 613
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--266cc645-26ca-4f80-84ab-98c96529e4be/customer-fedex-logo-svg.webp?width=200&preferwebp=true",
+   "alt": "logo",
+   "w": 210,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--36a563b5-433b-47a1-9ea8-288f16b645c3/wic-sephora-testimonial-jpg.webp?width=1280&preferwebp=true",
+   "alt": "Background Image",
+   "w": 1280,
+   "h": 613
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--e4271266-55b9-4cc0-91ba-10db5dd7b341/customer-sephora-logo-grey-png.webp?width=200&preferwebp=true",
+   "alt": "logo",
+   "w": 200,
+   "h": 26
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--000b4262-2298-4843-95fa-85e38cba60ce/wic-hitachi-testimonial-jpg.webp?width=1280&preferwebp=true",
+   "alt": "Background Image",
+   "w": 1280,
+   "h": 613
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--fc7f15af-2857-4ee7-a412-3047fd374a68/logo-hitachi-svg.webp?width=200&preferwebp=true",
+   "alt": "logo",
+   "w": 300,
+   "h": 51
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--045b3b09-6d68-4777-8c75-90f3376c10d6/Screenshot-2026-06-03-at-3-00-03-PM-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 671
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--045b3b09-6d68-4777-8c75-90f3376c10d6/Screenshot-2026-06-03-at-3-00-03-PM-png.webp?width=1280&preferwebp=true",
+   "alt": "Assess your agent security architecture. Run a 5-minute security simulation to see exactly what your AI agents can access.",
+   "w": 1280,
+   "h": 671
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--9186f112-30e0-4ace-86d7-15e0007557d6/tab1-02-security-strategy-podcast-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 641,
+   "h": 360
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--9186f112-30e0-4ace-86d7-15e0007557d6/tab1-02-security-strategy-podcast-png.webp?width=1280&preferwebp=true",
+   "alt": "Experts smiling in a professional digital studio for Unboxing Identity, discussing security strategy for a videocast.",
+   "w": 641,
+   "h": 360
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--c1ee68ec-2aa7-4043-a6c3-b0c97e7a21c6/01232026-Phishing-kits-adopt-to-the-script-of-callers-hero-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 912,
+   "h": 420
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--c1ee68ec-2aa7-4043-a6c3-b0c97e7a21c6/01232026-Phishing-kits-adopt-to-the-script-of-callers-hero-png.webp?width=1280&preferwebp=true",
+   "alt": "Collaborative professionals discussing an identity governance checklist in a bright office using computer technology.",
+   "w": 912,
+   "h": 420
+  }
+ ],
+ "links": [
+  "https://www.okta.com/solutions/secure-identity/",
+  "https://pages.okta.com/2026-12-WBN-Okta-Streamcast-ThreatIntel-LP.html",
+  "tel:+1%20(800)%20588-1656",
+  "https://www.okta.com/search",
+  "https://www.okta.com/en-au/solutions/secure-identity/",
+  "https://www.okta.com/pt-br/solutions/secure-identity/",
+  "https://www.okta.com/en-ca/solutions/secure-identity/",
+  "https://www.okta.com/fr-fr/solutions/secure-identity/",
+  "https://www.okta.com/de-de/solutions/secure-identity/",
+  "https://www.okta.com/en-in/solutions/secure-identity/",
+  "https://www.okta.com/ja-jp/solutions/secure-identity/",
+  "https://www.okta.com/ko-kr/solutions/secure-identity/",
+  "https://www.okta.com/es-mx/solutions/secure-identity/",
+  "https://www.okta.com/en-nl/solutions/secure-identity/",
+  "https://www.okta.com/en-sg/solutions/secure-identity/",
+  "https://www.okta.com/es-es/solutions/secure-identity/",
+  "https://www.okta.com/en-se/solutions/secure-identity/",
+  "https://www.okta.com/en-gb/solutions/secure-identity/",
+  "https://login.okta.com/",
+  "https://www.okta.com/",
+  "https://www.okta.com/free-trial/",
+  "https://okta.com/contact-sales/",
+  "https://www.okta.com/pricing/",
+  "https://www.okta.com/blog/product-innovations/",
+  "https://www.okta.com/services/training/",
+  "https://www.okta.com/products/govern-ai-agent-identity/",
+  "https://auth0.com/ai-identity/b2b",
+  "https://auth0.com/ai-identity/commerce",
+  "https://www.okta.com/solutions/cross-app-access/",
+  "https://www.okta.com/products/single-sign-on-workforce-identity/",
+  "https://www.okta.com/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/products/device-access/",
+  "https://www.okta.com/products/api-access-management/",
+  "https://www.okta.com/products/secure-partner-access/",
+  "https://www.okta.com/products/access-gateway/",
+  "https://www.okta.com/products/universal-directory/",
+  "https://www.okta.com/products/privileged-access/",
+  "https://www.okta.com/products/identity-security-posture-management/",
+  "https://www.okta.com/products/identity-threat-protection/",
+  "https://www.auth0.com/",
+  "https://www.okta.com/products/okta-customer-identity/",
+  "https://www.okta.com/products/lifecycle-management/",
+  "https://www.okta.com/products/identity-governance/",
+  "https://www.okta.com/solutions/okta-integration-network/",
+  "https://www.okta.com/integrations/secure-identity/",
+  "https://www.okta.com/products/workforce-identity/",
+  "https://www.okta.com/products/customer-identity/",
+  "https://www.okta.com/solutions/",
+  "https://auth0.com/",
+  "https://www.okta.com/solutions/secure-ai/",
+  "https://www.okta.com/solutions/protect-non-human-identities/",
+  "https://www.okta.com/industries/public-sector/",
+  "https://www.okta.com/industries/financial-services",
+  "https://www.okta.com/industries/healthcare/",
+  "https://www.okta.com/industries/manufacturing/",
+  "https://www.okta.com/industries/retail/",
+  "https://www.okta.com/industries/travel-hospitality/",
+  "https://www.okta.com/industries/technology/",
+  "https://www.okta.com/industries/nonprofits/",
+  "https://www.okta.com/industries/energy/",
+  "https://www.okta.com/solutions/small-business/",
+  "https://www.okta.com/customers/box/",
+  "https://www.okta.com/webinars/hub/",
+  "https://www.okta.com/blog/",
+  "https://www.okta.com/newsroom/",
+  "https://www.okta.com/customers/",
+  "https://www.okta.com/identity-101/",
+  "https://www.okta.com/events/",
+  "https://www.okta.com/resources/discovery/",
+  "https://www.okta.com/services/support-center-overview/",
+  "https://support.okta.com/help/s/knowledge?language=en_US",
+  "https://support.okta.com/help/s/product-hub",
+  "https://support.okta.com/help/s/?language=en_US",
+  "https://www.okta.com/services/success-and-support/",
+  "https://www.okta.com/services/professional-services/",
+  "https://www.okta.com/services/certification/",
+  "https://www.okta.com/partners/",
+  "https://www.okta.com/services/customer-first/",
+  "https://support.okta.com/help/s/questions?language=en_US",
+  "https://support.okta.com/help/s/group/CollaborationGroup/Recent?language=en_US",
+  "https://support.okta.com/help/s/blogs?language=en_US",
+  "https://support.okta.com/help/s/okta-ideas-overview?language=en_US",
+  "https://support.okta.com/help/s/community?language=en_US",
+  "https://developer.okta.com/",
+  "https://www.okta.com/products/release-overview/",
+  "https://help.okta.com/en-us/content/index.htm",
+  "https://devforum.okta.com/",
+  "https://status.okta.com/",
+  "https://auth0.com/marketplace",
+  "https://developer.auth0.com/resources",
+  "https://community.auth0.com/",
+  "https://support.auth0.com/",
+  "https://status.auth0.com/",
+  "https://partnercommunity.okta.com/partner/registration",
+  "http://partner.okta.com/",
+  "https://www.okta.com/partners/meet-our-partners/",
+  "https://www.okta.com/blueprint-alliance/",
+  "https://www.okta.com/contact-sales/",
+  "https://www.okta.com/company/",
+  "https://www.okta.com/company/leadership/",
+  "https://investor.okta.com/",
+  "https://www.okta.com/company/okta-ventures/",
+  "https://www.okta.com/company/careers/",
+  "https://www.okta.com/company/talent-connection-community/",
+  "https://www.okta.com/company/responsibility/",
+  "https://www.okta.com/company/okta-for-good/",
+  "https://trust.okta.com/",
+  "https://www.okta.com/accessibility/",
+  "https://www.okta.com/secure-identity-commitment/",
+  "https://www.okta.com/resources/whitepapers/the-three-principles-of-a-modern-identity/",
+  "https://www.okta.com/demo/identity-security-fabric/",
+  "https://www.okta.com/resources/whitepapers/control-ai-agents-and-other-non-human-identities-with-okta-and-aws/",
+  "https://www.okta.com/resources/guides/leverage-identity-first-security-to-gain-real-time-visibility/",
+  "https://www.okta.com/solutions/end-to-end-identity-protection/",
+  "https://www.okta.com/resources/whitepapers/a-guide-to-maturing-identity-governance-and-privileged-access/",
+  "https://www.okta.com/solutions/streamline-regulatory-compliance/",
+  "https://www.okta.com/customers/fedex/",
+  "https://www.okta.com/customers/sephora/",
+  "https://www.okta.com/customers/hitachi/",
+  "https://www.okta.com/assessments/ai-blueprint",
+  "https://www.okta.com/video/ciso-ai-threats-zero-trust-identity-security/",
+  "https://www.okta.com/blog/ai/ai-governance-gap-ciso-security/",
+  "https://www.okta.com/resources/whitepaper-control-ai-agents-and-other-non-human-identities-with-okta-and-aws/",
+  "https://www.okta.com/demo/securing-the-autonomous-enterprise/",
+  "https://www.okta.com/webinars/hub/streamcast-episode-3-governing-ai-closing-the-authority-gap/",
+  "https://www.okta.com/resources/whitepaper-leverage-identity-first-security-to-gain-real-time-visibility/",
+  "https://www.okta.com/webinars/hub/identity-visibility-meets-automated-defense-stop-breaches-at-the-source/",
+  "https://www.okta.com/demo/ispm-platform-to-see-prioritize-and-remediate-identity-risk/",
+  "https://www.okta.com/resources/whitepaper-a-guide-to-maturing-identity-governance-and-privileged-access/",
+  "https://www.okta.com/webinars/hub/masterclass-govern-all-identities-at-scale/",
+  "https://www.okta.com/demo/see-modern-identity-governance-in-action/",
+  "https://www.okta.com/start-a-free-trial/",
+  "tel:+18004251267",
+  "https://www.youtube.com/OktaInc",
+  "https://x.com/okta",
+  "https://www.linkedin.com/company/okta-inc-/",
+  "https://support.okta.com/help/",
+  "https://www.okta.com/contact/",
+  "https://www.okta.com/agreements/",
+  "https://www.okta.com/privacy-policy/",
+  "https://www.okta.com/terms-of-service/",
+  "https://www.okta.com/html-sitemap/",
+  "https://www.okta.com/your-privacy-choices/",
+  "javascript:void(0)",
+  "https://www.okta.com/legal/privacy-policy/",
+  "https://www.onetrust.com/solutions/consent-and-preferences/"
+ ],
+ "height": 5182,
+ "url": "https://www.okta.com/solutions/secure-identity/",
+ "status": 200
+}

@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Source for ../shared/img/risk-engine.png (baked to an opaque image so phone PDF viewers render it true). Redrawn from the website's RiskEngine diagram. -->
+<style>
+@font-face { font-family: 'IT'; src: url(../shared/it.woff2) format('woff2'); font-weight: 100 900; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #070a12; }
+.p { position: relative; width: 86mm; height: 112mm; overflow: hidden; border-radius: 5mm; font-family: 'IT', sans-serif;
+  background: radial-gradient(110% 80% at 100% 0%, #24438f 0%, #16244a 42%, #0f1730 72%, #0d1428 100%); }
+.p::after { content: ''; position: absolute; inset: 0; border-radius: 5mm; border: 1px solid #2a3760; }
+.t { position: absolute; top: 8mm; left: 0; right: 0; text-align: center; font-size: 9pt; font-weight: 500; color: #c9d4ee; letter-spacing: -0.01em; }
+svg.ring { position: absolute; left: 0; top: 0; width: 86mm; height: 112mm; }
+.n { position: absolute; width: 15mm; height: 15mm; margin: -7.5mm 0 0 -7.5mm; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.n svg { width: 7mm; height: 7mm; }
+.n em { position: absolute; top: 16.4mm; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 5.8pt; font-weight: 600; color: #dfe6f5; white-space: nowrap; }
+.n.top em { top: 16mm; }
+.core { position: absolute; left: 43mm; top: 58mm; width: 27mm; height: 27mm; margin: -13.5mm 0 0 -13.5mm; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 3mm #ffffff14, 0 0 9mm 3mm #ffffff3a; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.core img { width: 8mm; height: 8mm; }
+.core p { margin-top: 1.4mm; font-size: 6.2pt; line-height: 1.25; font-weight: 500; color: #0d1117; }
+.say { position: absolute; left: 6mm; right: 6mm; bottom: 6mm; padding: 3mm 3.4mm; border-radius: 3mm; background: #0c1226; border: 1px solid #27325a; font-size: 6.6pt; line-height: 1.45; color: #c3cce0; }
+.say b { color: #fff; font-weight: 600; }
+</style></head><body>
+<div class="p" id="panel">
+  <div class="t">Continuous risk detection</div>
+  <svg class="ring" viewBox="0 0 86 112" fill="none">
+    <circle cx="43" cy="58" r="29" stroke="#5a6b98" stroke-width=".3"/>
+    <circle cx="43" cy="58" r="20.5" stroke="#5a6b98" stroke-width=".3" stroke-dasharray=".5 1.4"/>
+  </svg>
+  <div class="core"><img src="../shared/img/adapid-mark.webp" alt=""><p>Continuous<br>risk scoring</p></div>
+  <div class="n top" style="left:43mm;top:29mm"><svg viewBox="0 0 24 24"><path fill="#007DC1" d="M12 0C5.389 0 0 5.35 0 12s5.35 12 12 12 12-5.35 12-12S18.611 0 12 0zm0 18c-3.325 0-6-2.675-6-6s2.675-6 6-6 6 2.675 6 6-2.675 6-6 6z"/></svg><em>Sign-ins</em></div>
+  <div class="n" style="left:72mm;top:58mm"><svg viewBox="0 0 24 24"><path fill="#F04E23" d="m10.278 15.443 1.705 1.705-3.426 3.426-3.427-3.426 8.592-8.591-1.705-1.705 3.426-3.426 3.427 3.426-8.592 8.591zM0 12.017l3.426 3.426 8.591-8.59-3.426-3.427L0 12.017zm11.983 5.13 3.426 3.427L24 11.983l-3.426-3.426-8.591 8.59z"/></svg><em>Endpoint</em></div>
+  <div class="n" style="left:43mm;top:87mm"><svg viewBox="0 0 24 24"><text x="12" y="13.2" text-anchor="middle" font-size="9.6" font-weight="800" font-family="Arial, sans-serif" fill="#232f3e">aws</text><path d="M5 16.6c4.2 2.4 9.6 2.4 13.6 0" fill="none" stroke="#ff9900" stroke-width="1.5" stroke-linecap="round"/></svg><em>Cloud</em></div>
+  <div class="n" style="left:14mm;top:58mm"><svg viewBox="0 0 24 24"><path d="M12 2 3 13l9 9 9-9-9-11z" fill="#225086"/><path d="M12 2 3 13l9-3.5V2z" fill="#6df"/><path d="M12 9.5 21 13l-9 9V9.5z" fill="#0294e4"/><path d="M12 2v7.5l9 3.5L12 2z" fill="#cbf8ff" opacity=".9"/></svg><em>Directory</em></div>
+</div>
+</body></html>

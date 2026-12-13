@@ -1,0 +1,851 @@
+{
+ "title": "Secure Identity for Modern Healthcare | Okta",
+ "meta": "Securely connect patients, clinicians, and partners with Okta. See how our unified identity platform solves the toughest security and access challenges in healthcare.",
+ "out": [
+  "CTA: Skip to content",
+  "h1: Secure identity for modern healthcare",
+  "p: Unify and protect the entire care journey. Okta provides one highly secure identity platform for your patients, clinicians, and partners.",
+  "CTA: Talk to us",
+  "CTA: Start free trial",
+  "p: CHALLENGES",
+  "h2: Every login is a test of patient trust",
+  "p: Disjointed logins don't just frustrate patients and clinicians; they can create critical security gaps that put protected health information (PHI) at risk.",
+  "div: KEY OUTCOMES The ROI of a healthy identity foundation Zero unplanned downtime over 2+ years for millions of Takeda users. 86% improvement in patient communication through secure portals for Dignity Health. 3 mo. from development to go-live for a new SaaS product from Juniper.",
+  "span: KEY OUTCOMES",
+  "h2: The ROI of a healthy identity foundation",
+  "div: Zero unplanned downtime over 2+ years for millions of Takeda users. 86% improvement in patient communication through secure portals for Dignity Health. 3 mo. from development to go-live for a new SaaS product from Juniper.",
+  "div: Zero unplanned downtime over 2+ years for millions of Takeda users.",
+  "span: Zero",
+  "div: unplanned downtime over 2+ years for millions of Takeda users.",
+  "div: 86% improvement in patient communication through secure portals for Dignity Health.",
+  "span: 86%",
+  "div: improvement in patient communication through secure portals for Dignity Health.",
+  "CTA: Dignity Health",
+  "div: 3 mo. from development to go-live for a new SaaS product from Juniper.",
+  "span: 3 mo.",
+  "div: from development to go-live for a new SaaS product from Juniper.",
+  "CTA: Juniper",
+  "p: SOLUTIONS",
+  "h2: Solve for every identity in your ecosystem",
+  "p: From patients engaging through a digital front door to clinicians accessing EHRs, modern healthcare runs on identity. Okta provides a unified platform to solve your most critical security and access challenges.",
+  "h3: PATIENTS",
+  "h3: Enable frictionless patient journeys",
+  "p: Okta provides one passwordless login for portals, apps, and data to keep patients engaged.",
+  "CTA: Enhance patient experiences",
+  "h3: Protect data with HIPAA compliance",
+  "p: Our HIPAA-aligned cloud helps you protect PHI across your ecosystem, supporting compliance for SMART on FHIR apps and other data-sharing initiatives.",
+  "CTA: Ensure compliance in healthcare",
+  "h3: WORKFORCE",
+  "h3: Secure remote & on-site Zero Trust access",
+  "p: Identity is the new perimeter. Apply Zero Trust principles to give your entire team highly secure access, from traveling nurses to remote administrators.",
+  "CTA: Get started with access management",
+  "h2: Bridge on-prem, legacy, and cloud",
+  "p: Securely connect everything. Okta acts as a neutral control plane for all apps, from legacy EHRs to modern cloud tools.",
+  "CTA: Learn more about securing cloud access",
+  "CTA: Learn more about digital transformation",
+  "p: Fill out the form to access this content.",
+  "h3: Accelerate M&A & joint venture integration",
+  "p: Avoid complex AD consolidation. Okta gives acquired employees secure, day-one access to apps with virtually no business interruption.",
+  "CTA: Learn more about M&A with cloud IAM",
+  "p: BENEFITS",
+  "h2: Unlock better outcomes for every user group",
+  "h3: Patients",
+  "p: Weave digital into the fabric of quality care. By unifying each patient’s identity, you create a complete 360° view of their journey. In turn, you’re offered new, personalized health experiences and innovative services—all powered by secure third-party API access.",
+  "h3: Clinical staff & employees",
+  "p: Boost productivity and drive efficiency across your organization. Okta lets you automate time-intensive and costly processes like onboarding and offboarding, while also enabling highly secure, shared workstation access that gives clinicians what they need, exactly when they need it.",
+  "h3: Partners",
+  "p: Build a more connected and collaborative partner ecosystem. Okta allows you to centralize your partners’ portal experiences, providing a single, highly secure front door for a more streamlined and productive experience for everyone in your network.",
+  "h3: Manage your workforce at scale",
+  "p: Securely manage your entire team, from clinicians to AI agents. Okta Workforce Identity automates the full lifecycle for your non-human workforce from a single control plane.",
+  "h3: Build patient experiences safely",
+  "p: Build trusted patient relationships and innovate faster. Okta Customer Identity helps you build security into every AI-powered service from the start, protecting users and developers.",
+  "p: PARTNER INTEGRATIONS",
+  "h2: Enhance your core clinical systems",
+  "p: Okta provides deep, pre-built integrations with your EHRs to strengthen security, simplify access, and automate identity management.",
+  "p: Explore all Okta partners",
+  "p: Automate the full user lifecycle within Epic by integrating with the BeyondID connector for seamless account provisioning and de-provisioning.",
+  "p: Enable secure, seamless access to patient data in Cerner, empowering clinicians to make better-informed healthcare decisions at the point of care.",
+  "p: Simplify workflows for clinicians by providing fast, reliable, and highly secure Single Sign-On (SSO) to the AthenaHealth application suite.",
+  "p: Deliver simple, highly secure access to sensitive digital records in Epic, streamlining the login experience for clinicians and protecting patient data.",
+  "CTA: Explore BeyondID integration",
+  "p: ECOSYSTEM INTEGRATIONS",
+  "h2: Have the freedom to choose any tool",
+  "p: Okta’s vendor-neutral platform and the 8,000+ integrations in the OIN give you the freedom to choose the best tools for the job.",
+  "p: Explore the Okta Integration Network",
+  "p: Centralize management of cloud and legacy apps by integrating Okta with Citrix Gateway for highly secure, single-source access.",
+  "p: Automate the employee lifecycle by integrating Okta with Workday, making onboarding and offboarding instant and highly secure.",
+  "p: Accelerate your Microsoft 365 deployment and adoption by integrating Okta for automated provisioning and seamless user access.",
+  "p: Elevate your IT service management by integrating Okta with ServiceNow to automate access requests and streamline service delivery.",
+  "CTA: Explore Citrix integration",
+  "h3: A UNIFIED CONTROL PLANE",
+  "h3: Okta secures AI",
+  "p: Securing AI starts by answering three questions every CTO and CISO is asking: Where are my agents? What can they connect to? And what can they do?",
+  "CTA: Explore solutions",
+  "CTA: Get the blueprint",
+  "p: “Having Okta as a single source of truth for user identities makes it easier for us to have a clear view of who is signing in to what, so we can provide state-of-the-art security alongside a better customer experience.”",
+  "CTA: Learn more about Okta & Merz",
+  "CTA: ➔",
+  "p: “We piloted Okta against Microsoft and had Okta up and running in the test environment in less than a week.”",
+  "h2: Resources",
+  "p: WHITEPAPER",
+  "h3: Build vs. Buy: An identity guide for healthcare",
+  "p: BLOG",
+  "h3: How athenahealth built a secure, scalable ecosystem",
+  "p: DATASHEET",
+  "h3: Secure patient data access with Okta & Citrix",
+  "h3: Improve patient focus with Okta & Cerner",
+  "h3: An identity guide for modern healthcare",
+  "h3: Securing the digital front door",
+  "h2: FAQs",
+  "h3: Does Okta manage identities for healthcare partners?",
+  "p: Yes, Okta’s B2B features allow healthcare organizations to securely manage access for partners, insurance providers, and contractors. Through identity federation, partners can use their own credentials to access shared healthcare applications, ensuring the primary organization maintains control over data access and auditability.",
+  "h3: How does Okta handle healthcare data privacy?",
+  "p: Okta prioritizes healthcare data privacy by implementing \"Privacy by Design\" principles. This includes granular consent management, data residency options, and robust audit logging, helping healthcare organizations meet global privacy standards like GDPR while ensuring patient data is handled with the highest level of security.",
+  "h3: How does Okta improve the patient experience?",
+  "p: Okta improves the patient experience by providing a seamless, secure login across all digital health services. With features like social login, biometrics, and single sign-on (SSO), patients can easily access their records and schedule appointments, while healthcare providers benefit from increased engagement and trust.",
+  "h3: Is Okta HIPAA compliant?",
+  "p: Yes, Okta provides the security controls and administrative safeguards necessary for HIPAA and HITECH compliance. It secures access to Electronic Health Records (EHR) and patient portals using strong encryption and multi-factor authentication, ensuring that Protected Health Information (PHI) is only accessible to authorized medical staff.",
+  "h2: Ready to get started?",
+  "p: Start a free trial or talk with us — the next step is all yours.",
+  "CTA: Try for free opens in a new tab",
+  "CTA: Let's talk opens in a new tab"
+ ],
+ "imgs": [
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--3c2cf8e8-1e63-4a0f-a08e-6a1b17bd85d1/Healthcare-Hero-Image-jpg.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 1104
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--7eaed120-c6ef-4146-9989-2407206fe342/logo-envision-healthcare-carbon-svg.webp?width=200&preferwebp=true",
+   "alt": "",
+   "w": 303,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--4c43a475-14ba-402b-8221-bbd06cecb016/logo-juniper-carbon-svg.webp?width=200&preferwebp=true",
+   "alt": "",
+   "w": 147,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--7b3afcdc-85d2-47c8-ba60-2b143d3148d3/logo-dignity-health-carbon-svg.webp?width=200&preferwebp=true",
+   "alt": "",
+   "w": 323,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--b06a6f96-9d35-4918-81fc-7a3b307e49eb/logo-athenahealth-carbon-svg.webp?width=200&preferwebp=true",
+   "alt": "",
+   "w": 456,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--af390664-9168-4464-bf8b-d8fbd8a499c2/customer-takeda-logo-carbon-svg.webp?width=200&preferwebp=true",
+   "alt": "",
+   "w": 191,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--00bb461a-48f0-47e9-9056-04071f6dd4c7/healthcare-03-contentblock-image-01-png.webp?width=1280&preferwebp=true",
+   "alt": "A patient focused on a laptop to enable frictionless patient journeys in a bright, comfortable home environment.",
+   "w": 900,
+   "h": 840
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--00bb461a-48f0-47e9-9056-04071f6dd4c7/healthcare-03-contentblock-image-01-png.webp?width=1280&preferwebp=true",
+   "alt": "A patient focused on a laptop to enable frictionless patient journeys in a bright, comfortable home environment.",
+   "w": 900,
+   "h": 840
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--fa1a70ba-b3d5-4032-97ae-f2daee3cbbc3/healthcare-03-contentblock-image-02-png.webp?width=1280&preferwebp=true",
+   "alt": "Collaborators discuss code on a smartphone and monitors to protect data with HIPAA compliance in a modern, focused office.",
+   "w": 900,
+   "h": 840
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--fa1a70ba-b3d5-4032-97ae-f2daee3cbbc3/healthcare-03-contentblock-image-02-png.webp?width=1280&preferwebp=true",
+   "alt": "Collaborators discuss code on a smartphone and monitors to protect data with HIPAA compliance in a modern, focused office.",
+   "w": 900,
+   "h": 840
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--0d8e4d22-f78d-49e7-86f5-fa18129e7a7d/healthcare-03-contentblock-image-03-png.webp?width=1280&preferwebp=true",
+   "alt": "A focused professional taking notes beside a laptop to secure remote & on-site Zero Trust access in a clean, bright workspace.",
+   "w": 900,
+   "h": 840
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--0d8e4d22-f78d-49e7-86f5-fa18129e7a7d/healthcare-03-contentblock-image-03-png.webp?width=1280&preferwebp=true",
+   "alt": "A focused professional taking notes beside a laptop to secure remote & on-site Zero Trust access in a clean, bright workspace.",
+   "w": 900,
+   "h": 840
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--fdda86ce-3872-43d5-a956-35242f13444a/healthcare-03-contentblock-image-04.png?quality=82&preferwebp=true",
+   "alt": " Two medical professionals walking and discussing data on a tablet to bridge on-prem, legacy, and cloud healthcare systems.",
+   "w": 900,
+   "h": 840
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--f8d0a5f1-33e2-4851-b668-3be3d5ea7eec/healthcare-03-contentblock-image-05-png.webp?width=1280&preferwebp=true",
+   "alt": "A focused professional taking notes beside a laptop to secure remote & on-site Zero Trust access in a clean, bright workspace.",
+   "w": 900,
+   "h": 840
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--f8d0a5f1-33e2-4851-b668-3be3d5ea7eec/healthcare-03-contentblock-image-05-png.webp?width=1280&preferwebp=true",
+   "alt": "A focused professional taking notes beside a laptop to secure remote & on-site Zero Trust access in a clean, bright workspace.",
+   "w": 900,
+   "h": 840
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--6ea1ab81-5b2e-4cd1-97ef-5d2262d1c28f/platform-card-okta-jpg.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 640
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--6ea1ab81-5b2e-4cd1-97ef-5d2262d1c28f/platform-card-okta-jpg.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 640
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--d51d5e78-bd50-43f2-b2b6-a135e824b95a/platform-card-auth0-jpg.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 640
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--d51d5e78-bd50-43f2-b2b6-a135e824b95a/platform-card-auth0-jpg.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1280,
+   "h": 640
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--ed5e9d33-05ee-4989-b748-1d44b79f6c48/Section-7-BeyondID-jpg.webp?width=1280&preferwebp=true",
+   "alt": "BeyondID",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--39827bae-dc47-4c86-92d0-56fc01b9bf25/Section-7-Cerner-jpg.webp?width=1280&preferwebp=true",
+   "alt": "Cerner",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--15d552d6-e68b-46d1-9012-7ecd8cc0c0d7/Section-7-Athenahealth-jpg.webp?width=1280&preferwebp=true",
+   "alt": "athenahealth",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--ebad5933-183b-4348-87f3-e51634ad31a7/Section-7-Epic-jpg.webp?width=1280&preferwebp=true",
+   "alt": "Epic",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--ed5e9d33-05ee-4989-b748-1d44b79f6c48/Section-7-BeyondID-jpg.webp?width=1280&preferwebp=true",
+   "alt": "BeyondID",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--39827bae-dc47-4c86-92d0-56fc01b9bf25/Section-7-Cerner-jpg.webp?width=1280&preferwebp=true",
+   "alt": "Cerner",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--15d552d6-e68b-46d1-9012-7ecd8cc0c0d7/Section-7-Athenahealth-jpg.webp?width=1280&preferwebp=true",
+   "alt": "athenahealth",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--ebad5933-183b-4348-87f3-e51634ad31a7/Section-7-Epic-jpg.webp?width=1280&preferwebp=true",
+   "alt": "Epic",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--9d5e3a7b-04f5-437a-b1f2-9752bddc583f/Section-6-Citrix-jpg.webp?width=1280&preferwebp=true",
+   "alt": "Citrix",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--c7c4eb9b-69ba-4b01-b97c-b9cf4a46e451/Section-6-Workday-jpg.webp?width=1280&preferwebp=true",
+   "alt": "Workday",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--61ea82d9-50bc-44de-9107-ca68b0d35695/Section-6-Office-365-jpg.webp?width=1280&preferwebp=true",
+   "alt": "Microsoft 365",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--ed56d23a-c8b7-4edd-bbdf-c345180e456f/Section-6-ServiceNow-jpg.webp?width=1280&preferwebp=true",
+   "alt": "ServiceNow",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--9d5e3a7b-04f5-437a-b1f2-9752bddc583f/Section-6-Citrix-jpg.webp?width=1280&preferwebp=true",
+   "alt": "Citrix",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--c7c4eb9b-69ba-4b01-b97c-b9cf4a46e451/Section-6-Workday-jpg.webp?width=1280&preferwebp=true",
+   "alt": "Workday",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--61ea82d9-50bc-44de-9107-ca68b0d35695/Section-6-Office-365-jpg.webp?width=1280&preferwebp=true",
+   "alt": "Microsoft 365",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--ed56d23a-c8b7-4edd-bbdf-c345180e456f/Section-6-ServiceNow-jpg.webp?width=1280&preferwebp=true",
+   "alt": "ServiceNow",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--7233a721-3df1-45a5-9353-2fbdf192982a/osai-generic-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--7233a721-3df1-45a5-9353-2fbdf192982a/osai-generic-png.webp?width=1280&preferwebp=true",
+   "alt": "",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--94d4697c-e76d-4701-85b7-6ae7a62baf55/HealthcareProfessionalOperatingEquipment-jpg.webp?width=1280&preferwebp=true",
+   "alt": "Background Image",
+   "w": 1280,
+   "h": 613
+  },
+  {
+   "src": "https://www.okta.com/industries/healthcare/100w",
+   "alt": "logo",
+   "w": 0,
+   "h": 0
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--002d186a-0010-4ff8-ade9-3a00def12284/HealthcareCollaborativeConsultation-jpg.webp?width=1280&preferwebp=true",
+   "alt": "Background Image",
+   "w": 1280,
+   "h": 613
+  },
+  {
+   "src": "https://www.okta.com/industries/healthcare/100w",
+   "alt": "logo",
+   "w": 0,
+   "h": 0
+  }
+ ],
+ "links": [
+  "https://www.okta.com/industries/healthcare/",
+  "https://pages.okta.com/2026-12-WBN-Okta-Streamcast-ThreatIntel-LP.html",
+  "tel:+1%20(800)%20588-1656",
+  "https://www.okta.com/search",
+  "https://www.okta.com/en-au/industries/healthcare/",
+  "https://www.okta.com/pt-br/industries/healthcare/",
+  "https://www.okta.com/en-ca/industries/healthcare/",
+  "https://www.okta.com/fr-fr/industries/healthcare/",
+  "https://www.okta.com/de-de/industries/healthcare/",
+  "https://www.okta.com/en-in/industries/healthcare/",
+  "https://www.okta.com/ja-jp/industries/healthcare/",
+  "https://www.okta.com/ko-kr/industries/healthcare/",
+  "https://www.okta.com/es-mx/industries/healthcare/",
+  "https://www.okta.com/en-nl/industries/healthcare/",
+  "https://www.okta.com/en-sg/industries/healthcare/",
+  "https://www.okta.com/es-es/industries/healthcare/",
+  "https://www.okta.com/en-se/industries/healthcare/",
+  "https://www.okta.com/en-gb/industries/healthcare/",
+  "https://login.okta.com/",
+  "https://www.okta.com/",
+  "https://www.okta.com/free-trial/",
+  "https://okta.com/contact-sales/",
+  "https://www.okta.com/pricing/",
+  "https://www.okta.com/blog/product-innovations/",
+  "https://www.okta.com/services/training/",
+  "https://www.okta.com/products/govern-ai-agent-identity/",
+  "https://auth0.com/ai-identity/b2b",
+  "https://auth0.com/ai-identity/commerce",
+  "https://www.okta.com/solutions/cross-app-access/",
+  "https://www.okta.com/products/single-sign-on-workforce-identity/",
+  "https://www.okta.com/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/products/device-access/",
+  "https://www.okta.com/products/api-access-management/",
+  "https://www.okta.com/products/secure-partner-access/",
+  "https://www.okta.com/products/access-gateway/",
+  "https://www.okta.com/products/universal-directory/",
+  "https://www.okta.com/products/privileged-access/",
+  "https://www.okta.com/products/identity-security-posture-management/",
+  "https://www.okta.com/products/identity-threat-protection/",
+  "https://www.auth0.com/",
+  "https://www.okta.com/products/okta-customer-identity/",
+  "https://www.okta.com/products/lifecycle-management/",
+  "https://www.okta.com/products/identity-governance/",
+  "https://www.okta.com/solutions/okta-integration-network/",
+  "https://www.okta.com/integrations/secure-identity/",
+  "https://www.okta.com/products/workforce-identity/",
+  "https://www.okta.com/products/customer-identity/",
+  "https://www.okta.com/solutions/",
+  "https://auth0.com/",
+  "https://www.okta.com/solutions/secure-ai/",
+  "https://www.okta.com/solutions/protect-non-human-identities/",
+  "https://www.okta.com/industries/public-sector/",
+  "https://www.okta.com/industries/financial-services",
+  "https://www.okta.com/industries/manufacturing/",
+  "https://www.okta.com/industries/retail/",
+  "https://www.okta.com/industries/travel-hospitality/",
+  "https://www.okta.com/industries/technology/",
+  "https://www.okta.com/industries/nonprofits/",
+  "https://www.okta.com/industries/energy/",
+  "https://www.okta.com/solutions/small-business/",
+  "https://www.okta.com/customers/box/",
+  "https://www.okta.com/webinars/hub/",
+  "https://www.okta.com/blog/",
+  "https://www.okta.com/newsroom/",
+  "https://www.okta.com/customers/",
+  "https://www.okta.com/identity-101/",
+  "https://www.okta.com/events/",
+  "https://www.okta.com/resources/discovery/",
+  "https://www.okta.com/services/support-center-overview/",
+  "https://support.okta.com/help/s/knowledge?language=en_US",
+  "https://support.okta.com/help/s/product-hub",
+  "https://support.okta.com/help/s/?language=en_US",
+  "https://www.okta.com/services/success-and-support/",
+  "https://www.okta.com/services/professional-services/",
+  "https://www.okta.com/services/certification/",
+  "https://www.okta.com/partners/",
+  "https://www.okta.com/services/customer-first/",
+  "https://support.okta.com/help/s/questions?language=en_US",
+  "https://support.okta.com/help/s/group/CollaborationGroup/Recent?language=en_US",
+  "https://support.okta.com/help/s/blogs?language=en_US",
+  "https://support.okta.com/help/s/okta-ideas-overview?language=en_US",
+  "https://support.okta.com/help/s/community?language=en_US",
+  "https://developer.okta.com/",
+  "https://www.okta.com/products/release-overview/",
+  "https://help.okta.com/en-us/content/index.htm",
+  "https://devforum.okta.com/",
+  "https://status.okta.com/",
+  "https://auth0.com/marketplace",
+  "https://developer.auth0.com/resources",
+  "https://community.auth0.com/",
+  "https://support.auth0.com/",
+  "https://status.auth0.com/",
+  "https://partnercommunity.okta.com/partner/registration",
+  "http://partner.okta.com/",
+  "https://www.okta.com/partners/meet-our-partners/",
+  "https://www.okta.com/blueprint-alliance/",
+  "https://www.okta.com/contact-sales/",
+  "https://www.okta.com/company/",
+  "https://www.okta.com/company/leadership/",
+  "https://investor.okta.com/",
+  "https://www.okta.com/company/okta-ventures/",
+  "https://www.okta.com/company/careers/",
+  "https://www.okta.com/company/talent-connection-community/",
+  "https://www.okta.com/company/responsibility/",
+  "https://www.okta.com/company/okta-for-good/",
+  "https://trust.okta.com/",
+  "https://www.okta.com/accessibility/",
+  "https://www.okta.com/secure-identity-commitment/",
+  "https://www.okta.com/industries/",
+  "https://www.okta.com/start-a-free-trial/",
+  "https://www.okta.com/customers/dignity-health/",
+  "https://www.okta.com/customers/juniper/",
+  "https://www.okta.com/blog/industry-insights/to-enhance-patient-outcomes-healthcare-providers-need-to-invest-in-digital-experiences/",
+  "https://www.okta.com/hipaa/",
+  "https://www.okta.com/resources/whitepapers/zero-trust-with-okta-modern-approach-to-secure-access-jun/",
+  "https://www.okta.com/resources/whitepapers/securing-cloud-access-in-healthcare/",
+  "https://www.okta.com/resources/whitepapers/overcoming-barriers-in-healthcare-digital-transformations/",
+  "https://www.okta.com/resources/whitepapers/healthcare-cio-accelerate-m-and-a-cloud-iam/",
+  "https://www.okta.com/integrations/beyondid-epic-provisioning-connector/",
+  "https://www.okta.com/integrations/cerner/",
+  "https://www.okta.com/customers/athenahealth/",
+  "https://www.okta.com/partners/epic-systems/",
+  "https://www.okta.com/integrations/citrix-gateway/",
+  "https://www.okta.com/integrations/workday/",
+  "https://www.okta.com/integrations/microsoft-office-365/",
+  "https://www.okta.com/partners/servicenow/",
+  "https://www.okta.com/solutions/secure-ai/agentic-enterprise-blueprint/",
+  "https://www.okta.com/customers/merz/",
+  "https://www.okta.com/customers/envision-healthcare/",
+  "https://auth0.com/resources/whitepapers/build-vs-buy-for-healthcare",
+  "https://www.okta.com/blog/customers-and-partners/how-athenahealth-created-a-secure-scalable-healthcare-ecosystem/",
+  "https://www.okta.com/resources/datasheets/okta-citrix-netscaler-for-healthcare-secure-and-simple-access-to-patient-data-from-any-location/",
+  "https://www.okta.com/resources/datasheets/okta-cerner-spend-more-time-on-patient-care-and-less-time-taming-healthcare-technologies/",
+  "https://www.okta.com/resources/whitepapers/why-okta-for-healthcare/",
+  "https://www.okta.com/resources/briefs/customer-identity-cloud-securing-the-digital-front-door/",
+  "tel:+18004251267",
+  "https://www.youtube.com/OktaInc",
+  "https://x.com/okta",
+  "https://www.linkedin.com/company/okta-inc-/",
+  "https://support.okta.com/help/",
+  "https://www.okta.com/contact/",
+  "https://www.okta.com/agreements/",
+  "https://www.okta.com/privacy-policy/",
+  "https://www.okta.com/terms-of-service/",
+  "https://www.okta.com/html-sitemap/",
+  "https://www.okta.com/your-privacy-choices/",
+  "javascript:void(0)",
+  "https://www.okta.com/legal/privacy-policy/",
+  "https://www.onetrust.com/solutions/consent-and-preferences/"
+ ],
+ "height": 12615,
+ "url": "https://www.okta.com/industries/healthcare/",
+ "status": 200
+}

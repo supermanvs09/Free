@@ -1,0 +1,751 @@
+{
+ "title": "Lifecycle Management and App Provisioning Software | Okta",
+ "meta": "Enhance productivity, reduce costs, and automate user onboarding and offboarding with Oka identity lifecycle management.",
+ "out": [
+  "CTA: Skip to content",
+  "h1: Automate access with Lifecycle Management",
+  "p: Enhance productivity and reduce costs by managing your provisioning like a pro.",
+  "CTA: Try for free opens in a new tab",
+  "CTA: Contact sales opens in a new tab",
+  "div: Connect your HR systems and IT resources to save costs and free up your teams from manual, time-consuming work. Discover your ROI Priceline 25 mins saved on every application provisioning request.* News Corp 2 hrs saved while getting new employees up and running.* Vibrant Emotional Health $26K saved by automating IT processes with provisioning*",
+  "div: Connect your HR systems and IT resources to save costs and free up your teams from manual, time-consuming work.",
+  "div: Discover your ROI",
+  "div: Priceline 25 mins saved on every application provisioning request.* News Corp 2 hrs saved while getting new employees up and running.* Vibrant Emotional Health $26K saved by automating IT processes with provisioning*",
+  "div: Priceline 25 mins saved on every application provisioning request.*",
+  "span: Priceline",
+  "span: 25 mins",
+  "div: saved on every application provisioning request.*",
+  "div: News Corp 2 hrs saved while getting new employees up and running.*",
+  "span: News Corp",
+  "span: 2 hrs",
+  "div: saved while getting new employees up and running.*",
+  "div: Vibrant Emotional Health $26K saved by automating IT processes with provisioning*",
+  "span: Vibrant Emotional Health",
+  "span: $26K",
+  "div: saved by automating IT processes with provisioning*",
+  "h3: PRODUCT DEMO",
+  "h3: Game-changing lifecycle management",
+  "p: See how you can reduce the time IT spends managing policies, people, apps, and devices.",
+  "CTA: Watch the demo (1:57)",
+  "h3: Manage Identity in one spot",
+  "p: Easily import Identities from countless HR systems and directories into Okta.",
+  "p: Consolidate varied end users into a single plane and grant appropriate levels of access to your resources and apps.",
+  "h3: Automate the joiner, mover, and leaver process",
+  "p: Set up employees with the resources they need fast and give your IT team time back.",
+  "p: Plus, reduce security gaps caused by manual work and delayed deprovisioning.",
+  "h3: Simplify extended-enterprise user permissions",
+  "p: Modern organizations have a varied workforce. Set flexible policies for different groups, so you can grant and rescind access based on dates, inactivity, and more.",
+  "h3: Streamline auditing and compliance",
+  "p: Get reports on which users can access a given app, which apps an individual user can access, and which users were recently deprovisioned.",
+  "p: To make your life even easier, use APIs to programmatically extract data to your auditing tools — no sweat.",
+  "p: \"Before Okta, we were sharing Excel files of employees 20 or 30 days after they were terminated, just to make sure that we removed them from all of our systems. It was incredibly tedious and incredibly manual. Okta is a no-brainer solution.\"",
+  "p: Robert Taylor",
+  "p: VP of Information Technology",
+  "CTA: Read their story",
+  "CTA: ➔",
+  "p: “Now that we provision from Workday into Okta, user creation is automatic. Okta updates all our user information in the apps for us. It stops us logging into 15 different systems to make changes. We just make the update once and it pushes through to all these different applications.”",
+  "p: Dan Bowden",
+  "p: Internal IT Solutions Architect",
+  "p: “Any new application adopted by Sephora is immediately integrated with Okta. The technical process of integrating a new application into our IT system used to take weeks or even months, but with Okta it now takes no more than a day.”",
+  "p: Arnaud Feyssaguet",
+  "p: IT Infrastructure Manager",
+  "p: Businesses at Work Report 2026",
+  "p: Agentic AI readiness is identity readiness. Explore the latest identity trends in the era of agentic AI.",
+  "CTA: Get the full report",
+  "h2: Get more out of Lifecycle Management",
+  "h3: Okta Workflows",
+  "p: How does no-code customization sound? Specify your workflows to your needs and automate even further.",
+  "CTA: Check it out opens in a new tab",
+  "h3: Developers portal",
+  "p: Deploy auth that protects your users, apps, APIs, and infrastructure.",
+  "CTA: Use the portal opens in a new tab",
+  "h3: Featured integrations",
+  "p: Discover thousands of pre-built integrations that make it easier and faster to address your top business challenges.",
+  "CTA: Get started",
+  "h3: Lifecycle Management hub",
+  "p: See what’s new in your central hub for documentation, articles, questions, and more. Plus, get answers to common questions.",
+  "CTA: Find out more opens in a new tab",
+  "h2: Explore more resources",
+  "p: BLOG",
+  "h3: Connecting your HR system",
+  "p: Explore a number of pre-integrated HR systems that facilitate automated provisioning and deprovisioning using Anything-as-a-Source (XaaS).",
+  "p: DATASHEET",
+  "h3: Okta Lifecycle Management",
+  "p: Increase productivity, strengthen your security posture, and save costs by automating critical user lifecycle events.",
+  "h3: Okta Identity Governance",
+  "p: Protect, manage, and audit access to critical resources, efficiently and effectively improve security, and increase employee productivity.",
+  "h2: Complementary products",
+  "h3: Universal Directory",
+  "p: Deploy a flexible, cloud-based user store to customize, organize, and manage any set of user attributes.",
+  "CTA: Learn more",
+  "h3: Identity Governance",
+  "p: Meet your compliance challenges, improve your security posture, and drive organizational efficiency.",
+  "h3: Workflows",
+  "p: Take care of complex Identity processes at scale with our automation and orchestration platform — all without writing code.",
+  "h3: A UNIFIED CONTROL PLANE",
+  "h3: Okta secures AI",
+  "p: Securing AI starts by answering three questions every CTO and CISO is asking: Where are my agents? What can they connect to? And what can they do?",
+  "CTA: Explore solutions",
+  "CTA: Get the blueprint",
+  "h2: FAQs",
+  "h3: Can Lifecycle Management automate app provisioning?",
+  "p: Yes, Okta supports automated provisioning for thousands of apps using the SCIM standard. This means IT admins no longer have to manually create accounts in apps such as Slack, Google, or Salesforce. Okta handles the account creation instantly, ensuring employees have the necessary access to be productive on Day 1.",
+  "h3: Does it help reduce software licensing costs?",
+  "p: Yes, by automatically deprovisioning users who no longer need access or have left the organization, Okta Lifecycle Management reclaims unused software licenses. This ensures organizations only pay for active seats, leading to significant cost savings across the entire SaaS portfolio.",
+  "h3: How does it improve security during employee transitions?",
+  "p: By automating the mover process, Okta ensures that when an employee changes departments, their old permissions are removed and new permissions are added instantly. This maintains the principle of least privilege, preventing employees from accumulating unnecessary access that could pose a security risk.",
+  "h3: How does Lifecycle Management integrate with HR?",
+  "p: Okta uses your HR system (like Workday, BambooHR, or SuccessFactors) as the source of truth. When a change is made in the HR system, Okta detects it in real-time and triggers the corresponding identity actions across all downstream SaaS and on-premises applications automatically.",
+  "h3: What is Okta Lifecycle Management?",
+  "p: Okta Lifecycle Management automates the entire joiner, mover, leaver process by connecting your HR system to your IT infrastructure. Okta automatically creates accounts for new hires, updates permissions when roles change, and revokes access the moment an employee leaves, ensuring security and efficiency.",
+  "h2: Let’s get you going",
+  "p: Start a free trial or talk with us — the next step is all yours."
+ ],
+ "imgs": [
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--a87e5a53-6507-4c91-b18e-51e7f5a38b93/LifecycleManagement-Section1-HeroGraphic-640x712-png.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1280,
+   "h": 992
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--796044fb-8757-4ef0-a5df-76c9082cb2cd/LifecycleManagement-Section3-ProductDemo-560x560-jpg.webp?preferwebp=true&width=2048",
+   "alt": "",
+   "w": 1120,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--796044fb-8757-4ef0-a5df-76c9082cb2cd/LifecycleManagement-Section3-ProductDemo-560x560-jpg.webp?preferwebp=true&width=2048",
+   "alt": "",
+   "w": 1120,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--0a97b557-ec39-4d89-9abf-bff187e98bb1/wic-lifecycle-management-feature-1-png.webp?preferwebp=true&width=1280",
+   "alt": "Manage Identity in one spot image reference",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--0a97b557-ec39-4d89-9abf-bff187e98bb1/wic-lifecycle-management-feature-1-png.webp?preferwebp=true&width=1280",
+   "alt": "Manage Identity in one spot image reference",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--e2abf715-5321-4615-a3ef-bad9554fa6d3/wic-lifecycle-management-feature-2-png.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--e2abf715-5321-4615-a3ef-bad9554fa6d3/wic-lifecycle-management-feature-2-png.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--6185b6ac-37c8-4359-aef6-629d26e428e2/wic-lifecycle-management-feature-3-png.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--6185b6ac-37c8-4359-aef6-629d26e428e2/wic-lifecycle-management-feature-3-png.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--d823db37-e3ef-4258-bf56-80a2ef34e6fb/wic-lifecycle-management-feature-4-png.webp?preferwebp=true&width=1280",
+   "alt": "Streamline auditing and compliance image reference",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--d823db37-e3ef-4258-bf56-80a2ef34e6fb/wic-lifecycle-management-feature-4-png.webp?preferwebp=true&width=1280",
+   "alt": "Streamline auditing and compliance image reference",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--b33a1b1c-45df-408c-9cdf-c8cb6c328380/wic-hendrick-testimonial-jpg.webp?preferwebp=true&width=1280",
+   "alt": "Background Image",
+   "w": 1280,
+   "h": 613
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--0ee1ccac-5643-43a0-a2c6-83b446729836/logo-hendrick-automotive-group-svg.webp?preferwebp=true&width=200",
+   "alt": "logo",
+   "w": 147,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--88ff75d1-3778-4d73-adaa-eda88a25fd92/wic-xero-testimonial-jpg.webp?preferwebp=true&width=1280",
+   "alt": "Background Image",
+   "w": 1280,
+   "h": 613
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--28565e35-cf2b-4073-b656-b9fe71a60396/logo-xero-svg.webp?preferwebp=true&width=200",
+   "alt": "logo",
+   "w": 64,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--36a563b5-433b-47a1-9ea8-288f16b645c3/wic-sephora-testimonial-jpg.webp?preferwebp=true&width=1280",
+   "alt": "Background Image",
+   "w": 1280,
+   "h": 613
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--e4271266-55b9-4cc0-91ba-10db5dd7b341/customer-sephora-logo-grey-png.webp?preferwebp=true&width=200",
+   "alt": "logo",
+   "w": 200,
+   "h": 26
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--138e2e8b-1186-4281-8b3e-12fccbf7830e/businesses-at-work-experience-fragment-png.webp?preferwebp=true&width=1280",
+   "alt": "Image of Okta Business at Work report",
+   "w": 1280,
+   "h": 792
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--138e2e8b-1186-4281-8b3e-12fccbf7830e/businesses-at-work-experience-fragment-png.webp?preferwebp=true&width=1280",
+   "alt": "Image of Okta Business at Work report",
+   "w": 1280,
+   "h": 792
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--ca18fd93-d9d8-4968-a852-e76df1f05dfc/Workflows-svg.webp?preferwebp=true&width=200",
+   "alt": "Security icon image",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--048470d8-9d96-43b4-9679-18c9daa64a7f/Developer-Discussion-svg.webp?preferwebp=true&width=200",
+   "alt": "Developer center icon image",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--07cc4c64-33a8-43db-8483-858d790a7ddd/Integrations-svg.webp?preferwebp=true&width=200",
+   "alt": "Integrations icon image",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--68280fdc-208b-48a9-8486-9cd47b9236b0/Lifecycle-Management-svg.webp?preferwebp=true&width=200",
+   "alt": "Lifecycle Management icon image",
+   "w": 48,
+   "h": 48
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--ce7e305a-fa57-413e-8945-3df9af66d210/wic-universal-directory-complementary-product-png.webp?preferwebp=true&width=1280",
+   "alt": "Universal Directory Image",
+   "w": 832,
+   "h": 480
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--0bd84f1f-fb57-4190-b78d-d064b657d15c/wic-identity-governance-complementary-product-png.webp?preferwebp=true&width=1280",
+   "alt": "Identity Governance image",
+   "w": 832,
+   "h": 480
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--f6bd0f8e-fb14-4ea9-85ae-67c222e7bd11/wic-workflows-complementary-product-png.webp?preferwebp=true&width=1280",
+   "alt": "Workflows image",
+   "w": 832,
+   "h": 480
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--7233a721-3df1-45a5-9353-2fbdf192982a/osai-generic-png.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--7233a721-3df1-45a5-9353-2fbdf192982a/osai-generic-png.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1200,
+   "h": 1120
+  }
+ ],
+ "links": [
+  "https://www.okta.com/products/lifecycle-management/",
+  "https://pages.okta.com/2026-12-WBN-Okta-Streamcast-ThreatIntel-LP.html",
+  "tel:+1%20(800)%20588-1656",
+  "https://www.okta.com/search",
+  "https://www.okta.com/en-au/products/lifecycle-management/",
+  "https://www.okta.com/pt-br/products/lifecycle-management/",
+  "https://www.okta.com/en-ca/products/lifecycle-management/",
+  "https://www.okta.com/fr-fr/products/lifecycle-management/",
+  "https://www.okta.com/de-de/products/lifecycle-management/",
+  "https://www.okta.com/en-in/products/lifecycle-management/",
+  "https://www.okta.com/ja-jp/products/lifecycle-management/",
+  "https://www.okta.com/ko-kr/products/lifecycle-management/",
+  "https://www.okta.com/es-mx/products/lifecycle-management/",
+  "https://www.okta.com/en-nl/products/lifecycle-management/",
+  "https://www.okta.com/en-sg/products/lifecycle-management/",
+  "https://www.okta.com/es-es/products/lifecycle-management/",
+  "https://www.okta.com/en-se/products/lifecycle-management/",
+  "https://www.okta.com/en-gb/products/lifecycle-management/",
+  "https://login.okta.com/",
+  "https://www.okta.com/",
+  "https://www.okta.com/free-trial/",
+  "https://okta.com/contact-sales/",
+  "https://www.okta.com/pricing/",
+  "https://www.okta.com/blog/product-innovations/",
+  "https://www.okta.com/services/training/",
+  "https://www.okta.com/products/govern-ai-agent-identity/",
+  "https://auth0.com/ai-identity/b2b",
+  "https://auth0.com/ai-identity/commerce",
+  "https://www.okta.com/solutions/cross-app-access/",
+  "https://www.okta.com/products/single-sign-on-workforce-identity/",
+  "https://www.okta.com/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/products/device-access/",
+  "https://www.okta.com/products/api-access-management/",
+  "https://www.okta.com/products/secure-partner-access/",
+  "https://www.okta.com/products/access-gateway/",
+  "https://www.okta.com/products/universal-directory/",
+  "https://www.okta.com/products/privileged-access/",
+  "https://www.okta.com/products/identity-security-posture-management/",
+  "https://www.okta.com/products/identity-threat-protection/",
+  "https://www.auth0.com/",
+  "https://www.okta.com/products/okta-customer-identity/",
+  "https://www.okta.com/products/identity-governance/",
+  "https://www.okta.com/solutions/okta-integration-network/",
+  "https://www.okta.com/integrations/secure-identity/",
+  "https://www.okta.com/products/workforce-identity/",
+  "https://www.okta.com/products/customer-identity/",
+  "https://www.okta.com/solutions/",
+  "https://auth0.com/",
+  "https://www.okta.com/solutions/secure-ai/",
+  "https://www.okta.com/solutions/protect-non-human-identities/",
+  "https://www.okta.com/industries/public-sector/",
+  "https://www.okta.com/industries/financial-services",
+  "https://www.okta.com/industries/healthcare/",
+  "https://www.okta.com/industries/manufacturing/",
+  "https://www.okta.com/industries/retail/",
+  "https://www.okta.com/industries/travel-hospitality/",
+  "https://www.okta.com/industries/technology/",
+  "https://www.okta.com/industries/nonprofits/",
+  "https://www.okta.com/industries/energy/",
+  "https://www.okta.com/solutions/small-business/",
+  "https://www.okta.com/customers/box/",
+  "https://www.okta.com/webinars/hub/",
+  "https://www.okta.com/blog/",
+  "https://www.okta.com/newsroom/",
+  "https://www.okta.com/customers/",
+  "https://www.okta.com/identity-101/",
+  "https://www.okta.com/events/",
+  "https://www.okta.com/resources/discovery/",
+  "https://www.okta.com/services/support-center-overview/",
+  "https://support.okta.com/help/s/knowledge?language=en_US",
+  "https://support.okta.com/help/s/product-hub",
+  "https://support.okta.com/help/s/?language=en_US",
+  "https://www.okta.com/services/success-and-support/",
+  "https://www.okta.com/services/professional-services/",
+  "https://www.okta.com/services/certification/",
+  "https://www.okta.com/partners/",
+  "https://www.okta.com/services/customer-first/",
+  "https://support.okta.com/help/s/questions?language=en_US",
+  "https://support.okta.com/help/s/group/CollaborationGroup/Recent?language=en_US",
+  "https://support.okta.com/help/s/blogs?language=en_US",
+  "https://support.okta.com/help/s/okta-ideas-overview?language=en_US",
+  "https://support.okta.com/help/s/community?language=en_US",
+  "https://developer.okta.com/",
+  "https://www.okta.com/products/release-overview/",
+  "https://help.okta.com/en-us/content/index.htm",
+  "https://devforum.okta.com/",
+  "https://status.okta.com/",
+  "https://auth0.com/marketplace",
+  "https://developer.auth0.com/resources",
+  "https://community.auth0.com/",
+  "https://support.auth0.com/",
+  "https://status.auth0.com/",
+  "https://partnercommunity.okta.com/partner/registration",
+  "http://partner.okta.com/",
+  "https://www.okta.com/partners/meet-our-partners/",
+  "https://www.okta.com/blueprint-alliance/",
+  "https://www.okta.com/contact-sales/",
+  "https://www.okta.com/company/",
+  "https://www.okta.com/company/leadership/",
+  "https://investor.okta.com/",
+  "https://www.okta.com/company/okta-ventures/",
+  "https://www.okta.com/company/careers/",
+  "https://www.okta.com/company/talent-connection-community/",
+  "https://www.okta.com/company/responsibility/",
+  "https://www.okta.com/company/okta-for-good/",
+  "https://trust.okta.com/",
+  "https://www.okta.com/accessibility/",
+  "https://www.okta.com/secure-identity-commitment/",
+  "https://www.okta.com/start-a-free-trial/",
+  "https://www.okta.com/roi-calculator/",
+  "https://www.okta.com/customers/hendrick-automotive-group/",
+  "https://www.okta.com/customers/xero/",
+  "https://www.okta.com/customers/sephora/",
+  "https://www.okta.com/resources/whitepapers/businesses-at-work/",
+  "https://www.okta.com/products/workflows/",
+  "https://developer.okta.com/?_gl=1*1n40jh9*_gcl_au*MTk0NDgwNDAzNC4xNzIxMjI3OTEx*_ga*MjA4NTMyODEyLjE3MTQ1OTE5NDY.*_ga_QKMSDV5369*MTcyNjE3NjI4OC4xMDQuMC4xNzI2MTc2Mjg5LjU5LjAuMA..",
+  "https://www.okta.com/integrations/",
+  "https://support.okta.com/help/s/product-hub/oie/lifecycle-management?language=en_US",
+  "https://www.okta.com/blog/product-innovation/connecting-your-hr-system-to-okta/",
+  "https://www.okta.com/resources/datasheets/okta-lifecycle-management/",
+  "https://www.okta.com/resources/datasheets/okta-identity-governance/",
+  "https://www.okta.com/solutions/secure-ai/agentic-enterprise-blueprint/",
+  "tel:+18004251267",
+  "https://www.youtube.com/OktaInc",
+  "https://x.com/okta",
+  "https://www.linkedin.com/company/okta-inc-/",
+  "https://support.okta.com/help/",
+  "https://www.okta.com/contact/",
+  "https://www.okta.com/agreements/",
+  "https://www.okta.com/privacy-policy/",
+  "https://www.okta.com/terms-of-service/",
+  "https://www.okta.com/html-sitemap/",
+  "https://www.okta.com/your-privacy-choices/",
+  "javascript:void(0)",
+  "https://www.okta.com/legal/privacy-policy/",
+  "https://www.onetrust.com/solutions/consent-and-preferences/"
+ ],
+ "height": 11179,
+ "url": "https://www.okta.com/products/lifecycle-management/",
+ "status": 200
+}

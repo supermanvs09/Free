@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Deep Algorithms brand film: graphics layer</title>
+<!-- Every graphic in the film, drawn as a pure function of time: seek(t) sets
+     the frame for second t. render.mjs screenshots it frame by frame (with a
+     transparent page) and lays it over the graded footage. Open it in a
+     browser and add #t=52 to look at any moment. -->
+<style>
+  @font-face { font-family: 'Inter'; src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  :root { --acc: #5ec8ff; --brand: #2f6fec; --ok: #3fd98f; --warn: #ffb547; --crit: #ff5d63; --line: rgb(255 255 255 / .85); }
+  html, body { margin: 0; background: transparent; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: 'Inter', system-ui, sans-serif; color: #fff; font-weight: 300; -webkit-font-smoothing: antialiased; }
+  #stage * { box-sizing: border-box; }
+  .abs { position: absolute; }
+  .layer { position: absolute; inset: 0; opacity: 0; }
+  #bg { background: radial-gradient(70% 80% at 50% 45%, #0f2a52 0%, #0a1b38 45%, #050c1b 100%); }
+  #bg i { position: absolute; border-radius: 50%; filter: blur(120px); background: rgb(70 140 255 / .075); }
+  #shade { background: linear-gradient(0deg, rgb(2 6 16 / .78) 0%, rgb(2 6 16 / .35) 32%, transparent 55%); }
+  #vig { background: radial-gradient(120% 100% at 50% 50%, transparent 55%, rgb(0 0 0 / .45) 100%); }
+  .lbl { font-size: 19px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: rgb(255 255 255 / .78); }
+  .acc { color: var(--acc); }
+  .caret { display: inline-block; width: 2px; height: .95em; margin-left: 4px; vertical-align: -0.1em; background: var(--acc); }
+  .cap { left: 140px; bottom: 140px; padding-left: 28px; border-left: 3px solid var(--acc); font-size: 54px; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; }
+  .brk { left: 140px; bottom: 140px; font-size: 28px; font-weight: 450; letter-spacing: .12em; white-space: nowrap; color: rgb(255 255 255 / .92); }
+  .brk span { margin-right: 34px; }
+  .ring { overflow: visible; }
+  .node { position: absolute; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--line); background: rgb(8 22 48 / .55); }
+  .node svg { width: 46%; height: 46%; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .tile { position: absolute; display: grid; place-items: center; padding: 0 22px; border-radius: 6px; background: rgb(120 150 200 / .22); color: #fff; font-weight: 500; white-space: nowrap; backdrop-filter: blur(2px); }
+  .chip { display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 999px; font-size: 21px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+  .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-weight: 400; }
+  .tilebox { position: absolute; width: 210px; height: 156px; border-radius: 10px; background: rgb(140 165 210 / .14); border: 1.5px solid rgb(255 255 255 / .18); display: grid; place-items: center; align-content: center; gap: 6px; }
+  .tilebox b { font-size: 70px; font-weight: 300; line-height: 1; }
+  .tilebox small { font-size: 16px; letter-spacing: .14em; text-transform: uppercase; color: rgb(255 255 255 / .7); }
+  .alert { display: flex; align-items: center; gap: 16px; font-size: 25px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .alert i { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--crit); color: #fff; font-style: normal; font-weight: 800; font-size: 15px; }
+  .check { display: flex; align-items: center; gap: 16px; font-size: 25px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
+  .check i { width: 28px; height: 28px; border-radius: 4px; border: 1.5px solid rgb(255 255 255 / .8); display: grid; place-items: center; }
+  .check i svg { width: 20px; height: 20px; fill: none; stroke: #0a1b38; stroke-width: 3; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg" class="layer"><i></i><i></i><i></i></div>
+  <div id="shade" class="layer"></div>
+
+  <!-- A: the stat over the city -->
+  <div id="A" class="layer">
+    <svg class="abs ring" style="left:390px;top:300px" width="340" height="340" viewBox="0 0 340 340">
+      <circle cx="170" cy="170" r="150" fill="none" stroke="rgb(255 255 255 / .25)" stroke-width="3" />
+      <circle id="A-arc" cx="170" cy="170" r="150" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" transform="rotate(-90 170 170)" stroke-dasharray="942.5" stroke-dashoffset="942.5" />
+    </svg>
+    <div id="A-n" class="abs" style="left:390px;top:300px;width:340px;height:340px;display:grid;place-items:center;font-size:112px;font-weight:200;letter-spacing:-0.03em"></div>
+    <div id="A-t" class="abs" style="left:800px;top:395px;font-size:46px;line-height:1.25;letter-spacing:-0.01em">Machine identities for every human<br /><span class="acc">in the average enterprise.</span></div>
+    <div id="A-s" class="abs" style="left:140px;bottom:60px;font-size:19px;letter-spacing:.04em;color:rgb(255 255 255 / .6)">Source: CyberArk Identity Security Landscape, 2025</div>
+  </div>
+
+  <!-- B-D: how they get in -->
+  <div id="B" class="layer"><div id="B-t" class="abs brk"></div></div>
+
+  <!-- captions over footage -->
+  <div id="C" class="layer"><div id="C-t" class="abs cap"></div></div>
+
+  <!-- G: blind trust, can it, should it -->
+  <div id="G" class="layer">
+    <svg id="G-lines" class="abs" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" stroke="rgb(255 255 255 / .8)" stroke-width="2"></svg>
+    <div id="G-n1" class="node" style="width:96px;height:96px"></div>
+    <div id="G-n2" class="node" style="width:96px;height:96px"></div>
+    <div id="G-n3" class="node" style="width:96px;height:96px"></div>
+    <div id="G-n4" class="node" style="width:128px;height:128px"></div>
+    <div id="G-l1" class="abs lbl">People</div>
+    <div id="G-l2" class="abs lbl">Machines</div>
+    <div id="G-l3" class="abs lbl">AI agents</div>
+    <div id="G-l4" class="abs lbl">Access</div>
+    <div id="G-w" class="abs" style="left:560px;width:740px;top:470px;text-align:center"></div>
+    <div id="G-cap" class="abs" style="border-radius:999px;border:3px solid var(--acc)"></div>
+    <div id="G-ft" class="abs" style="left:0;width:1920px;top:118px;text-align:center"><span id="G-ftt" style="padding:0 30px;font-size:32px;font-weight:400;letter-spacing:.02em;background:transparent"></span></div>
+  </div>
+
+  <!-- I/J: systems, identity graph, the platform -->
+  <div id="I" class="layer">
+    <div id="I-tiles"></div>
+    <svg id="I-graph" class="abs" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080" fill="none"></svg>
+    <div id="I-hubs"></div>
+    <div id="I-gl" class="abs lbl" style="left:0;width:1920px;top:546px;text-align:center;font-size:21px;letter-spacing:.2em">Identity graph</div>
+  </div>
+  <div id="J" class="layer">
+    <div id="J-h" class="abs" style="left:0;width:1920px;top:258px;text-align:center;font-size:48px;letter-spacing:-0.01em">Continuous AI Security Posture Management</div>
+    <div id="J-cols"></div>
+    <div id="J-bar" class="abs" style="left:330px;width:1260px;top:830px;height:2px;background:var(--acc)"></div>
+    <div id="J-bl" class="abs lbl" style="left:0;width:1920px;top:850px;text-align:center;font-size:18px;letter-spacing:.22em">One identity graph · every human, machine and AI agent</div>
+  </div>
+
+  <!-- L: sign-in, then payment -->
+  <div id="L" class="layer">
+    <div id="L-title" class="abs" style="right:140px;top:104px;font-size:50px"></div>
+    <div id="L-g" class="abs" style="left:0;top:0;width:1920px;height:1080px">
+    <svg class="abs ring" id="L-ring" style="left:1080px;top:400px" width="200" height="200" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="78" fill="rgb(8 22 48 / .45)" stroke="rgb(255 255 255 / .85)" stroke-width="2.5" />
+      <circle id="L-arc" cx="100" cy="100" r="92" fill="none" stroke="var(--ok)" stroke-width="6" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="578" stroke-dashoffset="578" />
+      <path id="L-ok" d="M70 102l20 20 40-44" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+      <path id="L-x" d="M75 75l50 50M125 75l-50 50" fill="none" stroke="var(--crit)" stroke-width="6" stroke-linecap="round" opacity="0" />
+    </svg>
+    <div id="L-line" class="abs" style="left:1290px;top:499px;height:2px;background:rgb(255 255 255 / .7)"></div>
+    <div id="L-list" class="abs" style="left:1360px;top:420px;display:grid;gap:22px"></div>
+    <div id="L-alerts" class="abs" style="left:1360px;top:430px;display:grid;gap:22px"></div>
+    <div id="L-res" class="abs" style="left:1360px;top:640px"></div>
+    </div>
+  </div>
+
+  <!-- M: an AI agent's actions, checked before they run -->
+  <div id="M" class="layer">
+    <div id="M-title" class="abs" style="left:140px;top:104px;font-size:50px">Every agent action, checked first</div>
+    <div id="M-sub" class="abs lbl" style="left:140px;top:178px;font-size:19px">Zenstra AI · runtime enforcement</div>
+    <svg id="M-lines" class="abs" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080" fill="none"></svg>
+    <div id="M-agent" class="node" style="width:120px;height:120px;left:340px;top:480px"></div>
+    <div id="M-al" class="abs" style="left:290px;top:620px;width:220px;text-align:center"><div class="lbl">AI agent</div><div style="margin-top:10px;font-size:21px;color:rgb(255 255 255 / .74)">Task: reconcile invoices</div></div>
+    <div id="M-gate" class="abs" style="left:820px;top:330px;width:84px;height:420px;border-radius:42px;border:3px solid var(--acc)"></div>
+    <img id="M-mark" class="abs" src="../../public/brand/products/zenstra.webp" style="left:836px;top:516px;width:52px;height:52px;object-fit:contain" alt="" />
+    <div id="M-rows"></div>
+  </div>
+
+  <!-- N: detection across every kind of identity -->
+  <div id="N" class="layer">
+    <div id="N-title" class="abs" style="right:140px;top:104px;font-size:50px">Threat detection</div>
+    <div id="N-tiles"></div>
+    <div id="N-bar" class="abs" style="left:590px;top:630px;width:730px;height:5px;border-radius:3px;background:rgb(255 255 255 / .18)"><i id="N-fill" style="position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--ok)"></i></div>
+    <div id="N-alerts" class="abs" style="left:590px;top:684px;display:grid;gap:22px"></div>
+  </div>
+
+  <!-- P: the three betters -->
+  <div id="P" class="layer"><div id="P-t" class="abs" style="left:240px;top:390px;font-size:64px;line-height:1.32;letter-spacing:-0.015em"></div></div>
+
+  <!-- Q/R: the name, then the logo -->
+  <div id="Q" class="layer"><div id="Q-t" class="abs" style="left:0;width:1920px;top:500px;text-align:center;font-size:66px;letter-spacing:.01em"></div></div>
+  <div id="R" class="layer" style="background:#000">
+    <img id="R-logo" class="abs" src="../../public/brand/logo-lockup-inverse.webp" style="left:680px;top:420px;width:560px" alt="" />
+    <div id="R-t" class="abs" style="left:0;width:1920px;top:604px;text-align:center;font-size:32px;color:rgb(255 255 255 / .86)">Secure every identity. Verify every intent.</div>
+    <div id="R-u" class="abs" style="left:0;width:1920px;top:664px;text-align:center;font-size:19px;font-weight:500;letter-spacing:.26em" class="acc"><span class="acc">DEEPALGORITHMS.IO</span></div>
+  </div>
+  <div id="vig" class="layer" style="opacity:1"></div>
+  <div id="fade" class="layer" style="background:#000"></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const k = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (x) => 1 - Math.pow(1 - x, 3);
+const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, x) => a + (b - a) * x;
+/* in at a..a+d, out at b..b+d */
+const win = (t, a, b, d = 0.5) => Math.min(eo(k(t, a, a + d)), 1 - k(t, b, b + d));
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const caret = (t) => (Math.floor(t * 2.2) % 2 ? '<span class="caret"></span>' : '<span class="caret" style="opacity:0"></span>');
+/* types parts [[text, class]] from t0 at cps letters a second */
+function typed(parts, t, t0, cps = 26, showCaret = true) {
+  let n = Math.max(0, Math.floor((t - t0) * cps)); let html = ''; const total = parts.reduce((s, p) => s + p[0].length, 0);
+  for (const [s, c] of parts) { const take = Math.min(n, s.length); n -= take; if (take) html += c ? `<span class="${c}">${esc(s.slice(0, take))}</span>` : esc(s.slice(0, take)); }
+  return html + (showCaret && t >= t0 ? caret(t) : '') + (Math.floor((t - t0) * cps) >= total ? '' : '');
+}
+const ICON = {
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.5c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/>',
+  machine: '<rect x="4" y="4" width="16" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="16" height="6.5" rx="1.5"/><path d="M7.5 7.2h.01M7.5 16.7h.01"/>',
+  agent: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4.5V8"/><circle cx="12" cy="3.6" r="1"/><path d="M9.5 13h.01M14.5 13h.01M9.5 16h5"/>',
+  access: '<path d="M7 18.5h10.5a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.4 9.1 4.75 4.75 0 0 0 7 18.5z"/><rect x="9.5" y="12" width="5" height="4" rx=".8"/><path d="M10.5 12v-1.2a1.5 1.5 0 0 1 3 0V12"/>',
+};
+const icon = (k) => `<svg viewBox="0 0 24 24">${ICON[k]}</svg>`;
+const set = (el, o, tf) => { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; };
+
+/* ---------- build the parts that repeat ---------- */
+['G-n1', 'G-n2', 'G-n3'].forEach((id, i) => { $(id).innerHTML = icon(['user', 'machine', 'agent'][i]); });
+$('G-n4').innerHTML = icon('access');
+$('M-agent').innerHTML = icon('agent');
+
+const TILES = [['Okta', 40, 180, 640], ['Microsoft Entra ID', 26, 410, 760], ['AWS', 34, 620, 610], ['GitHub', 28, 760, 820], ['Microsoft 365', 24, 900, 690], ['Active Directory', 30, 1110, 600], ['Salesforce', 26, 1180, 790], ['Google Workspace', 22, 1380, 680], ['Slack', 24, 1520, 820], ['UPI', 36, 1600, 600], ['Claude', 28, 300, 880], ['Copilot', 26, 560, 930], ['MCP servers', 22, 1030, 920], ['Kubernetes', 22, 1320, 900], ['Snowflake', 22, 1640, 940], ['Okta Workflows', 18, 260, 560]];
+$('I-tiles').innerHTML = TILES.map(([n, f, x, y], i) => `<div class="tile" id="T${i}" style="left:${x}px;top:${y}px;height:${f * 2.1}px;font-size:${f}px">${n}</div>`).join('');
+
+/* identity graph: three hubs and their satellites, seeded so every render is the same */
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const HUBS = [{ k: 'user', x: 700, y: 500, n: 'People' }, { k: 'machine', x: 1230, y: 470, n: 'Machines' }, { k: 'agent', x: 975, y: 760, n: 'AI agents' }];
+const SAT = [];
+HUBS.forEach((h, hi) => { for (let i = 0; i < 13; i++) { const a = rnd() * Math.PI * 2, r = 120 + rnd() * 150; SAT.push({ hi, x: h.x + Math.cos(a) * r * 1.25, y: h.y + Math.sin(a) * r * 0.8, r: 5 + rnd() * 7, d: rnd() }); } });
+$('I-hubs').innerHTML = HUBS.map((h, i) => `<div class="node" id="H${i}" style="width:84px;height:84px;left:${h.x - 42}px;top:${h.y - 42}px;border-color:var(--acc)">${icon(h.k)}</div><div class="abs lbl" id="HL${i}" style="left:${h.x - 100}px;width:200px;top:${h.y + 52}px;text-align:center;font-size:17px">${h.n}</div>`).join('');
+const gsvg = $('I-graph');
+gsvg.innerHTML = SAT.map((s, i) => `<line id="E${i}" x1="${HUBS[s.hi].x}" y1="${HUBS[s.hi].y}" x2="${s.x}" y2="${s.y}" stroke="rgb(94 200 255 / .55)" stroke-width="1.4"/><circle id="S${i}" cx="${s.x}" cy="${s.y}" r="${s.r}" fill="rgb(10 30 60)" stroke="rgb(94 200 255 / .9)" stroke-width="1.6"/>`).join('')
+  + HUBS.map((h, i) => { const g = HUBS[(i + 1) % 3]; return `<line id="HH${i}" x1="${h.x}" y1="${h.y}" x2="${g.x}" y2="${g.y}" stroke="rgb(94 200 255 / .8)" stroke-width="2" stroke-dasharray="6 8"/>`; }).join('');
+gsvg.innerHTML = gsvg.innerHTML; // lines under hubs
+
+const PRODUCTS = [['adapid', 'adapID AI', 'Human and machine identity risk, fraud and Active Directory'], ['zenstra', 'Zenstra AI', 'Every AI agent found, owned and checked before it acts'], ['icms', 'ICMS', 'Personal data, consent and DPDPA evidence']];
+$('J-cols').innerHTML = PRODUCTS.map(([k, n, d], i) => `<div class="abs" id="J${i}" style="left:${330 + i * 430}px;top:420px;width:400px;text-align:center"><img src="../../public/brand/products/${k}.webp" style="width:92px;height:92px;object-fit:contain" alt=""/><div style="margin-top:24px;font-size:42px;font-weight:400">${n}</div><div style="margin:12px auto 0;max-width:360px;font-size:23px;line-height:1.45;color:rgb(255 255 255 / .74)">${d}</div></div>`).join('');
+
+const CALLS = [['read_invoices(month="March")', 'Allowed', 'var(--ok)', 'Matches its task'], ['payments.transfer(₹18,40,000)', 'Held for a person', 'var(--warn)', 'Above its limit'], ['export_customer_list()', 'Blocked', 'var(--crit)', 'Outside its declared task']];
+$('M-rows').innerHTML = CALLS.map(([c, d, col, why], i) => `<div class="abs" id="MR${i}" style="left:980px;top:${372 + i * 150}px;display:flex;align-items:center;gap:22px"><span class="mono" style="font-size:29px;padding:16px 22px;border-radius:10px;background:rgb(140 165 210 / .13);border:1.5px solid rgb(255 255 255 / .16)">${esc(c)}</span><span class="chip" id="MC${i}" style="border:2px solid ${col};color:${col}">${d}</span></div><div class="abs" id="MW${i}" style="left:1000px;top:${448 + i * 150}px;font-size:21px;color:rgb(255 255 255 / .7)">${why}</div>`).join('');
+$('M-lines').innerHTML = `<line id="M-l0" x1="460" y1="540" x2="820" y2="540" stroke="rgb(255 255 255 / .7)" stroke-width="2"/>` + CALLS.map((_, i) => `<line id="ML${i}" x1="904" y1="540" x2="970" y2="${400 + i * 150}" stroke="rgb(255 255 255 / .55)" stroke-width="2"/>`).join('') + `<circle id="M-p" r="7" fill="var(--acc)"/>`;
+
+$('N-tiles').innerHTML = [['People', 0], ['Machines', 0], ['AI agents', 2]].map(([n], i) => `<div class="tilebox" id="NT${i}" style="left:${590 + i * 260}px;top:420px"><b id="NN${i}">0</b><small>Anomalies</small></div><div class="abs lbl" id="NL${i}" style="left:${590 + i * 260}px;width:210px;top:378px;text-align:center;font-size:18px">${n}</div>`).join('');
+$('N-alerts').innerHTML = ['Leaked AWS key in a public commit', 'Agent calling an unknown MCP server'].map((a, i) => `<div class="alert" id="NA${i}"><i>!</i>${a}</div>`).join('') + `<div class="alert" id="NA2" style="color:var(--ok)"><i style="background:var(--ok)">✓</i>Key revoked · agent paused · owner told</div>`;
+
+$('L-list').innerHTML = ['Device', 'Location', 'Behaviour'].map((n, i) => `<div class="check" id="LC${i}"><i id="LB${i}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>${n}</div>`).join('');
+$('L-alerts').innerHTML = ['Session from a new city', 'Payee added 2 minutes ago', 'Screen shared on a call'].map((a, i) => `<div class="alert" id="LA${i}"><i>!</i>${a}</div>`).join('');
+
+/* ---------- the frame at second t ---------- */
+function seek(t) {
+  /* background for the graphic scenes (translucent over footage under Can/Should) */
+  const bgO = Math.max(win(t, 31, 46, 0.6) * (t > 38 && t < 46 ? 0.7 + 0.3 * (1 - k(t, 38, 38.6)) * 0 : 1), win(t, 46, 66, 0.01) * (t > 46 ? 1 : 0), win(t, 81.6, 102.6, 1), win(t, 108, 119.2, 0.6));
+  let bg = bgO; if (t > 38 && t < 46.2) bg = lerp(1, 0.72, k(t, 37.6, 38.4)) * (t < 45.6 ? 1 : 1) ; if (t >= 45.6 && t < 46.4) bg = lerp(0.72, 1, k(t, 45.6, 46.2));
+  $('bg').style.opacity = bg;
+  const b = $('bg').children; for (let i = 0; i < 3; i++) { const p = t * 0.05 + i * 2.1; b[i].style.cssText = `left:${300 + i * 520 + Math.sin(p) * 120}px;top:${220 + Math.cos(p * 1.3) * 160 + i * 120}px;width:${420 + i * 80}px;height:${420 + i * 80}px`; }
+  /* shade under captions on footage */
+  $('shade').style.opacity = Math.max(win(t, 8.3, 20.6, 0.6), win(t, 21, 30.6, 0.4), win(t, 66, 75.8, 0.5), win(t, 103, 107.8, 0.5));
+
+  /* A: 82:1 */
+  set($('A'), win(t, 1.4, 7.9, 0.6));
+  $('A-arc').style.strokeDashoffset = 942.5 * (1 - eio(k(t, 1.8, 3.6)) * 0.986);
+  $('A-n').textContent = `${Math.round(82 * eio(k(t, 1.9, 3.6)))}:1`;
+  set($('A-t'), eo(k(t, 3.4, 4.2)), `translateY(${(1 - eo(k(t, 3.4, 4.2))) * 18}px)`);
+  set($('A-s'), k(t, 4.2, 4.8) * 1);
+
+  /* B-D: the ways in, typed one after another along the bottom */
+  set($('B'), win(t, 8.8, 20.4, 0.3));
+  const BR = [['[ STOLEN CREDENTIALS ]', 9.0], ['[ LEAKED API KEYS ]', 11.6], ['[ ROGUE AI AGENTS ]', 14.0], ['[ MULE ACCOUNTS ]', 16.8]];
+  $('B-t').innerHTML = BR.map(([s, a], i) => (t >= a ? `<span>${typed([[s, i === 2 ? 'acc' : '']], t, a, 30, false)}</span>` : '')).join('') + caret(t);
+
+  /* captions over footage */
+  const CAPS = [
+    [21.4, 27.6, [['Attackers don’t break in. ', ''], ['They log in.', 'acc']]],
+    [28.3, 30.7, [['Every login looks valid.', '']]],
+    [66.5, 70.7, [['Every identity, ', ''], ['scored continuously.', 'acc']]],
+    [71.3, 75.7, [['People, machines and ', ''], ['AI agents.', 'acc']]],
+    [103.4, 107.7, [['Personal data, used only with ', ''], ['purpose and consent.', 'acc']]],
+  ];
+  const cap = CAPS.find(([a, b]) => t >= a - 0.1 && t < b + 0.5);
+  set($('C'), cap ? win(t, cap[0] - 0.1, cap[1], 0.3) : 0);
+  if (cap) $('C-t').innerHTML = typed(cap[2], t, cap[0], 30);
+
+  /* G: blind trust */
+  const gO = Math.max(win(t, 31, 50.2, 0.6), 0);
+  set($('G'), t < 31 || t > 50.6 ? 0 : gO);
+  if (t >= 31 && t <= 50.8) {
+    const col = eio(k(t, 46.2, 47.6)); // nodes slide together into the capsule
+    const L = [[440, 380], [440, 540], [440, 700]].map(([x, y]) => [lerp(x, 860, col), lerp(y, 540, col)]);
+    const R = [lerp(1560, 1062, col), 540];
+    ['G-n1', 'G-n2', 'G-n3'].forEach((id, i) => { const e = $(id), a = eo(k(t, 31.3 + i * 0.18, 32 + i * 0.18)); const hide = i === 1 ? 1 : 1 - k(t, 46.2, 46.8); e.style.left = `${L[i][0] - 48}px`; e.style.top = `${L[i][1] - 48}px`; set(e, a * (i === 1 ? 1 : hide) * (1 - k(t, 49, 49.6)), `scale(${0.8 + 0.2 * a})`); set($(`G-l${i + 1}`), a * (1 - k(t, 46, 46.5))); const l = $(`G-l${i + 1}`); l.style.left = `${L[i][0] - 100}px`; l.style.width = '200px'; l.style.textAlign = 'center'; l.style.top = `${L[i][1] + 58}px`; });
+    const n4 = $('G-n4'), a4 = eo(k(t, 31.8, 32.5)); n4.style.left = `${R[0] - 64}px`; n4.style.top = `${R[1] - 64}px`; set(n4, a4 * (1 - k(t, 49, 49.6)), `scale(${lerp(0.8 + 0.2 * a4, 0.75, col)})`);
+    set($('G-l4'), a4 * (1 - k(t, 46, 46.5))); Object.assign($('G-l4').style, { left: `${R[0] - 100}px`, width: '200px', textAlign: 'center', top: `${R[1] + 76}px` });
+    const dl = eo(k(t, 32, 33)), sh = 1 - k(t, 46, 46.6);
+    $('G-lines').innerHTML = [
+      ...[380, 540, 700].map((y) => `<line x1="488" y1="${y}" x2="${488 + (560 - 488) * dl}" y2="${y}"/>`),
+      `<line x1="560" y1="${540 - 160 * dl}" x2="560" y2="${540 + 160 * dl}"/>`,
+      `<line x1="1300" y1="${540 - 70 * dl}" x2="1300" y2="${540 + 70 * dl}"/>`,
+      `<line x1="${1496 - (1496 - 1300) * dl}" y1="540" x2="1496" y2="540"/>`,
+    ].join('');
+    $('G-lines').style.opacity = dl * sh;
+    let w = '';
+    if (t < 38) { const o = win(t, 32.8, 37.2, 0.5); w = `<div style="opacity:${o};font-size:23px;letter-spacing:.12em;text-transform:uppercase;color:rgb(255 255 255 / .75)">valid login <span style="color:#fff">=</span> access</div><div style="opacity:${o};margin-top:18px;font-size:72px;font-weight:400;letter-spacing:.08em;color:var(--crit)">BLIND TRUST</div>`; }
+    else if (t < 46) { const can = t < 42, a0 = can ? 38.2 : 42.2, o = win(t, a0, can ? 41.5 : 45.5, 0.4); w = `<div style="opacity:${o};font-size:104px;font-weight:300;letter-spacing:.04em;line-height:1;transform:translateY(${(1 - eo(k(t, a0, a0 + 0.6))) * 14}px)">${can ? 'CAN' : 'SHOULD'}</div><div style="opacity:${o};margin-top:12px;font-size:32px;color:rgb(255 255 255 / .88)">it ${can ? 'get in' : 'act'}?</div>`; }
+    $('G-w').innerHTML = w;
+    /* the capsule */
+    const cin = eo(k(t, 47.3, 48)), grow = eio(k(t, 49.4, 50.6));
+    const cw = lerp(420, 1600, grow), chh = lerp(150, 830, grow), cx = 960 - cw / 2, cy = lerp(465, 150, grow);
+    Object.assign($('G-cap').style, { left: `${cx}px`, top: `${cy}px`, width: `${cw}px`, height: `${chh}px`, borderRadius: `${lerp(75, 220, grow)}px`, opacity: cin, boxShadow: `0 0 ${24 + 30 * grow}px rgb(94 200 255 / .55), inset 0 0 22px rgb(94 200 255 / .3)` });
+    set($('G-ft'), 0);
+  }
+  /* the frame lives on through I and J */
+  const fr = $('G-cap');
+  if (t > 50.6 && t < 66.2) { set($('G'), 1); $('G-lines').style.opacity = 0; ['G-n1', 'G-n2', 'G-n3', 'G-n4', 'G-l1', 'G-l2', 'G-l3', 'G-l4'].forEach((i) => set($(i), 0)); $('G-w').innerHTML = '';
+    const out = eio(k(t, 65.2, 66.1));
+    Object.assign(fr.style, { left: '160px', top: '150px', width: '1600px', height: '830px', borderRadius: '220px', opacity: 1 - out, transform: `scale(${1 + out * 0.06})`, boxShadow: '0 0 54px rgb(94 200 255 / .55), inset 0 0 22px rgb(94 200 255 / .3)' });
+    $('G-ftt').textContent = 'Deep Algorithms'; $('G-ftt').style.background = '#0b1d3b'; set($('G-ft'), eo(k(t, 50.6, 51.4)) * (1 - out));
+  }
+
+  /* I: the systems you already run fly in, then become the identity graph */
+  set($('I'), t > 50.4 && t < 59.5 ? 1 : 0);
+  if (t > 50.4 && t < 59.5) {
+    TILES.forEach(([n, f, x, y], i) => { const a = eo(k(t, 50.8 + i * 0.12, 51.8 + i * 0.12)); const g = eio(k(t, 54.6 + (i % 5) * 0.08, 55.8 + (i % 5) * 0.08)); const h = HUBS[i % 3]; const e = $(`T${i}`); const dx = (h.x - x - 60) * g, dy = (h.y - y - 20) * g + (1 - a) * 160; set(e, a * (1 - g), `translate(${dx}px, ${dy}px) scale(${1 - 0.7 * g})`); });
+    SAT.forEach((s, i) => { const a = eo(k(t, 55.4 + s.d * 1.6, 56 + s.d * 1.6)); $(`S${i}`).style.opacity = a; $(`E${i}`).style.opacity = a; });
+    HUBS.forEach((h, i) => { const a = eo(k(t, 55 + i * 0.2, 55.7 + i * 0.2)); set($(`H${i}`), a, `scale(${0.7 + 0.3 * a})`); set($(`HL${i}`), a); $(`HH${i}`).style.opacity = eo(k(t, 56.5, 57.3)); });
+    set($('I-gl'), eo(k(t, 56.8, 57.5)));
+    $('I').style.opacity = 1 - k(t, 58.4, 59.3);
+  }
+  /* J: one platform, three products */
+  set($('J'), t > 58.6 && t < 66.2 ? 1 : 0);
+  if (t > 58.6 && t < 66.2) {
+    const out = 1 - k(t, 65, 65.8);
+    set($('J-h'), eo(k(t, 58.8, 59.6)) * out, `translateY(${(1 - eo(k(t, 58.8, 59.6))) * 16}px)`);
+    PRODUCTS.forEach((_, i) => { const a = eo(k(t, 59.6 + i * 0.35, 60.4 + i * 0.35)); set($(`J${i}`), a * out, `translateY(${(1 - a) * 26}px)`); });
+    const bw = eio(k(t, 61.4, 62.4)); $('J-bar').style.transform = `scaleX(${bw})`; $('J-bar').style.opacity = out; $('J-bar').style.boxShadow = '0 0 14px var(--acc)';
+    set($('J-bl'), eo(k(t, 62.2, 62.9)) * out);
+  }
+
+  /* L: sign-in passes, then the payment that does not */
+  set($('L'), win(t, 76.8, 85.8, 0.5));
+  if (t > 76.6 && t < 86.4) {
+    const pay = t >= 83;
+    $('L-title').textContent = pay ? 'Payment' : 'Sign-in';
+    const mv = eio(k(t, 82.4, 83.3)); $('L-g').style.transform = `translate(${lerp(-880, -400, mv)}px, ${lerp(-250, 0, mv)}px)`;
+    $('L-title').style.opacity = pay ? eo(k(t, 83, 83.5)) : 1;
+    $('L-arc').style.stroke = pay ? 'var(--crit)' : 'var(--ok)';
+    $('L-arc').style.strokeDashoffset = pay ? 578 * (1 - eio(k(t, 83, 84))) : 578 * (1 - eio(k(t, 77.2, 79.8)));
+    $('L-ok').style.opacity = pay ? 1 - k(t, 82.8, 83.1) : eo(k(t, 79.6, 80.1));
+    $('L-x').style.opacity = pay ? eo(k(t, 83.6, 84)) : 0;
+    $('L-line').style.width = `${60 * eo(k(t, 77.4, 78))}px`;
+    [0, 1, 2].forEach((i) => { const a = eo(k(t, 77.8 + i * 0.6, 78.3 + i * 0.6)); const ck = k(t, 78.2 + i * 0.6, 78.4 + i * 0.6); set($(`LC${i}`), a * (1 - k(t, 82.6, 83)), `translateX(${(1 - a) * 14}px)`); $(`LB${i}`).style.background = ck ? '#fff' : 'transparent'; $(`LB${i}`).querySelector('svg').style.opacity = ck; });
+    [0, 1, 2].forEach((i) => { const a = eo(k(t, 83.4 + i * 0.4, 83.9 + i * 0.4)); set($(`LA${i}`), a, `translateX(${(1 - a) * 14}px)`); });
+    const r = eo(k(t, 84.9, 85.4));
+    $('L-res').innerHTML = `<span class="chip" style="opacity:${r};border:2px solid var(--warn);color:var(--warn)">Payment held · risk 94</span>`;
+  }
+
+  /* M: Zenstra decides every call */
+  set($('M'), win(t, 86.2, 94.6, 0.5));
+  if (t > 86 && t < 95.2) {
+    set($('M-title'), eo(k(t, 86.3, 87)), `translateY(${(1 - eo(k(t, 86.3, 87))) * 12}px)`); set($('M-sub'), eo(k(t, 86.6, 87.2)));
+    set($('M-agent'), eo(k(t, 86.6, 87.2))); set($('M-al'), eo(k(t, 86.9, 87.4)));
+    const g = eo(k(t, 87, 87.6)); set($('M-gate'), g); set($('M-mark'), g); $('M-gate').style.boxShadow = `0 0 ${20 + 10 * Math.sin(t * 3)}px rgb(94 200 255 / .5)`;
+    $('M-l0').style.opacity = g;
+    const T0 = [87.6, 89.3, 91.0]; let p = null;
+    CALLS.forEach((_, i) => { const s = T0[i]; const a = eo(k(t, s, s + 0.4)); set($(`MR${i}`), a, `translateX(${(1 - a) * 18}px)`); $(`ML${i}`).style.opacity = a * 0.9; const c = eo(k(t, s + 0.9, s + 1.2)); set($(`MC${i}`), c, `scale(${0.85 + 0.15 * c})`); set($(`MW${i}`), eo(k(t, s + 1.2, s + 1.6))); if (t >= s - 0.6 && t < s) p = (t - (s - 0.6)) / 0.6; });
+    const pc = $('M-p'); if (p !== null) { pc.setAttribute('cx', 460 + 360 * eio(p)); pc.setAttribute('cy', 540); pc.style.opacity = 1; } else pc.style.opacity = 0;
+  }
+
+  /* N: detection */
+  set($('N'), win(t, 95.2, 102.4, 0.5));
+  if (t > 95 && t < 103) {
+    set($('N-title'), eo(k(t, 95.4, 96)));
+    [0, 1, 2].forEach((i) => { const a = eo(k(t, 95.6 + i * 0.25, 96.2 + i * 0.25)); set($(`NT${i}`), a, `translateY(${(1 - a) * 20}px)`); set($(`NL${i}`), a); });
+    const hit = k(t, 97.8, 98.3); $('NN2').textContent = Math.round(2 * hit);
+    $('NT2').style.borderColor = hit ? `rgb(94 200 255 / ${0.3 + 0.7 * hit})` : ''; $('NT2').style.boxShadow = `0 0 ${26 * hit}px rgb(94 200 255 / .45)`; $('NN2').style.color = hit ? 'var(--acc)' : '';
+    const f = eio(k(t, 96.4, 98.4)); $('N-fill').style.width = `${f * 100}%`; $('N-fill').style.background = t > 98 ? 'var(--crit)' : 'var(--ok)';
+    [0, 1].forEach((i) => { const a = eo(k(t, 98.5 + i * 0.5, 99 + i * 0.5)); set($(`NA${i}`), a * (1 - k(t, 100.4, 100.8) * 0.55), `translateX(${(1 - a) * 14}px)`); });
+    set($('NA2'), eo(k(t, 100.6, 101.1)), `translateX(${(1 - eo(k(t, 100.6, 101.1))) * 14}px)`);
+  }
+
+  /* P: better, better, better */
+  set($('P'), win(t, 108.4, 115.2, 0.4));
+  if (t > 108 && t < 116) {
+    const L3 = [['visibility.', 108.8], ['decisions.', 110.5], ['proof.', 112.2]];
+    $('P-t').innerHTML = L3.map(([w, a], i) => (t >= a ? `<div>${typed([['Better ', ''], [w, 'acc']], t, a, 22, i === L3.filter(([, b]) => t >= b).length - 1)}</div>` : '')).join('');
+  }
+  /* Q: the name */
+  set($('Q'), win(t, 116.2, 119.4, 0.6));
+  $('Q-t').innerHTML = `<span style="opacity:${eo(k(t, 116.3, 117))}">Deep</span>&nbsp; <span style="opacity:${eo(k(t, 116.8, 117.5))}">Algorithms</span>`;
+  /* R: logo on black */
+  set($('R'), t >= 119.6 ? k(t, 119.6, 120) : 0);
+  const lg = eo(k(t, 120.3, 121.6)); set($('R-logo'), lg, `scale(${0.97 + 0.03 * lg})`); set($('R-t'), eo(k(t, 121.5, 122.3))); set($('R-u'), eo(k(t, 122.2, 123)));
+  /* fade from and to black */
+  $('fade').style.opacity = Math.max(1 - k(t, 0.4, 1.6), k(t, 124.8, 126));
+  $('vig').style.opacity = t > 119.6 ? 0 : 1;
+}
+window.seek = seek;
+const h = location.hash.match(/t=([\d.]+)/); seek(h ? +h[1] : 0);
+window.addEventListener('hashchange', () => { const m = location.hash.match(/t=([\d.]+)/); if (m) seek(+m[1]); });
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+[
+ [
+  "intro",
+  "A single data breach now costs an Indian enterprise twenty-five and a half crore rupees on average. And protecting every identity falls to one security team."
+ ],
+ [
+  "flood",
+  "Every day, Microsoft records more than six hundred million identity attacks. Phishing written by AI. Passwords tried at machine speed. Sessions stolen and replayed. And AI agents hijacked through a hidden prompt."
+ ],
+ [
+  "stat",
+  "Seventy-one percent of organizations suffered an identity-related breach in the past year."
+ ],
+ [
+  "target",
+  "Every one of these attacks targets the same thing: identity."
+ ],
+ [
+  "ratio",
+  "And identity now reaches far beyond your people. Machine identities outnumber employees eighty-two to one, and AI agents now carry identities of their own."
+ ],
+ [
+  "agents",
+  "They access sensitive data, call critical systems and act with real credentials, often with no accountable owner."
+ ],
+ [
+  "valid",
+  "Most breaches now begin with a sign-in that looks entirely legitimate."
+ ],
+ [
+  "pains",
+  "Unreviewed admin access. Keys without owners. Unapproved AI agents."
+ ],
+ [
+  "behave",
+  "And once a session starts, no one checks how it behaves. Not how a person types, and not how a service account calls your APIs at two in the morning."
+ ],
+ [
+  "rasp",
+  "And on your customers' phones, the banking app can't tell when its screen is shared, covered by a fake overlay, or hooked by malware."
+ ],
+ [
+  "solution",
+  "The answer?"
+ ],
+ [
+  "name",
+  "Continuous AI Security Posture Management, from Deep Algorithms. It identifies every weakness, remediates it, and keeps your security posture strong."
+ ],
+ [
+  "command",
+  "One command view of every human, machine and AI agent identity, assessed continuously, not once a quarter."
+ ],
+ [
+  "graph",
+  "The identity graph maps every identity to the accounts, keys and agents it controls, revealing the path an attacker would take, before they take it."
+ ],
+ [
+  "zenstra",
+  "Every AI agent receives its own identity, an accountable owner and a defined scope. Zenstra AI verifies each action against its task before it runs, and stops a compromised agent instantly."
+ ],
+ [
+  "act",
+  "When signals from your security tools indicate rising risk, adap I D responds in seconds. It steps up verification, holds the session, or revokes access everywhere, and opens the case automatically."
+ ],
+ [
+  "comply",
+  "I C M S maintains audit-ready evidence for the D P D P Act, R B I and SOC 2, available on demand."
+ ],
+ [
+  "posture",
+  "Admins reviewed. Keys with owners. Agents approved. Every session watched, every app shielded. Your security posture moves from weak to strong, across people, machines and AI agents."
+ ],
+ [
+  "safe",
+  "Your people, machines and AI agents stay protected, seamlessly, and your security team stays in control."
+ ],
+ [
+  "tagline",
+  "Secure every identity. Verify every intent, with Deep Algorithms."
+ ]
+]

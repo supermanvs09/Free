@@ -1,0 +1,660 @@
+{
+ "title": "Okta Privileged Access | Okta",
+ "meta": "Okta Privileged Access provides unified access and governance for privileged resources, increasing visibility and security without compromising user experience.",
+ "out": [
+  "CTA: Skip to content",
+  "h1: Ensure zero standing privileges with Okta Privileged Access",
+  "p: Okta Privileged Access provides unified access and governance for privileged resources – whether on-prem or cloud – and increases visibility, compliance and security without compromising user experience.",
+  "CTA: Try for free",
+  "CTA: Contact sales",
+  "h3: INFRASTRUCTURE ACCESS",
+  "h3: Streamline access to servers",
+  "p: Reduce the attack surface by eliminating static SSH keys and passwords, and automate access controls to protect your modern server infrastructure.",
+  "li: Extend SSO to Linux and Windows servers",
+  "li: Manage risk of credential theft by eliminating standing credentials",
+  "li: Meet compliance requirements for recording privileged access to servers via SSH and RDP",
+  "h3: SAAS SERVICE ACCOUNTS",
+  "h3: Secure access to non-federated accounts",
+  "p: Centralize, manage, and enforce least privilege for service, shared, and break-glass SaaS accounts, along with other critical non-human identities like bots.",
+  "li: Gain visibility into application-specific service accounts",
+  "li: Enforce flexible policies for service accounts, including time-based access and request and approval flows",
+  "li: Review details of end-user access for auditing or compliance",
+  "CTA: Learn more",
+  "h3: SECRETS VAULTING AND BROKERING",
+  "h3: Protect critical secrets",
+  "p: Support compliance requirements for eliminating standing access, securing shared accounts, and providing individual accountability for usage.",
+  "li: Vaulting of local server account passwords",
+  "li: Continuous server local account discovery",
+  "li: Scheduled password rotation",
+  "h3: PRIVILEGED ACCESS GOVERNANCE",
+  "h3: Define who has access and when",
+  "p: Enforce business controls including multi-step approvals, business justification, and time-bound approval durations — with convenient, user-friendly integrations.",
+  "li: Integration with Okta Access Requests",
+  "li: Customizable multi-level approval builder",
+  "li: CLI integration for better SSH experience",
+  "h3: SESSION RECORDING AND AUDITING",
+  "h3: Gain full visibility into all privileged actions",
+  "p: Support compliance requirements for recording privileged access to servers via SSH/RDP, and prevent servers from being exposed to raw internet traffic.",
+  "li: SSH and RDP session recording",
+  "li: High-availability proxy gateway",
+  "li: Native integration with the Okta System Log",
+  "CTA: Read more in the technical datasheet",
+  "h2: A unified approach to Identity",
+  "p: Many organizations use separate tools for IAM, IGA, and PAM, but it results in silos that hamper productivity and security. Okta Privileged Access is part of Okta Workforce Identity Cloud – a unified solution for everyone, and every need.",
+  "h3: Increase security posture",
+  "p: Extend device context, risk signals, and policy-based automation across every Identity action and decision.",
+  "h3: Do more with less",
+  "p: Have a single view across Identity sources to reduce complexity and automate manual processes.",
+  "h3: Drive agility",
+  "p: Speed up requests, approvals, and access to critical resources without compromising security.",
+  "h2: See how Okta helps you",
+  "p: Businesses at Work Report 2026",
+  "p: Agentic AI readiness is identity readiness. Explore the latest identity trends in the era of agentic AI.",
+  "CTA: Get the full report",
+  "h3: Secure NHIs at scale",
+  "p: Unify NHI security and control for every identity across your tech stack with one policy engine—without slowing innovation.",
+  "h2: Explore more resources",
+  "p: DATASHEET",
+  "h3: Securing Non-Human Identities with Okta",
+  "p: Learn how Okta secures NHIs by bringing them into the same identity security fabric you use for your human users.",
+  "p: SOLUTION BRIEF",
+  "h3: Okta Privileged Access Executive Brief",
+  "p: Achieve stronger security, faster compliance, and enhanced productivity through a unified identity strategy.",
+  "h3: Okta Privileged Access Technical Datasheet",
+  "p: Dive into the details of a modern privileged access management (PAM) solution. Learn how organizations quickly implement least privilege and compliance objectives while reducing administrative overhead.",
+  "h2: FAQs",
+  "h3: Can OPA manage secrets and API keys?",
+  "p: Yes, Okta Privileged Access centralizes secrets management. It vaults and rotates sensitive credentials like, API keys , Active Directory accounts, service accounts, and database passwords, allowing both human users and machine identities to retrieve them securely without hard-coding credentials into scripts or applications, thereby reducing the risk of secret leakage.",
+  "h3: Does OPA provide session auditing?",
+  "p: Yes, Okta Privileged Access provides session recording and auditing for SSH and RDP connections. This creates a recorded session during a privileged session, helping organizations meet strict compliance requirements while simplifying forensic investigations.",
+  "h3: How does OPA support Just-in-Time access?",
+  "p: Yes, Okta Privileged Access grants temporary, time-bound access to certain resources Just-in-Time. Instead of having permanent admin rights, a user’s access is created for a specific window and expires automatically, significantly reducing the attack surface and the risk of lateral movement by malicious actors who might otherwise exploit 'standing' privileges. All of these policy controls can be configured per resource type by an OPA Admin.",
+  "h3: Is OPA different from Advanced Server Access?",
+  "p: Yes, Okta Privileged Access is the evolution of ASA. While ASA focused primarily on server access, OPA provides a more comprehensive PAM suite including secrets management, request and approvals, session recording, management for different types of privileged accounts, and more, serving as a complete PAM solution for the modern enterprise.",
+  "h3: What is Okta Privileged Access (OPA)?",
+  "p: Okta Privileged Access is a Privileged Access Management (PAM) solution that helps organizations secure, manage, and monitor access to critical infrastructure—particularly servers, databases, and other privileged accounts. It extends Okta's identity platform to govern access to high-risk, sensitive resources that traditionally fall outside standard identity management, addressing the security gaps around privileged accounts (admin/root access).",
+  "h2: Let’s get you going",
+  "p: Start a free trial or talk with us — the next step is all yours.",
+  "CTA: Try for free opens in a new tab",
+  "CTA: Contact sales opens in a new tab"
+ ],
+ "imgs": [
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--9373ecbb-ac61-470d-b1f5-ae6065572eb7/WIC-Okta-Privileged-Access-hero-graphic-png.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1280,
+   "h": 867
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--9920a63c-d421-4a3e-9968-05e407e73c30/WIC-Okta-Privileged-Access-body-11-png.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--9920a63c-d421-4a3e-9968-05e407e73c30/WIC-Okta-Privileged-Access-body-11-png.webp?preferwebp=true&width=1280",
+   "alt": "",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--09e26bd8-762f-4838-8da0-f33d61567354/WIC-Okta-Privileged-Access-body-2-png.webp?preferwebp=true&width=1280",
+   "alt": "Graphic of the recorded session options the platform offers.",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--09e26bd8-762f-4838-8da0-f33d61567354/WIC-Okta-Privileged-Access-body-2-png.webp?preferwebp=true&width=1280",
+   "alt": "Graphic of the recorded session options the platform offers.",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--dbfa8597-fc9b-4bea-a81b-247d15847eac/WIC-Okta-Privileged-Access-body-3-png.webp?preferwebp=true&width=1280",
+   "alt": "Graphic of the support compliance requirements the platform gives.",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--dbfa8597-fc9b-4bea-a81b-247d15847eac/WIC-Okta-Privileged-Access-body-3-png.webp?preferwebp=true&width=1280",
+   "alt": "Graphic of the support compliance requirements the platform gives.",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--e9b18930-6da8-466c-a98a-de225d25df8f/WIC-Okta-Privileged-Access-body-4-png.webp?preferwebp=true&width=1280",
+   "alt": "Graphic of the recorded session options the platform offers.",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--e9b18930-6da8-466c-a98a-de225d25df8f/WIC-Okta-Privileged-Access-body-4-png.webp?preferwebp=true&width=1280",
+   "alt": "Graphic of the recorded session options the platform offers.",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--625ad34d-9a33-4f7c-be50-5dc61d686275/WIC-Okta-Privileged-Access-body-5-png.webp?preferwebp=true&width=1280",
+   "alt": "Graphic of the recorded session options the platform offers.",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--625ad34d-9a33-4f7c-be50-5dc61d686275/WIC-Okta-Privileged-Access-body-5-png.webp?preferwebp=true&width=1280",
+   "alt": "Graphic of the recorded session options the platform offers.",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--c28729bb-0739-4313-9b13-aab39122a1f8/Security-svg.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 64,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--c153e130-2b56-4024-98fd-39c3f4c9e33f/Deployment.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--499fcc2a-b2e8-4076-8a7b-dc28de2963e2/Innovation-svg.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 141,
+   "h": 150
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--138e2e8b-1186-4281-8b3e-12fccbf7830e/businesses-at-work-experience-fragment-png.webp?preferwebp=true&width=1280",
+   "alt": "Image of Okta Business at Work report",
+   "w": 1280,
+   "h": 792
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--138e2e8b-1186-4281-8b3e-12fccbf7830e/businesses-at-work-experience-fragment-png.webp?preferwebp=true&width=1280",
+   "alt": "Image of Okta Business at Work report",
+   "w": 1280,
+   "h": 792
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--0d7f36cf-aa15-4212-b4f6-ec249d35a858/nhi-ecosystems-experiencefragment-graphic-png.webp?preferwebp=true&width=1280",
+   "alt": " A composite image of Okta UI components for managing non-human identities, including API key storage, service account rotation, and timed password checkout.",
+   "w": 1200,
+   "h": 1120
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--0d7f36cf-aa15-4212-b4f6-ec249d35a858/nhi-ecosystems-experiencefragment-graphic-png.webp?preferwebp=true&width=1280",
+   "alt": " A composite image of Okta UI components for managing non-human identities, including API key storage, service account rotation, and timed password checkout.",
+   "w": 1200,
+   "h": 1120
+  }
+ ],
+ "links": [
+  "https://www.okta.com/products/privileged-access/",
+  "https://pages.okta.com/2026-12-WBN-Okta-Streamcast-ThreatIntel-LP.html",
+  "tel:+1%20(800)%20588-1656",
+  "https://www.okta.com/search",
+  "https://www.okta.com/en-au/products/privileged-access/",
+  "https://www.okta.com/pt-br/products/privileged-access/",
+  "https://www.okta.com/en-ca/products/privileged-access/",
+  "https://www.okta.com/fr-fr/products/privileged-access/",
+  "https://www.okta.com/de-de/products/privileged-access/",
+  "https://www.okta.com/en-in/products/privileged-access/",
+  "https://www.okta.com/ja-jp/products/privileged-access/",
+  "https://www.okta.com/ko-kr/products/privileged-access/",
+  "https://www.okta.com/es-mx/products/privileged-access/",
+  "https://www.okta.com/en-nl/products/privileged-access/",
+  "https://www.okta.com/en-sg/products/privileged-access/",
+  "https://www.okta.com/es-es/products/privileged-access/",
+  "https://www.okta.com/en-se/products/privileged-access/",
+  "https://www.okta.com/en-gb/products/privileged-access/",
+  "https://login.okta.com/",
+  "https://www.okta.com/",
+  "https://www.okta.com/free-trial/",
+  "https://okta.com/contact-sales/",
+  "https://www.okta.com/pricing/",
+  "https://www.okta.com/blog/product-innovations/",
+  "https://www.okta.com/services/training/",
+  "https://www.okta.com/products/govern-ai-agent-identity/",
+  "https://auth0.com/ai-identity/b2b",
+  "https://auth0.com/ai-identity/commerce",
+  "https://www.okta.com/solutions/cross-app-access/",
+  "https://www.okta.com/products/single-sign-on-workforce-identity/",
+  "https://www.okta.com/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/products/device-access/",
+  "https://www.okta.com/products/api-access-management/",
+  "https://www.okta.com/products/secure-partner-access/",
+  "https://www.okta.com/products/access-gateway/",
+  "https://www.okta.com/products/universal-directory/",
+  "https://www.okta.com/products/identity-security-posture-management/",
+  "https://www.okta.com/products/identity-threat-protection/",
+  "https://www.auth0.com/",
+  "https://www.okta.com/products/okta-customer-identity/",
+  "https://www.okta.com/products/lifecycle-management/",
+  "https://www.okta.com/products/identity-governance/",
+  "https://www.okta.com/solutions/okta-integration-network/",
+  "https://www.okta.com/integrations/secure-identity/",
+  "https://www.okta.com/products/workforce-identity/",
+  "https://www.okta.com/products/customer-identity/",
+  "https://www.okta.com/solutions/",
+  "https://auth0.com/",
+  "https://www.okta.com/solutions/secure-ai/",
+  "https://www.okta.com/solutions/protect-non-human-identities/",
+  "https://www.okta.com/industries/public-sector/",
+  "https://www.okta.com/industries/financial-services",
+  "https://www.okta.com/industries/healthcare/",
+  "https://www.okta.com/industries/manufacturing/",
+  "https://www.okta.com/industries/retail/",
+  "https://www.okta.com/industries/travel-hospitality/",
+  "https://www.okta.com/industries/technology/",
+  "https://www.okta.com/industries/nonprofits/",
+  "https://www.okta.com/industries/energy/",
+  "https://www.okta.com/solutions/small-business/",
+  "https://www.okta.com/customers/box/",
+  "https://www.okta.com/webinars/hub/",
+  "https://www.okta.com/blog/",
+  "https://www.okta.com/newsroom/",
+  "https://www.okta.com/customers/",
+  "https://www.okta.com/identity-101/",
+  "https://www.okta.com/events/",
+  "https://www.okta.com/resources/discovery/",
+  "https://www.okta.com/services/support-center-overview/",
+  "https://support.okta.com/help/s/knowledge?language=en_US",
+  "https://support.okta.com/help/s/product-hub",
+  "https://support.okta.com/help/s/?language=en_US",
+  "https://www.okta.com/services/success-and-support/",
+  "https://www.okta.com/services/professional-services/",
+  "https://www.okta.com/services/certification/",
+  "https://www.okta.com/partners/",
+  "https://www.okta.com/services/customer-first/",
+  "https://support.okta.com/help/s/questions?language=en_US",
+  "https://support.okta.com/help/s/group/CollaborationGroup/Recent?language=en_US",
+  "https://support.okta.com/help/s/blogs?language=en_US",
+  "https://support.okta.com/help/s/okta-ideas-overview?language=en_US",
+  "https://support.okta.com/help/s/community?language=en_US",
+  "https://developer.okta.com/",
+  "https://www.okta.com/products/release-overview/",
+  "https://help.okta.com/en-us/content/index.htm",
+  "https://devforum.okta.com/",
+  "https://status.okta.com/",
+  "https://auth0.com/marketplace",
+  "https://developer.auth0.com/resources",
+  "https://community.auth0.com/",
+  "https://support.auth0.com/",
+  "https://status.auth0.com/",
+  "https://partnercommunity.okta.com/partner/registration",
+  "http://partner.okta.com/",
+  "https://www.okta.com/partners/meet-our-partners/",
+  "https://www.okta.com/blueprint-alliance/",
+  "https://www.okta.com/contact-sales/",
+  "https://www.okta.com/company/",
+  "https://www.okta.com/company/leadership/",
+  "https://investor.okta.com/",
+  "https://www.okta.com/company/okta-ventures/",
+  "https://www.okta.com/company/careers/",
+  "https://www.okta.com/company/talent-connection-community/",
+  "https://www.okta.com/company/responsibility/",
+  "https://www.okta.com/company/okta-for-good/",
+  "https://trust.okta.com/",
+  "https://www.okta.com/accessibility/",
+  "https://www.okta.com/secure-identity-commitment/",
+  "https://www.okta.com/start-a-free-trial/",
+  "https://www.okta.com/resources/datasheets/secure-your-saas-service-accounts/",
+  "https://www.okta.com/resources/datasheets/okta-privileged-access-technical-datasheet/",
+  "https://www.okta.com/resources/whitepapers/businesses-at-work/",
+  "https://www.okta.com/resources/datasheets/securing-non-human-identities-with-okta/",
+  "https://www.okta.com/resources/briefs/okta-privileged-access-solution-brief/",
+  "tel:+18004251267",
+  "https://www.youtube.com/OktaInc",
+  "https://x.com/okta",
+  "https://www.linkedin.com/company/okta-inc-/",
+  "https://support.okta.com/help/",
+  "https://www.okta.com/contact/",
+  "https://www.okta.com/agreements/",
+  "https://www.okta.com/privacy-policy/",
+  "https://www.okta.com/terms-of-service/",
+  "https://www.okta.com/html-sitemap/",
+  "https://www.okta.com/your-privacy-choices/",
+  "javascript:void(0)",
+  "https://www.okta.com/legal/privacy-policy/",
+  "https://www.onetrust.com/solutions/consent-and-preferences/"
+ ],
+ "height": 9061,
+ "url": "https://www.okta.com/products/privileged-access/",
+ "status": 200
+}

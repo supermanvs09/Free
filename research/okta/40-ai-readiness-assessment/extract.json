@@ -1,0 +1,45 @@
+{
+ "title": "AI Security Risk Assessment: How Secure Are Your AI Agents? | Okta",
+ "meta": "Take Okta's AI Readiness Assessment to score your agents' security, identify where trust breaks down, and get actionable steps to address risks.",
+ "out": [
+  "h1: How exposed is your AI?",
+  "p: Uncover your blind spots and understand your AI identity readiness in minutes.",
+  "CTA: Start your assessment",
+  "h2: AI is moving fast. Your security probably isn’t.",
+  "h2: 40%+",
+  "p: of agentic AI initiatives are expected to be abandoned before production*",
+  "h2: 97%",
+  "p: of AI breach victims had no formal AI access controls**",
+  "h2: 80%",
+  "p: of companies report their quick-learning bots have taken \"unintended actions\"***",
+  "p: “The majority of the world’s infrastructure was built before generative AI even existed, and you cannot do AI with the infrastructure of the past.”",
+  "p: JOHN ROESE,",
+  "p: CHIEF TECHNOLOGY OFFICER & CHIEF AI OFFICER, DELL"
+ ],
+ "imgs": [
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/assessments/ai-readiness/dell-technologies-logo.svg",
+   "alt": "",
+   "w": 253,
+   "h": 32
+  }
+ ],
+ "links": [
+  "http://www.okta.com/",
+  "https://www.okta.com/assessments/ai-readiness?path=assessments&path=ai-readiness",
+  "https://www.okta.com/assessments/ai-readiness/questions?path=assessments&path=ai-readiness",
+  "https://www.okta.com/free-trial/",
+  "https://support.okta.com/",
+  "https://www.okta.com/contact-sales/",
+  "https://www.okta.com/",
+  "https://login.okta.com/",
+  "https://www.okta.com/privacy-policy/",
+  "https://www.okta.com/terms-of-service/",
+  "https://www.okta.com/your-privacy-choices",
+  "https://www.okta.com/legal/privacy-policy/",
+  "https://www.onetrust.com/solutions/consent-and-preferences/"
+ ],
+ "height": 1903,
+ "url": "https://www.okta.com/assessments/ai-readiness",
+ "status": 200
+}

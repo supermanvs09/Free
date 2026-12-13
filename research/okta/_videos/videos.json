@@ -1,0 +1,146 @@
+[
+ {
+  "name": "home-bg-1",
+  "page": "01-home",
+  "id": "TAyrhYQYz1s5HZj1LhTvzx",
+  "title": "McLaren Customer Story Desktop v1",
+  "duration": 8,
+  "size": "1920x826"
+ },
+ {
+  "name": "home-bg-2",
+  "page": "01-home",
+  "id": "VwiVA9r6pkmY8Ka5ut6QSL",
+  "title": "PGA-carousel-video",
+  "duration": 13,
+  "size": "1920x826"
+ },
+ {
+  "name": "home-bg-3",
+  "page": "01-home",
+  "id": "uRJd9vWWtZq9KTYaiaXvsb",
+  "title": "Okta Customers Mars",
+  "duration": 10,
+  "size": "1920x1080"
+ },
+ {
+  "name": "home-bg-4",
+  "page": "01-home",
+  "id": "dhdfpSXp7bZGLz8HGemYWD",
+  "title": "Okta Customers FedEx",
+  "duration": 7,
+  "size": "1920x1080"
+ },
+ {
+  "name": "nhi-1",
+  "page": "08-non-human-identities",
+  "id": "aJrBBXKh8KWPuE2PauDp6Z",
+  "title": "Okta Release Overview - Q1 2025",
+  "duration": 25,
+  "size": "1920x1080"
+ },
+ {
+  "name": "nhi-2",
+  "page": "08-non-human-identities",
+  "id": "dwWn5Fv2kQP5inNy9uTQQq",
+  "title": "Protecting Non-Human Identities",
+  "duration": 250,
+  "size": "1920x1080"
+ },
+ {
+  "name": "xaa-1",
+  "page": "09-cross-app-access",
+  "id": "VrBWewpEUprHm66CXnjB4i",
+  "title": "Okta Cross App Access Survey Video",
+  "duration": 128,
+  "size": "1920x1080"
+ },
+ {
+  "name": "xaa-2",
+  "page": "09-cross-app-access",
+  "id": "FfaPaP7U6xUoa6eD6o2SJW",
+  "title": "See How XAA Works",
+  "duration": 450,
+  "size": "1920x1080"
+ },
+ {
+  "name": "wf-1",
+  "page": "10-workforce-identity",
+  "id": "twZ1Zf5Fk33qYeKmfiLTHv",
+  "title": "Identity Security Posture Management Product Video",
+  "duration": 129,
+  "size": "1920x1080"
+ },
+ {
+  "name": "wf-2",
+  "page": "10-workforce-identity",
+  "id": "S1cJdXSUkCyPiujvR4Ue4r",
+  "title": "Identity Threat Protection with Okta AI Product Video",
+  "duration": 116,
+  "size": "1920x1080"
+ },
+ {
+  "name": "wf-3",
+  "page": "10-workforce-identity",
+  "id": "cim6UfN5ezZHgiPBviwj13",
+  "title": "Secure Access",
+  "duration": 123,
+  "size": "1920x1080"
+ },
+ {
+  "name": "wf-4",
+  "page": "10-workforce-identity",
+  "id": "ZzTuTcWxtW3SdYnXj6ThNF",
+  "title": "Threat Protection",
+  "duration": 77,
+  "size": "1920x1080"
+ },
+ {
+  "name": "wf-5",
+  "page": "10-workforce-identity",
+  "id": "aozXnzK597HqF9yXHEP8hD",
+  "title": "IAM & IGA",
+  "duration": 67,
+  "size": "1920x1080"
+ },
+ {
+  "name": "wf-6-lifecycle",
+  "page": "10-workforce-identity + 17-lifecycle",
+  "id": "nDfLxsav8VAWco6CCuNPx5",
+  "title": "Lifecycle Management",
+  "duration": 118,
+  "size": "1920x1080"
+ },
+ {
+  "name": "wf-7",
+  "page": "10-workforce-identity",
+  "id": "bZyihPe9K9346XBJmrPXw2",
+  "title": "Accelerate Tech Adoption",
+  "duration": 77,
+  "size": "1920x1080"
+ },
+ {
+  "name": "fs-bot",
+  "page": "20-financial-services",
+  "id": "1a5SUDgVC9gFLYG9SFAZgs",
+  "title": "Boost Customer Loyalty with Okta's Financial Grade Identity Solutions | Okta",
+  "duration": 116,
+  "size": "1920x1080"
+ },
+ {
+  "name": "fs-demo",
+  "page": "20-financial-services",
+  "id": "qAveTZsoADjubmHYbmvJ1M",
+  "title": "CIC Feature Overview: Bot Detection",
+  "duration": 47,
+  "size": "1920x1080"
+ },
+ {
+  "name": "box",
+  "page": "27-customer-box",
+  "id": "izwxLQRSPDbSWHQqGZGXqA",
+  "title": "Box | Customer Story",
+  "duration": 134,
+  "size": "1920x1080"
+ }
+]

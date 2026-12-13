@@ -1,0 +1,125 @@
+{
+ "total": 191.34,
+ "lines": [
+  {
+   "k": "intro",
+   "text": "A single data breach now costs an Indian enterprise twenty-five and a half crore rupees on average. And protecting every identity falls to one security team.",
+   "at": 1.0,
+   "end": 11.56
+  },
+  {
+   "k": "flood",
+   "text": "Every day, Microsoft records more than six hundred million identity attacks. Phishing written by AI. Passwords tried at machine speed. Sessions stolen and replayed. And AI agents hijacked through a hidden prompt.",
+   "at": 14.16,
+   "end": 28.77
+  },
+  {
+   "k": "stat",
+   "text": "Seventy-one percent of organizations suffered an identity-related breach in the past year.",
+   "at": 29.67,
+   "end": 35.17
+  },
+  {
+   "k": "target",
+   "text": "Every one of these attacks targets the same thing: identity.",
+   "at": 35.97,
+   "end": 39.4
+  },
+  {
+   "k": "ratio",
+   "text": "And identity now reaches far beyond your people. Machine identities outnumber employees eighty-two to one, and AI agents now carry identities of their own.",
+   "at": 40.4,
+   "end": 50.96
+  },
+  {
+   "k": "agents",
+   "text": "They access sensitive data, call critical systems and act with real credentials, often with no accountable owner.",
+   "at": 51.46,
+   "end": 59.05
+  },
+  {
+   "k": "valid",
+   "text": "Most breaches now begin with a sign-in that looks entirely legitimate.",
+   "at": 60.05,
+   "end": 64.34
+  },
+  {
+   "k": "pains",
+   "text": "Unreviewed admin access. Keys without owners. Unapproved AI agents.",
+   "at": 65.04,
+   "end": 70.03
+  },
+  {
+   "k": "behave",
+   "text": "Once a session starts, no one checks how it behaves. Not how a person types, or how a service account calls your APIs at two in the morning.",
+   "at": 70.73,
+   "end": 79.67
+  },
+  {
+   "k": "rasp",
+   "text": "And on your customers' phones, the banking app can't tell when its screen is shared, covered by a fake overlay, or hooked by malware.",
+   "at": 80.47,
+   "end": 87.85
+  },
+  {
+   "k": "solution",
+   "text": "The answer?",
+   "at": 89.15,
+   "end": 90.07
+  },
+  {
+   "k": "name",
+   "text": "Continuous AI Security Posture Management, from Deep Algorithms. It identifies every weakness, remediates it, and keeps your security posture strong.",
+   "at": 91.47,
+   "end": 101.62
+  },
+  {
+   "k": "command",
+   "text": "One command view of every human, machine and AI agent identity, assessed continuously, not once a quarter.",
+   "at": 102.82,
+   "end": 110.05
+  },
+  {
+   "k": "graph",
+   "text": "The identity graph maps every identity to the accounts, keys and agents it controls, revealing the path an attacker would take, before they take it.",
+   "at": 111.05,
+   "end": 120.18
+  },
+  {
+   "k": "zenstra",
+   "text": "Every AI agent receives its own identity, an accountable owner and a defined scope. Zenstra AI verifies each action against its task before it runs, and stops a compromised agent instantly.",
+   "at": 121.28,
+   "end": 135.04
+  },
+  {
+   "k": "act",
+   "text": "When signals from your security tools indicate rising risk, adap I D responds in seconds. It steps up verification, holds the session, or revokes access everywhere, and opens the case automatically.",
+   "at": 136.14,
+   "end": 149.88
+  },
+  {
+   "k": "comply",
+   "text": "I C M S maintains audit-ready evidence for the D P D P Act, R B I and SOC 2, available on demand.",
+   "at": 150.88,
+   "end": 158.77
+  },
+  {
+   "k": "posture",
+   "text": "Admins reviewed. Keys with owners. Agents approved. Every session watched, every app shielded. Your security posture moves from weak to strong, across people, machines and AI agents.",
+   "at": 159.97,
+   "end": 172.71
+  },
+  {
+   "k": "safe",
+   "text": "Your people, machines and AI agents stay protected, seamlessly, and your security team stays in control.",
+   "at": 173.91,
+   "end": 180.91
+  },
+  {
+   "k": "tagline",
+   "text": "Secure every identity. Verify every intent, with Deep Algorithms.",
+   "at": 182.21,
+   "end": 186.84
+  }
+ ]
+}

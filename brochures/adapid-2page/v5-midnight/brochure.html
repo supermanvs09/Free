@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>adapID AI · Version A · Swiss Editorial</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+@font-face { font-family: 'IT'; src: url(../shared/it.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'JB'; src: url(../shared/jb.woff2) format('woff2'); font-weight: 100 800; }
+.pN { break-after: page; }
+/* Page 1: Midnight cover. One accent (cobalt), sky for emphasis on dark. */
+.pN { --m: 14mm; --night: #0a1428; --night-2: #111f3b; --night-3: #18294b; --fog: #c2cde2; --fog-2: #8794ad; }
+.pN .page { background: var(--night); color: #fff; }
+.pN .glow { position: absolute; right: -60mm; top: -70mm; width: 190mm; height: 190mm; border-radius: 50%; background: radial-gradient(circle, rgba(47,111,236,.34) 0%, rgba(47,111,236,.10) 45%, transparent 70%); }
+.pN .rings { position: absolute; right: -36mm; top: -44mm; width: 140mm; height: 140mm; border-radius: 50%; background: repeating-radial-gradient(circle, rgba(116,163,255,.09) 0 1px, transparent 1px 9mm); -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 70%); mask-image: radial-gradient(circle, #000 30%, transparent 70%); }
+.pN .mast { position: absolute; left: var(--m); right: var(--m); top: 12mm; display: flex; justify-content: space-between; align-items: center; }
+.pN .plate { background: #fff; border-radius: 2.4mm; padding: 2.2mm 3.2mm; }
+.pN .plate img { height: 6.4mm; }
+.pN .mast .r { display: flex; align-items: center; gap: 7px; font-size: 10pt; font-weight: 600; }
+.pN .mast .r img { width: 22px; height: 22px; }
+.pN .mast .r span { font-weight: 300; color: var(--fog); }
+.pN .hero { position: absolute; left: var(--m); top: 36mm; width: 128mm; }
+.pN .eb { font-family: 'JB'; font-size: 6.8pt; letter-spacing: .14em; text-transform: uppercase; color: var(--sky); }
+.pN h1 { margin-top: 4mm; font-size: 38pt; line-height: .98; font-weight: 600; letter-spacing: -0.045em; }
+.pN h1 span { display: block; color: var(--sky); font-weight: 400; }
+.pN .sub { margin-top: 5mm; font-size: 10.4pt; line-height: 1.5; color: var(--fog); }
+.pN .sub b { color: #fff; font-weight: 600; }
+.pN .chips { margin-top: 5mm; display: flex; flex-wrap: wrap; gap: 2mm; }
+.pN .chips span { font-size: 6.9pt; font-weight: 600; padding: 1.4mm 3mm; border-radius: 99px; border: 1px solid rgba(116,163,255,.35); color: #dfe8ff; }
+.pN .chips span.on { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+.pN .tile { position: absolute; right: var(--m); top: 40mm; width: 44mm; height: 44mm; border-radius: 16px; background: radial-gradient(circle at 72% 22%, #5a92f7 0%, #2f6fec 48%, #1a49bd 100%); box-shadow: 0 18px 40px -14px rgba(47,111,236,.75); display: grid; place-items: center; overflow: hidden; }
+.pN .tile::before { content: ''; position: absolute; inset: -30%; background: repeating-radial-gradient(circle, rgba(255,255,255,.10) 0 1px, transparent 1px 6.5mm); }
+.pN .tile svg { position: relative; width: 30mm; height: 30mm; }
+.pN .sec { position: absolute; left: var(--m); right: var(--m); }
+.pN .lbl { font-family: 'JB'; font-size: 6.6pt; letter-spacing: .14em; text-transform: uppercase; color: var(--sky); }
+.pN .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; }
+.pN .hd h2 { font-size: 13pt; font-weight: 600; letter-spacing: -0.02em; }
+.pN .gap { top: 113mm; }
+.pN .stats { margin-top: 3.4mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.4mm; }
+.pN .stats > div { background: var(--night-2); border: 1px solid rgba(116,163,255,.16); border-radius: 12px; padding: 3.6mm 3.8mm 3.4mm; }
+.pN .stats > div.hi { border-color: var(--cobalt); background: linear-gradient(160deg, #16306a 0%, var(--night-2) 70%); }
+.pN .stats b { display: block; font-size: 25pt; font-weight: 500; letter-spacing: -0.045em; line-height: 1; }
+.pN .stats b em { font-style: normal; font-size: 12pt; color: var(--sky); letter-spacing: -0.01em; margin-left: 1px; }
+.pN .stats span { display: block; margin-top: 2.4mm; font-size: 7.2pt; line-height: 1.38; color: #dfe6f3; }
+.pN .stats small { display: block; margin-top: 1.6mm; font-size: 5.6pt; color: var(--fog-2); }
+.pN .quote { margin-top: 4mm; border-left: 2px solid var(--cobalt); padding: 1mm 0 1mm 4mm; font-size: 9.2pt; line-height: 1.5; color: var(--fog); }
+.pN .quote b { color: #fff; font-weight: 600; }
+.pN .ans { top: 180mm; }
+.pN .prods { margin-top: 3.4mm; display: grid; grid-template-columns: 1fr 1fr; gap: 3.4mm; }
+.pN .prod { border-radius: 14px; padding: 4.4mm 4.8mm 3.6mm; background: var(--night-2); border: 1px solid rgba(116,163,255,.16); }
+.pN .prod.c { background: linear-gradient(135deg, #1a49bd 0%, #2f6fec 100%); border-color: transparent; }
+.pN .prod .t { display: flex; align-items: center; gap: 2.6mm; }
+.pN .prod .t i { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: rgba(255,255,255,.14); }
+.pN .prod .t i svg { width: 14px; height: 14px; color: #fff; }
+.pN .prod h3 { font-size: 10.6pt; font-weight: 700; letter-spacing: -0.015em; }
+.pN .prod h3 em { font-style: normal; font-family: 'JB'; font-size: 5.8pt; font-weight: 700; letter-spacing: .08em; margin-left: 4px; padding: .4mm 1.5mm; border-radius: 4px; background: #fff; color: var(--cobalt-d); vertical-align: 2px; }
+.pN .prod > small { display: block; margin-top: 1.6mm; font-size: 7pt; color: #cfdcf5; }
+.pN .prod ul { list-style: none; margin-top: 2.6mm; }
+.pN .prod li { display: grid; grid-template-columns: 14px 1fr; gap: 2mm; padding: 1.9mm 0; border-top: 1px solid rgba(255,255,255,.16); font-size: 8pt; line-height: 1.38; color: #dfe6f3; }
+.pN .prod li svg { width: 12px; height: 12px; margin-top: 1px; color: var(--sky); }
+.pN .prod.c li svg { color: #fff; }
+.pN .prod li b { color: #fff; font-weight: 600; }
+.pN .trust { top: 249mm; }
+.pN .trust .lg { margin-top: 3.6mm; display: grid; grid-template-columns: repeat(8, 1fr); gap: 3mm; align-items: center; justify-items: center; padding: 3.6mm 2mm; border-top: 1px solid rgba(116,163,255,.16); border-bottom: 1px solid rgba(116,163,255,.16); }
+.pN .trust .lg img { max-height: 7mm; max-width: 19mm; object-fit: contain; opacity: .9; }
+.pN .ft { position: absolute; left: var(--m); right: var(--m); bottom: 9mm; display: flex; justify-content: space-between; align-items: center; font-size: 6.4pt; color: var(--fog-2); }
+.pN .ft .c { display: flex; gap: 10px; }
+.pN .ft .c span { display: inline-flex; align-items: center; gap: 3px; color: var(--fog); }
+.pN .ft .c svg { width: 9px; height: 9px; color: var(--sky); }
+.pN .ft .pg { font-family: 'JB'; }
+/* Page 2: Cobalt system */
+.pB {
+& { --m: 13mm; --pw: 76mm; }
+.lbl { font-size: 6.9pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--cobalt); }
+p { font-size: 8.5pt; line-height: 1.55; color: var(--ink-2); }
+.hl { color: var(--cobalt); font-weight: 600; }
+.logo-plate { display: inline-block; background: #fff; border-radius: 2.4mm; padding: 2.2mm 3.2mm; box-shadow: 0 6px 16px -8px rgb(9 28 82 / .45); }
+.logo-plate img { height: 6.4mm; display: block; }
+
+.mk { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--cobalt); color: #fff; font-size: 7pt; font-weight: 700; flex: none; box-shadow: 0 0 0 2.5px #fff, 0 4px 10px -2px rgb(20 50 140 / .5); }
+
+/* ---------- PAGE 1 ---------- */
+.panel { position: absolute; left: 0; top: 0; bottom: 0; width: var(--pw); background: linear-gradient(170deg, #3d7ef3 0%, #2f6fec 40%, #1a49bd 100%); color: #fff; overflow: hidden; }
+.panel .geo { position: absolute; left: -38mm; bottom: -30mm; width: 160mm; }
+.panel .dots { position: absolute; inset: 0; background-image: radial-gradient(rgb(255 255 255 / .13) 1px, transparent 1.2px); background-size: 4mm 4mm; -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 38%); mask-image: linear-gradient(180deg, #000 0%, transparent 38%); }
+.panel .in { position: absolute; left: 11mm; right: 9mm; top: 12mm; bottom: 11mm; }
+.panel .logo-da { height: 7.4mm; }
+.panel .nm { position: absolute; top: 121mm; display: flex; align-items: center; gap: 7px; font-size: 11pt; font-weight: 600; letter-spacing: -0.01em; }
+.panel .nm .t { width: 8.5mm; height: 8.5mm; border-radius: 2.4mm; background: #fff; display: grid; place-items: center; }
+.panel .nm .t img { width: 6mm; height: 6mm; }
+.panel .nm span { font-weight: 300; opacity: .75; }
+.panel h1 { position: absolute; top: 133mm; font-size: 21.5pt; line-height: 1.05; font-weight: 500; letter-spacing: -0.04em; }
+.panel .sub { position: absolute; top: 169mm; font-size: 9pt; line-height: 1.5; color: #dde8ff; }
+.panel .stats { position: absolute; left: 0; right: 0; bottom: 7mm; }
+.panel .st { padding: 2.9mm 0; border-top: 1px solid rgb(255 255 255 / .28); }
+.panel .st b { display: block; font-size: 24pt; font-weight: 300; letter-spacing: -0.045em; line-height: 1; }
+.panel .st b em { font-style: normal; font-size: 11pt; letter-spacing: -0.01em; color: #cfe0ff; }
+.panel .st span { display: block; margin-top: 1.3mm; font-size: 6.9pt; line-height: 1.36; color: #e3ecff; }
+.panel .st small { display: block; margin-top: .7mm; font-size: 5.7pt; color: #b5cbff; }
+.panel .url { position: absolute; left: 0; bottom: 0; font-size: 6.8pt; font-weight: 500; color: #fff; letter-spacing: .02em; }
+
+.rt { position: absolute; left: calc(var(--pw) + 10mm); right: var(--m); }
+.r0 { top: 12mm; display: flex; justify-content: space-between; align-items: center; font-size: 6.4pt; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); padding-bottom: 3mm; border-bottom: 1px solid var(--line); }
+.r0 b { color: var(--ink); font-weight: 600; }
+
+/* the real adapID overview screen, floating across the panel edge */
+.shot { position: absolute; left: 43mm; right: var(--m); top: 27mm; padding: 1.4mm; background: rgb(255 255 255 / .9); border-radius: 4.2mm; box-shadow: 0 36px 60px -30px rgb(8 24 80 / .6), 0 10px 22px -12px rgb(8 24 80 / .35), 0 0 0 1px rgb(13 17 23 / .06); }
+.shot img { width: 100%; border-radius: 3mm; }
+.shot .mk { position: absolute; }
+.shot .tag { position: absolute; left: 4mm; top: -3.2mm; display: inline-flex; align-items: center; gap: 5px; background: var(--ink); color: #fff; font-size: 6pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 1.4mm 2.6mm; border-radius: 99px; }
+.shot .tag i { width: 5px; height: 5px; border-radius: 50%; background: #4ade80; }
+
+.leg { top: 126mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.leg > div { display: grid; grid-template-columns: 16px 1fr; gap: 6px; }
+.leg span.mk { display: inline-grid; margin: 0; box-shadow: none; font-size: 7pt; color: #fff; line-height: 1; }
+.leg b { display: block; font-size: 7.8pt; font-weight: 600; line-height: 1.2; }
+.leg span { display: block; margin-top: .8mm; font-size: 6.8pt; line-height: 1.38; color: var(--ink-2); }
+
+.ch { top: 148mm; padding-top: 4mm; border-top: 1px solid var(--line); }
+.ch h2 { font-size: 13pt; font-weight: 500; letter-spacing: -0.025em; line-height: 1.15; margin-top: 2mm; }
+.ch p { margin-top: 2mm; font-size: 9.2pt; line-height: 1.5; }
+.sol { top: 186mm; }
+.prods { margin-top: 3mm; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.prod { background: var(--tint); border-radius: 10px; padding: 3.6mm 3.8mm; position: relative; overflow: hidden; }
+.prod::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 2px; background: var(--cobalt); }
+.prod .t { display: flex; align-items: center; gap: 6px; }
+.prod .t .ic { width: 22px; height: 22px; border-radius: 6px; background: var(--cobalt); color: #fff; display: grid; place-items: center; flex: none; }
+.prod .t .ic svg { width: 13px; height: 13px; }
+.prod h3 { font-size: 8.9pt; font-weight: 600; letter-spacing: -0.012em; line-height: 1.2; }
+.prod ul { list-style: none; margin-top: 2.6mm; display: grid; gap: 1.6mm; }
+.prod li b { color: var(--ink); font-weight: 600; }
+.prod li { display: flex; gap: 5px; font-size: 7.9pt; line-height: 1.36; color: var(--ink-2); }
+.ben { top: 241mm; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 6mm; }
+.ben > div { display: grid; grid-template-columns: 22px 1fr; gap: 7px; align-items: start; }
+.ben .ic { width: 22px; height: 22px; border-radius: 50%; background: var(--tint); color: var(--cobalt); display: grid; place-items: center; }
+.ben .ic svg { width: 12px; height: 12px; }
+.ben b { display: block; font-size: 8pt; font-weight: 600; }
+.ben span { display: block; font-size: 7pt; line-height: 1.36; color: var(--ink-2); margin-top: .4mm; }
+.trust { top: 238mm; }
+.trust .lbl { color: var(--ink-3); }
+.trust .lg { margin-top: 3.5mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm 6mm; align-items: center; justify-items: start; }
+.trust img { max-height: 7mm; max-width: 23mm; object-fit: contain; filter: grayscale(1); opacity: .62; }
+.certs { top: 268mm; display: flex; gap: 5px; flex-wrap: wrap; padding-top: 3mm; border-top: 1px solid var(--line); }
+.certs span { display: inline-flex; align-items: center; gap: 4px; font-size: 6.5pt; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 5px; padding: 2.5px 6px; }
+.certs svg { width: 10px; height: 10px; color: var(--cobalt); }
+.ft1 { bottom: 9mm; display: flex; justify-content: space-between; font-size: 6.4pt; color: var(--ink-3); }
+.ft1 b { color: var(--ink); font-weight: 600; }
+
+/* ---------- PAGE 2 ---------- */
+.full { position: absolute; left: var(--m); right: var(--m); }
+.h2top { top: 12mm; display: flex; justify-content: space-between; align-items: center; padding-bottom: 3mm; border-bottom: 1px solid var(--line); }
+.h2top .l { display: flex; align-items: center; gap: 6px; font-size: 8pt; font-weight: 600; }
+.h2top .l img { width: 14px; height: 14px; }
+.h2top .l span { color: var(--ink-3); font-weight: 400; }
+.h2top .r { font-size: 6.4pt; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.how { top: 22mm; display: grid; grid-template-columns: 1.15fr 1fr; gap: 10mm; align-items: end; }
+.how h2 { font-size: 20pt; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; margin-top: 2mm; }
+.how h2 span { color: var(--cobalt); }
+.how p { font-size: 8.3pt; }
+.lanes { top: 46mm; display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.lane { position: relative; border-radius: 12px; padding: 4mm 4.5mm 4mm; height: 82mm; }
+.lane.bad { background: #fdf3f2; border: 1px solid #f6d6d3; }
+.lane.good { background: linear-gradient(160deg, #2f6fec, #1a49bd); color: #fff; }
+.lane .lh span { display: inline-flex; align-items: center; gap: 6px; font-size: 7.2pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.lane.bad .lh span { color: var(--crit); }
+.lane .lh svg { width: 13px; height: 13px; }
+.lane .lh img { width: 14px; height: 14px; background: #fff; border-radius: 4px; padding: 1px; }
+.lane ol { list-style: none; margin-top: 3mm; position: relative; }
+.lane ol::before { content: ''; position: absolute; left: 1.2mm; top: 2mm; bottom: 2mm; width: 1px; background: currentColor; opacity: .2; }
+.lane li { position: relative; display: grid; grid-template-columns: 22mm 1fr; gap: 2mm; padding: 1.9mm 0 1.9mm 5mm; font-size: 8pt; line-height: 1.38; }
+.lane li::before { content: ''; position: absolute; left: .4mm; top: 3mm; width: 1.8mm; height: 1.8mm; border-radius: 50%; background: currentColor; }
+.lane.bad li { color: var(--ink-2); } .lane.bad li::before { background: var(--crit); }
+.lane.good li { color: #e6eeff; } .lane.good li::before { background: #fff; }
+.lane time { font-family: 'JB'; font-size: 6.6pt; font-weight: 500; padding-top: .4mm; }
+.lane.bad time { color: var(--crit); } .lane.good time { color: #cfe0ff; }
+.lane li b { font-weight: 700; } .lane.good li b { color: #fff; }
+.lane .end { position: absolute; left: 4.5mm; right: 4.5mm; bottom: 4mm; display: flex; align-items: flex-end; gap: 3mm; padding-top: 3mm; border-top: 1px solid currentColor; }
+.lane.bad .end { border-color: #f1c9c5; } .lane.good .end { border-color: rgb(255 255 255 / .3); }
+.lane .end b { font-size: 30pt; font-weight: 300; letter-spacing: -0.05em; line-height: .9; }
+.lane.bad .end b { color: var(--crit); }
+.lane .end span { font-size: 7.2pt; line-height: 1.3; padding-bottom: .6mm; }
+.lane.bad .end span { color: var(--ink-2); }
+.note { top: 129.5mm; font-size: 6.4pt; color: var(--ink-4); }
+.steps { top: 44mm; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6mm; }
+.stp { position: relative; height: 50mm; border-radius: 12px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--tint) 0%, #fff 62%); padding: 4mm; }
+.stp .n { display: flex; align-items: center; gap: 6px; font-size: 6.6pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--cobalt-d); }
+.stp .n i { font-style: normal; width: 17px; height: 17px; border-radius: 50%; background: var(--cobalt); color: #fff; display: grid; place-items: center; font-size: 7pt; letter-spacing: 0; }
+.stp h3 { margin-top: 2.5mm; font-size: 10pt; font-weight: 600; letter-spacing: -0.015em; }
+.stp p { margin-top: 1.4mm; font-size: 7.3pt; line-height: 1.42; }
+.stp .vis { position: absolute; left: 4mm; right: 4mm; bottom: 3.5mm; height: 16mm; background: #fff; border: 1px solid var(--line); border-radius: 8px; display: grid; place-items: center; }
+.stp + .stp::before { content: ''; position: absolute; left: -5.2mm; top: 50%; width: 4.4mm; height: 4.4mm; border-radius: 50%; background: #fff; border: 1px solid var(--line-2); transform: translateY(-50%); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 4l4 4-4 4' fill='none' stroke='%232f6fec' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-size: 70%; background-position: center; background-repeat: no-repeat; z-index: 2; }
+.lgrid { display: grid; grid-template-columns: repeat(4, 22px); gap: 6px; }
+.lgrid span { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); display: grid; place-items: center; background: #fff; }
+.lgrid .logo { width: 13px; height: 13px; }
+.lgrid span svg:not(.logo) { width: 13px; height: 13px; color: var(--ink-2); }
+.mg { display: flex; align-items: center; gap: 4mm; }
+.mg svg.g { width: 24mm; }
+.mg .v b { display: block; font-size: 17pt; font-weight: 500; letter-spacing: -0.03em; line-height: 1; color: var(--crit); }
+.mg .v small { display: block; font-size: 6pt; color: var(--ink-3); margin-top: .8mm; }
+.pl { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
+
+.caps { top: 135mm; }
+.caps .g { margin-top: 3.5mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.cap { border: 1px solid var(--line); border-radius: 10px; padding: 3mm 3.6mm; position: relative; }
+.cap .tag { position: absolute; right: 3.6mm; top: 3.6mm; font-size: 5.8pt; font-weight: 700; letter-spacing: .1em; color: var(--cobalt-d); background: var(--tint); padding: 1.5px 5px; border-radius: 3px; }
+.cap .tag.n { color: #8a4a00; background: #fff3e6; }
+.cap .ic { width: 24px; height: 24px; border-radius: 7px; background: var(--cobalt); color: #fff; display: grid; place-items: center; }
+.cap .ic svg { width: 13px; height: 13px; }
+.cap h3 { margin-top: 2mm; font-size: 8.8pt; font-weight: 600; letter-spacing: -0.01em; }
+.cap p { margin-top: .8mm; font-size: 7pt; line-height: 1.38; }
+
+.who { top: 173mm; }
+.who .g { margin-top: 3.5mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+.who .g > div { border-radius: 10px; background: var(--mist); padding: 3.2mm 3.4mm; }
+.who .g svg { width: 16px; height: 16px; color: var(--cobalt); }
+.who .g b { display: block; margin-top: 1.8mm; font-size: 8.2pt; font-weight: 600; }
+.who .g span { display: block; margin-top: .8mm; font-size: 6.9pt; line-height: 1.38; color: var(--ink-2); }
+
+.dep { top: 191mm; display: grid; grid-template-columns: 24mm repeat(4, 1fr); gap: 4mm; align-items: center; padding: 2.8mm 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.dep > div { display: flex; align-items: center; gap: 5px; font-size: 7pt; color: var(--ink-2); line-height: 1.3; }
+.dep > div svg { width: 13px; height: 13px; color: var(--cobalt); flex: none; }
+.dep > div b { color: var(--ink); font-weight: 600; }
+
+.integ { top: 204mm; display: flex; align-items: center; justify-content: space-between; }
+.integ .lbl { color: var(--ink-3); }
+.integ span { display: flex; align-items: center; gap: 4px; font-size: 6.9pt; color: var(--ink-2); font-weight: 500; }
+
+.cta { position: absolute; left: 0; right: 0; bottom: 0; height: 74mm; background: radial-gradient(circle at 88% 0%, #1d3f8f 0%, #0a1428 55%); color: #fff; overflow: hidden; }
+.cta .geo { position: absolute; right: -20mm; top: -30mm; width: 120mm; }
+.cta .in { position: absolute; left: var(--m); right: var(--m); top: 8.5mm; display: grid; grid-template-columns: 1fr 96mm; gap: 8mm; }
+.cta .lbl { color: #cfe0ff; }
+.cta h2 { margin-top: 2mm; font-size: 17pt; font-weight: 500; letter-spacing: -0.035em; line-height: 1.05; }
+.cta p { margin-top: 2mm; font-size: 8.3pt; color: #e3ecff; }
+.cta .btn { display: inline-flex; align-items: center; gap: 7px; margin-top: 3mm; background: #fff; color: var(--cobalt-d); font-size: 8pt; font-weight: 600; padding: 6.5px 13px; border-radius: 99px; }
+.cta .btn svg { width: 12px; height: 12px; }
+.cta .card { display: grid; grid-template-columns: 1fr 25mm; gap: 4mm; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .22); border-radius: 12px; padding: 3mm 3.5mm 3mm 4.5mm; }
+.cta .ct > div { display: grid; grid-template-columns: 18px 1fr; gap: 7px; align-items: center; padding: 1.9mm 0; border-bottom: 1px solid rgb(255 255 255 / .16); }
+.cta .ct > div:last-child { border-bottom: 0; }
+.cta .ct svg { width: 13px; height: 13px; color: #fff; }
+.cta .ct small { display: block; font-size: 5.6pt; letter-spacing: .14em; text-transform: uppercase; color: #cfe0ff; }
+.cta .ct b { display: block; font-size: 7.6pt; font-weight: 500; }
+.cta .qr { background: #fff; border-radius: 8px; padding: 2.2mm; align-self: center; }
+.cta .qr img { width: 100%; }
+.cta .qr span { display: block; margin-top: 1.2mm; font-size: 5.4pt; font-weight: 700; letter-spacing: .1em; text-align: center; color: var(--cobalt-d); }
+.cta .bot { position: absolute; left: var(--m); right: var(--m); bottom: 5.5mm; display: grid; grid-template-columns: 40mm 1fr; gap: 7mm; padding-top: 3.5mm; border-top: 1px solid rgb(255 255 255 / .28); align-items: start; }
+.cta .bot img { height: 7mm; }
+.cta .bot p { margin: 0; font-size: 6.3pt; line-height: 1.5; color: #dbe6ff; }
+.cta .bot p b { color: #fff; }
+.cta .bot p.f { margin-top: 1.1mm; font-size: 5.6pt; color: #b5cbff; }
+
+/* page 2: attack path and core capabilities (ITDR / ISPM, modelled on Okta product pages) */
+.chain { top: 45mm; height: 64mm; background: var(--mist); border-radius: 12px; padding: 4mm 4mm 4mm 17mm; }
+.chain .rowlbl { position: absolute; left: 4mm; font-size: 6pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); }
+.chain .r1 { top: 6mm; height: 19mm; color: var(--crit); text-align: center; }
+.chain .r2 { bottom: 6mm; height: 19mm; color: var(--cobalt); text-align: center; }
+.links { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5mm; height: 100%; }
+.lk { display: grid; grid-template-rows: 1fr 8mm 1fr; position: relative; }
+.lk + .lk::before { content: ''; position: absolute; left: -4.4mm; top: 9.5mm; width: 3.8mm; height: 1.5px; background: var(--crit); }
+.lk + .lk::after { content: ''; position: absolute; left: -1.6mm; top: 8.6mm; border: 3.5px solid transparent; border-left: 5px solid var(--crit); }
+.lk .atk, .lk .fix { border-radius: 8px; padding: 2.6mm 2.8mm; display: flex; flex-direction: column; gap: 1.6mm; }
+.lk .atk { background: #fff; border: 1px solid #f2cdc9; }
+.lk .atk i { color: var(--crit); }
+.lk .atk span { font-size: 7.4pt; font-weight: 600; line-height: 1.28; color: var(--ink); }
+.lk .dn { position: relative; }
+.lk .dn::before { content: ''; position: absolute; left: 50%; top: 1mm; bottom: 1.6mm; width: 1.5px; background: var(--cobalt); transform: translateX(-50%); }
+.lk .dn::after { content: ''; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); border: 3.5px solid transparent; border-bottom: 5px solid var(--cobalt); }
+.lk .fix { background: var(--cobalt); color: #fff; }
+.lk .fix span { font-size: 7pt; line-height: 1.32; color: #e6eeff; }
+.lk .fix span b { color: #fff; }
+.lk i { font-style: normal; display: block; }
+.lk i svg { width: 14px; height: 14px; }
+.lk.tgt .atk { background: var(--ink); border-color: var(--ink); }
+.lk.tgt .atk i { color: #fff; } .lk.tgt .atk span { color: #fff; }
+.lk.tgt .fix { background: #0f8a54; }
+.core { top: 118mm; }
+.core .chd { display: flex; align-items: baseline; justify-content: space-between; }
+.core .chd h3 { font-size: 13pt; font-weight: 600; letter-spacing: -0.025em; }
+.core .chd h3 span { color: var(--cobalt); }
+.core .cols { margin-top: 2.4mm; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.core .cc { border-radius: 12px; padding: 3.4mm 4mm 3.6mm; }
+.core .ispm { background: var(--tint); }
+.core .itdr { background: linear-gradient(135deg, #1a49bd 0%, #2f6fec 100%); color: #fff; }
+.core .chh { display: flex; gap: 3mm; align-items: center; padding-bottom: 2.4mm; border-bottom: 1px solid rgba(47,111,236,.22); }
+.core .itdr .chh { border-bottom-color: rgba(255,255,255,.25); }
+.core .chh em { font-style: normal; font-family: 'JB'; font-size: 7pt; font-weight: 700; letter-spacing: .08em; padding: 1.4mm 2.2mm; border-radius: 6px; background: var(--cobalt); color: #fff; }
+.core .itdr .chh em { background: #fff; color: var(--cobalt-d); }
+.core .chh b { display: block; font-size: 9.6pt; font-weight: 700; letter-spacing: -0.015em; }
+.core .chh span { display: block; margin-top: .4mm; font-size: 7pt; color: var(--ink-3); }
+.core .itdr .chh span { color: #cfe0ff; }
+.core .it { margin-top: 2.8mm; display: grid; grid-template-columns: 1fr 1fr; gap: 3.4mm 4mm; }
+.core .it > div { display: grid; grid-template-columns: 20px 1fr; column-gap: 2.4mm; align-content: start; }
+.core .it i { grid-row: span 2; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: #fff; color: var(--cobalt); }
+.core .itdr .it i { background: rgba(255,255,255,.16); color: #fff; }
+.core .it i svg { width: 12px; height: 12px; }
+.core .it b { font-size: 8.2pt; font-weight: 600; line-height: 1.25; }
+.core .it span { margin-top: .5mm; font-size: 6.7pt; line-height: 1.36; color: var(--ink-2); }
+.core .itdr .it span { color: #dde8ff; }
+}
+</style>
+</head>
+<body>
+
+<div class="pN">
+<section class="page">
+  <div class="glow" data-bleed></div><div class="rings" data-bleed></div>
+  <div class="mast"><div class="plate"><img src="../shared/img/logo-lockup.webp" alt="Deep Algorithms"></div><div class="r"><img src="../shared/img/adapid-mark.webp" alt="">adapID <span>AI</span></div></div>
+
+  <div class="hero">
+    <div class="eb">Continuous identity risk management</div>
+    <h1>Every identity. <span>Continuously verified.</span></h1>
+    <p class="sub">adapID discovers <b>every human and machine identity</b>, watches every session after sign-in, and contains threats in seconds through the tools you already run.</p>
+    <div class="chips"><span class="on">Human identities</span><span class="on">Non-human identities</span><span>ISPM</span><span>ITDR</span><span>Day-one detection</span></div>
+  </div>
+  <div class="tile"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M50 12 L80 23 V47 C80 67 67 81 50 88 C33 81 20 67 20 47 V23 Z" stroke-width="2.2"/>
+        <path d="M50 21 L72 29 V47 C72 62 63 73 50 79 C37 73 28 62 28 47 V29 Z" stroke-width="1" opacity=".45"/>
+        <rect x="39" y="45" width="22" height="18" rx="3" stroke-width="2.2"/><path d="M43.5 45 v-5 a6.5 6.5 0 0 1 13 0 v5" stroke-width="2.2"/><circle cx="50" cy="53" r="2.4" stroke-width="2"/><path d="M50 55.5 v3.5" stroke-width="2"/>
+      </g></svg></div>
+
+  <div class="sec gap">
+    <div class="hd"><div class="lbl">The gap</div><h2>Most breaches now begin with a login that looks valid.</h2></div>
+    <div class="stats">
+      <div><b>₹25.5<em>Cr</em></b><span>average cost of a data breach in India</span><small>IBM Cost of a Data Breach Report, 2026</small></div>
+      <div class="hi"><b>71<em>%</em></b><span>of organisations had an identity-related breach last year</span><small>Sophos State of Identity Security, 2026</small></div>
+      <div><b>82:1</b><span>machine identities for every human</span><small>CyberArk Identity Security Landscape, 2025</small></div>
+      <div><b>Day 1</b><span>risk scoring from day one, not after months of baselining</span><small>adapID AI</small></div>
+    </div>
+    <p class="quote">Stolen credentials, replayed tokens and over-privileged service accounts all look legitimate. Login checks once; alerts arrive after the damage. <b>adapID closes the gap in between.</b></p>
+  </div>
+
+  <div class="sec ans">
+    <div class="hd"><div class="lbl">The adapID answer</div><h2>Two products. One risk engine.</h2></div>
+    <div class="prods">
+      <div class="prod c"><div class="t"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M207.06,72.67A111.24,111.24,0,0,0,128,40h-.4C66.07,40.21,16,91,16,153.13V176a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V152A111.25,111.25,0,0,0,207.06,72.67ZM224,176H119.71l54.76-75.3a8,8,0,0,0-12.94-9.42L99.92,176H32V153.13c0-3.08.15-6.12.43-9.13H56a8,8,0,0,0,0-16H35.27c10.32-38.86,44-68.24,84.73-71.66V80a8,8,0,0,0,16,0V56.33A96.14,96.14,0,0,1,221,128H200a8,8,0,0,0,0,16h23.67c.21,2.65.33,5.31.33,8Z"/></svg></i><h3>Continuous Identity Risk Management<em>ITDR</em></h3></div><small>For people and their sessions</small>
+        <ul><li><svg class="ck" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span><b>Every human and non-human identity</b> discovered, in one view</span></li><li><svg class="ck" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span><b>Hijacked sessions caught</b> after sign-in</span></li><li><svg class="ck" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span><b>Step-up, hold or revoke</b> in your IdP</span></li></ul></div>
+      <div class="prod"><div class="t"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM224,98.1c-1.09,34.09-29.75,61.86-63.89,61.9H160a63.7,63.7,0,0,1-23.65-4.51,8,8,0,0,0-8.84,1.68L116.69,168H96a8,8,0,0,0-8,8v16H72a8,8,0,0,0-8,8v16H40V187.31l58.83-58.82a8,8,0,0,0,1.68-8.84A63.72,63.72,0,0,1,96,95.92c0-34.14,27.81-62.8,61.9-63.89A64,64,0,0,1,224,98.1ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"/></svg></i><h3>Non-Human Identity Security<em>NHI</em></h3></div><small>For service accounts, keys and tokens</small>
+        <ul><li><svg class="ck" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span><b>Every machine identity</b>, with owner and last use</span></li><li><svg class="ck" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span><b>Unused permissions</b> found from real activity</span></li><li><svg class="ck" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span><b>Leaked secrets</b> found in code</span></li></ul></div>
+    </div>
+  </div>
+
+  <div class="sec trust">
+    <div class="lbl">Trusted by banks, government and enterprises across India</div>
+    <div class="lg"><img src="../shared/img/logos/meity-white.webp" alt=""><img src="../shared/img/logos/canara-bank-white.webp" alt=""><img src="../shared/img/logos/karnataka-bank-white.webp" alt=""><img src="../shared/img/logos/dcb-bank-white.webp" alt=""><img src="../shared/img/logos/ncrtc-white.webp" alt=""><img src="../shared/img/logos/iit-kanpur-white.webp" alt=""><img src="../shared/img/logos/iiit-hyderabad-white.webp" alt=""><img src="../shared/img/logos/bhaktivedanta-white.webp" alt=""></div>
+  </div>
+
+  <div class="ft"><span><b style="color:#fff;font-weight:600">adapID AI</b> · Deep Algorithms Solution Pvt. Ltd.</span><div class="c"><span><svg viewBox="0 0 256 256" fill="currentColor"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg> ISO/IEC 27001</span><span><svg viewBox="0 0 256 256" fill="currentColor"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg> SOC 2 Type II</span><span><svg viewBox="0 0 256 256" fill="currentColor"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg> ISO/IEC 42001</span><span><svg viewBox="0 0 256 256" fill="currentColor"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg> ISO/IEC 27701</span></div><span class="pg">01 / 02</span></div>
+</section>
+</div>
+
+<div class="pB">
+<section class="page">
+  <div class="full h2top"><div class="l"><img src="../shared/img/adapid-mark.webp" alt="">adapID AI <span>· Continuous identity risk management</span></div><div class="r">Attack path · Core capabilities</div></div>
+
+  <div class="full how">
+    <div><div class="lbl">The identity attack path</div><h2>Every breach follows an identity path. <span>adapID closes each link.</span></h2></div>
+    <p>Attackers chain small identity gaps into one breach. adapID finds the gaps before they are used, and <b class="hl">stops the session</b> when they are.</p>
+  </div>
+
+  <div class="full chain">
+    <div class="rowlbl r1">Attacker</div><div class="rowlbl r2">adapID</div>
+    <div class="links">
+      <div class="lk"><div class="atk"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M48,56V200a8,8,0,0,1-16,0V56a8,8,0,0,1,16,0Zm92,54.5L120,117V96a8,8,0,0,0-16,0v21L84,110.5a8,8,0,0,0-5,15.22l20,6.49-12.34,17a8,8,0,1,0,12.94,9.4l12.34-17,12.34,17a8,8,0,1,0,12.94-9.4l-12.34-17,20-6.49A8,8,0,0,0,140,110.5ZM246,115.64A8,8,0,0,0,236,110.5L216,117V96a8,8,0,0,0-16,0v21l-20-6.49a8,8,0,0,0-4.95,15.22l20,6.49-12.34,17a8,8,0,1,0,12.94,9.4l12.34-17,12.34,17a8,8,0,1,0,12.94-9.4l-12.34-17,20-6.49A8,8,0,0,0,246,115.64Z"/></svg></i><span>Credential phished or leaked</span></div><div class="dn"></div><div class="fix"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM224,98.1c-1.09,34.09-29.75,61.86-63.89,61.9H160a63.7,63.7,0,0,1-23.65-4.51,8,8,0,0,0-8.84,1.68L116.69,168H96a8,8,0,0,0-8,8v16H72a8,8,0,0,0-8,8v16H40V187.31l58.83-58.82a8,8,0,0,0,1.68-8.84A63.72,63.72,0,0,1,96,95.92c0-34.14,27.81-62.8,61.9-63.89A64,64,0,0,1,224,98.1ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"/></svg></i><span>Leaked secrets found in code; risky sign-ins scored</span></div></div>
+      <div class="lk"><div class="atk"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M72,128a134.63,134.63,0,0,1-14.16,60.47,8,8,0,1,1-14.32-7.12A118.8,118.8,0,0,0,56,128,71.73,71.73,0,0,1,83,71.8,8,8,0,1,1,93,84.29,55.76,55.76,0,0,0,72,128Zm56-8a8,8,0,0,0-8,8,184.12,184.12,0,0,1-23,89.1,8,8,0,0,0,14,7.76A200.19,200.19,0,0,0,136,128,8,8,0,0,0,128,120Zm0-32a40,40,0,0,0-40,40,8,8,0,0,0,16,0,24,24,0,0,1,48,0,214.09,214.09,0,0,1-20.51,92A8,8,0,1,0,146,226.83,230,230,0,0,0,168,128,40,40,0,0,0,128,88Zm0-64A104.11,104.11,0,0,0,24,128a87.76,87.76,0,0,1-5,29.33,8,8,0,0,0,15.09,5.33A103.9,103.9,0,0,0,40,128a88,88,0,0,1,176,0,282.24,282.24,0,0,1-5.29,54.45,8,8,0,0,0,6.3,9.4,8.22,8.22,0,0,0,1.55.15,8,8,0,0,0,7.84-6.45A298.37,298.37,0,0,0,232,128,104.12,104.12,0,0,0,128,24ZM94.4,152.17A8,8,0,0,0,85,158.42a151,151,0,0,1-17.21,45.44,8,8,0,0,0,13.86,8,166.67,166.67,0,0,0,19-50.25A8,8,0,0,0,94.4,152.17ZM128,56a72.85,72.85,0,0,0-9,.56,8,8,0,0,0,2,15.87A56.08,56.08,0,0,1,184,128a252.12,252.12,0,0,1-1.92,31A8,8,0,0,0,189,168a8.39,8.39,0,0,0,1,.06,8,8,0,0,0,7.92-7,266.48,266.48,0,0,0,2-33A72.08,72.08,0,0,0,128,56Zm57.93,128.25a8,8,0,0,0-9.75,5.75c-1.46,5.69-3.15,11.4-5,17a8,8,0,0,0,5,10.13,7.88,7.88,0,0,0,2.55.42,8,8,0,0,0,7.58-5.46c2-5.92,3.79-12,5.35-18.05A8,8,0,0,0,185.94,184.26Z"/></svg></i><span>MFA weak or missing</span></div><div class="dn"></div><div class="fix"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm8,72h72a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm88,48H40a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16Zm109.66,13.66a8,8,0,0,1-11.32,0L206,177.36A40,40,0,1,1,217.36,166l20.3,20.3A8,8,0,0,1,237.66,197.66ZM184,168a24,24,0,1,0-24-24A24,24,0,0,0,184,168Z"/></svg></i><span>MFA gaps found and ranked by risk</span></div></div>
+      <div class="lk"><div class="atk"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M164.49,163.51a12,12,0,1,1-17,0A12,12,0,0,1,164.49,163.51Zm-81-8a12,12,0,1,0,17,0A12,12,0,0,0,83.51,155.51Zm9-39a12,12,0,1,0-17,0A12,12,0,0,0,92.49,116.49Zm48-1a12,12,0,1,0,0,17A12,12,0,0,0,140.49,115.51ZM232,128A104,104,0,1,1,128,24a8,8,0,0,1,8,8,40,40,0,0,0,40,40,8,8,0,0,1,8,8,40,40,0,0,0,40,40A8,8,0,0,1,232,128Zm-16.31,7.39A56.13,56.13,0,0,1,168.5,87.5a56.13,56.13,0,0,1-47.89-47.19,88,88,0,1,0,95.08,95.08Z"/></svg></i><span>Session hijacked after login</span></div><div class="dn"></div><div class="fix"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM112,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Z"/></svg></i><span>Session held, step-up sent in your IdP</span></div></div>
+      <div class="lk"><div class="atk"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M253.66,133.66l-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L216,132.69V128A88,88,0,0,0,56.49,76.67a8,8,0,0,1-13-9.34A104,104,0,0,1,232,128v4.69l10.34-10.35a8,8,0,0,1,11.32,11.32Zm-41.18,55A104,104,0,0,1,24,128v-4.69L13.66,133.66A8,8,0,0,1,2.34,122.34l24-24a8,8,0,0,1,11.32,0l24,24a8,8,0,0,1-11.32,11.32L40,123.31V128a87.62,87.62,0,0,0,22.24,58.41A79.66,79.66,0,0,1,98.3,157.66a48,48,0,1,1,59.4,0,79.59,79.59,0,0,1,36.08,28.78,89.68,89.68,0,0,0,5.71-7.11,8,8,0,0,1,13,9.34ZM128,152a32,32,0,1,0-32-32A32,32,0,0,0,128,152Zm0,64a88.2,88.2,0,0,0,53.92-18.49,64,64,0,0,0-107.84,0A87.57,87.57,0,0,0,128,216Z"/></svg></i><span>Dormant or over-privileged access</span></div><div class="dn"></div><div class="fix"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M239.43,133l-32-80h0a8,8,0,0,0-9.16-4.84L136,62V40a8,8,0,0,0-16,0V65.58L54.26,80.19A8,8,0,0,0,48.57,85h0v.06L16.57,165a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32a7.92,7.92,0,0,0-.57-3L66.92,93.77,120,82V208H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16H136V78.42L187,67.1,160.57,133a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32A7.92,7.92,0,0,0,239.43,133ZM56,184c-7.53,0-22.76-3.61-23.93-14.64L56,109.54l23.93,59.82C78.76,180.39,63.53,184,56,184Zm144-32c-7.53,0-22.76-3.61-23.93-14.64L200,77.54l23.93,59.82C222.76,148.39,207.53,152,200,152Z"/></svg></i><span>Unused access removed, on your approval</span></div></div>
+      <div class="lk tgt"><div class="atk"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,24C74.17,24,32,48.6,32,80v96c0,31.4,42.17,56,96,56s96-24.6,96-56V80C224,48.6,181.83,24,128,24Zm80,104c0,9.62-7.88,19.43-21.61,26.92C170.93,163.35,150.19,168,128,168s-42.93-4.65-58.39-13.08C55.88,147.43,48,137.62,48,128V111.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64ZM69.61,53.08C85.07,44.65,105.81,40,128,40s42.93,4.65,58.39,13.08C200.12,60.57,208,70.38,208,80s-7.88,19.43-21.61,26.92C170.93,115.35,150.19,120,128,120s-42.93-4.65-58.39-13.08C55.88,99.43,48,89.62,48,80S55.88,60.57,69.61,53.08ZM186.39,202.92C170.93,211.35,150.19,216,128,216s-42.93-4.65-58.39-13.08C55.88,195.43,48,185.62,48,176V159.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64V176C208,185.62,200.12,195.43,186.39,202.92Z"/></svg></i><span>Your critical data and systems</span></div><div class="dn"></div><div class="fix"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg></i><span><b>Protected.</b> Every link closed</span></div></div>
+    </div>
+  </div>
+
+  <div class="full core">
+    <div class="chd"><div class="lbl">Core capabilities</div><h3>Find the gaps. <span>Stop the attacks.</span></h3></div>
+    <div class="cols">
+      <div class="cc ispm"><div class="chh"><em>ISPM</em><div><b>Identity Security Posture Management</b><span>Find and fix the gaps before they are used</span></div></div><div class="it"><div><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg></i><b>Full discovery</b><span>Every human and machine identity across IdP, cloud and SaaS</span></div><div><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M72,128a134.63,134.63,0,0,1-14.16,60.47,8,8,0,1,1-14.32-7.12A118.8,118.8,0,0,0,56,128,71.73,71.73,0,0,1,83,71.8,8,8,0,1,1,93,84.29,55.76,55.76,0,0,0,72,128Zm56-8a8,8,0,0,0-8,8,184.12,184.12,0,0,1-23,89.1,8,8,0,0,0,14,7.76A200.19,200.19,0,0,0,136,128,8,8,0,0,0,128,120Zm0-32a40,40,0,0,0-40,40,8,8,0,0,0,16,0,24,24,0,0,1,48,0,214.09,214.09,0,0,1-20.51,92A8,8,0,1,0,146,226.83,230,230,0,0,0,168,128,40,40,0,0,0,128,88Zm0-64A104.11,104.11,0,0,0,24,128a87.76,87.76,0,0,1-5,29.33,8,8,0,0,0,15.09,5.33A103.9,103.9,0,0,0,40,128a88,88,0,0,1,176,0,282.24,282.24,0,0,1-5.29,54.45,8,8,0,0,0,6.3,9.4,8.22,8.22,0,0,0,1.55.15,8,8,0,0,0,7.84-6.45A298.37,298.37,0,0,0,232,128,104.12,104.12,0,0,0,128,24ZM94.4,152.17A8,8,0,0,0,85,158.42a151,151,0,0,1-17.21,45.44,8,8,0,0,0,13.86,8,166.67,166.67,0,0,0,19-50.25A8,8,0,0,0,94.4,152.17ZM128,56a72.85,72.85,0,0,0-9,.56,8,8,0,0,0,2,15.87A56.08,56.08,0,0,1,184,128a252.12,252.12,0,0,1-1.92,31A8,8,0,0,0,189,168a8.39,8.39,0,0,0,1,.06,8,8,0,0,0,7.92-7,266.48,266.48,0,0,0,2-33A72.08,72.08,0,0,0,128,56Zm57.93,128.25a8,8,0,0,0-9.75,5.75c-1.46,5.69-3.15,11.4-5,17a8,8,0,0,0,5,10.13,7.88,7.88,0,0,0,2.55.42,8,8,0,0,0,7.58-5.46c2-5.92,3.79-12,5.35-18.05A8,8,0,0,0,185.94,184.26Z"/></svg></i><b>MFA coverage</b><span>Accounts and apps without MFA, ranked by exposure</span></div><div><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M248,80a28,28,0,1,0-51.12,15.77l-26.79,33L146,73.4a28,28,0,1,0-36.06,0L85.91,128.74l-26.79-33a28,28,0,1,0-26.6,12L47,194.63A16,16,0,0,0,62.78,208H193.22A16,16,0,0,0,209,194.63l14.47-86.85A28,28,0,0,0,248,80ZM128,40a12,12,0,1,1-12,12A12,12,0,0,1,128,40ZM24,80A12,12,0,1,1,36,92,12,12,0,0,1,24,80ZM193.22,192H62.78L48.86,108.52,81.79,149A8,8,0,0,0,88,152a7.83,7.83,0,0,0,1.08-.07,8,8,0,0,0,6.26-4.74l29.3-67.4a27,27,0,0,0,6.72,0l29.3,67.4a8,8,0,0,0,6.26,4.74A7.83,7.83,0,0,0,168,152a8,8,0,0,0,6.21-3l32.93-40.52ZM220,92a12,12,0,1,1,12-12A12,12,0,0,1,220,92Z"/></svg></i><b>Admin sprawl</b><span>Shadow admins and unused rights, found from real activity</span></div><div><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M256,136a8,8,0,0,1-8,8H200a8,8,0,0,1,0-16h48A8,8,0,0,1,256,136Zm-57.87,58.85a8,8,0,0,1-12.26,10.3C165.75,181.19,138.09,168,108,168s-57.75,13.19-77.87,37.15a8,8,0,0,1-12.25-10.3c14.94-17.78,33.52-30.41,54.17-37.17a68,68,0,1,1,71.9,0C164.6,164.44,183.18,177.07,198.13,194.85ZM108,152a52,52,0,1,0-52-52A52.06,52.06,0,0,0,108,152Z"/></svg></i><b>Offboarding gaps</b><span>Leavers and orphaned accounts that still have access</span></div><div><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM224,98.1c-1.09,34.09-29.75,61.86-63.89,61.9H160a63.7,63.7,0,0,1-23.65-4.51,8,8,0,0,0-8.84,1.68L116.69,168H96a8,8,0,0,0-8,8v16H72a8,8,0,0,0-8,8v16H40V187.31l58.83-58.82a8,8,0,0,0,1.68-8.84A63.72,63.72,0,0,1,96,95.92c0-34.14,27.81-62.8,61.9-63.89A64,64,0,0,1,224,98.1ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"/></svg></i><b>Key and token hygiene</b><span>Keys and tokens by owner, age and last use; secrets in code</span></div><div><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M160,112h48a16,16,0,0,0,16-16V48a16,16,0,0,0-16-16H160a16,16,0,0,0-16,16V64H128a24,24,0,0,0-24,24v32H72v-8A16,16,0,0,0,56,96H24A16,16,0,0,0,8,112v32a16,16,0,0,0,16,16H56a16,16,0,0,0,16-16v-8h32v32a24,24,0,0,0,24,24h16v16a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V160a16,16,0,0,0-16-16H160a16,16,0,0,0-16,16v16H128a8,8,0,0,1-8-8V88a8,8,0,0,1,8-8h16V96A16,16,0,0,0,160,112ZM56,144H24V112H56v32Zm104,16h48v48H160Zm0-112h48V96H160Z"/></svg></i><b>Ranked by attack path</b><span>Fixes ordered by how an attacker would chain the gaps</span></div></div></div>
+      <div class="cc itdr"><div class="chh"><em>ITDR</em><div><b>Identity Threat Detection and Response</b><span>Detect and stop attacks during the session</span></div></div><div class="it"><div><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M207.06,72.67A111.24,111.24,0,0,0,128,40h-.4C66.07,40.21,16,91,16,153.13V176a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V152A111.25,111.25,0,0,0,207.06,72.67ZM224,176H119.71l54.76-75.3a8,8,0,0,0-12.94-9.42L99.92,176H32V153.13c0-3.08.15-6.12.43-9.13H56a8,8,0,0,0,0-16H35.27c10.32-38.86,44-68.24,84.73-71.66V80a8,8,0,0,0,16,0V56.33A96.14,96.14,0,0,1,221,128H200a8,8,0,0,0,0,16h23.67c.21,2.65.33,5.31.33,8Z"/></svg></i><b>Continuous session risk</b><span>Every session re-scored after sign-in: behaviour, device, location</span></div><div><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M164.49,163.51a12,12,0,1,1-17,0A12,12,0,0,1,164.49,163.51Zm-81-8a12,12,0,1,0,17,0A12,12,0,0,0,83.51,155.51Zm9-39a12,12,0,1,0-17,0A12,12,0,0,0,92.49,116.49Zm48-1a12,12,0,1,0,0,17A12,12,0,0,0,140.49,115.51ZM232,128A104,104,0,1,1,128,24a8,8,0,0,1,8,8,40,40,0,0,0,40,40,8,8,0,0,1,8,8,40,40,0,0,0,40,40A8,8,0,0,1,232,128Zm-16.31,7.39A56.13,56.13,0,0,1,168.5,87.5a56.13,56.13,0,0,1-47.89-47.19,88,88,0,1,0,95.08,95.08Z"/></svg></i><b>Session and token theft</b><span>Hijacked sessions and replayed tokens caught as they happen</span></div><div><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z"/></svg></i><b>Automated response</b><span>Step-up MFA, hold the session or revoke, on your policy</span></div><div><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"/></svg></i><b>Universal sign-out</b><span>One action ends the session across connected apps</span></div><div><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M176,160a39.89,39.89,0,0,0-28.62,12.09l-46.1-29.63a39.8,39.8,0,0,0,0-28.92l46.1-29.63a40,40,0,1,0-8.66-13.45l-46.1,29.63a40,40,0,1,0,0,55.82l46.1,29.63A40,40,0,1,0,176,160Zm0-128a24,24,0,1,1-24,24A24,24,0,0,1,176,32ZM64,152a24,24,0,1,1,24-24A24,24,0,0,1,64,152Zm112,72a24,24,0,1,1,24-24A24,24,0,0,1,176,224Z"/></svg></i><b>Shared signals</b><span>Risk shared with your IdP and SOC tools</span></div><div><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M168,152a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,152Zm-8-40H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm56-64V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V48A16,16,0,0,1,56,32H92.26a47.92,47.92,0,0,1,71.48,0H200A16,16,0,0,1,216,48ZM96,64h64a32,32,0,0,0-64,0ZM200,48H173.25A47.93,47.93,0,0,1,176,64v8a8,8,0,0,1-8,8H88a8,8,0,0,1-8-8V64a47.93,47.93,0,0,1,2.75-16H56V216H200Z"/></svg></i><b>Case for the SOC</b><span>Timeline and evidence, ready for investigation</span></div></div></div>
+    </div>
+  </div>
+
+ 
+  <div class="full integ"><span class="lbl">Works with</span><span><svg class="logo" viewBox="0 0 24 24"><path fill="#0d1117" d="M12 0C5.389 0 0 5.35 0 12s5.35 12 12 12 12-5.35 12-12S18.611 0 12 0zm0 18c-3.325 0-6-2.675-6-6s2.675-6 6-6 6 2.675 6 6-2.675 6-6 6z"/></svg>Okta</span><span><svg class="logo" viewBox="0 0 24 24"><path d="M12 2 3 13l9 9 9-9-9-11z" fill="#225086"/><path d="M12 2 3 13l9-3.5V2z" fill="#6df"/><path d="M12 9.5 21 13l-9 9V9.5z" fill="#0294e4"/><path d="M12 2v7.5l9 3.5L12 2z" fill="#cbf8ff" opacity=".9"/></svg>Entra ID</span><span><svg class="logo" viewBox="0 0 24 24"><path fill="#1f6fd1" d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6l-9-4zm0 2.2 7 3.1V12c0 3.9-2.9 7.4-7 8-4.1-.6-7-4.1-7-8V7.3l7-3.1zM8 11h8v2H8z"/></svg>Active Directory</span><span><svg class="logo" viewBox="0 0 24 24"><path fill="#4285F4" d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>Google</span><span><svg class="logo" viewBox="0 0 24 24"><rect x="2" y="2" width="9.5" height="9.5" fill="#f25022"/><rect x="12.5" y="2" width="9.5" height="9.5" fill="#7fba00"/><rect x="2" y="12.5" width="9.5" height="9.5" fill="#00a4ef"/><rect x="12.5" y="12.5" width="9.5" height="9.5" fill="#ffb900"/></svg>Microsoft 365</span><span><svg class="logo" viewBox="0 0 24 24"><text x="12" y="13.2" text-anchor="middle" font-size="9.6" font-weight="800" font-family="IT, Arial, sans-serif" fill="#232f3e">aws</text><path d="M5 16.6c4.2 2.4 9.6 2.4 13.6 0" fill="none" stroke="#ff9900" stroke-width="1.5" stroke-linecap="round"/></svg>AWS</span><span><svg class="logo" viewBox="0 0 24 24"><path fill="#0d1117" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</span><span><svg class="logo" viewBox="0 0 24 24"><path d="M9.8 5.7a4 4 0 0 1 6.6.9 4.6 4.6 0 0 1 6.1 4.4 4.6 4.6 0 0 1-5.6 4.5 3.5 3.5 0 0 1-5 1.4 4 4 0 0 1-7.4-.5A3.7 3.7 0 0 1 1.5 10a3.8 3.8 0 0 1 5.4-3.5 4 4 0 0 1 2.9-.8z" fill="#00a1e0"/></svg>Salesforce</span><span><svg class="logo" viewBox="0 0 24 24"><rect x="9.5" y="2" width="3.2" height="9" rx="1.6" fill="#36c5f0"/><rect x="2" y="11.3" width="9" height="3.2" rx="1.6" fill="#e01e5a"/><rect x="11.3" y="13" width="3.2" height="9" rx="1.6" fill="#ecb22e"/><rect x="13" y="9.5" width="9" height="3.2" rx="1.6" fill="#2eb67d"/></svg>Slack</span></div>
+
+  <div class="cta">
+    <svg class="geo" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#fff"><path d="M100 30 l52 19 v42 c0 34 -22 58 -52 68 c-30 -10 -52 -34 -52 -68 v-42 z" stroke-opacity=".16" stroke-width=".7"/><path d="M100 12 l70 26 v56 c0 46 -30 78 -70 92 c-40 -14 -70 -46 -70 -92 v-56 z" stroke-opacity=".09" stroke-width=".7"/></g></svg>
+    <div class="in">
+      <div>
+        <div class="lbl">Next step</div>
+        <h2>See adapID on your own identity data.</h2>
+        <p>30 minutes, read-only, on your own data.</p>
+        <div class="btn">Book a demo · deepalgorithms.io/request-demo <svg viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></div>
+      </div>
+      <div class="card">
+        <div class="ct">
+          <div><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z"/></svg><div><small>Email</small><b>info@deepalgorithms.in</b></div></div>
+          <div><svg viewBox="0 0 256 256" fill="currentColor"><path d="M222.37,158.46l-47.11-21.11-.13-.06a16,16,0,0,0-15.17,1.4,8.12,8.12,0,0,0-.75.56L134.87,160c-15.42-7.49-31.34-23.29-38.83-38.51l20.78-24.71c.2-.25.39-.5.57-.77a16,16,0,0,0,1.32-15.06l0-.12L97.54,33.64a16,16,0,0,0-16.62-9.52A56.26,56.26,0,0,0,32,80c0,79.4,64.6,144,144,144a56.26,56.26,0,0,0,55.88-48.92A16,16,0,0,0,222.37,158.46ZM176,208A128.14,128.14,0,0,1,48,80,40.2,40.2,0,0,1,82.87,40a.61.61,0,0,0,0,.12l21,47L83.2,111.86a6.13,6.13,0,0,0-.57.77,16,16,0,0,0-1,15.7c9.06,18.53,27.73,37.06,46.46,46.11a16,16,0,0,0,15.75-1.14,8.44,8.44,0,0,0,.74-.56L168.89,152l47,21.05h0s.08,0,.11,0A40.21,40.21,0,0,1,176,208Z"/></svg><div><small>Phone</small><b>+91 77028 46856</b></div></div>
+          <div><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"/></svg><div><small>Offices</small><b>Hyderabad (HQ) · Bengaluru · Plano, Texas</b></div></div>
+        </div>
+        <div class="qr"><img src="../shared/img/qr-demo.svg" alt="QR code: deepalgorithms.io/request-demo"><span>SCAN TO BOOK</span></div>
+      </div>
+    </div>
+    <div class="bot">
+      <span class="logo-plate"><img src="../shared/img/logo-lockup.webp" alt="Deep Algorithms"></span>
+      <div>
+        <p><b>About Deep Algorithms.</b> Identity security for the AI era. Deep Algorithms discovers, secures and governs every human, non-human and AI agent identity, and stops fraud and data misuse.</p>
+        <p class="f">Sources: IBM Cost of a Data Breach Report 2026; Sophos State of Identity Security 2026; CyberArk Identity Security Landscape 2025. Third-party names indicate integrations. © 2026 Deep Algorithms Solution Pvt. Ltd.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,763 @@
+{
+ "title": "Okta Customer Identity | Okta",
+ "meta": "Okta Customer Identity makes authentication and authorization effortless and secure. It's easy to deploy quickly and keeps your customers protected and carefree.",
+ "out": [
+  "CTA: Skip to content",
+  "p: Okta Customer Identity",
+  "h1: Your low-code, high-security, happy-user solution",
+  "p: Okta Customer Identity makes every login experience effortless and highly secure. Built on the same platform as Okta Workforce Identity, it’s an out-of-the-box solution that’s easy to deploy quickly and keeps customers, patients, students, and citizens safe and carefree.",
+  "CTA: Contact sales",
+  "h2: We help secure their customers — and millions more",
+  "CTA: View all",
+  "h2: Stats at a glance",
+  "p: Discover the numbers that put Okta’s reliability and scale front and center.",
+  "h2: 99.99%",
+  "p: platform uptime*",
+  "h3: 5 million",
+  "p: users managed each year for a defense agency",
+  "CTA: defense agency",
+  "h2: 14 days",
+  "p: to deploy Okta across an entire state in the U.S.",
+  "CTA: entire state",
+  "h2: 6x",
+  "p: less expensive for the FCC vs. their on-prem infrastructure",
+  "CTA: the FCC",
+  "h3: Get top-tier security without the heavy lifting",
+  "p: Defend against breaches, fraud, and identity attacks with a turnkey solution that helps IT teams deliver compliant and intuitive user experiences with less effort.",
+  "h3: Unify everything and overlook nothing",
+  "p: Manage identity—across customers, partners, and employees—with one platform for centralized authentication and authorization.",
+  "h3: Set the foundation for scalable experiences",
+  "p: Deliver secure customer experiences faster with thousands of pre-built integrations for a wide range of industries and use cases.",
+  "CTA: pre-built integrations",
+  "h2: Explore the all-in-one CIAM solution",
+  "p: Okta Customer Identity makes rolling out secure customer experiences a breeze.",
+  "li: Single Sign-On",
+  "li: Adaptive MFA",
+  "li: Passwordless",
+  "li: Threat Protection",
+  "li: Social Login",
+  "li: Governance",
+  "p: Fill out the form to access this content.",
+  "p: Secure access with one login, streamline authentication across multiple apps, and reduce risks.",
+  "p: Leverage login context to enforce stricter authentication for risky logins.",
+  "p: Let customers go passwordless at login—for highly secure experiences that feel effortless.",
+  "p: Detect suspicious activities in real time and mitigate risks throughout the customer journey.",
+  "p: Fast-track signup and login experiences for customers with 15+ social login options they know and love.",
+  "p: Empower partners and customers to manage their own access with delegated administration.",
+  "h2: Be the next success story",
+  "p: Thousands of enterprises are already using Okta Customer Identity. Hear from some of them directly and get inspired to join the ranks.",
+  "p: “Before Okta, we didn’t have an easy way to discover unauthorized access issues. Our only layer of protection was the web application firewall. Now, with Okta, we’ve not only been able to simplify identity management but also prevent unauthorized access.”",
+  "CTA: Read their story",
+  "CTA: ➔",
+  "p: “We provide the entry point for the mental, emotional, and behavioral health ecosystem. With Okta, we can empower crisis counselors to engage beyond the front door with trusted identity solutions.”",
+  "p: Grant Riewe",
+  "p: Chief Technology Officer",
+  "p: “Having a platform like Okta for customer identity provides more reliable IAM. Given the choice, I’m always going to choose to buy [versus build].”",
+  "p: Santanu Lodh",
+  "p: CISO",
+  "h3: Fostering trusted public services everywhere",
+  "p: Okta Customer Identity helps government agencies and educational institutions serve their people better. Prioritize privacy and reduce the burdens that get in the way of connecting residents, students, partners, and others with vital resources.",
+  "CTA: Learn more",
+  "h2: Know it all",
+  "p: Dive into go-to resources to learn more about Okta Customer Identity and how it can benefit you.",
+  "p: WHITEPAPER",
+  "h3: Three principles of a modern identity strategy",
+  "p: Explore the benefits of comprehensive visibility, powerful orchestration, and deep integrations.",
+  "p: ARTICLE",
+  "h3: How CIAM solutions help protect your customers’ data",
+  "p: Find out why Okta Customer Identity and access management (CIAM) solutions are essential.",
+  "h3: Unlock the power and potential of unified identity",
+  "p: Learn about the risks of identity fragmentation and the value of an identity-first approach.",
+  "h3: Looking for developer solutions?",
+  "p: Ship more secure, scalable user experiences with enterprise-grade identity. Access the tools and documentation you need to integrate Okta into any tech stack.",
+  "CTA: Learn more opens in a new tab",
+  "h2: FAQs",
+  "h3: Can I customize the Okta Customer Identity login experience?",
+  "p: Absolutely. Okta Customer Identity offers extensive customization via a no-code dashboard or custom CSS. You can ensure the entire identity journey—from signup to password reset—is perfectly aligned with your brand's look and feel, enhancing user trust and consistency.",
+  "h3: Does Okta Customer Identity support B2B SaaS?",
+  "p: Yes, it allows B2B SaaS companies to manage multi-tenancy with ease. You can provide each business customer with their own branded login, unique security policies, and enterprise federation (SAML/OIDC), making your product instantly \"enterprise-ready.\"",
+  "h3: How does Okta Customer Identity increase conversion?",
+  "p: By offering a frictionless signup and login process, Okta Customer Identity reduces barriers to entry for new users. Features like social login, Passkeys, and seamless authentication ensure that customers can access your app instantly, which directly correlates with higher registration and retention rates.",
+  "h3: Is Okta Customer Identity secure against bots?",
+  "p: Yes, it includes advanced Bot Detection with Identity Threat Protection. By using machine learning to identify anomalous behavior, the platform blocks automated credential stuffing and brute-force attacks throughout the user journey, ensuring your user database and infrastructure remain protected.",
+  "h3: What is the Okta Customer Identity?",
+  "p: The Okta Customer Identity is a low code out of the box solution built for enterprise teams to enable businesses to securely register, authenticate, and manage external users across their apps and websites. It provides customizable tools for features like single sign-on (SSO) and multi-factor authentication (MFA), balancing a frictionless user experience with robust security.",
+  "h2: Put smarter user experiences in the bag",
+  "p: Ready to get started with Okta Customer Identity? Take the next step and connect with our team.",
+  "p: *trust.okta.com"
+ ],
+ "imgs": [
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/okta.svg",
+   "alt": "",
+   "w": 100,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/logos/auth0.svg",
+   "alt": "",
+   "w": 107,
+   "h": 33
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/solutions.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/free-trial.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/pricing.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/release-overview.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/product-training.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/content/dam/okta---digital/en_us/images/header/icons/contact.svg",
+   "alt": "",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--201a8391-8007-43b8-bfb5-2ec9c37b07d6/oci-00-hero-image-png.webp?preferwebp=true&width=1280",
+   "alt": "Okta Customer Identity interface displaying login options and customizations. ",
+   "w": 1280,
+   "h": 600
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--9e871249-9978-4fa6-86a2-5e3c305a71c6/logo-sp-global-svg.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 102,
+   "h": 32
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--7b3afcdc-85d2-47c8-ba60-2b143d3148d3/logo-dignity-health-carbon-svg.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 323,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--ed9b3cf5-ca6d-4698-bedd-4f393fa4f1ac/customer-mgm-resorts-international-logo-carbon-svg.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 323,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--30862323-025b-44fc-9d17-f9f653d8cad5/customer-ofx-logo-carbon-svg.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 83,
+   "h": 30
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--72f4f0fb-de48-4602-9d78-9306a494b129/customer-cebupacific-logo-carbon-svg.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 136,
+   "h": 30
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--af390664-9168-4464-bf8b-d8fbd8a499c2/customer-takeda-logo-carbon-svg.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 191,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--d01cf86e-f0fb-43f9-85ca-9acee648850d/customer-jetblue-logo-grey-png.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 200,
+   "h": 67
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--27b8b05f-9506-4581-bc17-ebce4b7b001f/cis-02-ACB-image-1-png.webp?preferwebp=true&width=1280",
+   "alt": "Ribbon icon inside shield",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--27b8b05f-9506-4581-bc17-ebce4b7b001f/cis-02-ACB-image-1-png.webp?preferwebp=true&width=1280",
+   "alt": "Ribbon icon inside shield",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--617d9aa7-a207-438a-8a37-ea77b4709715/cis-02-ACB-image-2-png.webp?preferwebp=true&width=1280",
+   "alt": "Okta customer identity capabilities",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--617d9aa7-a207-438a-8a37-ea77b4709715/cis-02-ACB-image-2-png.webp?preferwebp=true&width=1280",
+   "alt": "Okta customer identity capabilities",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--25a90067-217e-4a9d-b3b6-0d04f6c5268d/cis-02-ACB-image-3-png.webp?preferwebp=true&width=1280",
+   "alt": "Diagram showing 8,000+ integrations",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--25a90067-217e-4a9d-b3b6-0d04f6c5268d/cis-02-ACB-image-3-png.webp?preferwebp=true&width=1280",
+   "alt": "Diagram showing 8,000+ integrations",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--78351071-addf-49fe-8a6e-160dedde9238/03-solutionstack-image-1.png?preferwebp=true&quality=82",
+   "alt": "Okta admin console showing the selection of OpenID Connect (OIDC) for a new app integration.",
+   "w": 1302,
+   "h": 1488
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--b8f4b812-cb5c-491a-9ef8-add0bd0af2a8/03-solutionstack-image-2.png?preferwebp=true&quality=82",
+   "alt": "Adding authenticators in Okta Customer Identity, showing options like Email, Duo, and Okta Verify for secure MFA.",
+   "w": 0,
+   "h": 0
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--f6e45cd5-ef66-4a0e-be4a-f03cedcbb652/03-solutionstack-image-3.png?preferwebp=true&quality=82",
+   "alt": "Authentication prompts showing passwordless login using Face ID and Fingerprint passkeys in Okta Customer Identity.",
+   "w": 0,
+   "h": 0
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--7b16f87e-d1dd-4f7a-b2d1-60156010f407/03-solutionstack-image-4.png?preferwebp=true&quality=82",
+   "alt": "Okta Customer Identity password reset interface showing a secure, user-friendly account recovery flow with specific password complexity requirements.",
+   "w": 0,
+   "h": 0
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--074d72b1-8071-4344-a4ba-bd79ffedd3a0/03-solutionstack-image-5.png?preferwebp=true&quality=82",
+   "alt": "Okta Customer Identity dashboard showing a selection of social identity providers like Amazon, Google, and Apple.",
+   "w": 0,
+   "h": 0
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--79c94a14-b37b-410b-ade0-1615b896d3cc/03-solutionstack-image-6.png?preferwebp=true&quality=82",
+   "alt": "Okta Admin Console displaying the Realms feature, highlighting B2B customer identity management, tenant organization, and partner portal configuration.",
+   "w": 0,
+   "h": 0
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--598087a6-2f0d-4f40-8c5b-e422bff88550/BusinessCollaborationInFlight-png.webp?preferwebp=true&width=1280",
+   "alt": "Background Image",
+   "w": 1280,
+   "h": 613
+  },
+  {
+   "src": "https://www.okta.com/products/okta-customer-identity/100w",
+   "alt": "logo",
+   "w": 0,
+   "h": 0
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--ac359fbe-a2c8-4c8e-9d8c-4a91b7061098/ProfessionalConsultationOffice-png.webp?preferwebp=true&width=1280",
+   "alt": "Background Image",
+   "w": 1280,
+   "h": 613
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--09379987-86ac-47f9-a607-1404b79dff8e/customer-vibrant-logo-carbon-svg.webp?preferwebp=true&width=200",
+   "alt": "logo",
+   "w": 99,
+   "h": 30
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--d7fc98c5-14d8-4279-bef8-e4c1ec8e05f7/RetailTransaction-png.webp?preferwebp=true&width=1280",
+   "alt": "Background Image",
+   "w": 1280,
+   "h": 613
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--30862323-025b-44fc-9d17-f9f653d8cad5/customer-ofx-logo-carbon-svg.webp?preferwebp=true&width=200",
+   "alt": "logo",
+   "w": 83,
+   "h": 30
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--c6b5572d-66d8-42e7-89b2-fee8dffd487b/cis-05-ebook-image-png.webp?preferwebp=true&width=1280",
+   "alt": "e-reader displaying Leveraging Identity ebook",
+   "w": 900,
+   "h": 840
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--c6b5572d-66d8-42e7-89b2-fee8dffd487b/cis-05-ebook-image-png.webp?preferwebp=true&width=1280",
+   "alt": "e-reader displaying Leveraging Identity ebook",
+   "w": 900,
+   "h": 840
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--b7a216f5-a8f3-461b-8cc4-8c3bde92522f/cis-06-icons-2-svg.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 64,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--dc882c42-7a0a-4ea6-8fc2-9fe3b5d6e7fc/cis-06-icons-1-svg.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 64,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--296e627b-3e83-465b-883d-ae4efd12a94a/cis-06-icons-3-svg.webp?preferwebp=true&width=200",
+   "alt": "",
+   "w": 64,
+   "h": 64
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--24d745ea-5616-4fdc-b975-a681350e8818/OCI-CTA-image-png.webp?preferwebp=true&width=1280",
+   "alt": "Okta Developer logo.",
+   "w": 1072,
+   "h": 656
+  },
+  {
+   "src": "https://www.okta.com/adobe/dynamicmedia/deliver/dm-aid--24d745ea-5616-4fdc-b975-a681350e8818/OCI-CTA-image-png.webp?preferwebp=true&width=1280",
+   "alt": "Okta Developer logo.",
+   "w": 1072,
+   "h": 656
+  }
+ ],
+ "links": [
+  "https://www.okta.com/products/okta-customer-identity/",
+  "https://pages.okta.com/2026-12-WBN-Okta-Streamcast-ThreatIntel-LP.html",
+  "tel:+1%20(800)%20588-1656",
+  "https://www.okta.com/search",
+  "https://www.okta.com/en-au/products/okta-customer-identity/",
+  "https://www.okta.com/pt-br/products/okta-customer-identity/",
+  "https://www.okta.com/en-ca/products/okta-customer-identity/",
+  "https://www.okta.com/fr-fr/products/okta-customer-identity/",
+  "https://www.okta.com/de-de/products/okta-customer-identity/",
+  "https://www.okta.com/en-in/products/okta-customer-identity/",
+  "https://www.okta.com/ja-jp/products/okta-customer-identity/",
+  "https://www.okta.com/ko-kr/products/okta-customer-identity/",
+  "https://www.okta.com/es-mx/products/okta-customer-identity/",
+  "https://www.okta.com/en-nl/products/okta-customer-identity/",
+  "https://www.okta.com/en-sg/products/okta-customer-identity/",
+  "https://www.okta.com/es-es/products/okta-customer-identity/",
+  "https://www.okta.com/en-se/products/okta-customer-identity/",
+  "https://www.okta.com/en-gb/products/okta-customer-identity/",
+  "https://login.okta.com/",
+  "https://www.okta.com/",
+  "https://www.okta.com/free-trial/",
+  "https://okta.com/contact-sales/",
+  "https://www.okta.com/pricing/",
+  "https://www.okta.com/blog/product-innovations/",
+  "https://www.okta.com/services/training/",
+  "https://www.okta.com/products/govern-ai-agent-identity/",
+  "https://auth0.com/ai-identity/b2b",
+  "https://auth0.com/ai-identity/commerce",
+  "https://www.okta.com/solutions/cross-app-access/",
+  "https://www.okta.com/products/single-sign-on-workforce-identity/",
+  "https://www.okta.com/products/adaptive-multi-factor-authentication/",
+  "https://www.okta.com/products/device-access/",
+  "https://www.okta.com/products/api-access-management/",
+  "https://www.okta.com/products/secure-partner-access/",
+  "https://www.okta.com/products/access-gateway/",
+  "https://www.okta.com/products/universal-directory/",
+  "https://www.okta.com/products/privileged-access/",
+  "https://www.okta.com/products/identity-security-posture-management/",
+  "https://www.okta.com/products/identity-threat-protection/",
+  "https://www.auth0.com/",
+  "https://www.okta.com/products/lifecycle-management/",
+  "https://www.okta.com/products/identity-governance/",
+  "https://www.okta.com/solutions/okta-integration-network/",
+  "https://www.okta.com/integrations/secure-identity/",
+  "https://www.okta.com/products/workforce-identity/",
+  "https://www.okta.com/products/customer-identity/",
+  "https://www.okta.com/solutions/",
+  "https://auth0.com/",
+  "https://www.okta.com/solutions/secure-ai/",
+  "https://www.okta.com/solutions/protect-non-human-identities/",
+  "https://www.okta.com/industries/public-sector/",
+  "https://www.okta.com/industries/financial-services",
+  "https://www.okta.com/industries/healthcare/",
+  "https://www.okta.com/industries/manufacturing/",
+  "https://www.okta.com/industries/retail/",
+  "https://www.okta.com/industries/travel-hospitality/",
+  "https://www.okta.com/industries/technology/",
+  "https://www.okta.com/industries/nonprofits/",
+  "https://www.okta.com/industries/energy/",
+  "https://www.okta.com/solutions/small-business/",
+  "https://www.okta.com/customers/box/",
+  "https://www.okta.com/webinars/hub/",
+  "https://www.okta.com/blog/",
+  "https://www.okta.com/newsroom/",
+  "https://www.okta.com/customers/",
+  "https://www.okta.com/identity-101/",
+  "https://www.okta.com/events/",
+  "https://www.okta.com/resources/discovery/",
+  "https://www.okta.com/services/support-center-overview/",
+  "https://support.okta.com/help/s/knowledge?language=en_US",
+  "https://support.okta.com/help/s/product-hub",
+  "https://support.okta.com/help/s/?language=en_US",
+  "https://www.okta.com/services/success-and-support/",
+  "https://www.okta.com/services/professional-services/",
+  "https://www.okta.com/services/certification/",
+  "https://www.okta.com/partners/",
+  "https://www.okta.com/services/customer-first/",
+  "https://support.okta.com/help/s/questions?language=en_US",
+  "https://support.okta.com/help/s/group/CollaborationGroup/Recent?language=en_US",
+  "https://support.okta.com/help/s/blogs?language=en_US",
+  "https://support.okta.com/help/s/okta-ideas-overview?language=en_US",
+  "https://support.okta.com/help/s/community?language=en_US",
+  "https://developer.okta.com/",
+  "https://www.okta.com/products/release-overview/",
+  "https://help.okta.com/en-us/content/index.htm",
+  "https://devforum.okta.com/",
+  "https://status.okta.com/",
+  "https://auth0.com/marketplace",
+  "https://developer.auth0.com/resources",
+  "https://community.auth0.com/",
+  "https://support.auth0.com/",
+  "https://status.auth0.com/",
+  "https://partnercommunity.okta.com/partner/registration",
+  "http://partner.okta.com/",
+  "https://www.okta.com/partners/meet-our-partners/",
+  "https://www.okta.com/blueprint-alliance/",
+  "https://www.okta.com/contact-sales/",
+  "https://www.okta.com/company/",
+  "https://www.okta.com/company/leadership/",
+  "https://investor.okta.com/",
+  "https://www.okta.com/company/okta-ventures/",
+  "https://www.okta.com/company/careers/",
+  "https://www.okta.com/company/talent-connection-community/",
+  "https://www.okta.com/company/responsibility/",
+  "https://www.okta.com/company/okta-for-good/",
+  "https://trust.okta.com/",
+  "https://www.okta.com/accessibility/",
+  "https://www.okta.com/secure-identity-commitment/",
+  "https://www.okta.com/customers/cdo-technologies/",
+  "https://www.okta.com/customers/the-state-of-illinois/",
+  "https://www.okta.com/customers/fcc/",
+  "https://www.okta.com/integrations/",
+  "https://www.okta.com/customers/cebu-pacific/",
+  "https://www.okta.com/customers/vibrant-emotional-health/",
+  "https://www.okta.com/customers/ofx/",
+  "https://www.okta.com/solutions/public-sector/community-identity/",
+  "https://www.okta.com/resources/whitepaper-the-three-principles-of-a-modern-identity-strategy",
+  "https://www.okta.com/identity-101/ciam-solutions-protect-customer-data/",
+  "https://www.okta.com/resources/whitepaper-unlock-the-power-and-potential-of-unified-identity/",
+  "tel:+18004251267",
+  "https://www.youtube.com/OktaInc",
+  "https://x.com/okta",
+  "https://www.linkedin.com/company/okta-inc-/",
+  "https://support.okta.com/help/",
+  "https://www.okta.com/contact/",
+  "https://www.okta.com/agreements/",
+  "https://www.okta.com/privacy-policy/",
+  "https://www.okta.com/terms-of-service/",
+  "https://www.okta.com/html-sitemap/",
+  "https://www.okta.com/your-privacy-choices/",
+  "javascript:void(0)",
+  "https://www.okta.com/legal/privacy-policy/",
+  "https://www.onetrust.com/solutions/consent-and-preferences/"
+ ],
+ "height": 9976,
+ "url": "https://www.okta.com/products/okta-customer-identity/",
+ "status": 200
+}
