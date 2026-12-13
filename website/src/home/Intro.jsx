@@ -113,11 +113,15 @@ export default function Intro() {
       target: [...document.querySelectorAll('header .hdr-logo')].find((i) => i.getBoundingClientRect().width > 0 && getComputedStyle(i).opacity !== '0') || document.querySelector('header .hdr-logo'),
     };
     let done = false, raf = 0, t2, handed = false;
+    // the header's own logo waits for the flying lockup, so there are never two on screen
+    const hideLogo = el.target?.style;
+    if (hideLogo) hideLogo.visibility = 'hidden';
     const t0 = performance.now();
     const finish = () => {
       if (done) return; done = true;
       cancelAnimationFrame(raf);
       setOut(true);
+      if (hideLogo) hideLogo.visibility = '';
       html.style.overflow = prev;
       html.classList.remove('intro-on');
       if (!handed) window.dispatchEvent(new Event('da:intro-done'));
@@ -137,6 +141,7 @@ export default function Intro() {
     window.addEventListener('wheel', finish, { passive: true });
     return () => {
       cancelAnimationFrame(raf); clearTimeout(t2);
+      if (hideLogo) hideLogo.visibility = '';
       window.removeEventListener('keydown', finish); window.removeEventListener('pointerdown', finish); window.removeEventListener('wheel', finish);
       if (!done) { html.style.overflow = prev; html.classList.remove('intro-on'); }
     };
