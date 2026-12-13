@@ -13,6 +13,7 @@ import AgenticSecurity from '../components/AgenticSecurity.jsx';
 import { Feature, IdentityGraph, NhiInventory, PostureGlance, SignalsPipeline, Wide } from '../components/showcase.jsx';
 import Platforms from '../home/Platforms.jsx';
 import Intro from '../home/Intro.jsx';
+import HeroEditorial from '../home/HeroEditorial.jsx';
 import { startScrollStory } from '../home/scrollStory.js';
 import { ClaudeBlock } from '../home/Agents.jsx';
 import { Roll, ScrollWords } from '../components/ui.jsx';
@@ -83,18 +84,8 @@ export default function Home() {
       <Intro />
       <Seo path="/" description="Deep Algorithms discovers every human, machine and AI agent identity in your enterprise and protects each one from AI-driven threats with Continuous AI Security Posture Management. ISO 27001, SOC 2 Type II, ISO 42001." />
 
-      {/* 1 · HERO: the promise and two actions, in the middle of the first screen */}
-      <section className="dx-hero rd-hero" aria-labelledby="hero-h">
-        <div className="dx-wrap">
-          <h1 id="hero-h" className="rise" style={{ '--d': '40ms' }}>Discover every human, machine and AI&nbsp;agent identity.</h1>
-          <p className="rd-sub2 rise" style={{ '--d': '120ms' }}>Securing your Identities and Digital Ecosystem from AI&#8209;driven threats.</p>
-          <div className="dx-hero-cta rise" style={{ '--d': '200ms' }}>
-            <Link to="/request-demo" className="dx-btn solid"><Roll>Book a demo</Roll></Link>
-            <a href="#agentic-ai" className="dx-btn ghost" onClick={(e) => { e.preventDefault(); const el = document.getElementById('agentic-ai'); if (el) { scrollToY(el.getBoundingClientRect().top + window.scrollY - 72); el.focus({ preventScroll: true }); } }}><Roll>Try agentic AI security</Roll><Arrow /></a>
-          </div>
-          <p className="rd-certs rise" style={{ '--d': '280ms' }}>{CERTS.map((c) => c.name).join('  ·  ')}</p>
-        </div>
-      </section>
+      {/* 1 · HERO: the live sentence, set huge, with our three products standing in it */}
+      <HeroEditorial />
 
       {/* 2 · PROOF, in the first scroll */}
       <section className="dx-proof" aria-labelledby="proof-h">
