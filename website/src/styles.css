@@ -3402,3 +3402,25 @@ input.hint-in:focus + .s-hint { display: none; }
 @keyframes cf-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
 html.motion-off .cf-stk li { animation: none; }
 @media (max-width: 999px) { .cf-slash { left: 88%; opacity: .7; } }
+
+/* Posture glance: the adapID mark on a brand field, identities in orbit (replaces the stock photo) */
+.pg-stage { position: absolute; right: 0; top: 0; width: 66%; height: 100%; overflow: hidden; background: radial-gradient(120% 90% at 62% 50%, #2f6dff 0%, #1a58d0 40%, #0b2a7a 100%); }
+.pg-slash { position: absolute; left: 30%; top: -20%; width: 70px; height: 140%; background: #36d6ff; rotate: 22deg; opacity: .9; }
+.pg-ring { position: absolute; left: 62%; top: 50%; border-radius: 50%; border: 1.5px dashed rgb(255 255 255 / .35); translate: -50% -50%; animation: pg-spin 40s linear infinite; }
+.pg-ring.r1 { width: 380px; height: 380px; }
+.pg-ring.r2 { width: 560px; height: 560px; animation-duration: 64s; animation-direction: reverse; }
+.pg-orb { position: absolute; left: 50%; top: 50%; width: 0; height: 0; rotate: var(--a); }
+.pg-orb i { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: #fff; box-shadow: 0 12px 24px -10px rgb(0 10 40 / .6); }
+.pg-ring.r1 .pg-orb i { translate: 190px 0; animation: pg-spin 40s linear infinite reverse; }
+.pg-ring.r2 .pg-orb i { translate: 280px 0; animation: pg-spin 64s linear infinite; }
+.pg-orb i svg { rotate: calc(var(--a) * -1); }
+.pg-hero { position: absolute; left: 62%; top: 50%; width: 240px; height: 240px; translate: -50% -50%; filter: drop-shadow(0 30px 40px rgb(0 10 50 / .55)); animation: pg-bob 6s ease-in-out infinite; }
+@keyframes pg-spin { to { rotate: 360deg; } }
+@keyframes pg-bob { 50% { translate: -50% calc(-50% - 10px); } }
+@media (prefers-reduced-motion: reduce) { .pg-ring, .pg-orb i, .pg-hero { animation: none !important; } }
+html.motion-off :is(.pg-ring, .pg-orb i, .pg-hero) { animation: none !important; }
+.db-fit-in.is-m .pg-stage { position: relative; width: calc(100% + 28px); height: 320px; margin: 0 -14px; border-radius: 20px; }
+.db-fit-in.is-m .pg-ring, .db-fit-in.is-m .pg-hero { left: 50%; }
+.db-fit-in.is-m .pg-hero { width: 150px; height: 150px; top: 40%; }
+.db-fit-in.is-m .pg-ring.r1 { width: 240px; height: 240px; top: 40%; } .db-fit-in.is-m .pg-ring.r1 .pg-orb i { translate: 120px 0; }
+.db-fit-in.is-m .pg-ring.r2 { display: none; }

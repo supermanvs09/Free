@@ -71,32 +71,44 @@ function IcmsPanel() {
 }
 export const PANELS = { adapid: AdapPanel, zenstra: ZenPanel, icms: IcmsPanel };
 
+/* Lookbook list: three giant product names, each a row. On a pointer device the
+   row floods with ink and the product's own screen follows the cursor like a
+   held print; on touch the screen sits inline under the name. */
+const FOR = { adapid: 'People + machines', zenstra: 'AI agents', icms: 'Personal data' };
+
+function Row({ p, i }) {
+  const Panel = PANELS[p.key];
+  const move = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--x', `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty('--y', `${e.clientY - r.top}px`);
+  };
+  return (
+    <li className="lb-row">
+      <Link to={p.to} className="lb-a" onPointerMove={move} aria-label={`${p.cta}: ${p.short}`}>
+        <span className="lb-n" aria-hidden="true">0{i + 1}</span>
+        <span className="lb-name"><img src={`/brand/products/${p.key}.webp`} alt="" width="96" height="96" />{p.name}</span>
+        <span className="lb-meta">
+          <span className="lb-for">{FOR[p.key]}</span>
+          <span className="lb-short">{p.short}</span>
+          <span className="lb-long">{p.long}</span>
+        </span>
+        <span className="lb-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+        <span className="lb-pic" aria-hidden="true"><Panel /><span className="lb-alert"><b>{ALERT[p.key][0]}</b> {ALERT[p.key][1]}</span></span>
+      </Link>
+    </li>
+  );
+}
+
 export default function Platforms() {
   return (
-    <section className="pk-sec" aria-labelledby="pk-h">
+    <section className="pk-sec lb" aria-labelledby="pk-h">
       <div className="dx-wrap">
-        <div className="pk-head">
+        <div className="lb-head">
           <h2 id="pk-h">Secure every identity across your business</h2>
-          <p>Three products, one platform, built for your people, your machines and your AI agents.</p>
+          <p>Three products, one platform, built for your people, your machines and your AI agents. Point at one to see it work.</p>
         </div>
-        <ul className="pk-grid">
-          {P.map((p) => {
-            const Panel = PANELS[p.key];
-            return (
-              <li key={p.key}>
-                <Link to={p.to} className="pk-card">
-                  <span className="pk-pic" aria-hidden="true"><Panel /><span className="pk-alert"><i /><b>{ALERT[p.key][0]}</b><span>{ALERT[p.key][1]}</span></span></span>
-                  <span className="pk-body">
-                    <h3><img src={`/brand/products/${p.key}.webp`} alt="" width="24" height="24" />{p.name}</h3>
-                    <span className="pk-short">{p.short}</span>
-                    <span className="pk-long">{p.long}</span>
-                    <span className="pk-go">{p.cta}<span aria-hidden="true">→</span></span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <ol className="lb-list">{P.map((p, i) => <Row key={p.key} p={p} i={i} />)}</ol>
       </div>
     </section>
   );

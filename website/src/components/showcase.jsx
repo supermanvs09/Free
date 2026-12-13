@@ -422,7 +422,15 @@ export function PostureGlance() {
   return (
     <Fit w={1240} h={640} m={420} className="sc-fit">
       <div className="pg">
-        <img className="pg-photo" src="/img/photos/p-glance.webp" alt="" />
+        <div className="pg-stage" aria-hidden="true">
+          <span className="pg-slash" />
+          {[[1, ['user', 'key', 'lock']], [2, ['cube', 'sync', 'user', 'key']]].map(([r, ics]) => (
+            <span key={r} className={`pg-ring r${r}`}>
+              {ics.map((n, i) => <span key={i} className="pg-orb" style={{ '--a': `${(360 / ics.length) * i + r * 30}deg` }}><i><I n={n} s={18} c="#0b2a7a" /></i></span>)}
+            </span>
+          ))}
+          <img className="pg-hero" src="/brand/products/adapid.webp" alt="" width="260" height="260" />
+        </div>
         <div className="pg-card pg-sev">
           <p className="pg-h">Open issues by severity <span>This week</span></p>
           <div className="pg-legend">{sev.map(([t, n, c]) => <span key={t}><i style={{ background: c }} />{t} <b>{n}</b></span>)}</div>
