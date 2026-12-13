@@ -499,3 +499,10 @@ html.hdr-tucked { --hdr-on: 0px; }
 .e-hero-inset.duo img { filter: grayscale(1) contrast(1.08); transition: filter .7s; }
 .e-hero-inset.duo::before { content: ''; position: absolute; inset: 0; z-index: 1; background: #4f86ff; mix-blend-mode: multiply; opacity: .9; pointer-events: none; transition: opacity .7s; }
 .e-hero-inset.duo:hover img { filter: none; } .e-hero-inset.duo:hover::before { opacity: 0; }
+
+/* Slash reveal: the hero picture is uncovered by one diagonal edge at the logo's slash angle */
+@media (prefers-reduced-motion: no-preference) {
+  .e-hero .e-hero-inset { animation: e-unveil 1s cubic-bezier(.7, 0, .2, 1) .15s both; }
+}
+@keyframes e-unveil { from { clip-path: polygon(0 0, 0 0, -30% 100%, -30% 100%); } to { clip-path: polygon(0 0, 130% 0, 100% 100%, 0 100%); } }
+html.motion-off .e-hero .e-hero-inset { animation: none; }
