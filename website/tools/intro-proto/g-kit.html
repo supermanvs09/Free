@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro G · find every identity, then lock it</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* act 1 (search) on deep navy, act 2 (the kit) on white paper: see CONCEPT-g.md */
+  html, body { background: #ffffff; color: #141820; }
+  #dark { position: fixed; inset: 0; z-index: 1; background: radial-gradient(80% 70% at 50% 50%, #0b1c36 0%, #06101f 62%, #040a14 100%); }
+  #bm { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; }
+  #word { position: fixed; left: 0; right: 0; top: 50%; margin: 0; z-index: 3; text-align: center; color: #eef4fb; font-weight: 600; letter-spacing: -.01em; }
+  #sv { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 4; overflow: visible; }
+  .fm { position: fixed; left: 0; top: 0; z-index: 3; will-change: transform; }
+  #wd { position: fixed; left: 0; top: 0; z-index: 5; transform-origin: 0 0; }
+  #hdr nav { color: #3a414d; } #hero h1 { color: #11151c; } #hero .sub { color: #5b6472; }
+  .ghost { border-color: rgba(17,21,28,.2); color: #11151c; } .cta { background: #0068a8; }
+  #replay { background: rgba(0,0,0,.05); color: #333; border-color: rgba(0,0,0,.12); }
+</style></head>
+<body>
+<div id="dark"></div>
+<svg id="bm" xmlns="http://www.w3.org/2000/svg"><defs>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <polygon id="b1" fill="#00a8e8" filter="url(#glow)"/><polygon id="b2" fill="#2a86d6" filter="url(#glow)"/></svg>
+<p id="word"></p>
+<svg id="sv" xmlns="http://www.w3.org/2000/svg"><g id="m">
+  <path fill="#0068a8" fill-rule="evenodd" d="M11,11 L10,12 L10,311 L13,313 L23,313 L24,312 L142,312 L143,311 L153,311 L158,309 L164,309 L168,307 L173,307 L176,305 L179,305 L183,303 L187,303 L189,301 L192,301 L195,299 L202,297 L204,295 L206,295 L216,289 L219,289 L230,305 L231,305 L234,310 L238,313 L241,313 L242,312 L244,313 L253,313 L254,312 L297,313 L298,311 L295,306 L293,305 L289,298 L287,297 L283,290 L281,289 L277,282 L275,281 L271,274 L269,273 L265,266 L263,265 L259,258 L257,257 L257,255 L259,252 L261,251 L265,243 L269,238 L269,236 L271,234 L271,232 L273,230 L273,228 L277,221 L277,218 L281,209 L281,206 L283,202 L283,197 L285,193 L285,186 L287,181 L287,160 L288,159 L287,133 L285,128 L285,123 L283,119 L283,114 L281,111 L279,102 L273,89 L261,70 L259,69 L257,65 L245,53 L225,38 L223,38 L221,36 L205,28 L203,28 L195,24 L192,24 L189,22 L186,22 L182,20 L178,20 L175,18 L170,18 L169,17 L160,16 L155,14 L147,14 L146,13 L140,13 L139,12 L92,11 L123,53 L127,57 L145,57 L150,59 L156,59 L159,61 L164,61 L176,65 L195,75 L203,81 L204,83 L214,92 L222,103 L222,105 L228,115 L228,117 L230,120 L230,123 L232,126 L234,138 L235,139 L235,144 L236,145 L236,158 L237,159 L236,180 L235,181 L234,190 L232,197 L230,200 L230,203 L227,209 L224,212 L221,209 L217,202 L215,201 L211,194 L209,193 L205,186 L203,185 L199,178 L197,177 L193,170 L191,169 L187,162 L185,161 L181,154 L179,153 L175,146 L173,145 L169,138 L167,137 L163,130 L161,129 L157,122 L155,121 L155,119 L153,116 L151,115 L139,98 L137,97 L135,92 L133,91 L129,84 L127,83 L123,76 L121,75 L117,68 L115,67 L111,60 L109,59 L105,52 L103,51 L99,44 L97,43 L93,36 L91,35 L87,28 L83,24 L81,20 L79,19 L75,12 L73,11Z M63,82 L66,84 L70,91 L72,92 L76,99 L78,100 L82,107 L84,108 L88,115 L90,116 L94,123 L96,124 L100,131 L102,132 L106,139 L108,140 L112,147 L114,148 L118,155 L120,156 L124,163 L126,164 L130,171 L132,172 L136,179 L138,180 L142,187 L144,188 L148,195 L150,196 L154,203 L156,204 L157,207 L160,211 L162,212 L166,219 L176,231 L176,233 L178,234 L188,248 L187,250 L173,257 L158,262 L155,262 L150,264 L145,264 L140,266 L126,267 L125,268 L90,268 L89,269 L88,268 L68,268 L67,267 L64,267 L62,265 L62,88 L61,87Z"/><polygon points="12,12 75,12 297,312 236,312" fill="#00a8e8"/></g></svg>
+<div class="fm"></div><div class="fm"></div><div class="fm"></div><div class="fm"></div>
+<img id="wd" src="/public/brand/wordmark.webp" alt="">
+<script type="module">
+import { REC, cl, lin, ex, eio, ei, mix, $, $$, run, mountHero, heroIn } from './common.js';
+if (REC) document.documentElement.classList.add('rec');
+mountHero(); $('#hdr-logo').src = '/public/brand/logo-lockup.webp';
+const DL = Math.hypot(223, 300), D = [223 / DL, 300 / DL], N = [D[1], -D[0]];
+const WORDS = [['Securing', .12], ['identity', .4], ['for', .66], ['Banking', .9], ['Healthcare', 1.22], ['Government', 1.54], ['AI Agents', 1.86]];
+const CUT = 2.3, KIT = 2.75, GOV = 3.75, LOCK = 3.95, WIPE = 4.3, F0 = 5.0;
+// the kit: human (circle), machine (rounded square), AI agent (diamond); every form keeps changing between the three
+const SH = [[50, 0, 1], [22, 0, .9], [14, 45, .78]];
+const FM = $$('.fm'), FC = ['#00a8e8', '#0068a8', '#201820', '#0068a8'], FOFF = [0, 1, 2, 0.5], FPOS = [-2, -1, 1, 2];
+FM.forEach((f, i) => { f.style.background = FC[i]; });
+
+function draw(t) {
+  const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2 - H * .03, diag = Math.hypot(W, H);
+  // act 1 — search: single words in the dark while two beams close in at the slash's angle
+  const dk = t < CUT ? 1 : 0;
+  $('#dark').style.opacity = dk; $('#bm').style.opacity = dk; $('#word').style.opacity = dk;
+  let wi = -1; WORDS.forEach(([, a], i) => { if (t >= a) wi = i; });
+  const wEl = $('#word'), txt = wi < 0 ? '' : WORDS[wi][0];
+  if (wEl.textContent !== txt) wEl.textContent = txt;
+  const wu = wi < 0 ? 1 : ex(lin(t, WORDS[wi][1], .28));
+  wEl.style.fontSize = Math.max(22, H * .032) + 'px';
+  wEl.style.transform = `translateY(-50%) scale(${mix(1.12, 1, wu)})`; wEl.style.filter = `blur(${(1 - wu) * 5}px)`;
+  const kBig = Math.min(H * .34, W * .24) / 322;
+  const bu = eio(lin(t, 0, CUT));
+  const beam = (el, side, w1) => {
+    const off = side * mix(diag * .55, 12.6 * kBig * 3, bu), th = mix(3, w1, Math.pow(bu, 5)) / 2;  // they fuse into the slash (50.5 units wide at 3x)
+    const c = [cx + N[0] * off, cy + N[1] * off], a = [c[0] - D[0] * diag, c[1] - D[1] * diag], b = [c[0] + D[0] * diag, c[1] + D[1] * diag];
+    el.setAttribute('points', [[a[0] + N[0] * th, a[1] + N[1] * th], [b[0] + N[0] * th, b[1] + N[1] * th], [b[0] - N[0] * th, b[1] - N[1] * th], [a[0] - N[0] * th, a[1] - N[1] * th]].map((p) => p.join(',')).join(' '));
+    el.style.opacity = ex(lin(t, .05, .5));
+  };
+  beam($('#b1'), 1, 25.5 * kBig * 3); beam($('#b2'), -1, 25.5 * kBig * 3);
+  // act 2 — the cut: white, the D lands from 3x and settles, then locks up and flies to the header
+  const L = Math.min(W * .46, 860), LH = L * 142 / 640, x0 = (W - L) / 2, y0 = (H - LH) / 2 - H * .03;
+  const fly = eio(lin(t, F0, .6)), hl = $('#hdr-logo').getBoundingClientRect();
+  const fx = mix(x0, hl.left, fly), fy = mix(y0, hl.top, fly), fs = mix(1, hl.width / L, fly), kLock = .2047 * L / 308;
+  const land = mix(3, 1, ex(lin(t, CUT, .55))) * (1 + .015 * lin(t, CUT + .5, 1.2)), lk = eio(lin(t, LOCK, .55));
+  const k = mix(kBig * land, kLock * fs, lk);
+  const mx = mix(cx - 154 * kBig * land, fx, lk), my = mix(cy - 162 * kBig * land, fy + (LH - 322 * kLock) / 2 * fs, lk);
+  $('#m').setAttribute('transform', `translate(${mx} ${my}) scale(${k})`);
+  $('#sv').style.opacity = t >= CUT && t < F0 + .62 ? 1 : 0;
+  // the kit pops in one by one beside the D, each shape-shifting; then all are taken into the D
+  const step = 322 * kBig * .62, sz = 322 * kBig * .42, gcx = mx + 160 * k, gcy = my + 162 * k;
+  FM.forEach((f, i) => {
+    const a = KIT + i * .11, pu = ex(lin(t, a, .45)), gu = ei(lin(t, GOV + i * .04, .3));
+    const hx = cx + Math.sign(FPOS[i]) * (154 * kBig + step * (Math.abs(FPOS[i]) - .35)), hy = cy;
+    const x = mix(hx, gcx, gu), y = mix(hy, gcy, gu);
+    const ph = Math.max(0, t - a) / .46 + FOFF[i], s0 = Math.floor(ph) % 3, s1 = (s0 + 1) % 3, m = eio(cl((ph % 1 - .55) / .45));
+    const r = mix(SH[s0][0], SH[s1][0], m), rot = mix(SH[s0][1], SH[s1][1], m), sc = mix(SH[s0][2], SH[s1][2], m);
+    const s = mix(1.9, 1, pu) * (1 - .85 * gu) * sc;
+    f.style.width = f.style.height = sz + 'px'; f.style.borderRadius = r + '%';
+    f.style.transform = `translate(${x - sz / 2}px, ${y - sz / 2}px) rotate(${rot}deg) scale(${s})`;
+    f.style.opacity = t < a || gu >= 1 ? 0 : 1;
+  });
+  // the wordmark slides out of the D
+  const kw = ex(lin(t, WIPE, .6)), wd = $('#wd'), ww = .7516 * L;
+  wd.style.width = ww + 'px';
+  wd.style.transform = `translate(${fx + (.2484 * L - (1 - kw) * ww * .18) * fs}px, ${fy}px) scale(${fs})`;
+  wd.style.clipPath = `inset(0 0 0 ${(1 - kw) * 18}%)`;
+  wd.style.opacity = t >= WIPE && t < F0 + .62 ? 1 : 0;
+  $('#hdr-logo').style.opacity = t < F0 + .62 ? 0 : 1;
+  heroIn(t, F0 + .3);
+}
+run(draw);
+window.ready = true;
+</script>
+</body></html>
