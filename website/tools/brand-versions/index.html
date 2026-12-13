@@ -1,0 +1,208 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Deep Algorithms: brand versions</title>
+<style>
+@font-face{font-family:IT;src:url(../../node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2)format('woff2');font-weight:100 900}
+@font-face{font-family:NR;src:url(../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2)format('woff2');font-weight:200 800}
+@font-face{font-family:NR;font-style:italic;src:url(../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2)format('woff2');font-weight:200 800}
+@font-face{font-family:JB;src:url(../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2)format('woff2');font-weight:100 800}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#222;font-family:IT,sans-serif;-webkit-font-smoothing:antialiased}
+.board{position:relative;width:1920px;height:1080px;overflow:hidden;margin:0 auto 40px}
+.hero{position:absolute;inset:0 0 200px 0;overflow:hidden}
+.strip{position:absolute;left:0;right:0;bottom:0;height:200px;display:flex;align-items:center;gap:64px;padding:0 96px}
+/* mark = bowl (mask) + vector slash, 308x322 box */
+.mk{position:relative;width:var(--w);aspect-ratio:308/322;flex:none}
+.mk i{position:absolute;inset:0;background:var(--bowl);-webkit-mask:url(../../public/brand/mark-bowl.webp) center/100% 100% no-repeat}
+.mk svg{position:absolute;inset:0;width:100%;height:100%}
+.wm{width:var(--w);aspect-ratio:481/142;background:var(--c);-webkit-mask:url(../../public/brand/wordmark.webp) center/100% 100% no-repeat;flex:none}
+.lock{display:flex;align-items:center;gap:10px}
+nav{position:absolute;left:96px;right:96px;top:40px;display:flex;align-items:center;gap:40px;font-size:17px;font-weight:450}
+nav .sp{flex:1}
+nav .btn{padding:13px 22px;border-radius:999px;font-weight:550}
+.sw{display:flex;gap:10px}
+.sw div{width:104px;height:104px;border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;font:500 13px/1.35 IT}
+.sw div b{font-weight:600;display:block}
+.k{font:500 13px/1.4 IT;opacity:.6;margin-bottom:10px}
+.spec{font-size:15px;line-height:1.5}
+.note{max-width:430px;font-size:18px;line-height:1.45}
+.col{position:absolute;left:96px;top:165px;display:flex;flex-direction:column;align-items:flex-start;gap:30px}
+.col h1,.col .sub,.col .cta,.col .idx{position:static!important}
+
+/* ---------- V1 the cut ---------- */
+#v1{background:#070a12;color:#f1f2f4}
+#v1 nav .btn{background:#f1f2f4;color:#070a12}
+#v1 nav a{color:#c3c7cf}
+#v1 h1{font-size:86px;line-height:1;font-weight:520;letter-spacing:-.035em;width:860px}
+#v1 .col{top:180px}
+#v1 .sub{font-size:22px;color:#8f949e;width:560px;line-height:1.45}
+#v1 .cta{position:absolute;left:100px;top:540px;display:flex;gap:12px}
+#v1 .cta span{padding:16px 26px;border-radius:999px;font-weight:550;font-size:17px}
+.rows{position:absolute;inset:0}
+.row{position:absolute;left:0;width:1920px;height:64px;display:flex;align-items:center}
+.row .id{position:absolute;width:680px;display:flex;align-items:center;gap:14px;height:56px;padding:0 22px 0 16px;border-radius:14px;font:500 19px JB;white-space:nowrap}
+.row .id em{font:500 15px IT;font-style:normal;opacity:.7}
+.row .gl{width:24px;height:24px;flex:none}
+.dim .id{background:#11151f;color:#5d6371;border:1px dashed #2a3040}
+.lit .id{background:#0c1a33;color:#dbe8ff;border:1px solid #1f4fa3}
+.lit .id .own{font:500 15px IT;color:#18b4ff;margin-left:auto}
+#v1 .strip{background:#0b0e17;border-top:1px solid #1a1f2b}
+
+/* ---------- V2 identity kit ---------- */
+#v2{background:#f5f4ef;color:#101114}
+#v2 nav a{color:#3d3f45}
+#v2 nav .btn{background:#101114;color:#fff}
+#v2 h1{font-size:100px;line-height:1.02;font-weight:540;letter-spacing:-.035em;width:1500px}
+#v2 h1 .f{display:inline-block;width:.62em;height:.62em;margin:0 .14em 0 .04em;vertical-align:.02em}
+#v2 .sub{font-size:24px;color:#55575d;width:720px;line-height:1.4}
+#v2 .cta{display:flex;gap:12px}
+#v2 .cta span{padding:16px 26px;border-radius:999px;font-weight:550;font-size:17px}
+.tiles{position:absolute;left:96px;right:96px;top:520px;height:340px;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(2,1fr);gap:12px}
+.tile{position:relative;border-radius:18px;display:grid;place-items:center;overflow:hidden}
+.tile svg{width:58%;height:58%}
+.tile.un{background:transparent!important;border:2px dashed #c9c7bf}
+.tile.un svg *{fill:none!important;stroke:#b5b3aa;stroke-width:5;stroke-dasharray:10 8}
+.tile .cut{position:absolute;inset:0}
+#v2 .strip{background:#ecebe4}
+
+/* ---------- V3 ledger ---------- */
+#v3{background:#f2eee6;color:#1a1714}
+#v3 nav a{color:#4a443d}
+#v3 nav .btn{background:#1a1714;color:#f2eee6}
+#v3 h1{font:380 100px/1.02 NR;letter-spacing:-.025em;width:960px;font-variation-settings:'opsz' 72}
+#v3 h1 i{font-style:italic;color:#0d5bd7}
+#v3 .sub{font-size:23px;color:#5c554c;width:600px;line-height:1.45}
+#v3 .cta{position:absolute;left:100px;top:545px;display:flex;gap:12px}
+#v3 .cta span{padding:16px 26px;border-radius:999px;font-weight:550;font-size:17px}
+.idx{margin-top:22px;display:flex;gap:44px;font:400 30px NR;color:#8a8176}
+.idx b{font-weight:400;color:#1a1714}
+.doc{position:absolute;left:1190px;top:150px;width:600px;height:680px;background:#fbf9f4;border-radius:6px;box-shadow:0 1px 0 #e6e0d4,0 30px 60px -20px rgba(60,45,25,.28),0 8px 18px -8px rgba(60,45,25,.18);transform:rotate(2.2deg);padding:44px 46px;font:400 15px/1.5 JB;color:#3a352f}
+.doc.back{transform:rotate(-3.5deg) translate(-36px,24px);background:#efe9dd}
+.doc h3{font:400 34px/1.1 NR;color:#1a1714;margin-bottom:6px}
+.doc .m{font:450 14px IT;color:#8a8176;margin-bottom:26px}
+.doc table{width:100%;border-collapse:collapse}
+.doc td{padding:12px 0;border-top:1px solid #e6e0d4;vertical-align:top}
+.doc td:last-child{text-align:right}
+.doc .x{color:#c2410c}.doc .ok{color:#0d5bd7}
+.seal{position:absolute;right:40px;bottom:40px;width:170px;height:170px;border-radius:50%;border:2.5px solid #0d5bd7;display:grid;place-items:center;transform:rotate(-12deg);opacity:.92}
+.seal::before{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid #0d5bd7}
+.seal span{position:absolute;bottom:30px;font:600 12px IT;color:#0d5bd7}
+#v3 .strip{background:#e9e3d7}
+</style></head><body>
+
+<!-- ============ V1: THE CUT ============ -->
+<section class="board" id="v1">
+ <div class="hero">
+  <svg id="band" style="position:absolute;inset:0" width="1920" height="880"></svg>
+  <div class="rows dim" id="dim"></div>
+  <div class="rows lit" id="lit"></div>
+  <nav><div class="lock"><div class="mk" style="--w:34px;--bowl:#1668ff"><i></i><svg viewBox="0 0 308 322"><polygon points="12,12 75,12 297,312 236,312" fill="#18b4ff"/></svg></div><div class="wm" style="--w:118px;--c:#f1f2f4"></div></div><div class="sp"></div><a>Products</a><a>Solutions</a><a>Why us</a><a>PromptBreak</a><a>Blog</a><span class="btn">Book a demo</span></nav>
+  <div class="col">
+  <h1>Discover every human, machine and AI&nbsp;agent identity.</h1>
+  <p class="sub">Securing your Identities and Digital Ecosystem from AI&#8209;driven threats.</p>
+  <div class="cta"><span style="background:#1668ff;color:#fff">Book a demo</span><span style="border:1px solid #2a3040;color:#f1f2f4">Try agentic AI security</span></div>
+  </div>
+ </div>
+ <div class="strip">
+  <div><div class="k">Colour</div><div class="sw">
+   <div style="background:#070a12;border:1px solid #2a3040;color:#c3c7cf"><b>Ink</b>#070A12</div>
+   <div style="background:#1668ff;color:#fff"><b>Deep blue</b>#1668FF</div>
+   <div style="background:#18b4ff;color:#04223a"><b>Signal</b>#18B4FF</div>
+   <div style="background:#ff4d3d;color:#fff"><b>Threat</b>#FF4D3D</div></div></div>
+  <div><div class="k">Type</div><div style="font:520 54px/1 IT;letter-spacing:-.03em">Aa</div><div class="spec" style="color:#8f949e">Inter Tight 520 · 400<br><span style="font-family:JB">JetBrains Mono for IDs</span></div></div>
+  <div class="note" style="color:#c3c7cf"><b style="color:#fff;font-weight:550">The cut.</b> The slash in the D, at its own 53°, becomes the one line in the system: everything left of it is unknown, everything it has crossed is owned and governed.</div>
+ </div>
+</section>
+
+<!-- ============ V2: IDENTITY KIT ============ -->
+<section class="board" id="v2">
+ <div class="hero">
+  <nav><div class="lock"><div class="mk" style="--w:34px;--bowl:#1668ff"><i></i><svg viewBox="0 0 308 322"><polygon points="12,12 75,12 297,312 236,312" fill="#18b4ff"/></svg></div><div class="wm" style="--w:118px;--c:#101114"></div></div><div class="sp"></div><a>Products</a><a>Solutions</a><a>Why us</a><a>PromptBreak</a><a>Blog</a><span class="btn">Book a demo</span></nav>
+  <div class="col">
+  <h1>Discover every <svg class="f" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#ff6b4a"/></svg>human, <svg class="f" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="18" fill="#ffc531"/></svg>machine and <svg class="f" viewBox="0 0 100 100"><path d="M50 4 96 92H4Z" fill="#1668ff" stroke="#1668ff" stroke-width="6" stroke-linejoin="round"/></svg>AI&nbsp;agent identity.</h1>
+  <div style="display:flex;gap:60px;align-items:center"><p class="sub" style="width:auto">Securing your Identities and Digital Ecosystem from AI&#8209;driven threats.</p>
+  <div class="cta"><span style="background:#101114;color:#fff">Book a demo</span><span style="border:1.5px solid #101114">Try agentic AI security</span></div></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+ </div>
+ <div class="strip">
+  <div><div class="k">Colour</div><div class="sw">
+   <div style="background:#ff6b4a;color:#fff"><b>Human</b>#FF6B4A</div>
+   <div style="background:#ffc531;color:#3a2a00"><b>Machine</b>#FFC531</div>
+   <div style="background:#1668ff;color:#fff"><b>AI agent</b>#1668FF</div>
+   <div style="background:#18b4ff;color:#04223a"><b>Governed</b>#18B4FF</div></div></div>
+  <div><div class="k">Kit</div><div style="display:flex;gap:14px;align-items:center">
+   <svg width="44" height="44" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#ff6b4a"/></svg>
+   <svg width="44" height="44" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="18" fill="#ffc531"/></svg>
+   <svg width="44" height="44" viewBox="0 0 100 100"><path d="M50 4 96 92H4Z" fill="#1668ff"/></svg>
+   <svg width="44" height="44" viewBox="0 0 100 100"><polygon points="18,0 40,0 82,100 60,100" fill="#18b4ff"/></svg></div>
+   <div class="spec" style="color:#55575d;margin-top:10px">Inter Tight 540 · forms set at cap height</div></div>
+  <div class="note" style="color:#3d3f45"><b style="color:#101114;font-weight:600">Identity kit.</b> Three flat forms for the three identity types in the headline; the D's slash is the fourth: it marks what is governed. Flat colour is rare in AI branding, so this look stands apart.</div>
+ </div>
+</section>
+
+<!-- ============ V3: LEDGER ============ -->
+<section class="board" id="v3">
+ <div class="hero">
+  <nav><div class="lock"><div class="mk" style="--w:34px;--bowl:#1a1714"><i></i><svg viewBox="0 0 308 322"><polygon points="12,12 75,12 297,312 236,312" fill="#0d5bd7"/></svg></div><div class="wm" style="--w:118px;--c:#1a1714"></div></div><div class="sp"></div><a>Products</a><a>Solutions</a><a>Why us</a><a>PromptBreak</a><a>Blog</a><span class="btn">Book a demo</span></nav>
+  <div class="col">
+  <h1>Discover every human, machine and <i>AI&nbsp;agent</i> identity.</h1>
+  <p class="sub">Securing your Identities and Digital Ecosystem from AI&#8209;driven threats.</p>
+  <div class="cta"><span style="background:#1a1714;color:#f2eee6">Book a demo</span><span style="border:1.5px solid #1a1714">Try agentic AI security</span></div>
+  <div class="idx"><b>Banking</b><span>Healthcare</span><span>Government</span><span>AI Agents</span></div>
+  </div>
+  <div class="doc back"></div>
+  <div class="doc">
+   <h3>Access review</h3><div class="m">Quarterly certification · sample record</div>
+   <table>
+    <tr><td>j.mendes<br><span style="color:#8a8176">human · treasury</span></td><td class="ok">kept</td></tr>
+    <tr><td>svc-payroll-sync<br><span style="color:#8a8176">machine · no owner</span></td><td class="x">owner assigned</td></tr>
+    <tr><td>agent:invoice-bot<br><span style="color:#8a8176">AI agent · write to ledger</span></td><td class="x">scope reduced</td></tr>
+    <tr><td>ci-runner-07<br><span style="color:#8a8176">machine · key 412 days old</span></td><td class="x">key rotated</td></tr>
+    <tr><td>a.okafor<br><span style="color:#8a8176">human · left company</span></td><td class="x">revoked</td></tr>
+   </table>
+   <div class="seal"><div class="mk" style="--w:64px;--bowl:#0d5bd7"><i></i><svg viewBox="0 0 308 322"><polygon points="12,12 75,12 297,312 236,312" fill="#0d5bd7"/></svg></div><span>Reviewed</span></div>
+  </div>
+ </div>
+ <div class="strip">
+  <div><div class="k">Colour</div><div class="sw">
+   <div style="background:#f2eee6;border:1px solid #d8d0c2;color:#5c554c"><b>Paper</b>#F2EEE6</div>
+   <div style="background:#1a1714;color:#f2eee6"><b>Ink</b>#1A1714</div>
+   <div style="background:#0d5bd7;color:#fff"><b>Seal blue</b>#0D5BD7</div>
+   <div style="background:#c2410c;color:#fff"><b>Finding</b>#C2410C</div></div></div>
+  <div><div class="k">Type</div><div style="font:380 54px/1 NR">Aa <i>Aa</i></div><div class="spec" style="color:#5c554c">Newsreader for statements<br>Inter Tight · JetBrains Mono for records</div></div>
+  <div class="note" style="color:#4a443d"><b style="color:#1a1714;font-weight:600">Ledger.</b> Written for the banks, hospitals and governments in the intro: an editorial serif and the product's real output, records and reviews, instead of glowing abstractions. The D becomes a seal.</div>
+ </div>
+</section>
+
+<script>
+// V1: band at the mark's own angle (dx/dy = 224/300) + rows split by it
+const S = 224/300, H = 880, X0 = 930, BW = 130;          // band left edge at y=0, horizontal width
+const bx = (y, o=0) => X0 + o + S*y;
+document.getElementById('band').innerHTML =
+ `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18b4ff"/><stop offset="1" stop-color="#1668ff"/></linearGradient></defs>
+  <polygon points="${bx(0)},0 ${bx(0,BW)},0 ${bx(H,BW)},${H} ${bx(H)},${H}" fill="url(#g)"/>`;
+const ROWS = [
+ [330,'j.mendes','human','treasury'],
+ [430,'svc-payroll-sync','machine','finance-ops'],
+ [530,'agent:invoice-bot','AI agent','ap-team'],
+ [630,'stripe-live-key','machine','payments'],
+ [730,'agent:support-triage','AI agent','cx-team'],
+];
+const glyph = t => t==='human' ? '<svg class="gl" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/></svg>'
+ : t==='machine' ? '<svg class="gl" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor"/></svg>'
+ : '<svg class="gl" viewBox="0 0 24 24"><path d="M12 3 21 20H3Z" fill="currentColor"/></svg>';
+for (const [lid, cls] of [['dim','dim'],['lit','lit']]) {
+  const el = document.getElementById(lid);
+  el.innerHTML = ROWS.map(([y,id,t,own]) => `<div class="row" style="top:${y}px"><div class="id" style="left:${Math.max(960, bx(y+28)-330)}px">${glyph(t)}${id} <em>${t}</em>${cls==='lit'?`<span class="own">owner · ${own}</span>`:''}</div></div>`).join('');
+  el.style.clipPath = cls==='dim'
+   ? `polygon(0 0, ${bx(0)}px 0, ${bx(H)}px ${H}px, 0 ${H}px)`
+   : `polygon(${bx(0,BW)}px 0, 1920px 0, 1920px ${H}px, ${bx(H,BW)}px ${H}px)`;
+}
+// V2: tile field; some unknown (dashed), governed ones carry the slash
+const F = {h:'<circle cx="50" cy="50" r="46" fill="#fff"/>', m:'<rect x="6" y="6" width="88" height="88" rx="18" fill="#fff"/>', a:'<path d="M50 6 94 90H6Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>'};
+const C = {h:'#ff6b4a', m:'#ffc531', a:'#1668ff'};
+const seq = 'hmaamhmhaamh' + 'mahhmaamhmah';
+const unk = new Set([3,8,13,17,21]), cut = new Set([1,6,10,15,19,23]);
+document.getElementById('tiles').innerHTML = [...seq].map((k,i)=>`<div class="tile ${unk.has(i)?'un':''}" style="background:${C[k]}"><svg viewBox="0 0 100 100">${F[k]}</svg>${cut.has(i)&&!unk.has(i)?'<svg class="cut" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="30,0 48,0 80,100 62,100" fill="#18b4ff"/></svg>':''}</div>`).join('');
+</script>
+</body></html>
