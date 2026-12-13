@@ -493,3 +493,9 @@ html.hdr-tucked { --hdr-on: 0px; }
 .ent .cc-btn { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--e-line); background: none; color: var(--e-ink); font: 500 14px var(--font-sans); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
 .ent .cc-btn.pri { border-color: transparent; background: var(--e-blue); color: #fff; }
 .ent .cc-btn[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--e-blue); }
+
+/* Solution heroes: the industry photo in the brand duotone, colour returns under the pointer */
+.e-hero-inset.duo { isolation: isolate; }
+.e-hero-inset.duo img { filter: grayscale(1) contrast(1.08); transition: filter .7s; }
+.e-hero-inset.duo::before { content: ''; position: absolute; inset: 0; z-index: 1; background: #4f86ff; mix-blend-mode: multiply; opacity: .9; pointer-events: none; transition: opacity .7s; }
+.e-hero-inset.duo:hover img { filter: none; } .e-hero-inset.duo:hover::before { opacity: 0; }

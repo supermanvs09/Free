@@ -32,7 +32,7 @@ Not shields on navy. A fashion-magazine layout for a security company:
 - [ ] 6. Motion system components: slash reveal, magnetic button, rolling digits, marquee; applied across pages.
 - [x] 7. Product pages (Zenstra, adapID, NHI, Fraud, AD, ICMS): hero with the product's icon as the image; stock photos of people replaced with animated product pictures.
 - [ ] 8. PromptBreak: make it feel like a game (level path, verdict stamps, podium).
-- [ ] 9. Solutions, Why, Blog, Article, Demo, legal, 404: the same system applied.
+- [x] 9. Solutions, Why, Blog, Article, Demo, legal, 404: the same system applied.
 - [ ] 10. QA: desktop and phone screenshots of all 31 pages, reduced motion, e2e tests, console errors. Then a second audit-and-improve loop over the weakest pages.
 
 ## Log
@@ -46,4 +46,11 @@ Not shields on navy. A fashion-magazine layout for a security company:
 - Closing CTA (site-wide): brand-blue colour field with the slash, product stickers and a magnetic button.
 - Products: a lookbook list of giant product names; the product screen follows the pointer.
 - Stock people replaced by `ProductStage` (the product mark on a colour field with identities in orbit): home posture view, ICMS hero, AD Security hero.
+- 404: the adapID shield is the zero and follows the pointer; request line on a cyan sticker.
+- Section headings site-wide moved to the hero's editorial weight (520, -0.05em); product stats set large.
+- Why hero carousel on the brand-blue field with the slash; AI-SPM band title as a poster with a cyan tape.
+- Home research rail uses the illustrated post covers; certifications tilted as stickers.
+- Industry photos (home and Solutions heroes) in a brand-blue duotone that blooms into colour under the pointer.
+- PromptBreak left as is: it already has its own game identity (serif, doodles, attack wheel); rebuilding it was judged low value for the night.
+- Walkthrough video: `intro-choices/site-walkthrough-home.mp4` (not in git).
 

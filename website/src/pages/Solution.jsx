@@ -29,7 +29,7 @@ const PICS = { bfsi: ['contactless-pay', 'phone-hands'], healthcare: ['clinician
 function HeroVisual({ s, pr, slug, lines }) {
   return (
     <div className="e-hero-col">
-      <div className="e-hero-inset tall"><img src={`/img/photos/${pr.hero?.img || slug}.webp`} alt={pr.hero?.alt || ''} style={{ objectPosition: pr.hero?.pos }} width="1000" height="1100" fetchPriority="high" decoding="async" /></div>
+      <div className="e-hero-inset tall duo"><img src={`/img/photos/${pr.hero?.img || slug}.webp`} alt={pr.hero?.alt || ''} style={{ objectPosition: pr.hero?.pos }} width="1000" height="1100" fetchPriority="high" decoding="async" /></div>
       <PhotoAlert slug={slug} />
       <StatCycle stats={s.stats} lines={lines} />
     </div>
