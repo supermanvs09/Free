@@ -68,6 +68,8 @@ function FilmTeaser() {
   );
 }
 
+const Chip = ({ k, r }) => <span className="pw-chip" style={{ '--r': `${r}deg` }} aria-hidden="true"><img src={`/img/logos/${k}.webp`} alt="" loading="lazy" decoding="async" /></span>;
+
 const WHO = [
   ['bfsi', 'ind-bfsi', 'Banks and fintechs', 'Mule payments stopped at the payee.', '50% 35%'],
   ['healthcare', 'healthcare', 'Hospitals and health platforms', 'Every patient record, opened for a reason.', '50% 40%'],
@@ -87,14 +89,19 @@ export default function Home() {
       {/* 1 · HERO: the live sentence, set huge, with our three products standing in it */}
       <HeroEditorial />
 
-      {/* 2 · PROOF, in the first scroll */}
-      <section className="dx-proof" aria-labelledby="proof-h">
+      {/* 2 · PROOF, in the first scroll: the sentence carries real logos, then every customer on two moving rows */}
+      <section className="dx-proof pw" aria-labelledby="proof-h">
         <div className="dx-wrap">
-          <h2 id="proof-h" className="dx-proof-h">Trusted by banks, government and enterprises across India</h2>
-          <LogoGrid className="dx-logos" keys={[...LOGOS, ...CUSTOMERS.map(([k]) => k).filter((k) => !LOGOS.includes(k))]} />
-          <ul className="dx-certs" aria-label="Certifications">
-            {CERTS.map((c) => <li key={c.code}>{c.name}</li>)}
-          </ul>
+          <h2 id="proof-h" className="pw-h">Trusted by <Chip k="canara-bank" r={-4} />banks, <Chip k="meity" r={3} />government and <Chip k="iit-kanpur" r={-2} />enterprises across India</h2>
+        </div>
+        <div className="dx-logos pw-rows">
+          {[CUSTOMERS.slice(0, 9), CUSTOMERS.slice(9)].map((row, ri) => (
+            <div key={ri} className={`pw-row${ri ? ' rev' : ''}`}>
+              <ul className="pw-track">
+                {[...row, ...row, ...row].map(([k, n], i) => <li key={i} aria-hidden={i >= row.length || undefined}><img src={`/img/logos/${k}.webp`} alt={i < row.length ? n : ''} loading="lazy" decoding="async" /></li>)}
+              </ul>
+            </div>
+          ))}
         </div>
       </section>
 

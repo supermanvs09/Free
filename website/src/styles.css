@@ -3364,3 +3364,41 @@ input.hint-in:focus + .s-hint { display: none; }
 }
 .bw { display: block; } .bw-a { width: 100%; max-width: none; }
 .qd { box-shadow: 0 0 0 1px var(--color-line-2, rgb(255 255 255 / .12)), 0 40px 90px -40px rgb(0 0 0 / .7); }
+
+/* ==========================================================================
+   CLOSING CALL TO ACTION as a colour field (blocks.jsx CtaBand)
+   ========================================================================== */
+.cf { position: relative; isolation: isolate; overflow: hidden; color: #fff; padding: clamp(96px, 11vw, 170px) 0 clamp(88px, 9vw, 140px);
+  background: radial-gradient(70% 90% at 85% 10%, #1a8fd6 0%, transparent 60%), linear-gradient(160deg, #0068a8 0%, #00548a 55%, #003f6b 100%); }
+.cf-slash { position: absolute; z-index: -1; left: 79%; top: -30%; width: clamp(120px, 12vw, 220px); height: 170%; background: linear-gradient(180deg, #00a8e8, #19c0ff);
+  transform: rotate(-36.6deg); transform-origin: 50% 50%; opacity: .9; box-shadow: 0 0 120px rgb(0 168 232 / .5); }
+.cf .dx-wrap { position: relative; }
+.cf-grid { display: grid; gap: 48px; align-items: end; }
+@media (min-width: 1000px) { .cf-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 64px; } }
+.cf-h { margin: 0; color: #fff; font-size: clamp(44px, 5.6vw, 96px); line-height: .98; letter-spacing: -0.05em; font-weight: 520; max-width: 13ch; text-wrap: balance; }
+.cf-act { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: clamp(32px, 4vw, 52px); }
+.cf-mag { display: inline-block; transition: transform .5s cubic-bezier(.16, 1, .3, 1); }
+.cf-btn { display: inline-flex; align-items: center; gap: 12px; height: 64px; padding: 0 30px 0 34px; border-radius: 999px; background: #fff; color: #0f1115; font-size: 18px; font-weight: 600;
+  box-shadow: 0 20px 40px -18px rgb(0 20 40 / .6); transition: background-color .25s, box-shadow .25s; }
+.cf-btn:hover { background: #0f1115; color: #fff; }
+.cf-arr { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #00a8e8; color: #0f1115; transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); }
+.cf-btn:hover .cf-arr { transform: rotate(-45deg); }
+.cf-link { display: inline-flex; gap: 8px; font-size: 17px; font-weight: 550; color: #fff; text-decoration: underline; text-decoration-color: rgb(255 255 255 / .4); text-underline-offset: 6px; }
+.cf-link:hover { text-decoration-color: #fff; }
+.cf-side { display: grid; gap: 22px; }
+.cf-lead { margin: 0; max-width: 36ch; font-size: clamp(17px, 1.3vw, 20px); line-height: 1.5; color: rgb(255 255 255 / .86); }
+.cf-proof { margin: 0; font-size: 13.5px; letter-spacing: .01em; color: rgb(255 255 255 / .66); }
+/* die-cut stickers: a white edge, a soft shadow, a tilt; they peel up on hover */
+.cf-stk { list-style: none; margin: 0 0 6px; padding: 0; display: flex; gap: 6px; }
+.cf-stk li { position: relative; display: grid; justify-items: center; gap: 8px; width: clamp(96px, 8.6vw, 132px); padding: 16px 12px 12px; border-radius: 26px; background: #fff; color: #0f1115;
+  transform: rotate(var(--r)) translateY(calc(var(--i) * 6px)); box-shadow: 0 2px 0 rgb(0 0 0 / .06), 0 18px 30px -14px rgb(0 20 40 / .55);
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), box-shadow .4s; }
+.cf-stk li:nth-child(2) { margin-left: -14px; } .cf-stk li:nth-child(3) { margin-left: -14px; }
+.cf-stk img { width: 70%; height: auto; }
+.cf-stk span { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+.cf-stk li:hover { transform: rotate(0deg) translateY(-10px) scale(1.06); z-index: 2; box-shadow: 0 2px 0 rgb(0 0 0 / .06), 0 30px 40px -16px rgb(0 20 40 / .6); }
+.mo .cf-stk li { animation: cf-float 5s ease-in-out infinite; animation-delay: calc(var(--i) * -1.6s); }
+.mo .cf-stk li:hover { animation-play-state: paused; }
+@keyframes cf-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+html.motion-off .cf-stk li { animation: none; }
+@media (max-width: 999px) { .cf-slash { left: 88%; opacity: .7; } }

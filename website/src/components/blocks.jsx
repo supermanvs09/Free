@@ -113,8 +113,26 @@ export function LogoRoll({ keys, className, paused }) {
 /* The closing call on every page: one statement on the left, the reason and
    the next step on the right, on the page's own dark canvas with a hairline
    above. No ornaments: the step is the point (Okta, Wiz, details.so cta). */
+/* The closing call to action on every page, as a colour field (cta.gallery's
+   Aya, Lockerland): brand blue with the logo's cyan slash crossing it, the
+   statement set huge, our three products as die-cut stickers that peel on
+   hover, and a primary button that leans toward the pointer. */
+function useMagnet() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reducedMotionNow() || !window.matchMedia('(hover: hover)').matches) return undefined;
+    const move = (e) => { const r = el.getBoundingClientRect(); el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px, ${(e.clientY - r.top - r.height / 2) * .35}px)`; };
+    const leave = () => { el.style.transform = ''; };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave);
+    return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); };
+  }, []);
+  return ref;
+}
+const STICKERS = [['adapid', 'adapID AI', -9], ['zenstra', 'Zenstra AI', 7], ['icms', 'ICMS', -3]];
 export function CtaBand({ title = 'Find your riskiest identity before attackers do.', body = 'A 30-minute session with a Deep Algorithms engineer, on your own environment, with your own questions.', primary = { label: 'Book a demo', to: '/request-demo' }, secondary = { label: 'Why Deep Algorithms', to: '/why-deep-algorithms' }, id }) {
   const [open, setOpen] = useState(false);
+  const mag = useMagnet();
   const inPlace = primary.to === '/request-demo';
   const go = (e) => { // wide screens open the form here; phones go to the Demo page
     if (!inPlace || !window.matchMedia('(min-width: 1024px) and (hover: hover)').matches) return;
@@ -123,16 +141,22 @@ export function CtaBand({ title = 'Find your riskiest identity before attackers 
   };
   return (
     <div className="dx noprint" data-cta>
-      <section className="dx-band ink hz-cta" data-dots aria-labelledby={id || undefined} aria-label={id ? undefined : title}>
-        <div className="dx-wrap"><div className={cx('cta-grid', open && 'qd-open')}>
-          <h2 id={id} className="dx-h2">{title}</h2>
-          <div className="cta-side">
-            {body && <p className="dx-lead">{body}</p>}
-            <div className="cta-act">
-              <Link to={primary.to} className="dx-btn solid" onClick={go} data-inplace={inPlace ? "1" : undefined} aria-expanded={inPlace ? open : undefined}><Roll>{primary.label}</Roll></Link>
-              {secondary && <Link to={secondary.to} className="cta-link">{secondary.label}<span aria-hidden="true">→</span></Link>}
+      <section className="cf" aria-labelledby={id || undefined} aria-label={id ? undefined : title}>
+        <span className="cf-slash" aria-hidden="true" />
+        <div className="dx-wrap"><div className={cx('cf-grid', open && 'qd-open')}>
+          <div className="cf-main">
+            <h2 id={id} className="cf-h">{title}</h2>
+            <div className="cf-act">
+              <span className="cf-mag" ref={mag}><Link to={primary.to} className="cf-btn" onClick={go} data-inplace={inPlace ? "1" : undefined} aria-expanded={inPlace ? open : undefined}><Roll>{primary.label}</Roll><span className="cf-arr" aria-hidden="true">→</span></Link></span>
+              {secondary && <Link to={secondary.to} className="cf-link">{secondary.label}<span aria-hidden="true">→</span></Link>}
             </div>
-            <p className="cta-proof">{CERTS.map((c) => c.name).join('  ·  ')}</p>
+          </div>
+          <div className="cf-side">
+            <ul className="cf-stk" aria-hidden="true">
+              {STICKERS.map(([k, n, r], i) => <li key={k} style={{ '--r': `${r}deg`, '--i': i }}><img src={`/brand/products/${k}.webp`} alt="" loading="lazy" decoding="async" /><span>{n}</span></li>)}
+            </ul>
+            {body && <p className="cf-lead">{body}</p>}
+            <p className="cf-proof">{CERTS.map((c) => c.name).join('  ·  ')}</p>
           </div>
         </div>
         {open && <QuickDemo onClose={() => setOpen(false)} />}
