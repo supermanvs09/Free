@@ -47,9 +47,12 @@ export default function HeroEditorial() {
     const html = document.documentElement;
     const start = () => setGo(true);
     if (html.classList.contains('intro-on') || html.classList.contains('intro-pre')) {
-      window.addEventListener('da:intro-done', start, { once: true });
+      let t2;
+      // let the flying lockup clear the headline before its words rise, so the two never cross
+      const later = () => { t2 = setTimeout(start, 300); };
+      window.addEventListener('da:intro-done', later, { once: true });
       const t = setTimeout(start, 9000); // never strand the hero if the intro is skipped some other way
-      return () => { window.removeEventListener('da:intro-done', start); clearTimeout(t); };
+      return () => { window.removeEventListener('da:intro-done', later); clearTimeout(t); clearTimeout(t2); };
     }
     start();
     return undefined;
