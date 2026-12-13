@@ -511,3 +511,5 @@ html.motion-off .e-hero .e-hero-inset { animation: none; }
 .e-mark { display: block; width: clamp(52px, 5vw, 72px); height: auto; margin: 4px 0 18px; rotate: -8deg; filter: drop-shadow(0 10px 14px rgb(10 30 90 / .22)); transition: rotate .5s cubic-bezier(.2, .8, .2, 1); }
 .e-mark:hover { rotate: 6deg; }
 @media (prefers-reduced-motion: reduce) { .e-mark { transition: none; } }
+.e-card-mark { width: 40px; height: 40px; margin-bottom: 16px; object-fit: contain; rotate: -6deg; transition: rotate .45s cubic-bezier(.2, .8, .2, 1), scale .45s cubic-bezier(.2, .8, .2, 1); }
+.e-card:hover .e-card-mark { rotate: 8deg; scale: 1.12; }
