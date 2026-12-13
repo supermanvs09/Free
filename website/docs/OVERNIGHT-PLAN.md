@@ -31,7 +31,7 @@ Not shields on navy. A fashion-magazine layout for a security company:
 - [x] 5. Home sections: product trio as lookbook spreads, logo marquee in colour, rolling counters, CTA at the slash angle.
 - [x] 6. Motion system components: slash reveal, magnetic button, rolling digits, marquee; applied across pages.
 - [x] 7. Product pages (Zenstra, adapID, NHI, Fraud, AD, ICMS): hero with the product's icon as the image; stock photos of people replaced with animated product pictures.
-- [ ] 8. PromptBreak: make it feel like a game (level path, verdict stamps, podium).
+- [x] 8. PromptBreak: make it feel like a game (level path, verdict stamps, podium).
 - [x] 9. Solutions, Why, Blog, Article, Demo, legal, 404: the same system applied.
 - [x] 10. QA: desktop and phone screenshots of all 31 pages, reduced motion, e2e tests, console errors. Then a second audit-and-improve loop over the weakest pages.
 
@@ -55,3 +55,4 @@ Not shields on navy. A fashion-magazine layout for a security company:
 - Walkthrough video: `intro-choices/site-walkthrough-home.mp4` (not in git).
 - Motion system: primary buttons site-wide lean toward the pointer (one delegated listener in pageMotion.js); product and solution hero pictures open with a diagonal slash wipe. Rolling digits (CountUp) and marquees already existed and are reused.
 
+- PromptBreak: the five levels shown as a staircase of stickers under the hero (data from LEVELS); the rest of the page kept, it already reads as a game.
