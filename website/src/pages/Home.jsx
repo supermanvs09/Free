@@ -4,7 +4,7 @@ import { Seo } from '../lib/head.jsx';
 import ProductMark from '../components/ProductMark.jsx';
 import { CERTS, CUSTOMERS } from '../data/site.js';
 import { SOLUTION_PAGES } from '../data/solutions.js';
-import { POSTS, formatDate } from '../data/posts.js';
+import { POSTS } from '../data/posts.js';
 import CertSeal from '../components/CertSeal.jsx';
 import { PRODUCT_MENU } from '../data/nav.js';
 import FilmModal, { OVERVIEW, openFilm } from '../components/home/FilmModal.jsx';
@@ -216,15 +216,7 @@ export default function Home() {
       </section>
 
       {/* 7 · RESEARCH: every post in a row you move with two arrows */}
-      <PostRail dark posts={POSTS} id="res-h" eyebrow="Research" title="How identities get attacked, and how to stop it." className="dx-band ink pr-dx" allLabel="All research"
-          card={(p) => (
-            <Link to={`/blogs/${p.slug}`} className="rs-card">
-              <span className="rs-cat">{p.category}</span>
-              <span className="rs-t">{p.title}</span>
-              <span className="rs-x">{p.excerpt}</span>
-              <span className="rs-m">{formatDate(p)} · {p.read} min read</span>
-            </Link>
-          )} />
+      <PostRail dark posts={POSTS} id="res-h" eyebrow="Research" title="How identities get attacked, and how to stop it." className="dx-band ink pr-dx" allLabel="All research" />
 
       {/* 8 · THE CLOSE: one ask, over a horizon of light */}
       <CtaBand id="close-h" />

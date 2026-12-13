@@ -820,3 +820,7 @@ html.motion-off .pw-track { animation: none; }
 .ce-grid li:nth-child(1) { --r: -2.5deg; } .ce-grid li:nth-child(2) { --r: 1.8deg; translate: 0 10px; } .ce-grid li:nth-child(3) { --r: -1.2deg; } .ce-grid li:nth-child(4) { --r: 2.6deg; translate: 0 8px; }
 .ce-grid li:hover { rotate: 0deg; translate: 0 -6px; }
 @media (prefers-reduced-motion: reduce) { .ce-grid li { transition: none; } }
+
+/* AI-SPM band: the category name set as a poster, the promise as a cyan tape */
+:root .ai-band.ai-band .ai-big { font-size: clamp(38px, 6vw, 104px); font-weight: 520; letter-spacing: -.06em; line-height: .94; white-space: normal; max-width: 15ch; margin-inline: auto; text-wrap: balance; }
+:root .ai-band.ai-band .ai-sub { display: inline-block; margin-top: 22px; padding: 8px 16px; border-radius: 8px; background: #36d6ff; color: #04122e; font-weight: 550; rotate: -2deg; }
