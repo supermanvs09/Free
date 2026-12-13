@@ -24,13 +24,13 @@ Not shields on navy. A fashion-magazine layout for a security company:
 
 ## Steps (commit and push after each)
 
-- [ ] 1. Intro H: the Magnific/Bytebase concept with the three real product icons in place of the invented shapes. Audit stills, iterate twice, record at 60 fps.
-- [ ] 2. Wire intro H into `src/home/Intro.jsx` (light, once per session, skippable, reduced-motion safe).
-- [ ] 3. Make light the default theme site-wide and audit every page for dark leftovers.
-- [ ] 4. Home hero: editorial composition with the D and the product icons animated; not an empty centred headline.
-- [ ] 5. Home sections: product trio as lookbook spreads, logo marquee in colour, rolling counters, CTA at the slash angle.
+- [x] 1. Intro H: the Magnific/Bytebase concept with the three real product icons in place of the invented shapes. Audit stills, iterate twice, record at 60 fps.
+- [x] 2. Wire intro H into `src/home/Intro.jsx` (light, once per session, skippable, reduced-motion safe).
+- [x] 3. Make light the default theme site-wide and audit every page for dark leftovers.
+- [x] 4. Home hero: editorial composition with the D and the product icons animated; not an empty centred headline.
+- [x] 5. Home sections: product trio as lookbook spreads, logo marquee in colour, rolling counters, CTA at the slash angle.
 - [ ] 6. Motion system components: slash reveal, magnetic button, rolling digits, marquee; applied across pages.
-- [ ] 7. Product pages (Zenstra, adapID, NHI, Fraud, AD, ICMS): hero with the product's icon as the image; stock photos of people replaced with animated product pictures.
+- [x] 7. Product pages (Zenstra, adapID, NHI, Fraud, AD, ICMS): hero with the product's icon as the image; stock photos of people replaced with animated product pictures.
 - [ ] 8. PromptBreak: make it feel like a game (level path, verdict stamps, podium).
 - [ ] 9. Solutions, Why, Blog, Article, Demo, legal, 404: the same system applied.
 - [ ] 10. QA: desktop and phone screenshots of all 31 pages, reduced motion, e2e tests, console errors. Then a second audit-and-improve loop over the weakest pages.
@@ -38,3 +38,12 @@ Not shields on navy. A fashion-magazine layout for a security company:
 ## Log
 
 (Each step: what changed, what the audit found, what's next.)
+
+- Intro H recorded (`intro-choices/intro-h-products-60fps.mp4`) and wired live: the three product icons fold into the D, the lockup flies to the header.
+- Light theme is the default; dark stays one click away.
+- Home hero: the H1 carries the real product icons as pills, a hand-drawn ring, a rotating AI-SPM badge and two tapes.
+- Proof: a sentence carrying real logos, then two moving rows of full-colour customers.
+- Closing CTA (site-wide): brand-blue colour field with the slash, product stickers and a magnetic button.
+- Products: a lookbook list of giant product names; the product screen follows the pointer.
+- Stock people replaced by `ProductStage` (the product mark on a colour field with identities in orbit): home posture view, ICMS hero, AD Security hero.
+

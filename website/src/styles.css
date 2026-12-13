@@ -3424,3 +3424,12 @@ html.motion-off :is(.pg-ring, .pg-orb i, .pg-hero) { animation: none !important;
 .db-fit-in.is-m .pg-hero { width: 150px; height: 150px; top: 40%; }
 .db-fit-in.is-m .pg-ring.r1 { width: 240px; height: 240px; top: 40%; } .db-fit-in.is-m .pg-ring.r1 .pg-orb i { translate: 120px 0; }
 .db-fit-in.is-m .pg-ring.r2 { display: none; }
+.pg-stage.fill { left: 0; width: 100%; }
+.pg-stage.fill :is(.pg-ring, .pg-hero) { left: 50%; }
+.pg-stage.fill .pg-slash { left: 18%; }
+.pg-stage.fill .pg-hero { inset: auto; left: 50%; top: 50%; width: 190px; height: 190px; object-fit: contain; }
+.pg-stage.fill .pg-ring.r1 { width: 300px; height: 300px; } .pg-stage.fill .pg-ring.r1 .pg-orb i { translate: 150px 0; }
+.pg-stage.fill .pg-ring.r2 { width: 460px; height: 460px; } .pg-stage.fill .pg-ring.r2 .pg-orb i { translate: 230px 0; }
+.pg-stage.amber { background: radial-gradient(120% 90% at 50% 50%, #ffd98a 0%, #f4c76c 45%, #c98a1e 100%); }
+.pg-stage.amber .pg-slash { background: #0b1530; }
+.pg-stage.amber .pg-ring { border-color: rgb(11 21 48 / .35); }
