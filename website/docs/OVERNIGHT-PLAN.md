@@ -33,7 +33,7 @@ Not shields on navy. A fashion-magazine layout for a security company:
 - [x] 7. Product pages (Zenstra, adapID, NHI, Fraud, AD, ICMS): hero with the product's icon as the image; stock photos of people replaced with animated product pictures.
 - [ ] 8. PromptBreak: make it feel like a game (level path, verdict stamps, podium).
 - [x] 9. Solutions, Why, Blog, Article, Demo, legal, 404: the same system applied.
-- [ ] 10. QA: desktop and phone screenshots of all 31 pages, reduced motion, e2e tests, console errors. Then a second audit-and-improve loop over the weakest pages.
+- [x] 10. QA: desktop and phone screenshots of all 31 pages, reduced motion, e2e tests, console errors. Then a second audit-and-improve loop over the weakest pages.
 
 ## Log
 

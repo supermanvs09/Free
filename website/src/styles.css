@@ -3461,3 +3461,6 @@ html.motion-off :is(.pg-ring, .pg-orb i, .pg-hero) { animation: none !important;
 :root .ps .ps-ring { display: block; background: none; -webkit-mask: none; mask: none; border: 1.5px dashed rgb(255 255 255 / .4); }
 :root .ps .ps-pop img, :root .ps .ps-item img { position: relative; z-index: 1; filter: drop-shadow(0 18px 24px rgb(0 10 50 / .5)); }
 :is(.e-btn.solid, .hx-btn.solid) { transition: translate .35s cubic-bezier(.2, .8, .2, 1), background-color .2s, color .2s; }
+nav[aria-label="Primary"] :is(a, button) { white-space: nowrap; }
+@media (min-width: 1024px) and (max-width: 1180px) { nav[aria-label="Primary"] ul { gap: 2px; } nav[aria-label="Primary"] :is(a, button) { padding-inline: 10px; } }
+header button[aria-label^="Region"] { white-space: nowrap; }
