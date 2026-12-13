@@ -814,3 +814,9 @@ html.motion-off .pw-track { animation: none; }
 :root[data-theme='dark'] .lb-for { background: #eef2fb; color: #0a0f1c; }
 :root[data-theme='dark'] .lb-a::before { background: #1a58d0; }
 @media (prefers-reduced-motion: reduce) { .lb-a::before, .lb-name, .lb-name img, .lb-go, .lb-pic { transition: none; } }
+
+/* Certifications as stickers: each card tilted a little, straightening on hover */
+.ce-grid li { rotate: var(--r, 0deg); box-shadow: 0 18px 34px -22px rgb(10 20 40 / .35); transition: rotate .45s cubic-bezier(.2, .8, .2, 1), translate .45s cubic-bezier(.2, .8, .2, 1); }
+.ce-grid li:nth-child(1) { --r: -2.5deg; } .ce-grid li:nth-child(2) { --r: 1.8deg; translate: 0 10px; } .ce-grid li:nth-child(3) { --r: -1.2deg; } .ce-grid li:nth-child(4) { --r: 2.6deg; translate: 0 8px; }
+.ce-grid li:hover { rotate: 0deg; translate: 0 -6px; }
+@media (prefers-reduced-motion: reduce) { .ce-grid li { transition: none; } }

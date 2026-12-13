@@ -2302,9 +2302,9 @@ h1, h2, .t-h1, .t-h2, .dx-h2, .dx-hero h1 { font-weight: 400; letter-spacing: -0
   --tone-3: #8f97a5; /* meta, captions */
 }
 /* section headings: one size, one regular weight, one tracking */
-:root :is(.t-h2, .sc-title, .pk-head h2) { font-size: var(--h2-size); font-weight: 400; line-height: 1.1; letter-spacing: -0.028em; }
+:root :is(.t-h2, .sc-title, .pk-head h2) { font-size: var(--h2-size); font-weight: 520; line-height: 1; letter-spacing: -0.05em; }
 :root .ai-big { font-weight: 400; letter-spacing: -0.035em; }
-:root :is(.dx-h2, .t-h1, .dx-hero h1) { font-weight: 400; }
+:root :is(.dx-h2, .t-h1, .dx-hero h1) { font-weight: 520; }
 /* feature titles (text beside a picture) and card titles: one weight each */
 :root :is(.dx-h3, .t-h3, .sc-copy h3, .px-feature-t h3) { font-weight: 400; letter-spacing: -0.02em; }
 :root .sc-copy h3 { font-size: clamp(26px, 2.4vw, 32px); line-height: 1.15; }
@@ -2888,7 +2888,7 @@ input.hint-in:focus + .s-hint { display: none; }
 
 /* Round 3: one section heading size everywhere (was 37, 48, 53, 60 and 72 px
    on the same page). The hero h1 is the only display size. */
-:root :is(.e-h2, .dx-h2, .t-h2, .sc-title, .pk-head h2, .hz-cta .dx-h2) { font-size: var(--h2-size); line-height: 1.08; letter-spacing: -0.03em; }
+:root :is(.e-h2, .dx-h2, .t-h2, .sc-title, .pk-head h2, .hz-cta .dx-h2) { font-size: var(--h2-size); line-height: 1; letter-spacing: -0.05em; font-weight: 520; }
 
 /* ==========================================================================
    Round 4 · 1. Link hover: a soft fill rises behind the words, in place of the
