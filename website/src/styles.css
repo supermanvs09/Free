@@ -3303,8 +3303,9 @@ input.hint-in:focus + .s-hint { display: none; }
 /* 28: Demo, three big numbered steps */
 .dm-steps { list-style: none; margin-left: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--color-line); }
 .dm-step { display: grid; grid-template-columns: clamp(72px, 7vw, 108px) 1fr; align-items: center; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--color-line); }
-.dm-n { font-size: clamp(52px, 5.6vw, 84px); line-height: .9; font-weight: 300; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.2px #6b9aff; transition: color .3s; }
-.dm-step:hover .dm-n { color: #6b9aff; }
+.dm-n { font-size: clamp(52px, 5.6vw, 84px); line-height: .9; font-weight: 520; letter-spacing: -.06em; color: #1a58d0; transition: color .3s, translate .35s cubic-bezier(.2,.8,.2,1); }
+.dm-step:hover .dm-n { color: var(--color-ink); translate: 4px 0; }
+:root[data-theme="dark"] .dm-n { color: #6b9aff; }
 .dm-t { display: grid; gap: 2px; }
 .dm-time { font-size: 12.5px; font-weight: 600; color: #6b9aff; }
 .dm-h { font-size: 19px; font-weight: 600; color: var(--color-ink); }
