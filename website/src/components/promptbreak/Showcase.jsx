@@ -179,7 +179,7 @@ export function AttackLibrary() {
             {ATTACKS.map((a, i) => {
               const t = (i / ATTACKS.length) * Math.PI * 2 - Math.PI / 2;
               return (
-                <li key={a[0]} style={{ left: `${50 + 41 * Math.cos(t)}%`, top: `${50 + 41 * Math.sin(t)}%` }}>
+                <li key={a[0]} role="none" style={{ left: `${50 + 41 * Math.cos(t)}%`, top: `${50 + 41 * Math.sin(t)}%` }}>
                   <button type="button" role="radio" aria-checked={i === on} onClick={() => pick(i)} className={i === on ? 'on' : ''}>{a[0]}</button>
                 </li>
               );

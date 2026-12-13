@@ -9,7 +9,7 @@
   --ink: #04060b; --ink-1: #070b13; --ink-2: #0b111d; --ink-3: #111a2a;
   --paper: #f3f4f6; --paper-1: #ffffff;
   --tx: #e8edf5; --tx-2: #9aa5b8; --tx-3: #5f6b80;
-  --ptx: #0a0e16; --ptx-2: #4a5466; --ptx-3: #7c8596;
+  --ptx: #0a0e16; --ptx-2: #4a5466; --ptx-3: #687183;
   --line: rgb(150 180 240 / .1); --line-2: rgb(150 180 240 / .18); --pline: rgb(10 20 40 / .09);
   --sig: #4cb4ff; --sig-2: #9fbcff; --agent: #9a8cff; --agent-2: #c4bbff;
   --ok: #34d399; --warn: #ffb547; --bad: #ff5b6e;
@@ -457,7 +457,7 @@
 .sw > span { display: inline-block; will-change: transform; }
 
 /* white panels: the page turns light in places, then dark again */
-.dx .dx-band.light { --paper: #f6f8fb; --paper-1: #ffffff; --ptx: #0a0e16; --ptx-2: #4a5466; --ptx-3: #7c8596; --pline: rgb(10 20 40 / .09); }
+.dx .dx-band.light { --paper: #f6f8fb; --paper-1: #ffffff; --ptx: #0a0e16; --ptx-2: #4a5466; --ptx-3: #687183; --pline: rgb(10 20 40 / .09); }
 .dx .dx-band.light .px-card, .dx .dx-band.light .ce-grid li { background: #fff; border-color: rgb(10 20 40 / .08); }
 .dx .dx-band.light .px-card .dx-p, .dx .dx-band.light .px-items a { color: #4a5466; }
 .dx .dx-band.light .dx-link { color: #1a58d0; }
