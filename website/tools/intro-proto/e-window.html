@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro E · the cut opens</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  #sv { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 3; }
+  .gd { fill: none; stroke: #2f6bff; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .ol { fill: none; stroke: #9cc0ff; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+  .an { fill: #05070b; stroke: #9cc0ff; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  #wd { position: fixed; left: 0; top: 0; z-index: 4; transform-origin: 0 0; opacity: 0; }
+  #glow { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(42% 46% at 50% 47%, rgba(22,104,255,.16), transparent 70%); opacity: 0; }
+  #wtxt text { font-family: Inter, sans-serif; }
+</style></head>
+<body>
+<div id="glow"></div>
+<svg id="sv" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="cA"><polygon id="pA"/></clipPath>
+    <clipPath id="cB"><polygon id="pB"/></clipPath>
+    <clipPath id="cW"><polygon id="pW"/></clipPath>
+    <linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c1ff"/><stop offset="1" stop-color="#109ae6"/></linearGradient>
+  </defs>
+  <g id="m">
+    <g id="guides"></g>
+    <!-- the D, cut along the slash into two halves that part -->
+    <g clip-path="url(#cA)"><g id="hA"><path class="bf" fill-rule="evenodd" d="M11,11 L10,12 L10,311 L13,313 L23,313 L24,312 L142,312 L143,311 L153,311 L158,309 L164,309 L168,307 L173,307 L176,305 L179,305 L183,303 L187,303 L189,301 L192,301 L195,299 L202,297 L204,295 L206,295 L216,289 L219,289 L230,305 L231,305 L234,310 L238,313 L241,313 L242,312 L244,313 L253,313 L254,312 L297,313 L298,311 L295,306 L293,305 L289,298 L287,297 L283,290 L281,289 L277,282 L275,281 L271,274 L269,273 L265,266 L263,265 L259,258 L257,257 L257,255 L259,252 L261,251 L265,243 L269,238 L269,236 L271,234 L271,232 L273,230 L273,228 L277,221 L277,218 L281,209 L281,206 L283,202 L283,197 L285,193 L285,186 L287,181 L287,160 L288,159 L287,133 L285,128 L285,123 L283,119 L283,114 L281,111 L279,102 L273,89 L261,70 L259,69 L257,65 L245,53 L225,38 L223,38 L221,36 L205,28 L203,28 L195,24 L192,24 L189,22 L186,22 L182,20 L178,20 L175,18 L170,18 L169,17 L160,16 L155,14 L147,14 L146,13 L140,13 L139,12 L92,11 L123,53 L127,57 L145,57 L150,59 L156,59 L159,61 L164,61 L176,65 L195,75 L203,81 L204,83 L214,92 L222,103 L222,105 L228,115 L228,117 L230,120 L230,123 L232,126 L234,138 L235,139 L235,144 L236,145 L236,158 L237,159 L236,180 L235,181 L234,190 L232,197 L230,200 L230,203 L227,209 L224,212 L221,209 L217,202 L215,201 L211,194 L209,193 L205,186 L203,185 L199,178 L197,177 L193,170 L191,169 L187,162 L185,161 L181,154 L179,153 L175,146 L173,145 L169,138 L167,137 L163,130 L161,129 L157,122 L155,121 L155,119 L153,116 L151,115 L139,98 L137,97 L135,92 L133,91 L129,84 L127,83 L123,76 L121,75 L117,68 L115,67 L111,60 L109,59 L105,52 L103,51 L99,44 L97,43 L93,36 L91,35 L87,28 L83,24 L81,20 L79,19 L75,12 L73,11Z M63,82 L66,84 L70,91 L72,92 L76,99 L78,100 L82,107 L84,108 L88,115 L90,116 L94,123 L96,124 L100,131 L102,132 L106,139 L108,140 L112,147 L114,148 L118,155 L120,156 L124,163 L126,164 L130,171 L132,172 L136,179 L138,180 L142,187 L144,188 L148,195 L150,196 L154,203 L156,204 L157,207 L160,211 L162,212 L166,219 L176,231 L176,233 L178,234 L188,248 L187,250 L173,257 L158,262 L155,262 L150,264 L145,264 L140,266 L126,267 L125,268 L90,268 L89,269 L88,268 L68,268 L67,267 L64,267 L62,265 L62,88 L61,87Z"/><polygon class="sf" points="12,12 75,12 297,312 236,312" fill="url(#gS)"/></g></g>
+    <g clip-path="url(#cB)"><g id="hB"><path class="bf" fill-rule="evenodd" d="M11,11 L10,12 L10,311 L13,313 L23,313 L24,312 L142,312 L143,311 L153,311 L158,309 L164,309 L168,307 L173,307 L176,305 L179,305 L183,303 L187,303 L189,301 L192,301 L195,299 L202,297 L204,295 L206,295 L216,289 L219,289 L230,305 L231,305 L234,310 L238,313 L241,313 L242,312 L244,313 L253,313 L254,312 L297,313 L298,311 L295,306 L293,305 L289,298 L287,297 L283,290 L281,289 L277,282 L275,281 L271,274 L269,273 L265,266 L263,265 L259,258 L257,257 L257,255 L259,252 L261,251 L265,243 L269,238 L269,236 L271,234 L271,232 L273,230 L273,228 L277,221 L277,218 L281,209 L281,206 L283,202 L283,197 L285,193 L285,186 L287,181 L287,160 L288,159 L287,133 L285,128 L285,123 L283,119 L283,114 L281,111 L279,102 L273,89 L261,70 L259,69 L257,65 L245,53 L225,38 L223,38 L221,36 L205,28 L203,28 L195,24 L192,24 L189,22 L186,22 L182,20 L178,20 L175,18 L170,18 L169,17 L160,16 L155,14 L147,14 L146,13 L140,13 L139,12 L92,11 L123,53 L127,57 L145,57 L150,59 L156,59 L159,61 L164,61 L176,65 L195,75 L203,81 L204,83 L214,92 L222,103 L222,105 L228,115 L228,117 L230,120 L230,123 L232,126 L234,138 L235,139 L235,144 L236,145 L236,158 L237,159 L236,180 L235,181 L234,190 L232,197 L230,200 L230,203 L227,209 L224,212 L221,209 L217,202 L215,201 L211,194 L209,193 L205,186 L203,185 L199,178 L197,177 L193,170 L191,169 L187,162 L185,161 L181,154 L179,153 L175,146 L173,145 L169,138 L167,137 L163,130 L161,129 L157,122 L155,121 L155,119 L153,116 L151,115 L139,98 L137,97 L135,92 L133,91 L129,84 L127,83 L123,76 L121,75 L117,68 L115,67 L111,60 L109,59 L105,52 L103,51 L99,44 L97,43 L93,36 L91,35 L87,28 L83,24 L81,20 L79,19 L75,12 L73,11Z M63,82 L66,84 L70,91 L72,92 L76,99 L78,100 L82,107 L84,108 L88,115 L90,116 L94,123 L96,124 L100,131 L102,132 L106,139 L108,140 L112,147 L114,148 L118,155 L120,156 L124,163 L126,164 L130,171 L132,172 L136,179 L138,180 L142,187 L144,188 L148,195 L150,196 L154,203 L156,204 L157,207 L160,211 L162,212 L166,219 L176,231 L176,233 L178,234 L188,248 L187,250 L173,257 L158,262 L155,262 L150,264 L145,264 L140,266 L126,267 L125,268 L90,268 L89,269 L88,268 L68,268 L67,267 L64,267 L62,265 L62,88 L61,87Z"/><polygon class="sf" points="12,12 75,12 297,312 236,312" fill="url(#gS)"/></g></g>
+    <path id="bol" class="ol" fill-rule="evenodd" d="M11,11 L10,12 L10,311 L13,313 L23,313 L24,312 L142,312 L143,311 L153,311 L158,309 L164,309 L168,307 L173,307 L176,305 L179,305 L183,303 L187,303 L189,301 L192,301 L195,299 L202,297 L204,295 L206,295 L216,289 L219,289 L230,305 L231,305 L234,310 L238,313 L241,313 L242,312 L244,313 L253,313 L254,312 L297,313 L298,311 L295,306 L293,305 L289,298 L287,297 L283,290 L281,289 L277,282 L275,281 L271,274 L269,273 L265,266 L263,265 L259,258 L257,257 L257,255 L259,252 L261,251 L265,243 L269,238 L269,236 L271,234 L271,232 L273,230 L273,228 L277,221 L277,218 L281,209 L281,206 L283,202 L283,197 L285,193 L285,186 L287,181 L287,160 L288,159 L287,133 L285,128 L285,123 L283,119 L283,114 L281,111 L279,102 L273,89 L261,70 L259,69 L257,65 L245,53 L225,38 L223,38 L221,36 L205,28 L203,28 L195,24 L192,24 L189,22 L186,22 L182,20 L178,20 L175,18 L170,18 L169,17 L160,16 L155,14 L147,14 L146,13 L140,13 L139,12 L92,11 L123,53 L127,57 L145,57 L150,59 L156,59 L159,61 L164,61 L176,65 L195,75 L203,81 L204,83 L214,92 L222,103 L222,105 L228,115 L228,117 L230,120 L230,123 L232,126 L234,138 L235,139 L235,144 L236,145 L236,158 L237,159 L236,180 L235,181 L234,190 L232,197 L230,200 L230,203 L227,209 L224,212 L221,209 L217,202 L215,201 L211,194 L209,193 L205,186 L203,185 L199,178 L197,177 L193,170 L191,169 L187,162 L185,161 L181,154 L179,153 L175,146 L173,145 L169,138 L167,137 L163,130 L161,129 L157,122 L155,121 L155,119 L153,116 L151,115 L139,98 L137,97 L135,92 L133,91 L129,84 L127,83 L123,76 L121,75 L117,68 L115,67 L111,60 L109,59 L105,52 L103,51 L99,44 L97,43 L93,36 L91,35 L87,28 L83,24 L81,20 L79,19 L75,12 L73,11Z M63,82 L66,84 L70,91 L72,92 L76,99 L78,100 L82,107 L84,108 L88,115 L90,116 L94,123 L96,124 L100,131 L102,132 L106,139 L108,140 L112,147 L114,148 L118,155 L120,156 L124,163 L126,164 L130,171 L132,172 L136,179 L138,180 L142,187 L144,188 L148,195 L150,196 L154,203 L156,204 L157,207 L160,211 L162,212 L166,219 L176,231 L176,233 L178,234 L188,248 L187,250 L173,257 L158,262 L155,262 L150,264 L145,264 L140,266 L126,267 L125,268 L90,268 L89,269 L88,268 L68,268 L67,267 L64,267 L62,265 L62,88 L61,87Z"/>
+    <!-- the cut: the slash, which widens into a window -->
+    <g clip-path="url(#cW)"><g id="win">
+      <rect id="wbg" x="-800" y="-400" width="2000" height="1200"/>
+      <g id="pat"></g>
+      <g id="wtxt"><text id="wk" text-anchor="middle" font-size="15" font-weight="500" fill="rgba(255,255,255,.72)">Securing identity for</text>
+        <g id="wwm"><text id="ww" text-anchor="middle" font-size="42" font-weight="600" fill="#fff" letter-spacing="-1.2">Banking</text></g></g>
+    </g></g>
+    <polygon id="sol" class="ol" points="12,12 75,12 297,312 236,312"/>
+    <g id="anchors"></g>
+  </g>
+</svg>
+<img id="wd" src="/public/brand/wordmark-inverse.webp" alt="">
+<script type="module">
+import { REC, cl, lin, ex, eo, eio, ei, mix, $, run, mountHero, heroIn } from './common.js';
+if (REC) document.documentElement.classList.add('rec');
+mountHero();
+const NS = 'http://www.w3.org/2000/svg', el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+
+// mark geometry, in the mark image's own units (308 x 322)
+const SL = [[12, 12], [75, 12], [297, 312], [236, 312]];          // the slash, measured from the logo
+const C0 = [43.5, 12], C1 = [266.5, 312];                          // its centre line
+const DL = Math.hypot(C1[0] - C0[0], C1[1] - C0[1]), D = [(C1[0] - C0[0]) / DL, (C1[1] - C0[1]) / DL], N = [D[1], -D[0]];  // N points up-right
+const HW = 31.5 * N[0];                                            // the slash's half width, across its own direction
+const ANCH = [[11, 11], [10, 311], [153, 311], [219, 289], [238, 313], [297, 313], [257, 257], [281, 209], [288, 159], [283, 114], [257, 65], [189, 22], [92, 11], [127, 57], [176, 65], [222, 103], [237, 159], [224, 212], [75, 12], [63, 82], [187, 250], [125, 268], [62, 265]];
+const WORDS = ['Banking', 'Healthcare', 'Government', 'AI Agents'];
+const HUES = ['#071a3d', '#06283a', '#0c1838', '#0a1f4f'];
+// the film's clock (seconds)
+const T = { draw: .1, fill: 1.12, open: 1.5, w0: 1.86, ws: .6, close: 4.3, lock: 4.62 };
+const F0 = 5.55;
+
+// construction guides and anchor points (drawn on in the first second)
+const G = $('#guides'), GL = [
+  ['line', { x1: -140, y1: 12, x2: 450, y2: 12 }], ['line', { x1: -140, y1: 312, x2: 450, y2: 312 }],
+  ['line', { x1: 10, y1: -60, x2: 10, y2: 390 }], ['line', { x1: 299, y1: -60, x2: 299, y2: 390 }],
+  ['line', { x1: C0[0] - D[0] * 90, y1: C0[1] - D[1] * 90, x2: C1[0] + D[0] * 90, y2: C1[1] + D[1] * 90 }],
+  ['circle', { cx: 148, cy: 162, r: 150 }]];
+const gls = GL.map(([t, a]) => el(t, { ...a, class: 'gd' }, G));
+const ANS = [...SL, ...ANCH].map(([x, y]) => el('rect', { x: x - 3.2, y: y - 3.2, width: 6.4, height: 6.4, class: 'an' }, $('#anchors')));
+const dash = (e) => { const L = e.getTotalLength(); e.style.strokeDasharray = L; return L; };
+const gL = gls.map(dash), bL = dash($('#bol')), sL = dash($('#sol'));
+
+// pattern inside the window: rows of the three identity forms (human, machine, AI agent) drifting along the cut
+const PAT = $('#pat');
+for (let r = 0; r < 14; r++) for (let c = 0; c < 9; c++) {
+  const x = -120 + c * 70 + (r % 2) * 35, y = -40 + r * 34, k = (r * 7 + c * 3) % 3, o = { fill: 'rgba(80,170,255,.16)' };
+  if (k === 0) el('circle', { cx: x, cy: y, r: 6, ...o }, PAT); else if (k === 1) el('rect', { x: x - 6, y: y - 6, width: 12, height: 12, rx: 3, ...o }, PAT);
+  else el('path', { d: `M${x} ${y - 7}L${x + 7} ${y}L${x} ${y + 7}L${x - 7} ${y}Z`, ...o }, PAT);
+}
+const P = (pts) => pts.map((p) => p.join(',')).join(' ');
+const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k];
+
+function draw(t) {
+  const W = innerWidth, H = innerHeight;
+  // where the mark sits: big and centred, then the lockup's mark, then the header logo
+  const L = Math.min(W * .5, 920), LH = L * 142 / 640, x0 = (W - L) / 2, y0 = (H - LH) / 2 - H * .02;
+  const kBig = Math.min(H * .36, W * .26) / 322, kLock = .2047 * L / 308;
+  const lk = eio(lin(t, T.lock, .55)), fly = eio(lin(t, F0, .62)), hl = $('#hdr-logo').getBoundingClientRect();
+  // lockup frame (moves into the header): position and scale of the 640-wide lockup
+  const fx = mix(x0, hl.left, fly), fy = mix(y0, hl.top, fly), fs = mix(1, hl.width / L, fly);
+  const lockMx = fx + 0 * fs, lockMy = fy + (LH - 322 * kLock) / 2 * fs, lockK = kLock * fs;
+  const bigMx = W / 2 - 154 * kBig, bigMy = H / 2 - 161 * kBig - H * .02;
+  const k = mix(kBig, lockK, lk), mx = mix(bigMx, lockMx, lk), my = mix(bigMy, lockMy, lk);
+  $('#m').setAttribute('transform', `translate(${mx} ${my}) scale(${k})`);
+
+  // 1. construction: guides, then the outline, then the anchors
+  gls.forEach((g, i) => { const u = eo(lin(t, T.draw + i * .06, .55)); g.style.strokeDashoffset = gL[i] * (1 - u); g.style.opacity = .55 * (1 - lin(t, T.fill + .05, .35)); });
+  const ou = eio(lin(t, T.draw + .2, .85));
+  $('#bol').style.strokeDashoffset = bL * (1 - ou); $('#sol').style.strokeDashoffset = sL * (1 - eio(lin(t, T.draw + .35, .6)));
+  const of = 1 - lin(t, T.fill, .3); $('#bol').style.opacity = of; $('#sol').style.opacity = of;
+  ANS.forEach((a, i) => { const u = ex(lin(t, T.draw + .35 + i * .022, .25)); a.style.opacity = u * of; a.setAttribute('transform', `rotate(45 ${+a.getAttribute('x') + 3.2} ${+a.getAttribute('y') + 3.2})`); });
+  // 2. fill: the bowl sweeps in solid
+  const fu = eo(lin(t, T.fill, .32));
+  document.querySelectorAll('.bf').forEach((b) => { b.style.fill = '#0d63c9'; b.style.opacity = fu; }); document.querySelectorAll('.sf').forEach((b) => { b.style.opacity = fu; });
+  $('#glow').style.opacity = fu * (1 - lin(t, T.lock, .5)) * .9;
+
+  // 3. the cut opens: two halves part across the slash, the slash widens into a window
+  const op = ex(lin(t, T.open, .5)), cs = ei(lin(t, T.close, .3)), g = 262 * op * (1 - cs);   // gap, in mark units
+  const hA = add([0, 0], N, g / 2), hB = add([0, 0], N, -g / 2);
+  $('#hA').setAttribute('transform', `translate(${hA[0]} ${hA[1]})`); $('#hB').setAttribute('transform', `translate(${hB[0]} ${hB[1]})`);
+  const far = 900, a0 = add(C0, D, -far), a1 = add(C1, D, far);   // the halves' clip: each side of the centre line
+  $('#pA').setAttribute('points', P([add(a0, N, g / 2), add(a1, N, g / 2), add(add(a1, N, g / 2), N, far), add(add(a0, N, g / 2), N, far)]));
+  $('#pB').setAttribute('points', P([add(a0, N, -g / 2), add(a1, N, -g / 2), add(add(a1, N, -g / 2), N, -far), add(add(a0, N, -g / 2), N, -far)]));
+  // the window: the slash's own shape, widened by the gap, flat at the mark's top and bottom
+  const sh = (g / 2) / N[0];
+  $('#pW').setAttribute('points', P([[C0[0] - sh, 12], [C0[0] + sh, 12], [C1[0] + sh, 312], [C1[0] - sh, 312]]));
+  const sf = fu > 0 ? 1 : 0; $('#win').style.opacity = Math.max(sf * fu, 0);
+  // window content: solid cyan when shut, a deep panel with the sector when open
+  const wo = cl(g / 60);
+  const wi = Math.min(WORDS.length - 1, Math.max(0, Math.floor((t - T.w0) / T.ws)));
+  $('#wbg').setAttribute('fill', HUES[wi]);
+  $('#wbg').style.opacity = 1; $('#pat').style.opacity = wo; $('#pat').setAttribute('transform', `translate(${D[0] * t * 40 % 70} ${D[1] * t * 40 % 70})`);
+  const cxm = mix(C0[0], C1[0], .5), cym = 162;
+  $('#wk').setAttribute('x', cxm); $('#wk').setAttribute('y', cym - 34); $('#wk').style.opacity = ex(lin(t, T.w0 - .1, .4)) * (1 - lin(t, T.close - .05, .15));
+  const ww = $('#ww'); if (ww.textContent !== WORDS[wi]) ww.textContent = WORDS[wi];
+  const wu = t < T.w0 ? 0 : ((t - T.w0) % T.ws) / T.ws, last = wi === WORDS.length - 1;
+  const win = t < T.w0 ? 0 : ex(cl(wu / .3)), wout = !last && t >= T.w0 ? ei(cl((wu - .82) / .18)) : 0;
+  ww.setAttribute('x', cxm); ww.setAttribute('y', cym + 26 + (1 - win) * 40 - wout * 40);
+  ww.style.opacity = win * (1 - wout) * (1 - lin(t, T.close - .05, .15));
+  // the slash re-lands: a 2-frame squash along its own length as the halves meet
+  const land = lin(t, T.close + .3, .12), sq = land > 0 && land < 1 ? Math.sin(Math.PI * land) * .04 : 0;
+  $('#win').setAttribute('transform', `translate(${cxm} ${cym}) scale(${1 + sq} ${1 - sq}) translate(${-cxm} ${-cym})`);
+
+  // 4. lockup: the wordmark sweeps in beside the mark, then all of it flies to the header
+  const wd = $('#wd'), kw = ex(lin(t, T.lock + .42, .6));
+  wd.style.width = .7516 * L + 'px'; wd.style.transform = `translate(${fx + .2484 * L * fs}px, ${fy}px) scale(${fs})`;
+  wd.style.opacity = t < F0 + .65 ? kw : 0; wd.style.clipPath = `inset(0 ${100 - 100 * kw}% 0 0)`; wd.style.filter = kw < .99 ? `blur(${7 * (1 - kw)}px)` : 'none';
+  $('#sv').style.opacity = t < F0 + .65 ? 1 : 0; $('#hdr-logo').style.opacity = t < F0 + .65 ? 0 : 1;
+  heroIn(t, F0 + .35);
+}
+run(draw);
+window.ready = true;
+</script>
+</body></html>
