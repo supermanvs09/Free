@@ -5,6 +5,7 @@ import { mkdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [page, dur, out, stills] = process.argv.slice(2);
+const FPS = +(process.env.FPS || 30);
 const dir = out + '.frames'; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
@@ -16,9 +17,9 @@ await p.waitForFunction(() => window.ready === undefined || window.ready === tru
 const shoot = async (t, f) => { await p.evaluate((tt) => window.seek(tt), t); await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await p.screenshot({ path: f, type: 'jpeg', quality: 88 }); };
 if (stills) { for (const t of stills.split(',')) await shoot(+t, `${dir}/s-${t}.jpg`); }
 else {
-  const N = Math.round(+dur * 30);
-  for (let i = 0; i < N; i++) await shoot(i / 30, `${dir}/${String(i).padStart(4, '0')}.jpg`);
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '30', '-i', `${dir}/%04d.jpg`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', out]);
+  const N = Math.round(+dur * FPS);
+  for (let i = 0; i < N; i++) await shoot(i / FPS, `${dir}/${String(i).padStart(4, '0')}.jpg`);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', `${dir}/%04d.jpg`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', out]);
 }
 await b.close();
 console.log('ok', out);
