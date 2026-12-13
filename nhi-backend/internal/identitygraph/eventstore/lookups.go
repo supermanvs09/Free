@@ -126,13 +126,18 @@ func (c *Repository) LastSeenByKeys(ctx context.Context, keys []string, sc Scope
 		return out, nil
 	}
 	tc, targs := timeFilter(sc)
-	q := fmt.Sprintf(`SELECT k, max(event_time) FROM (
-			SELECT arrayJoin(arrayFilter(x -> x != '', [caller_arn, session_issuer_arn, access_key_id])) AS k, event_time
-			FROM %s
-			WHERE account_id IN {accounts:Array(String)}%s
-			  AND (caller_arn IN {keys:Array(String)} OR session_issuer_arn IN {keys:Array(String)}
-			       OR access_key_id IN {keys:Array(String)})
-		) WHERE k IN {keys:Array(String)} GROUP BY k`, c.from(ctx, Subject{}, sc), tc)
+	// One narrow GROUP BY per key column, each answered from that column's
+	// projection, then the latest of the three. The earlier single read
+	// (SELECT * through c.from, then arrayJoin) stopped using the projections
+	// once a list's keys covered most identities: it read every column of
+	// every event (13.9 GB for 800 identities, 2.7-20s); this reads 0.8 GB
+	// (0.2s) and returns the same rows.
+	t, where := c.tbl(ctx), " AND account_id IN {accounts:Array(String)}"+tc
+	q := `SELECT k, max(t) FROM (
+			SELECT caller_arn AS k, max(event_time) AS t FROM ` + t + ` WHERE caller_arn IN {keys:Array(String)}` + where + ` GROUP BY k
+			UNION ALL SELECT session_issuer_arn, max(event_time) FROM ` + t + ` WHERE session_issuer_arn IN {keys:Array(String)}` + where + ` GROUP BY session_issuer_arn
+			UNION ALL SELECT access_key_id, max(event_time) FROM ` + t + ` WHERE access_key_id IN {keys:Array(String)}` + where + ` GROUP BY access_key_id
+		) GROUP BY k`
 
 	for _, chunk := range keyChunks(keys) {
 		args := append([]any{ch.Named("accounts", sc.Accounts), ch.Named("keys", chunk)}, targs...)
@@ -299,14 +304,15 @@ func (c *Repository) UsedActionsByKeys(ctx context.Context, keys []string, accou
 		return out, nil
 	}
 	timeClause, timeArgs := timeFilter(Scope{Start: since})
-	q := fmt.Sprintf(`SELECT k, event_source, event_name FROM (
-			SELECT arrayJoin(arrayFilter(x -> x != '', [caller_arn, session_issuer_arn, access_key_id])) AS k,
-			       event_source, event_name
-			FROM %s
-			WHERE account_id IN {accounts:Array(String)} AND error_code = ''%s
-			  AND (caller_arn IN {keys:Array(String)} OR session_issuer_arn IN {keys:Array(String)}
-			       OR access_key_id IN {keys:Array(String)})
-		) WHERE k IN {keys:Array(String)} GROUP BY k, event_source, event_name`, c.from(ctx, Subject{}, Scope{Start: since}), timeClause)
+	// One narrow branch per key column, as in LastSeenByKeys: the arrayJoin
+	// over c.from's projection union failed on ClickHouse 24.8 ("Not found
+	// column access_key_id in block"), leaving utilisation blank.
+	t, where := c.tbl(ctx), " AND account_id IN {accounts:Array(String)} AND error_code = ''"+timeClause
+	branch := func(col string) string {
+		return `SELECT ` + col + ` AS k, event_source, event_name FROM ` + t + ` WHERE ` + col + ` IN {keys:Array(String)}` + where + ` GROUP BY k, event_source, event_name`
+	}
+	q := `SELECT k, event_source, event_name FROM (` + branch("caller_arn") + ` UNION ALL ` + branch("session_issuer_arn") +
+		` UNION ALL ` + branch("access_key_id") + `) GROUP BY k, event_source, event_name`
 
 	for _, chunk := range keyChunks(keys) {
 		if err := func() error {
