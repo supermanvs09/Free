@@ -3464,3 +3464,9 @@ html.motion-off :is(.pg-ring, .pg-orb i, .pg-hero) { animation: none !important;
 nav[aria-label="Primary"] :is(a, button) { white-space: nowrap; }
 @media (min-width: 1024px) and (max-width: 1180px) { nav[aria-label="Primary"] ul { gap: 2px; } nav[aria-label="Primary"] :is(a, button) { padding-inline: 10px; } }
 header button[aria-label^="Region"] { white-space: nowrap; }
+
+/* Logo easter egg: the lockup winks (a quick tilt and settle) when pointed at */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a:hover > .hdr-logo, a:hover > * > .hdr-logo { animation: logo-wink .7s cubic-bezier(.3, 1.6, .5, 1); }
+}
+@keyframes logo-wink { 0% { rotate: 0deg; } 30% { rotate: -7deg; scale: 1.06; } 60% { rotate: 3deg; } 100% { rotate: 0deg; scale: 1; } }
