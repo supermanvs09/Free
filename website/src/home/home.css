@@ -824,3 +824,15 @@ html.motion-off .pw-track { animation: none; }
 /* AI-SPM band: the category name set as a poster, the promise as a cyan tape */
 :root .ai-band.ai-band .ai-big { font-size: clamp(38px, 6vw, 104px); font-weight: 520; letter-spacing: -.06em; line-height: .94; white-space: normal; max-width: 15ch; margin-inline: auto; text-wrap: balance; }
 :root .ai-band.ai-band .ai-sub { display: inline-block; margin-top: 22px; padding: 8px 16px; border-radius: 8px; background: #36d6ff; color: #04122e; font-weight: 550; rotate: -2deg; }
+
+/* Who we protect: photos in a brand-blue duotone that bloom into colour under the pointer */
+.who-pic { position: relative; isolation: isolate; }
+.who-pic img { filter: grayscale(1) contrast(1.08); transition: filter .6s, scale .8s cubic-bezier(.2, .8, .2, 1); }
+.who-pic::before { content: ''; position: absolute; inset: 0; z-index: 1; background: #4f86ff; mix-blend-mode: multiply; opacity: .9; transition: opacity .6s; pointer-events: none; }
+.who-card:hover .who-pic img, .who-card:focus-visible .who-pic img { filter: none; scale: 1.05; }
+.who-card:hover .who-pic::before, .who-card:focus-visible .who-pic::before { opacity: 0; }
+.who li:nth-child(odd) .who-card { transition: rotate .45s cubic-bezier(.2, .8, .2, 1); }
+.who li:nth-child(odd) .who-card:hover { rotate: -1.2deg; } .who li:nth-child(even) .who-card:hover { rotate: 1.2deg; }
+.who li:nth-child(even) .who-card { transition: rotate .45s cubic-bezier(.2, .8, .2, 1); }
+@media (hover: none) { .who-pic img { filter: none; } .who-pic::before { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .who-pic img, .who-card { transition: none; } }
