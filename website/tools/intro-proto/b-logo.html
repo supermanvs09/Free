@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro B · the logo, sharpened</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* the lockup is laid out exactly like logo-lockup-inverse.webp (640x142), so it can land on the header logo */
+  #lk { position: fixed; z-index: 6; aspect-ratio: 640 / 142; transform-origin: 0 0; }
+  #lk .mk { position: absolute; left: 0; top: 0; width: 20.47%; height: 100%; }
+  #lk .mk img, #lk .sh { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  #lk .sh { -webkit-mask: url(/public/brand/mark-bowl.webp) center / contain no-repeat; mask: url(/public/brand/mark-bowl.webp) center / contain no-repeat;
+    background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.85) 50%, transparent 62%) no-repeat; background-size: 260% 100%; }
+  #lk .wd { position: absolute; left: 24.84%; top: 0; width: 75.16%; height: 100%; }
+  #lk .wd img { width: 100%; height: 100%; object-fit: contain; }
+  #glow { position: fixed; width: 900px; height: 900px; border-radius: 50%; z-index: 1; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(30,120,230,.35), rgba(30,120,230,0)); }
+  #floor { position: fixed; left: -10vw; right: -10vw; bottom: -40vh; height: 80vh; z-index: 0; pointer-events: none;
+    background: radial-gradient(50% 45% at 50% 50%, rgba(40,110,220,.16), transparent 100%); }
+</style></head>
+<body>
+<div id="floor"></div><div id="glow"></div>
+<div id="lk"><span class="mk"><img class="bw" src="/public/brand/mark-bowl.webp" alt=""><img class="st" src="/public/brand/mark-stroke.webp" alt=""><i class="sh"></i></span>
+  <span class="wd"><img src="/public/brand/wordmark-inverse.webp" alt=""></span></div>
+<script type="module">
+import { REC, lin, ex, eio, eo, mix, $, run, mountHero, heroIn } from './common.js';
+if (REC) document.documentElement.classList.add('rec');
+mountHero();
+const lk = $('#lk'), st = $('#lk .st'), bw = $('#lk .bw'), sh = $('#lk .sh'), mk = $('#lk .mk'), wd = $('#lk .wd'), glow = $('#glow');
+function draw(t) {
+  const W = innerWidth, H = innerHeight, L = Math.min(W * .5, 920), LH = L * 142 / 640;
+  const x0 = (W - L) / 2, y0 = (H - LH) / 2 - H * .02;
+  // the light stroke cuts in from the top left, the bowl sweeps round it, a sheen crosses the mark
+  const ks = ex(lin(t, .05, .5));
+  st.style.opacity = ks; st.style.transform = `translate(${-38 * (1 - ks)}%, ${-46 * (1 - ks)}%)`; st.style.filter = ks < .99 ? `blur(${6 * (1 - ks)}px)` : 'none';
+  const kb = eo(lin(t, .32, .5)); bw.style.opacity = t < .32 ? 0 : mix(.35, 1, kb); bw.style.clipPath = `circle(${150 * kb}% at 22% 0%)`;
+  const u = lin(t, .78, .42); sh.style.opacity = u <= 0 || u >= 1 ? 0 : Math.min(1, Math.min(u, 1 - u) / .15); sh.style.backgroundPosition = `${mix(130, -30, eio(u))}% 0`;
+  // the mark steps left as the wordmark arrives: a wipe that is also a blur-to-sharp, letters sliding in behind it
+  const mv = eio(lin(t, .98, .55)); mk.style.transform = `translateX(${194 * (1 - mv)}%) scale(${mix(1.75, 1, mv)})`;
+  const kw = ex(lin(t, 1.34, .6)); wd.style.clipPath = `inset(0 ${100 - 100 * kw}% 0 0)`; wd.style.filter = kw < .99 ? `blur(${7 * (1 - kw)}px)` : 'none'; wd.style.transform = `translateX(${-4 * (1 - kw)}%)`;
+  // the whole lockup breathes forward, then lands on the header logo and becomes it
+  const fly = eio(lin(t, 2.05, .62)), hl = $('#hdr-logo').getBoundingClientRect();
+  const s = mix(1 + .025 * eo(lin(t, 1.2, .9)), hl.width / L, fly);
+  const X = mix(x0 - (s - 1) * L / 2, hl.left, fly), Y = mix(y0 - (s - 1) * LH / 2, hl.top, fly);
+  lk.style.width = L + 'px'; lk.style.transform = `translate(${X}px, ${Y}px) scale(${s})`;
+  lk.style.opacity = t < 2.7 ? 1 : 0; $('#hdr-logo').style.opacity = t < 2.7 ? 0 : 1;
+  // a soft light blooms behind the mark as it completes, then follows it up and fades
+  const g = Math.sin(Math.PI * lin(t, .45, 1.9)) * (1 - fly);
+  glow.style.opacity = g; glow.style.transform = `translate(${W / 2 - 450}px, ${y0 + LH / 2 - 450}px) scale(${mix(.6, 1.1, lin(t, .45, 1.9))})`;
+  heroIn(t, 2.3);
+}
+run(draw);
+</script>
+</body></html>

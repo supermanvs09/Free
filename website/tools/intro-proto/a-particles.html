@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro A · every identity, seen</title>
+<link rel="stylesheet" href="common.css">
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js" } }</script>
+<style>
+  #scan { position: fixed; top: 0; bottom: 0; width: 2px; z-index: 3; pointer-events: none; opacity: 0;
+    background: linear-gradient(transparent, #6cc4ff 18%, #e6f6ff 50%, #6cc4ff 82%, transparent); box-shadow: 0 0 24px 4px rgba(80,170,255,.55); }
+  #scan::before { content: ''; position: absolute; right: 2px; top: 0; bottom: 0; width: 260px; background: linear-gradient(90deg, transparent, rgba(60,150,255,.10)); }
+  #lk { position: fixed; z-index: 6; aspect-ratio: 640 / 142; transform-origin: 0 0; }
+  #lk .mk { position: absolute; left: 0; top: 0; width: 20.47%; height: 100%; }
+  #lk .mk img, #lk .sh { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  #lk .sh { -webkit-mask: url(/public/brand/mark-bowl.webp) center / contain no-repeat; mask: url(/public/brand/mark-bowl.webp) center / contain no-repeat;
+    background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.85) 50%, transparent 62%) no-repeat; background-size: 260% 100%; }
+  #lk .wd { position: absolute; left: 24.84%; top: 0; width: 75.16%; height: 100%; }
+  #lk .wd img { width: 100%; height: 100%; object-fit: contain; }
+  .tag { position: fixed; z-index: 7; display: flex; align-items: center; gap: 8px; padding: 6px 11px 6px 9px; border-radius: 9px; pointer-events: none; white-space: nowrap;
+    background: rgba(10,16,28,.82); border: 1px solid rgba(120,170,255,.28); font: 500 14px ui-monospace, 'JetBrains Mono', monospace; color: #dce6f5; backdrop-filter: blur(6px); opacity: 0; }
+  .tag i { width: 7px; height: 7px; border-radius: 50%; background: #4ea8ff; box-shadow: 0 0 8px currentColor; }
+  .tag.bad { border-color: rgba(255,90,100,.5); } .tag.bad i { background: #ff5964; }
+  #ring { position: fixed; z-index: 3; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 2px solid #ff5964; opacity: 0; pointer-events: none; }
+  #vig { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(70% 60% at 50% 46%, transparent 40%, rgba(3,5,9,.75)); }
+</style></head>
+<body>
+<canvas class="gl" id="gl"></canvas><div id="vig"></div><div id="scan"></div><div id="ring"></div>
+<div id="lk"><span class="mk"><img class="bw" src="/public/brand/mark-bowl.webp" alt=""><img class="st" src="/public/brand/mark-stroke.webp" alt=""><i class="sh"></i></span>
+  <span class="wd"><img src="/public/brand/wordmark-inverse.webp" alt=""></span></div>
+<div class="tag bad" id="tbad"><i></i>shadow-agent · no owner · blocked</div>
+<svg id="leads" style="position:fixed;inset:0;width:100vw;height:100vh;z-index:6;pointer-events:none"><line stroke="#6cb6ff"/><line stroke="#6cb6ff"/><line stroke="#6cb6ff"/></svg>
+<svg id="cur" style="position:fixed;left:0;top:0;z-index:8;opacity:0;pointer-events:none" width="22" height="26" viewBox="0 0 22 24"><path d="M2 2 L20 9.5 L11.5 12 L8 21 Z" fill="#fff" stroke="#0b0f17" stroke-width="1.4" stroke-linejoin="round"/></svg>
+<div class="tag" id="t0"><i></i></div><div class="tag" id="t1"><i></i></div><div class="tag" id="t2"><i></i></div>
+<script type="module">
+import * as THREE from 'three';
+import { REC, cl, lin, ex, eo, eio, ei, mix, $, run, mountHero, heroIn } from './common.js';
+if (REC) document.documentElement.classList.add('rec');
+mountHero();
+window.ready = false;
+
+// seeded randomness: every run (and every recorded frame) is the same film
+let seed = 7; const rnd = () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+const load = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = src; });
+const alphaOf = (img) => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; };
+
+const [bowl, stroke] = await Promise.all([load('/public/brand/mark-bowl.webp'), load('/public/brand/mark-stroke.webp')]);
+const IW = bowl.width, IH = bowl.height, AB = alphaOf(bowl), AS = alphaOf(stroke);
+// the D as points: stroke pixels over bowl pixels, on a grid fine enough for about 3,200 points
+let area = 0; for (let i = 3; i < AB.length; i += 4) if (AB[i] > 128 || AS[i] > 128) area++;
+const step = Math.sqrt(area / 3200), TG = [];
+for (let y = step / 2; y < IH; y += step) for (let x = step / 2; x < IW; x += step) {
+  const j = (Math.floor(y) * IW + Math.floor(x)) * 4;
+  if (AS[j + 3] > 128) TG.push([x / IW, y / IH, 1]); else if (AB[j + 3] > 128) TG.push([x / IW, y / IH, 0]);
+}
+for (let i = TG.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); [TG[i], TG[k]] = [TG[k], TG[i]]; }
+const M = TG.length, N = M + 700;   // 700 more stay behind as the room's faint background
+
+// every identity: a home in the field, a depth, a kind (human, machine, AI agent), a drift
+const P = Array.from({ length: N }, (_, i) => ({ hx: rnd(), hy: rnd(), z: .3 + .7 * rnd(), type: rnd() < .58 ? 0 : rnd() < .6 ? 1 : 2,
+  ph: rnd() * 6.28, ph2: rnd() * 6.28, sp: .5 + rnd(), sw: (rnd() - .5) * 260, tg: i < M ? TG[i] : null, d: rnd() }));
+// the attacker: a background point near the right of centre
+let BAD = M; { let best = 1e9; for (let i = M; i < N; i++) { const q = P[i], e = (q.hx - .7) ** 2 + (q.hy - .4) ** 2; if (e < best) { best = e; BAD = i; } } }
+
+const cv = $('#gl'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setClearColor(0x05070b, 1);
+const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, 1, 1, 0, -10, 10);
+const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), siz = new Float32Array(N), alp = new Float32Array(N), typ = new Float32Array(N);
+P.forEach((q, i) => { typ[i] = q.type; });
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+geo.setAttribute('aSize', new THREE.BufferAttribute(siz, 1)); geo.setAttribute('aAlpha', new THREE.BufferAttribute(alp, 1)); geo.setAttribute('aType', new THREE.BufferAttribute(typ, 1));
+const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uDpr: { value: R.getPixelRatio() } },
+  vertexShader: `attribute vec3 aColor; attribute float aSize, aAlpha, aType; uniform float uDpr; varying vec3 vC; varying float vA, vT;
+    void main() { vC = aColor; vA = aAlpha; vT = aType; gl_PointSize = aSize * uDpr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+  // three shapes: a person is a round dot, a machine a rounded square, an AI agent a diamond; each with a soft glow
+  fragmentShader: `varying vec3 vC; varying float vA, vT;
+    void main() { vec2 p = gl_PointCoord * 2. - 1.; float d;
+      if (vT < .5) d = length(p); else if (vT < 1.5) d = max(abs(p.x), abs(p.y)) * 1.06; else d = (abs(p.x) + abs(p.y)) * .82;
+      float core = 1. - smoothstep(.42, .55, d), glow = exp(-d * d * 3.2) * .55;
+      float a = (core + glow) * vA; if (a < .003) discard; gl_FragColor = vec4(vC * a, a); }` });
+scene.add(new THREE.Points(geo, mat));
+
+const GREY = [.55, .6, .68], BLUE = [.25, .62, 1], BOWL = [.05, .45, .78], STRK = [.12, .68, .95], RED = [1, .3, .36];
+const TAGS = [['priya@canarabank.in', 'human', 'MFA ok'], ['svc-payments', 'machine', 'key 412 days old'], ['support-agent', 'AI agent', 'scoped to tickets']];
+const tagEls = [$('#t0'), $('#t1'), $('#t2')];
+let mx = -1e4, my = -1e4, PX = 0, PY = 0; addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; });
+
+function draw(t) {
+  const W = innerWidth, H = innerHeight;
+  if (cv._w !== W || cv._h !== H) { R.setSize(W, H, false); cam.right = W; cam.top = H; cam.updateProjectionMatrix(); cv._w = W; cv._h = H; }
+  // the lockup, laid out as the header logo is (640x142), centred
+  const L = Math.min(W * .5, 920), LH = L * 142 / 640, x0 = (W - L) / 2, y0 = (H - LH) / 2 - H * .02;
+  const bw = .2047 * L, mv = eio(lin(t, 2.15, .55)), sm = mix(1.75, 1, mv), cxm = x0 + bw / 2 + 1.94 * bw * (1 - mv), cym = y0 + LH / 2;
+  const iw = bw, ih = bw * IH / IW;   // the mark is width-limited inside its box
+  // the scan: a line sweeps left to right; every point it passes is resolved
+  const xs = mix(-.08 * W, 1.08 * W, eio(lin(t, .45, .85)));
+  const sc = $('#scan'); sc.style.opacity = t > .4 && t < 1.38 ? 1 : 0; sc.style.transform = `translateX(${xs}px)`;
+  // the dive: the camera falls through the D's open counter, and the points spread into the hero field
+  const dv = lin(t, 3.1, .7), zc = [cxm + (.64 - .5) * iw * sm, cym + (.5 - .5) * ih * sm];
+  let tags = []; PX = REC ? W * (.2 + .6 * (.5 + .5 * Math.sin((t - 3.9) * .55 - 1.2))) : mx; PY = REC ? H * (.7 + .12 * Math.sin((t - 3.9) * 1.1)) : my;
+  for (let i = 0; i < N; i++) {
+    const q = P[i];
+    let x = q.hx * W + Math.sin(t * .35 * q.sp + q.ph) * 18, y = q.hy * H + Math.cos(t * .3 * q.sp + q.ph2) * 14;
+    let c = GREY, s = 2.6 + 4.4 * q.z, a = .26 + .42 * q.z;
+    const k = cl((xs - x) / 70), pop = Math.max(0, 1 - Math.abs(xs - x) / 90) * (t < 1.4 ? 1 : 0);
+    c = [mix(c[0], BLUE[0], k), mix(c[1], BLUE[1], k), mix(c[2], BLUE[2], k)]; s *= 1 + 1.3 * pop; a = Math.min(1, a + .25 * k + .6 * pop);
+    if (i === BAD) {   // the attacker: resolved red, held a moment, then thrown out of the room
+      const kr = cl((xs - x) / 40);
+      if (kr > 0) { c = RED; s = 9; a = 1; }
+      const ej = ei(lin(t, 1.3, .55)); x += ej * W * .45; y -= ej * H * .2; a *= 1 - ej;
+    }
+    if (q.tg) {   // a point that becomes the D
+      const tf = 1.02 + q.d * .26, u = eio(lin(t, tf, .7)), [ux, uy, ks] = q.tg;
+      const tx = cxm + (ux - .5) * iw * sm, ty = cym + (uy - .5) * ih * sm, sw = Math.sin(Math.PI * u) * q.sw;
+      const dx = tx - x, dy = ty - y, dl = Math.hypot(dx, dy) || 1;
+      x = mix(x, tx, u) - dy / dl * sw; y = mix(y, ty, u) + dx / dl * sw;
+      const tc = ks ? STRK : BOWL; c = [mix(c[0], tc[0], u), mix(c[1], tc[1], u), mix(c[2], tc[2], u)];
+      s = mix(s, step * (iw * sm / IW) * 1.5, u); a = mix(a, .95, u);
+      a *= 1 - lin(t, 2.04, .2);    // the real mark takes over
+    } else if (i !== BAD) a *= mix(1, .35, lin(t, 1.2, .6));
+    if (dv > 0) {   // every point re-emerges from the counter and flies out to its place in the hero field
+      const u = ex(cl((dv - q.z * .25) / .75)), hx = q.hx * W + Math.sin(t * .35 * q.sp + q.ph) * 18, hy = q.hy * H + Math.cos(t * .3 * q.sp + q.ph2) * 14;
+      x = mix(zc[0], hx, u); y = mix(zc[1], hy, u); c = [mix(BLUE[0], GREY[0] * .9, u * .6), mix(BLUE[1], GREY[1] * .95, u * .6), mix(BLUE[2], 1, u * .4)];
+      s = (2.4 + 4.2 * q.z) * mix(4, 1, u); a = mix(.9, (.2 + .36 * q.z) * (.75 + .25 * Math.sin(t * 1.7 + q.ph)), u) * (u > 0 ? 1 : 0); if (i === BAD) a = 0;
+      // in the hero, the pointer is a scanner: what it passes is resolved and named
+      const pxp = PX, pyp = PY;
+      const dd = Math.hypot(x - pxp, y - pyp), kk = cl(1 - dd / 170) * cl((t - 3.8) / .4);
+      if (kk > 0) { c = [mix(c[0], BLUE[0], kk), mix(c[1], BLUE[1], kk), mix(c[2], BLUE[2], kk)]; s *= 1 + kk * 1.2; a = Math.min(1, a + kk * .7); if (q.z > .7) tags.push([dd, i, x, y]); }
+    }
+    pos[i * 3] = x; pos[i * 3 + 1] = H - y; pos[i * 3 + 2] = 0; col.set(c, i * 3); siz[i] = s; alp[i] = a;
+  }
+  for (const n of ['position', 'aColor', 'aSize', 'aAlpha']) geo.attributes[n].needsUpdate = true;
+  R.render(scene, cam);
+  // name the three nearest the pointer, one of each kind where possible
+  tags.sort((p, q) => p[0] - q[0]);
+  const ln = document.querySelectorAll('#leads line'); tagEls.forEach((el, j) => { const g = tags.find((x) => P[x[1]].type === j); if (!g) { el.style.opacity = 0; ln[j].style.opacity = 0; return; }
+    const [n, k2, note] = TAGS[j]; if (el._n !== n) { el.innerHTML = `<i></i>${n} · ${k2} · ${note}`; el._n = n; }
+    const o = cl(cl(1 - g[0] / 170) * 2.2), tx = PX + 34, ty = PY - 64 + j * 36; el.style.opacity = o; el.style.transform = `translate(${tx}px, ${ty}px)`;
+    ln[j].setAttribute('x1', g[2]); ln[j].setAttribute('y1', g[3]); ln[j].setAttribute('x2', tx); ln[j].setAttribute('y2', ty + 13); ln[j].style.opacity = o * .7; });
+  const cu = $('#cur'); cu.style.opacity = REC && t > 3.8 ? 1 : 0; cu.style.transform = `translate(${PX}px, ${PY}px)`;
+  // the attacker's ring and tag while it is held
+  const bq = P[BAD], bx = bq.hx * W + Math.sin(t * .35 * bq.sp + bq.ph) * 18, by = bq.hy * H + Math.cos(t * .3 * bq.sp + bq.ph2) * 14;
+  const held = cl((xs - bx) / 40) > 0 && t < 1.32, rg = $('#ring'), tb = $('#tbad');
+  rg.style.opacity = held ? 1 - ((t * 2) % 1) : 0; rg.style.transform = `translate(${bx}px, ${by}px) scale(${.6 + ((t * 2) % 1)})`;
+  tb.style.opacity = held ? 1 : 0; tb.style.transform = `translate(${bx + 18}px, ${by - 38}px)`;
+  // the real mark and wordmark, on the same transform as the points
+  const lk = $('#lk'), mk = $('#lk .mk'), wd = $('#lk .wd'), sh = $('#lk .sh');
+  const Z = Math.exp(Math.log(9) * ei(dv)), ox = zc[0], oy = zc[1];
+  lk.style.width = L + 'px'; lk.style.transform = `translate(${ox + (x0 - ox) * Z}px, ${oy + (y0 - oy) * Z}px) scale(${Z})`;
+  lk.style.opacity = (t > 2.0 ? 1 : 0) * (1 - lin(dv, .25, .45)); lk.style.filter = dv > .05 ? `blur(${dv * 10}px)` : 'none';
+  mk.style.opacity = eo(lin(t, 2.0, .24)); mk.style.transform = `translateX(${194 * (1 - mv)}%) scale(${sm})`;
+  const u2 = lin(t, 2.1, .42); sh.style.opacity = u2 <= 0 || u2 >= 1 ? 0 : Math.min(1, Math.min(u2, 1 - u2) / .15); sh.style.backgroundPosition = `${mix(130, -30, eio(u2))}% 0`;
+  const kw = ex(lin(t, 2.42, .6)); wd.style.clipPath = `inset(0 ${100 - 100 * kw}% 0 0)`; wd.style.filter = kw < .99 ? `blur(${7 * (1 - kw)}px)` : 'none'; wd.style.transform = `translateX(${-4 * (1 - kw)}%)`;
+  heroIn(t, 3.45);
+}
+run(draw);
+window.ready = true;
+</script>
+</body></html>

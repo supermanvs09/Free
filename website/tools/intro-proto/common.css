@@ -1,0 +1,17 @@
+@font-face { font-family: Inter; src: url(/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #05070b; color: #f4f6fa; font-family: Inter, system-ui, sans-serif; overflow: hidden; -webkit-font-smoothing: antialiased; }
+canvas.gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+#hdr { position: fixed; left: 0; right: 0; top: 0; height: 76px; display: flex; align-items: center; gap: 40px; padding: 0 56px; z-index: 5; opacity: 0; }
+#hdr-logo { height: 30px; width: auto; }
+#hdr nav { display: flex; gap: 30px; margin: 0 auto; font-size: 15px; color: #c9cfd9; }
+.cta { display: inline-flex; align-items: center; height: 42px; padding: 0 20px; border-radius: 999px; background: #2563eb; color: #fff; font-size: 15px; font-weight: 500; }
+.ghost { display: inline-flex; align-items: center; height: 42px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,.28); font-size: 15px; }
+#hero { position: fixed; left: 0; right: 0; top: 33vh; text-align: center; z-index: 4; pointer-events: none; }
+#hero h1 { margin: 0; font-size: clamp(40px, 4.4vw, 76px); line-height: 1.06; font-weight: 520; letter-spacing: -.035em; }
+#hero .hl { display: block; overflow: hidden; padding: .04em 0 .08em; } #hero .hl { opacity: 0; }
+#hero .pill { display: inline-block; padding: 0 .28em .04em; border-radius: .26em; background: linear-gradient(100deg, #1d4ed8, #0ea5e9); }
+#hero .sub { margin: 26px 0 0; font-size: 19px; color: #aab2bf; opacity: 0; }
+#hero .btns { display: flex; gap: 14px; justify-content: center; margin: 34px 0 0; opacity: 0; }
+#replay { position: fixed; right: 18px; bottom: 16px; z-index: 9; background: rgba(255,255,255,.08); color: #cfd5de; border: 1px solid rgba(255,255,255,.15); border-radius: 999px; padding: 8px 14px; font: 500 13px Inter; cursor: pointer; }
+.rec #replay { display: none; }

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro C · the D in glass</title>
+<link rel="stylesheet" href="common.css">
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<style>
+  #lk { position: fixed; z-index: 6; aspect-ratio: 640 / 142; transform-origin: 0 0; }
+  #lk .mk { position: absolute; left: 0; top: 0; width: 20.47%; height: 100%; }
+  #lk .mk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  #lk .wd { position: absolute; left: 24.84%; top: 0; width: 75.16%; height: 100%; }
+  #lk .wd img { width: 100%; height: 100%; object-fit: contain; }
+</style></head>
+<body>
+<canvas class="gl" id="gl"></canvas>
+<div id="lk"><span class="mk"><img src="/public/brand/mark-bowl.webp" alt=""><img src="/public/brand/mark-stroke.webp" alt=""></span>
+  <span class="wd"><img src="/public/brand/wordmark-inverse.webp" alt=""></span></div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { REC, lin, ex, eo, eio, mix, $, run, mountHero, heroIn } from './common.js';
+if (REC) document.documentElement.classList.add('rec');
+mountHero();
+window.ready = false;
+const load = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = src; });
+
+// trace a logo layer's outline from its alpha: pixel edges linked into loops, simplified, holes kept
+function outline(img, S = 2) {
+  const c = document.createElement('canvas'), w = Math.ceil(img.width / S), h = Math.ceil(img.height / S); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data;
+  const In = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 128;
+  const E = new Map(), add = (a, b, cc, dd) => { const k = a + ',' + b; (E.get(k) || E.set(k, []).get(k)).push([cc, dd]); };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (In(x, y)) {
+    if (!In(x, y - 1)) add(x, y, x + 1, y); if (!In(x + 1, y)) add(x + 1, y, x + 1, y + 1);
+    if (!In(x, y + 1)) add(x + 1, y + 1, x, y + 1); if (!In(x - 1, y)) add(x, y + 1, x, y);
+  }
+  const loops = [];
+  for (const [k0] of E) { while (E.get(k0)?.length) { const loop = []; let k = k0;
+    while (E.get(k)?.length) { const [x, y] = k.split(',').map(Number); loop.push([x, y]); const nx = E.get(k).pop(); if (!E.get(k).length) E.delete(k); k = nx.join(','); }
+    if (loop.length > 8) loops.push(rdp(loop, 1.1)); } }
+  const area = (L) => L.reduce((s, p, i) => { const q = L[(i + 1) % L.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+  const inside = (p, L) => { let o = false; for (let i = 0, j = L.length - 1; i < L.length; j = i++) { const a = L[i], b = L[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) o = !o; } return o; };
+  const big = loops.reduce((m, L) => (Math.abs(area(L)) > Math.abs(area(m)) ? L : m)), sg = Math.sign(area(big));
+  const outer = loops.filter((L) => Math.sign(area(L)) === sg), holes = loops.filter((L) => Math.sign(area(L)) !== sg);
+  return { w, h, shapes: outer.map((L) => ({ L, holes: holes.filter((H) => inside(H[0], L)) })) };
+}
+function rdp(P, eps) {   // Ramer-Douglas-Peucker on a closed loop
+  const f = (a, b) => { let m = 0, mi = 0; const [x1, y1] = P[a], [x2, y2] = P[b], dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    for (let i = a + 1; i < b; i++) { const e = Math.abs(dy * P[i][0] - dx * P[i][1] + x2 * y1 - y2 * x1) / l; if (e > m) { m = e; mi = i; } }
+    return m > eps ? [...f(a, mi).slice(0, -1), ...f(mi, b)] : [P[a], P[b]]; };
+  const mid = Math.floor(P.length / 2); return [...f(0, mid).slice(0, -1), ...f(mid, P.length - 1)];
+}
+
+const [bowlI, strokeI] = await Promise.all([load('/public/brand/mark-bowl.webp'), load('/public/brand/mark-stroke.webp')]);
+const IW = bowlI.width, IH = bowlI.height;
+const cv = $('#gl'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.25;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05070b);
+scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = 1.5;
+const cam = new THREE.PerspectiveCamera(30, 16 / 9, .1, 100);
+
+// the backdrop the glass refracts: dark, with two soft bands of blue light that drift
+const bc = document.createElement('canvas'); bc.width = 1024; bc.height = 576; const bg = bc.getContext('2d');
+bg.fillStyle = '#05070b'; bg.fillRect(0, 0, 1024, 576);
+for (const [x, y, r, a] of [[300, 260, 300, .2], [760, 340, 260, .14], [520, 140, 180, .1]]) { const gr = bg.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(40,120,240,${a})`); gr.addColorStop(1, 'rgba(40,120,240,0)'); bg.fillStyle = gr; bg.fillRect(0, 0, 1024, 576); }
+bg.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const gx = 120 + i * 160, gr = bg.createLinearGradient(0, 0, 0, 576); gr.addColorStop(0, 'rgba(120,190,255,0)'); gr.addColorStop(.5, `rgba(120,190,255,${.1 + .05 * (i % 2)})`); gr.addColorStop(1, 'rgba(120,190,255,0)'); bg.fillStyle = gr; bg.fillRect(gx, 0, 1 + (i % 2), 576); }
+const back = new THREE.Mesh(new THREE.PlaneGeometry(24, 13.5), new THREE.MeshBasicMaterial({ map: Object.assign(new THREE.CanvasTexture(bc), { colorSpace: THREE.SRGBColorSpace }), toneMapped: false }));
+back.position.z = -6; scene.add(back);
+
+// the D: the bowl and the stroke, each extruded from its own traced outline, the stroke a little in front
+const D = new THREE.Group(); scene.add(D);
+const mkMesh = (img, color, z, depth) => {
+  const o = outline(img), k = 2 / o.h;   // the mark is 2 units tall
+  const toV = ([x, y]) => new THREE.Vector2((x - o.w / 2) * k, (o.h / 2 - y) * k);
+  const shapes = o.shapes.map(({ L, holes }) => { const s = new THREE.Shape(L.map(toV)); s.holes = holes.map((H) => new THREE.Path(H.map(toV))); return s; });
+  const geo = new THREE.ExtrudeGeometry(shapes, { depth, bevelEnabled: true, bevelThickness: .05, bevelSize: .035, bevelSegments: 4, curveSegments: 1 });
+  geo.translate(0, 0, -depth / 2 + z);
+  const m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color, transmission: .55, thickness: .6, emissive: new THREE.Color(color), emissiveIntensity: .13, roughness: .06, ior: 1.5, metalness: 0,
+    clearcoat: 1, clearcoatRoughness: .05, attenuationColor: new THREE.Color(color), attenuationDistance: 2.2, specularIntensity: 1, iridescence: .25 }));
+  D.add(m); return m;
+};
+mkMesh(bowlI, 0x1668ff, 0, .42); mkMesh(strokeI, 0x18b4ff, .2, .3);
+const key = new THREE.PointLight(0xbfe4ff, 60, 30); scene.add(key);
+const rim = new THREE.DirectionalLight(0x6aa8ff, 2.2); rim.position.set(-4, 3, -2); scene.add(rim);
+
+function draw(t) {
+  const W = innerWidth, H = innerHeight;
+  if (cv._w !== W || cv._h !== H) { R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); cv._w = W; cv._h = H; }
+  const L = Math.min(W * .5, 920), LH = L * 142 / 640, x0 = (W - L) / 2, y0 = (H - LH) / 2 - H * .02;
+  const bw = .2047 * L, ih = bw * IH / IW, sm = 1.75;
+  // the camera sits where the mark's 2 units are exactly the flat mark's height at its centred size
+  const dist = H / (ih * sm * Math.tan(THREE.MathUtils.degToRad(15)));
+  cam.position.set(0, 0, dist); cam.lookAt(0, 0, 0);
+  const yOff = -((y0 + LH / 2) - H / 2) * 2 / (ih * sm);   // the lockup sits a little above centre
+  // the D turns in out of the dark, glass catching a moving light, and settles square to us
+  const k = ex(lin(t, 0, 1.7)), f = Math.sin(t * 1.3) * .03 * (1 - lin(t, 1.6, .3));
+  D.rotation.set(mix(.38, 0, k) + f, mix(-1.3, 0, k), mix(-.12, 0, k)); D.position.set(0, yOff, mix(-5, 0, k)); D.scale.setScalar(mix(.72, 1, k));
+  scene.environmentRotation.y = mix(-1.6, .6, eio(lin(t, 0, 2.1)));
+  key.position.set(mix(-5, 5, eio(lin(t, .4, 1.6))), yOff + 2.2, 3.2);
+  back.position.x = mix(-1.2, 1.2, eio(lin(t, 0, 3)));
+  R.render(scene, cam);
+  // the glass hands over to the flat mark, which steps left as the wordmark arrives, then lands on the header logo
+  const sw = lin(t, 1.95, .2); cv.style.opacity = 1 - sw;
+  const lk = $('#lk'), mk = $('#lk .mk'), wd = $('#lk .wd');
+  const mv = eio(lin(t, 2.12, .55)); mk.style.opacity = sw; mk.style.transform = `translateX(${194 * (1 - mv)}%) scale(${mix(1.75, 1, mv)})`;
+  const kw = ex(lin(t, 2.46, .6)); wd.style.clipPath = `inset(0 ${100 - 100 * kw}% 0 0)`; wd.style.filter = kw < .99 ? `blur(${7 * (1 - kw)}px)` : 'none'; wd.style.transform = `translateX(${-4 * (1 - kw)}%)`;
+  const fly = eio(lin(t, 3.0, .62)), hl = $('#hdr-logo').getBoundingClientRect();
+  const s = mix(1, hl.width / L, fly);
+  lk.style.width = L + 'px'; lk.style.transform = `translate(${mix(x0, hl.left, fly)}px, ${mix(y0, hl.top, fly)}px) scale(${s})`;
+  lk.style.opacity = t < 3.65 ? 1 : 0; $('#hdr-logo').style.opacity = t < 3.65 ? 0 : 1;
+  heroIn(t, 3.25);
+}
+run(draw);
+window.ready = true;
+</script>
+</body></html>
