@@ -15,20 +15,18 @@ export default function NotFound() {
   return (
     <>
       <Seo title="Page not found" path="/404" noindex description="The page you are looking for does not exist or has moved." />
-      <section className="stage band-brand hero-under relative overflow-hidden">
-        <div className="wrap relative py-28 text-center md:py-40">
-          <p className="eyebrow mx-auto">Error 404</p>
-          <h1 className="t-h1 mx-auto mt-6 max-w-[760px]">This page does not exist.</h1>
-          <p className="t-lead mx-auto mt-5 max-w-[560px]">It may have moved when we rebuilt the site. Try one of these, search, or head back home.</p>
-          <p className="mono mx-auto mt-6 inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 rounded-full border border-line px-4 py-1.5 text-[12.5px] text-ink-3">
-            <span>GET <span className="break-all text-ink-2">{path || '/…'}</span></span><span aria-hidden="true">·</span><span>404</span><span aria-hidden="true">·</span><span>risk 3/100</span><span aria-hidden="true">·</span><span className="text-[#6be3a4]">lost, not malicious</span>
-          </p>
-          <ul className="mx-auto mt-10 flex max-w-[760px] flex-wrap justify-center gap-3">
+      <section className="nf" onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5).toFixed(3)); e.currentTarget.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5).toFixed(3)); }}>
+        <div className="wrap nf-in">
+          <p className="nf-big" aria-hidden="true"><span>4</span><span className="nf-o"><img src="/brand/products/adapid.webp" alt="" width="200" height="200" /></span><span>4</span></p>
+          <p className="nf-tick mono">GET <span className="break-all">{path || '/…'}</span> · risk 3/100 · <b>lost, not malicious ✓</b></p>
+          <h1 className="nf-h">This page does not exist.</h1>
+          <p className="nf-lead">We checked your identity: you are fine, the page is not. It may have moved when we rebuilt the site.</p>
+          <ul className="nf-chips">
             {POPULAR.map(([n, to]) => (
-              <li key={to}><Link to={to} className="inline-flex items-center gap-1.5 rounded-full border border-line-2 px-4 py-2 text-[16px] text-ink hover:border-fg/40">{n}<Icon name="CaretRight" size={12} weight="bold" /></Link></li>
+              <li key={to}><Link to={to}>{n}<Icon name="CaretRight" size={12} weight="bold" /></Link></li>
             ))}
           </ul>
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button to="/" size="lg">Back to home</Button>
             <Button variant="ghost" size="lg" type="button" onClick={() => window.dispatchEvent(new CustomEvent('da:command', { detail: 'search' }))}><Icon name="MagnifyingGlass" size={16} />Search the site</Button>
           </div>
