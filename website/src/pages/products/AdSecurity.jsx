@@ -36,6 +36,7 @@ export default function AdSecurity() {
     <Page>
       <Seo title={p.seoTitle} description={p.description} path={p.path} crumbs={[{ name: 'adapID AI', path: '/adapid-ai' }, { name: 'Active Directory Security', path: p.path }]} />
       <EHero
+        mark="adapid"
         crumbs={[{ name: 'Products', to: '/' }, { name: 'adapID AI', to: '/adapid-ai' }, { name: 'Active Directory Security' }]}
         title="Cut every route to Domain Admins. Stop anyone already on one."
         lead="adapID maps every path to Tier 0, names the one change that closes the most, and contains live attacks while they run."

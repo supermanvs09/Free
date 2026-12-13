@@ -24,7 +24,7 @@ export function Page({ children }) {
              a portrait)
    - open    no card: the headline on the page, a product screen tilted in 3D
    - wide    the words across the top, one wide product picture under them */
-export function Hero({ variant = 'photo', crumbs = [], title, lead, primary = { label: 'Book a demo', to: '/request-demo' }, secondary, photo, alt = '', pos = '50% 50%', float, floatAt = 'bl', cards = [], visual }) {
+export function Hero({ variant = 'photo', mark, crumbs = [], title, lead, primary = { label: 'Book a demo', to: '/request-demo' }, secondary, photo, alt = '', pos = '50% 50%', float, floatAt = 'bl', cards = [], visual }) {
   const media = {
     photo: (
       <div className="e-hero-ph">
@@ -58,6 +58,7 @@ export function Hero({ variant = 'photo', crumbs = [], title, lead, primary = { 
                 ))}
               </nav>
             )}
+            {mark && <img className="e-mark" src={`/brand/products/${mark}.webp`} alt="" width="72" height="72" />}
             <h1 id="e-hero-h" className="e-h1">{typeof title === 'string' ? title.split(' ').map((w, i, all) => <span key={i} className="w"><span style={{ '--i': i }}>{w}{i < all.length - 1 ? '\u00a0' : ''}</span></span>) : title}</h1>
             {lead && <p className="e-lead">{lead}</p>}
             <div className="e-btns">

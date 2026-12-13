@@ -160,6 +160,7 @@ export default function Nhi() {
     <Page>
       <Seo title={p.seoTitle} description={p.description} path={p.path} crumbs={[{ name: 'adapID AI', path: '/adapid-ai' }, { name: 'NHI Security for AWS', path: p.path }]} />
       <EHero
+        mark="adapid"
         crumbs={[{ name: 'Products', to: '/' }, { name: 'adapID AI', to: '/adapid-ai' }, { name: 'NHI Security for AWS' }]}
         title="Every machine identity in your AWS accounts. Found, scored, watched."
         lead="Find every role, key and workload identity in AWS, see what each one really uses, and remove what it does not, with a fix you can trust."

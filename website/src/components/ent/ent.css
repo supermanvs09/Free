@@ -506,3 +506,8 @@ html.hdr-tucked { --hdr-on: 0px; }
 }
 @keyframes e-unveil { from { clip-path: polygon(0 0, 0 0, -30% 100%, -30% 100%); } to { clip-path: polygon(0 0, 130% 0, 100% 100%, 0 100%); } }
 html.motion-off .e-hero .e-hero-inset { animation: none; }
+
+/* The product's own mark above the product hero headline, set like a sticker */
+.e-mark { display: block; width: clamp(52px, 5vw, 72px); height: auto; margin: 4px 0 18px; rotate: -8deg; filter: drop-shadow(0 10px 14px rgb(10 30 90 / .22)); transition: rotate .5s cubic-bezier(.2, .8, .2, 1); }
+.e-mark:hover { rotate: 6deg; }
+@media (prefers-reduced-motion: reduce) { .e-mark { transition: none; } }

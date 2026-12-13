@@ -58,6 +58,7 @@ export default function Icms() {
     <Page>
       <Seo title={p.seoTitle} description={p.description} path={p.path} crumbs={[{ name: 'ICMS Compliance Suite', path: p.path }]} />
       <EHero
+        mark="icms"
         crumbs={[{ name: 'Products', to: '/' }, { name: 'ICMS Compliance Suite' }]}
         title="Protect every piece of PII. Prove DPDPA compliance."
         lead="Find personal data wherever it lives, check every access against purpose and consent, and keep the evidence ready for the Data Protection Board."

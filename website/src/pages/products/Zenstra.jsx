@@ -184,6 +184,7 @@ export default function Zenstra() {
     <Page>
       <Seo title={p.seoTitle} description={p.description} path={p.path} crumbs={[{ name: 'Zenstra AI', path: p.path }]} />
       <EHero
+        mark="zenstra"
         crumbs={[{ name: 'Products', to: '/' }, { name: 'Zenstra AI' }]}
         title="Let AI agents act. Check every action first."
         lead="Find every AI agent, give it an owner and a scope, and check every tool call against its task before it runs."
