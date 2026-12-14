@@ -149,8 +149,8 @@ const rise = (el, p, out = 0, dy = 50) => css(el, { opacity: eo(p) * (1 - out), 
 function drawL3(T) {
   matrix(mx3, T, 3); css(mx3, { opacity: seg(T, 11.7, 12.1) });
   css(byId.L3, { transform: `translateY(${(PSC(T) - 830).toFixed(1)}px)` });
-  rise(s1, seg(T, 11.68, 12.08), seg(T, 13.55, 13.85)); grow(s1b, seg(T, 12.5, 12.9));
-  const pu = eio(seg(T, 14.75, 15.15)), po = seg(T, 16.45, 16.7), pi = eo(seg(T, 13.85, 14.25));
+  rise(s1, seg(T, 11.68, 12.08), seg(T, 13.5, 13.8)); grow(s1b, seg(T, 12.5, 12.9));
+  const pu = eio(seg(T, 14.75, 15.15)), po = seg(T, 16.45, 16.7), pi = eo(seg(T, 13.72, 14.0));
   css(pill, { opacity: pi * (1 - po), transform: `translate(-50%,${lerp(0, -118, pu)}px) scale(${(lerp(0.82, 1, pi) * lerp(1, 0.8, pu)).toFixed(3)})` });
   rise(s2, seg(T, 14.85, 15.25), seg(T, 16.45, 16.7)); grow(s2b, seg(T, 15.85, 16.25));
   const so = 0, m = eo(seg(T, 16.7, 17.0)), hop = Math.sin(Math.PI * seg(T, 17.05, 17.4));
@@ -241,9 +241,9 @@ function drawL4(T) {
   html(phT[1], esc(typed('with clarity', b)) + (T > 18.55 && T < 20.1 && (b < 1 || blink(T)) ? '<i class="caret"></i>' : ''));
   { const S = 'From scattered identities to governed access', k = Math.round(S.length * seg(T, 18.85, 19.35)); html($('#ph-s'), esc(S.slice(0, k)) + '<span style="visibility:hidden">' + esc(S.slice(k)) + '</span>'); }
   // cards
-  const prob = seg(T, 26.95, 27.15);
+  const prob = seg(T, 27.3, 27.5);
   cards.forEach((el, i) => drawCard(el, CK[i], T, i));
-  css(cards[2], { opacity: 1 - prob });
+  css(cards[2], { opacity: (1 - 0.6 * seg(T, 26.95, 27.15)) * (1 - prob) });
   const lid = $('#art1')._lid; lid.setAttribute('transform', `translate(0 ${(-6 - 5 * Math.sin(T * 2.2)).toFixed(2)})`);
   $('#art2')._pl.forEach((g, k) => g.setAttribute('transform', `translate(${(Math.sin(T * 1.6 + k * 2.1) * 14).toFixed(1)} ${(-k * 36 + 40 + Math.sin(T * 1.6 + k * 2.1) * 4).toFixed(1)})`));
   termL.forEach((l, i) => { const t0 = 24.65 + i * (i < 4 ? 0.12 : 0.4); css(l, { opacity: T > t0 ? (T < t0 + 0.1 ? 0.45 : 1) : 0 }); });
@@ -254,13 +254,13 @@ function drawL4(T) {
   const ta = seg(T, 25.6, 26.15), tb = seg(T, 25.75, 26.4);
   html(pbT[0], esc(typed('Security teams are', ta)) + (T > 25.6 && T < 26.8 && (ta < 1 || blink(T)) ? '<i class="caret"></i>' : ''));
   html(pbT[1], esc(typed('losing time to sprawl', tb)) + (T > 25.75 && T < 26.8 && (tb < 1 || blink(T)) ? '<i class="caret"></i>' : ''));
-  css($('#pb-t'), { opacity: 1 - 0.6 * seg(T, 26.75, 27.0) - 0.4 * seg(T, 27.2, 27.4) });
+  css($('#pb-t'), { opacity: 1 - 0.8 * seg(T, 26.9, 27.15) - 0.2 * seg(T, 27.2, 27.4) });
   SD.forEach((s, i) => { const p = seg(T, 25.6 + i * 0.05, 26.2 + i * 0.05); s.d.firstChild.textContent = scr(s.t, p, T, i, 1); s.d.lastChild.textContent = p > 0.4 ? scr(s.s, seg(p, 0.4, 1), T, i + 9, 1) : ''; css(s.d, { opacity: (p > 0 ? 1 : 0) * (1 - prob) }); css(s.c, { opacity: seg(T, 25.95, 26.25) * (1 - prob), transform: `scaleX(${eo(seg(T, 25.95, 26.3))})`, transformOrigin: s.x < 700 ? 'right' : 'left' }); });
   // everything becomes ice-blue blocks that rearrange into the flow
-  const ap = seg(T, 26.8, 27.1), mv = eio(seg(T, 27.12, 27.55)), fo = seg(T, 27.5, 27.72);
+  const ap = seg(T, 27.05, 27.35), mv = eio(seg(T, 27.3, 27.58)), fo = seg(T, 27.76, 27.95);
   BL.forEach((e, i) => { const s = SRC[i], t = FB[i % 3]; const x = lerp(s[0], t[0], mv), y = lerp(s[1], t[1], mv), w = lerp(s[2] * eo(ap), t[2], mv), h = lerp(s[3], t[3], mv);
-    const a = seg(ap, (i % 9) / 14, (i % 9) / 14 + 0.35); css(e, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: (w * (mv > 0 ? 1 : eo(a) / Math.max(eo(ap), 1e-3))).toFixed(1) + 'px', height: h.toFixed(1) + 'px', opacity: (a > 0 ? 1 : 0) * (1 - fo) * (T < 29 ? 1 : 0), background: '#bcd3f5' }); });
-  const fl = seg(T, 27.5, 27.75) * (1 - seg(T, 29.85, 30.15)), fsc = PG(T);
+    const a = seg(ap, (i % 9) / 11, (i % 9) / 11 + 0.25); css(e, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: (w * (mv > 0 ? 1 : eo(a) / Math.max(eo(ap), 1e-3))).toFixed(1) + 'px', height: h.toFixed(1) + 'px', opacity: (a > 0 ? 1 : 0) * (1 - (i % 3 === 1 ? seg(T, 27.58, 27.8) : fo)) * (T < 29 ? 1 : 0), background: '#bcd3f5' }); });
+  const fl = seg(T, 27.65, 27.85) * (1 - seg(T, 29.85, 30.15)), fsc = PG(T);
   css($('#flow'), { opacity: fl, transform: `translateY(${fsc.toFixed(1)}px)` });
   css($('#fl2'), { transform: `scaleX(${eo(seg(T, 28.3, 28.75))})` });
   // the light rises; one statement
