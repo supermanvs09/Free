@@ -1,14 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Clock3, Hand, Inbox, ListTodo, SearchX, ShieldCheck } from 'lucide-react';
-import { fetchActions, fetchFindingsToFix, fetchPlans } from '../../lib/api/remediation';
+import { ArrowRight, CheckCircle2, Clock3, Hand, Inbox, ListTodo, SearchX, ShieldCheck, ThumbsUp } from 'lucide-react';
+import { approvePlan, fetchActions, fetchFindingsToFix, fetchPlans } from '../../lib/api/remediation';
+import { useAuth } from '../../app/AuthContext';
+import { Modal } from '../../ui/Overlay';
+import { useToast } from '../../ui/Toast';
+import { evidence, groupErrors, pool } from './oneClick';
 import { useDebouncedValue, useQuery } from '../../lib/hooks';
 import { formatNumber, formatRelative } from '../../lib/format';
 import { severityMeta } from '../../lib/domain';
 import { PageHeader } from '../../shell/PageHeader';
 import { Button } from '../../ui/Button';
 import { DataGrid } from '../../ui/DataGrid';
-import { SearchInput, Select } from '../../ui/Field';
+import { SearchInput, Select, Textarea } from '../../ui/Field';
 import { Pagination } from '../../ui/Pagination';
 import { Panel } from '../../ui/Panel';
 import { StatStripSkeleton } from '../../ui/Skeleton';
@@ -17,7 +21,7 @@ import { SegmentedControl, Tabs } from '../../ui/Tabs';
 import { RefreshButton, TableToolbar } from '../../ui/TableTools';
 import { RecordBar, ResultCount } from '../../ui/WorkArea';
 import { TONE_BG, cn } from '../../ui/cn';
-import { MODE_LABEL, ONE_CLICK_ENABLED, fixName, targetLabel } from './meta';
+import { MODE_LABEL, ONE_CLICK_ENABLED, fixName, isCreator, targetLabel } from './meta';
 import { OneClickSetup } from './OneClickSetup';
 import { useAccess } from '../../app/useAccess';
 import { Tag } from '../../ui/Tag';
@@ -365,24 +369,84 @@ function PlansTab({ params, set }) {
 function ApprovalsTab() {
   const navigate = useNavigate();
   const { can } = useAccess();
+  const { user } = useAuth();
+  const { notify } = useToast();
   const catalog = useQuery(() => fetchActions().catch(() => []), []);
-  const query = useQuery((signal) => fetchPlans({ status: 'PENDING_APPROVAL' }, { page: 1, pageSize: 50 }, signal), []);
+  const query = useQuery((signal) => fetchPlans({ status: 'PENDING_APPROVAL' }, { page: 1, pageSize: 100 }, signal), []);
+  const [picked, setPicked] = useState(() => new Set());
+  const [dialog, setDialog] = useState(false);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const plans = query.data?.plans ?? [];
+  const approver = can('remediation.approve');
+  /* The requester cannot approve their own plan (the backend refuses it too). */
+  const mayPick = (p) => approver && !isCreator(p, user);
+  const pickable = plans.filter(mayPick);
+  const chosen = plans.filter((p) => picked.has(p.id) && mayPick(p));
+  const toggle = (id) =>
+    setPicked((cur) => {
+      const next = new Set(cur);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const approveAll = async () => {
+    setBusy(true);
+    const errors = [];
+    await pool(chosen, 3, (p) => approvePlan(p.id, note.trim()), (i, r) => r.error && errors.push(r.error?.message || 'Not approved'));
+    setBusy(false);
+    setDialog(false);
+    setNote('');
+    setPicked(new Set());
+    const done = chosen.length - errors.length;
+    notify({
+      variant: errors.length ? 'error' : 'success',
+      title: `${done} approved`,
+      description: errors.length ? groupErrors(errors).map((e) => `${e.count} × ${e.message}`).join(' ') : chosen.some((p) => p.batchId) ? 'Fixes in a batch start when the batch is started; the others start by themselves.' : 'The fixes start by themselves.',
+    });
+    query.refetch();
+  };
+
   const columns = [
+    approver && {
+      key: 'pick',
+      header: '',
+      width: '6%',
+      cell: (p) => (
+        <span className="flex justify-center" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+          <input
+            type="checkbox"
+            className="size-4 accent-[var(--t-brand)]"
+            aria-label={`Choose ${targetLabel(p.targetArn)}`}
+            title={mayPick(p) ? undefined : 'You made this plan, so someone else must approve it.'}
+            disabled={!mayPick(p)}
+            checked={picked.has(p.id) && mayPick(p)}
+            onChange={() => toggle(p.id)}
+          />
+        </span>
+      ),
+    },
     {
       key: 'fix',
       header: 'Fix',
       primary: true,
-      width: '34%',
-      cell: (p) => (
-        <span className="block min-w-0">
-          <span className="block truncate text-[13px] font-semibold text-ink">{fixName(p.actionType, catalog.data)}</span>
-          <span className="block truncate font-mono text-[11.5px] text-ink-3" title={p.targetArn}>
-            {targetLabel(p.targetArn)} · {p.accountId}
+      width: approver ? '34%' : '40%',
+      cell: (p) => {
+        const ev = evidence(p);
+        const fact = ev.facts.find((x) => x.tone === 'medium') ?? ev.facts[0];
+        return (
+          <span className="block min-w-0">
+            <span className="block truncate text-[13px] font-semibold text-ink">{fixName(p.actionType, catalog.data)}</span>
+            <span className="block truncate font-mono text-[11.5px] text-ink-3" title={p.targetArn}>
+              {targetLabel(p.targetArn)} · {p.accountId}
+            </span>
+            {(fact || ev.counts) && <span className={cn('block truncate text-[11.5px]', fact?.tone === 'medium' ? 'text-medium' : 'text-ink-3')}>{fact?.text ?? ev.counts}</span>}
           </span>
-        </span>
-      ),
+        );
+      },
     },
-    { key: 'risk', header: 'Risk', width: '14%', cell: (p) => <Tag size="sm" tone={p.riskLevel === 'HIGH' || p.riskLevel === 'CRITICAL' ? 'high' : 'neutral'}>{p.riskLevel ? p.riskLevel.toLowerCase() : '-'}</Tag> },
+    { key: 'risk', header: 'Risk', width: '12%', cell: (p) => <Tag size="sm" tone={p.riskLevel === 'HIGH' || p.riskLevel === 'CRITICAL' ? 'high' : 'neutral'}>{p.riskLevel ? p.riskLevel.toLowerCase() : '-'}</Tag> },
     {
       key: 'by',
       header: 'Asked by',
@@ -390,34 +454,47 @@ function ApprovalsTab() {
       cell: (p) => (
         <span className="block min-w-0 text-[12.5px]">
           <span className="block truncate text-ink-2">{p.byEngine ? 'Automatic remediation' : p.createdBy || 'unknown'}</span>
-          <span className="block text-ink-3">{formatRelative(p.updatedAt || p.createdAt)}{p.validUntil ? ` · expires ${formatRelative(p.validUntil)}` : ''}</span>
+          <span className="block text-ink-3">
+            {formatRelative(p.updatedAt || p.createdAt)}
+            {p.validUntil ? ` · expires ${formatRelative(p.validUntil)}` : ''}
+          </span>
         </span>
       ),
     },
     {
       key: 'go',
       header: '',
-      width: '24%',
+      width: '20%',
       cell: (p) => (
         <span className="flex justify-end">
-          <Button size="sm" variant="primary" iconRight={ArrowRight} onClick={(e) => (e.stopPropagation(), navigate(`/remediation/plans/${encodeURIComponent(p.id)}`))}>
+          <Button size="sm" variant="secondary" iconRight={ArrowRight} onClick={(e) => (e.stopPropagation(), navigate(`/remediation/plans/${encodeURIComponent(p.id)}`))}>
             Review
           </Button>
         </span>
       ),
     },
-  ];
+  ].filter(Boolean);
   return (
     <Panel flush className="overflow-hidden">
       <RecordBar
         trailing={
           <TableToolbar>
+            {approver && pickable.length > 1 && (
+              <Button size="sm" variant="ghost" onClick={() => setPicked(chosen.length === pickable.length ? new Set() : new Set(pickable.map((p) => p.id)))}>
+                {chosen.length === pickable.length ? 'Clear' : `Choose all ${pickable.length}`}
+              </Button>
+            )}
+            {approver && (
+              <Button size="sm" variant="primary" icon={ThumbsUp} disabled={!chosen.length} onClick={() => setDialog(true)}>
+                Approve {chosen.length || ''}
+              </Button>
+            )}
             <RefreshButton onRefresh={query.refetch} refreshing={query.isRefreshing} label="Refresh approvals" />
           </TableToolbar>
         }
       >
         <p className="text-[12.5px] text-ink-3">
-          {can('remediation.approve') ? 'Open a plan to see the exact change, then approve or reject it. You cannot approve your own plans.' : 'Approvers (operators and admins) decide these. You can follow them here.'}
+          {approver ? 'Open a plan to see the exact change, or tick several to approve together. You cannot approve your own plans.' : 'Approvers (operators and admins) decide these. You can follow them here.'}
         </p>
       </RecordBar>
       {query.isError && !query.data ? (
@@ -426,7 +503,7 @@ function ApprovalsTab() {
         <DataGrid
           caption="Plans waiting for approval"
           columns={columns}
-          rows={query.data?.plans ?? []}
+          rows={plans}
           rowKey={(p) => p.id}
           loading={query.isLoading && !query.data}
           refreshing={query.isRefreshing}
@@ -434,6 +511,39 @@ function ApprovalsTab() {
           emptyState={<EmptyState icon={Inbox} tone="positive" title="Nothing waits for approval" description="Risky One-click fixes, and any fix on a Critical finding, wait here for an approver." />}
         />
       )}
+      <Modal
+        open={dialog}
+        onClose={() => !busy && setDialog(false)}
+        icon={ThumbsUp}
+        title={`Approve ${chosen.length} fix${chosen.length === 1 ? '' : 'es'}?`}
+        description="Each one then changes AWS: by itself, or when its batch is started. To reject, open the plan."
+        footer={
+          <>
+            <Button onClick={() => setDialog(false)} disabled={busy}>
+              Back
+            </Button>
+            <Button variant="primary" loading={busy} onClick={approveAll}>
+              Approve {chosen.length}
+            </Button>
+          </>
+        }
+      >
+        <ul className="mb-3 flex max-h-48 flex-col gap-1 overflow-y-auto text-[12.5px]">
+          {chosen.map((p) => {
+            const warn = evidence(p).facts.find((x) => x.tone === 'medium');
+            return (
+              <li key={p.id} className="min-w-0">
+                <span className="font-medium text-ink">{fixName(p.actionType, catalog.data)}</span> <span className="font-mono text-ink-3">{targetLabel(p.targetArn)}</span>
+                {warn && <span className="block text-medium">{warn.text}</span>}
+              </li>
+            );
+          })}
+        </ul>
+        <label className="text-[12.5px] text-ink-3" htmlFor="bulk-approve-note">
+          Comment for all (optional)
+        </label>
+        <Textarea id="bulk-approve-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
+      </Modal>
     </Panel>
   );
 }

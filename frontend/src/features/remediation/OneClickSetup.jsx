@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, CircleDashed, CloudCog, Download, Power, Settings2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, CircleDashed, CloudCog, Download, Layers, Power, Settings2, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { fetchAccountSetup, fetchActions, fetchRemediationAccounts, oneClickProblem, updateRemediationAccount, validateRemediationAccount } from '../../lib/api/remediation';
 import { useWorkspace } from '../../app/WorkspaceContext';
 import { useQuery } from '../../lib/hooks';
@@ -14,6 +14,7 @@ import { Tag } from '../../ui/Tag';
 import { useToast } from '../../ui/Toast';
 import { cn } from '../../ui/cn';
 import { riskMeta } from './meta';
+import { pool } from './oneClick';
 /* ponytail: a copy of nhi-backend/docs/remediation/remediation-role.yaml, so the
    console can hand it out; update both together. */
 import TEMPLATE from './remediation-role.yaml?raw';
@@ -22,6 +23,15 @@ const ROLE_NAME = 'ISPMRemediation';
 /* The fixes that never need an approval (engine.ApprovalRequired): a cautious start. */
 const SAFE = ['deactivate_key', 'enable_key_rotation', 'set_session_duration'];
 const ARN = /^arn:aws[\w-]*:iam::\d{12}:role\/\S+$/;
+
+const toggled = (set, v) => {
+  const next = new Set(set);
+  if (next.has(v)) next.delete(v);
+  else next.add(v);
+  return next;
+};
+/* [] means every fix (the backend's "empty = all"). */
+const typesOf = (preset, allowed, catalog) => (preset === 'all' ? [] : preset === 'safe' ? SAFE.filter((t) => catalog.some((c) => c.action_type === t)) : [...allowed]);
 
 function stateOf(a) {
   if (!a?.enabled) return { key: a?.roleArn ? 'off' : 'none', label: a?.roleArn ? 'Turned off' : 'Not set up', tone: 'neutral', icon: CircleDashed };
@@ -42,6 +52,50 @@ function Step({ n, title, done, last, children }) {
         <div className="mt-2 flex flex-col gap-2.5 text-[12.5px] text-ink-2">{children}</div>
       </div>
     </li>
+  );
+}
+
+/** Which fixes One-click may make: the safe ones, every one, or a hand-picked list. */
+function FixChoice({ catalog, preset, setPreset, allowed, setAllowed }) {
+  return (
+    <>
+      <div role="radiogroup" aria-label="Fixes allowed" className="grid gap-2 sm:grid-cols-3">
+        {[
+          { value: 'safe', title: 'Safe fixes only', text: 'Deactivate a key, turn on rotation, shorten sessions. Never needs approval.' },
+          { value: 'all', title: 'Every fix', text: 'Risky fixes still need an approver first.' },
+          { value: 'custom', title: 'Let me choose', text: 'Tick the fixes one by one.' },
+        ].map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={preset === o.value}
+            onClick={() => setPreset(o.value)}
+            className={cn('rounded-[var(--radius-control)] border p-2.5 text-left', preset === o.value ? 'border-brand bg-info-soft/60 ring-2 ring-brand/15' : 'border-line hover:border-line-strong')}
+          >
+            <span className="block text-[12.5px] font-semibold text-ink">{o.title}</span>
+            <span className="block text-[11.5px] text-ink-3">{o.text}</span>
+          </button>
+        ))}
+      </div>
+      {preset === 'custom' && (
+        <div className="grid max-h-64 gap-0.5 overflow-y-auto rounded-[var(--radius-control)] border border-line p-1.5 sm:grid-cols-2">
+          {catalog.map((c) => (
+            <label key={c.action_type} className="flex cursor-pointer items-start gap-2 rounded px-1.5 py-1 hover:bg-surface-2">
+              <input type="checkbox" className="mt-0.5 size-4 accent-[var(--t-brand)]" checked={allowed.has(c.action_type)} onChange={() => setAllowed(toggled(allowed, c.action_type))} />
+              <span className="min-w-0">
+                <span className="block text-ink">{c.title}</span>
+                <span className="block text-[11px] text-ink-3">
+                  {riskMeta(c.risk_level).label}
+                  {c.reversible ? ' · can be undone' : ''}
+                  {SAFE.includes(c.action_type) ? ' · no approval' : ''}
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -70,13 +124,7 @@ function SetupDrawer({ accountId, account, regions, catalog, platformAccountId, 
     Object.assign(document.createElement('a'), { href: url, download: 'remediation-role.yaml' }).click();
     URL.revokeObjectURL(url);
   };
-  const toggle = (set, setter, v) => {
-    const next = new Set(set);
-    if (next.has(v)) next.delete(v);
-    else next.add(v);
-    setter(next);
-  };
-  const types = preset === 'all' ? [] : preset === 'safe' ? SAFE.filter((t) => catalog.some((c) => c.action_type === t)) : [...allowed];
+  const types = typesOf(preset, allowed, catalog);
 
   const save = async (enabled) => {
     const arn = roleArn.trim();
@@ -187,42 +235,7 @@ function SetupDrawer({ accountId, account, regions, catalog, platformAccountId, 
         </Step>
 
         <Step n={3} title="Choose what One-click may fix here" done={preset !== 'custom' || allowed.size > 0}>
-          <div role="radiogroup" aria-label="Fixes allowed" className="grid gap-2 sm:grid-cols-3">
-            {[
-              { value: 'safe', title: 'Safe fixes only', text: 'Deactivate a key, turn on rotation, shorten sessions. Never needs approval.' },
-              { value: 'all', title: 'Every fix', text: 'Risky fixes still need an approver first.' },
-              { value: 'custom', title: 'Let me choose', text: 'Tick the fixes one by one.' },
-            ].map((o) => (
-              <button
-                key={o.value}
-                type="button"
-                role="radio"
-                aria-checked={preset === o.value}
-                onClick={() => setPreset(o.value)}
-                className={cn('rounded-[var(--radius-control)] border p-2.5 text-left', preset === o.value ? 'border-brand bg-info-soft/60 ring-2 ring-brand/15' : 'border-line hover:border-line-strong')}
-              >
-                <span className="block text-[12.5px] font-semibold text-ink">{o.title}</span>
-                <span className="block text-[11.5px] text-ink-3">{o.text}</span>
-              </button>
-            ))}
-          </div>
-          {preset === 'custom' && (
-            <div className="grid max-h-64 gap-0.5 overflow-y-auto rounded-[var(--radius-control)] border border-line p-1.5 sm:grid-cols-2">
-              {catalog.map((c) => (
-                <label key={c.action_type} className="flex cursor-pointer items-start gap-2 rounded px-1.5 py-1 hover:bg-surface-2">
-                  <input type="checkbox" className="mt-0.5 size-4 accent-[var(--t-brand)]" checked={allowed.has(c.action_type)} onChange={() => toggle(allowed, setAllowed, c.action_type)} />
-                  <span className="min-w-0">
-                    <span className="block text-ink">{c.title}</span>
-                    <span className="block text-[11px] text-ink-3">
-                      {riskMeta(c.risk_level).label}
-                      {c.reversible ? ' · can be undone' : ''}
-                      {SAFE.includes(c.action_type) ? ' · no approval' : ''}
-                    </span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          )}
+          <FixChoice catalog={catalog} preset={preset} setPreset={setPreset} allowed={allowed} setAllowed={setAllowed} />
           {regions.length > 0 && (
             <fieldset>
               <legend className="mb-1.5 font-medium text-ink">
@@ -231,7 +244,7 @@ function SetupDrawer({ accountId, account, regions, catalog, platformAccountId, 
               <div className="flex flex-wrap gap-1.5">
                 {regions.map((r) => (
                   <label key={r} className={cn('inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[12px]', chosenRegions.has(r) ? 'border-brand bg-info-soft/60' : 'border-line')}>
-                    <input type="checkbox" className="size-3.5 accent-[var(--t-brand)]" checked={chosenRegions.has(r)} onChange={() => toggle(chosenRegions, setChosenRegions, r)} />
+                    <input type="checkbox" className="size-3.5 accent-[var(--t-brand)]" checked={chosenRegions.has(r)} onChange={() => setChosenRegions(toggled(chosenRegions, r))} />
                     {r}
                   </label>
                 ))}
@@ -269,6 +282,182 @@ function SetupDrawer({ accountId, account, regions, catalog, platformAccountId, 
   );
 }
 
+const EXTERNAL_ID = /^[\w+=,.@:/-]{2,1224}$/;
+const ROLE_NAME_RE = /^[\w+=,.@-]{1,64}$/;
+const newExternalId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+
+/**
+ * Many accounts at once: one CloudFormation StackSet deploys the same role,
+ * with one shared External ID, to every account chosen; then every account is
+ * saved with that role, ID and set of fixes, and its role is checked.
+ */
+function BulkSetupDrawer({ states, catalog, platformAccountId, onClose, onSaved }) {
+  const { notify } = useToast();
+  const [picked, setPicked] = useState(() => new Set(states.filter((x) => x.state.key !== 'ready').map((x) => x.id)));
+  const [externalId, setExternalId] = useState(newExternalId);
+  const [roleName, setRoleName] = useState(ROLE_NAME);
+  const [preset, setPreset] = useState('safe');
+  const [allowed, setAllowed] = useState(() => new Set(SAFE));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [results, setResults] = useState({}); // id -> { account } | { error }
+  const ids = states.map((x) => x.id).filter((id) => picked.has(id));
+  const readyPicked = states.filter((x) => x.state.key === 'ready' && picked.has(x.id));
+  const targets = JSON.stringify({ OrganizationalUnitIds: ['<ou-or-root-id>'], Accounts: ids, AccountFilterType: 'INTERSECTION' });
+  const commands = [
+    [
+      'aws cloudformation create-stack-set',
+      '--stack-set-name ispm-remediation',
+      '--template-body file://remediation-role.yaml',
+      '--capabilities CAPABILITY_NAMED_IAM',
+      '--permission-model SERVICE_MANAGED',
+      '--auto-deployment Enabled=false',
+      `--parameters ParameterKey=PlatformAccountId,ParameterValue=${platformAccountId || '<platform account id>'} ParameterKey=ExternalId,ParameterValue=${externalId} ParameterKey=RoleName,ParameterValue=${roleName}`,
+    ].join(' \\\n  '),
+    ['aws cloudformation create-stack-instances', '--stack-set-name ispm-remediation', `--deployment-targets '${targets}'`, '--regions us-east-1'].join(' \\\n  '),
+  ].join('\n\n');
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([TEMPLATE], { type: 'text/yaml' }));
+    Object.assign(document.createElement('a'), { href: url, download: 'remediation-role.yaml' }).click();
+    URL.revokeObjectURL(url);
+  };
+  const done = Object.keys(results).length > 0;
+
+  const save = async () => {
+    const types = typesOf(preset, allowed, catalog);
+    if (!ids.length) return setError('Choose at least one account.');
+    if (!EXTERNAL_ID.test(externalId.trim())) return setError('The External ID is 2 to 1224 letters, digits or +=,.@:/-');
+    if (!ROLE_NAME_RE.test(roleName.trim())) return setError('The role name is 1 to 64 letters, digits or +=,.@-_');
+    if (preset === 'custom' && !types.length) return setError('Choose at least one fix, or pick “Every fix”.');
+    setError('');
+    setBusy(true);
+    const out = {};
+    const current = new Map(states.map((x) => [x.id, x.account]));
+    await pool(
+      ids,
+      3,
+      (id) =>
+        updateRemediationAccount(id, {
+          enabled: true,
+          roleArn: `arn:aws:iam::${id}:role/${roleName.trim()}`,
+          externalId: externalId.trim(),
+          allowedActionTypes: types,
+          enabledRegions: current.get(id)?.enabledRegions ?? [],
+        }),
+      (i, r) => {
+        out[ids[i]] = r.ok ? { account: r.ok } : { error: r.error?.message || 'Not saved' };
+        setResults({ ...out });
+      },
+    );
+    setBusy(false);
+    onSaved();
+    const working = Object.values(out).filter((r) => r.account && !oneClickProblem(r.account)).length;
+    notify({ variant: working === ids.length ? 'success' : 'error', title: `One-click ready in ${working} of ${ids.length} accounts`, description: working < ids.length ? 'The others are listed with what is wrong.' : undefined });
+  };
+
+  return (
+    <Drawer
+      open
+      width="xl"
+      onClose={() => !busy && onClose()}
+      eyebrow="One-click setup"
+      title="Set up several AWS accounts"
+      subtitle="One StackSet deploys the same role to every account, with one shared External ID."
+      footer={
+        <span className="ml-auto flex gap-2">
+          <Button onClick={onClose} disabled={busy}>
+            {done ? 'Done' : 'Close'}
+          </Button>
+          <Button variant="primary" icon={ShieldCheck} loading={busy} disabled={!ids.length} onClick={save}>
+            Save {ids.length} account{ids.length === 1 ? '' : 's'} and check the roles
+          </Button>
+        </span>
+      }
+    >
+      <ol className="flex flex-col px-4 py-5 sm:px-5">
+        <Step n={1} title="Choose the accounts" done={ids.length > 0}>
+          <div className="grid gap-1.5 sm:grid-cols-2">
+            {states.map(({ id, state }) => {
+              const r = results[id];
+              const problem = r?.error || (r?.account ? oneClickProblem(r.account) : '');
+              return (
+                <label key={id} className="flex cursor-pointer items-start gap-2 rounded-[var(--radius-control)] border border-line px-2.5 py-2 hover:border-line-strong">
+                  <input type="checkbox" className="mt-0.5 size-4 accent-[var(--t-brand)]" checked={picked.has(id)} disabled={busy} onChange={() => setPicked(toggled(picked, id))} />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono text-[12.5px] font-semibold text-ink">{id}</span>
+                      {r ? (
+                        <Tag size="sm" tone={problem ? 'critical' : 'low'} icon={problem ? ShieldAlert : ShieldCheck}>
+                          {problem ? 'Not working' : 'Ready'}
+                        </Tag>
+                      ) : (
+                        <Tag size="sm" tone={state.tone}>
+                          {state.label}
+                        </Tag>
+                      )}
+                    </span>
+                    {problem && <span className="mt-0.5 block text-[11.5px] break-words text-critical">{problem}</span>}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          {readyPicked.length > 0 && (
+            <p className="rounded-[var(--radius-control)] border border-medium/30 bg-medium-soft px-3 py-2">
+              {readyPicked.map((x) => x.id).join(', ')} already work{readyPicked.length === 1 ? 's' : ''} with {readyPicked.length === 1 ? 'its' : 'their'} own External ID. Saving here switches {readyPicked.length === 1 ? 'it' : 'them'} to the shared one: deploy the StackSet to {readyPicked.length === 1 ? 'it' : 'them'} too, or untick {readyPicked.length === 1 ? 'it' : 'them'}.
+            </p>
+          )}
+        </Step>
+
+        <Step n={2} title="Deploy the role with a StackSet" done={false}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="External ID (shared by every account)" htmlFor="bulk-ext" hint="Keep it: the StackSet and the saved accounts must use the same value.">
+              <Input id="bulk-ext" className="font-mono text-[12.5px]" value={externalId} disabled={busy} onChange={(e) => setExternalId(e.target.value)} />
+            </Field>
+            <Field label="Role name" htmlFor="bulk-role">
+              <Input id="bulk-role" className="font-mono text-[12.5px]" value={roleName} disabled={busy} onChange={(e) => setRoleName(e.target.value)} />
+            </Field>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="secondary" icon={Download} onClick={download}>
+              Download the template
+            </Button>
+            {platformAccountId && (
+              <span className="flex min-w-0 items-center gap-1.5 text-ink-3">
+                PlatformAccountId <CopyableValue value={platformAccountId} className="text-[12px]" />
+              </span>
+            )}
+          </div>
+          <details>
+            <summary className="cursor-pointer font-medium text-brand">In the AWS console</summary>
+            <p className="mt-1.5">
+              In the Organizations management account (or a delegated administrator): CloudFormation → StackSets → Create StackSet → Service-managed permissions → upload remediation-role.yaml. Fill in PlatformAccountId, ExternalId and RoleName as above. Deploy to your organization or OU, choose “Intersection” and paste the account ids from step 1, and one region (the role is global). The roles are named arn:aws:iam::&lt;account&gt;:role/{roleName}.
+            </p>
+          </details>
+          <details>
+            <summary className="cursor-pointer font-medium text-brand">With the AWS CLI</summary>
+            <div className="mt-1.5 flex items-start gap-1 rounded-[var(--radius-control)] border border-line bg-inset py-1.5 pr-1 pl-3">
+              <code className="min-w-0 flex-1 overflow-x-auto py-0.5 font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-ink-2">{commands}</code>
+              <CopyButton value={commands.replace(/ \\\n {2}/g, ' ')} size="sm" label="Copy commands" />
+            </div>
+          </details>
+          <p className="text-ink-3">No AWS Organizations? Deploy the same template in each account, with this External ID and role name.</p>
+        </Step>
+
+        <Step n={3} last title="Choose what One-click may fix in these accounts" done={preset !== 'custom' || allowed.size > 0}>
+          <FixChoice catalog={catalog} preset={preset} setPreset={setPreset} allowed={allowed} setAllowed={setAllowed} />
+          <p className="text-ink-3">Each account keeps its regions. Saving checks every role; edit one account later to change it alone.</p>
+        </Step>
+      </ol>
+      {error && (
+        <p role="alert" className="px-4 pb-5 text-[12.5px] text-critical sm:px-5">
+          {error}
+        </p>
+      )}
+    </Drawer>
+  );
+}
+
 /**
  * Which AWS accounts One-click can fix in, and the setup of each: the role
  * to deploy (template, External ID), its ARN, the fixes and regions allowed,
@@ -284,6 +473,7 @@ export function OneClickSetup({ canEdit, openAccount, onOpenAccount }) {
   const states = ids.map((id) => ({ id, account: byId.get(id) ?? null, state: stateOf(byId.get(id)) }));
   const ready = states.filter((s) => s.state.key === 'ready').length;
   const [picked, setEditing] = useState(null);
+  const [bulk, setBulk] = useState(false);
   /* ?account=<id> (the finding page's "Set up One-click") opens that account. */
   const editing = picked ?? (canEdit && openAccount ? openAccount : null);
   const close = () => {
@@ -317,8 +507,15 @@ export function OneClickSetup({ canEdit, openAccount, onOpenAccount }) {
             </p>
             <p className="mt-0.5 text-[12.5px] text-ink-3">In the other accounts, findings can still be fixed with the guided steps.{!canEdit && ' An admin changes these settings.'}</p>
           </div>
-          <div className="flex h-2 w-48 overflow-hidden rounded-full bg-track" aria-hidden="true">
-            <span className="bg-low" style={{ width: `${(ready / ids.length) * 100}%` }} />
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex h-2 w-48 overflow-hidden rounded-full bg-track" aria-hidden="true">
+              <span className="bg-low" style={{ width: `${(ready / ids.length) * 100}%` }} />
+            </div>
+            {canEdit && ids.length > 1 && (
+              <Button size="sm" variant="secondary" icon={Layers} onClick={() => setBulk(true)}>
+                Set up several accounts
+              </Button>
+            )}
           </div>
         </div>
       </Panel>
@@ -359,6 +556,15 @@ export function OneClickSetup({ canEdit, openAccount, onOpenAccount }) {
           </Panel>
         ))}
       </div>
+      {bulk && (
+        <BulkSetupDrawer
+          states={states}
+          catalog={(catalog.data ?? []).filter((c) => c.one_click_supported && c.enabled !== false)}
+          platformAccountId={workspace.integration?.setup?.accountId || ''}
+          onClose={() => setBulk(false)}
+          onSaved={settings.refetch}
+        />
+      )}
       {editing && (
         <SetupDrawer
           key={editing}

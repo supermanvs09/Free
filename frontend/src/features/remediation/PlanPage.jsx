@@ -19,7 +19,7 @@ import { cn } from '../../ui/cn';
 import { AUDIT_EVENT, fixName, targetLabel } from './meta';
 import { CodeBlock, FactRow, PlanStatusTag, RiskTag, StepList } from './parts';
 import { NeedsInput } from './NeedsInput';
-import { Journey, OneClickActions, RunLog } from './OneClickPlan';
+import { Journey, OneClickActions, RunLog, WhatChanges } from './OneClickPlan';
 
 const OPEN = ['DRAFT', 'READY', 'WAITING_EXTERNAL'];
 
@@ -204,11 +204,13 @@ export default function PlanPage() {
   /* A One-click plan that is running changes within seconds: look every 4 seconds;
      one waiting for an approver, every 30. */
   useEffect(() => {
-    const every = MOVING_STATUSES.includes(plan?.status) ? 4000 : plan?.status === 'PENDING_APPROVAL' ? 30000 : 0;
+    /* An approved batch plan waits for the batch to start: no need to look every 4 seconds. */
+    const waitsForBatch = plan?.status === 'APPROVED' && plan?.batchId;
+    const every = MOVING_STATUSES.includes(plan?.status) && !waitsForBatch ? 4000 : plan?.status === 'PENDING_APPROVAL' || waitsForBatch ? 30000 : 0;
     if (!every) return undefined;
     const id = setInterval(() => document.visibilityState === 'visible' && setRevision((n) => n + 1), every);
     return () => clearInterval(id);
-  }, [plan?.status]);
+  }, [plan?.status, plan?.batchId]);
 
   /* While waiting for the scan, look again every 90 seconds: it changes only after a scan. */
   useEffect(() => {
@@ -286,6 +288,7 @@ export default function PlanPage() {
               plan.region && { label: 'Region', value: plan.region },
               { label: 'Made by', value: `${plan.createdBy || 'unknown'} · ${formatRelative(plan.createdAt)}` },
               plan.status !== 'DRAFT' && { label: 'Approval', value: plan.requiredApprovals ? 'Needed' : 'Not needed' },
+              plan.batchId && { label: 'Batch', value: plan.batchId, copy: plan.batchId },
               plan.scoreProjected !== null &&
                 plan.scoreCurrent !== null && {
                   label: 'Posture score',
@@ -299,7 +302,10 @@ export default function PlanPage() {
             {plan.status === 'DRAFT' ? (
               <NeedsInput key={plan.id} plan={plan} busy={busyNew} onSubmit={(params) => newPlan('ONE_CLICK', params)} onGuided={() => newPlan('GUIDED')} />
             ) : (
-              plan.diff.length > 0 && <ExactChange plan={plan} paste={false} />
+              <>
+                <WhatChanges plan={plan} />
+                {plan.diff.length > 0 && <ExactChange plan={plan} paste={false} />}
+              </>
             )}
             <RunLog executions={executions} />
             {plan.prechecks.length > 0 && <Checks prechecks={plan.prechecks} />}

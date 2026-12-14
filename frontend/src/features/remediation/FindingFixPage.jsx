@@ -16,6 +16,7 @@ import { useToast } from '../../ui/Toast';
 import { cn } from '../../ui/cn';
 import { FactRow, PlanStatusTag, RiskTag, SeverityTag, StepList } from './parts';
 import { ONE_CLICK_ENABLED } from './meta';
+import { FixSimilar } from './BulkFix';
 
 const OIDC_RULES = new Set(['STS-01', 'STS-04', 'EKS-04']);
 const ARN = /^arn:aws:iam::\d{12}:\S+$/;
@@ -398,6 +399,7 @@ export default function FindingFixPage() {
               </div>
             )}
           </Panel>
+          {ONE_CLICK_ENABLED && oneClick.available && canWrite && d.rule_id && <FixSimilar ruleId={d.rule_id} ruleName={d.rule_name} actionType={actionType} />}
           {d.summary_text && (
             <Button variant="ghost" icon={ClipboardCopy} onClick={copyAll}>
               {copied ? 'Copied for a ticket' : 'Copy all, for a ticket'}

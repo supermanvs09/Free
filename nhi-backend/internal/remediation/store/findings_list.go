@@ -16,9 +16,12 @@ type FindingListFilter struct {
 	Search   string
 	Stage    string
 	// Class is "" (both), "HI" (people) or "NHI".
-	Class  string
-	Limit  int
-	Offset int
+	Class string
+	// RuleID and AccountID narrow to one rule / one account (the dashboard's "fix all like this").
+	RuleID    string
+	AccountID string
+	Limit     int
+	Offset    int
 }
 
 // FindingRow is one finding of the remediation backlog, with its newest plan
@@ -86,6 +89,12 @@ func (s *Store) ListFindings(ctx context.Context, f FindingListFilter) ([]Findin
 	}
 	if f.Class == "HI" || f.Class == "NHI" {
 		add("CASE WHEN upper(COALESCE(f.identity_class, 'NHI')) IN ('HI', 'HUMAN') THEN 'HI' ELSE 'NHI' END = ?", f.Class)
+	}
+	if f.RuleID != "" {
+		add("f.rule_id = ?", f.RuleID)
+	}
+	if f.AccountID != "" {
+		add("f.account_id = ?", f.AccountID)
 	}
 	if q := strings.TrimSpace(f.Search); q != "" {
 		add("(f.identity_name ILIKE ? OR f.title ILIKE $X OR f.rule_id ILIKE $X OR f.rule_name ILIKE $X)", "%"+escapeLike(q)+"%")

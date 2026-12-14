@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, CheckCircle2, CircleSlash, KeyRound, Loader2, RotateCcw, Send, ShieldCheck, ThumbsDown, ThumbsUp, TriangleAlert, Wand2, XCircle } from 'lucide-react';
-import { approvePlan, cancelPlan, confirmExternal, executePlan, fetchExecutionCredential, rejectPlan, rollbackPlan, submitPlan } from '../../lib/api/remediation';
+import { ArrowRightLeft, Check, CheckCircle2, CircleSlash, History, KeyRound, Layers, Loader2, RotateCcw, Send, ShieldCheck, ThumbsDown, ThumbsUp, TriangleAlert, Wand2, XCircle } from 'lucide-react';
+import { approvePlan, cancelPlan, confirmExternal, executeBatch, executePlan, fetchExecutionCredential, rejectPlan, rollbackPlan, submitPlan } from '../../lib/api/remediation';
 import { useAuth } from '../../app/AuthContext';
 import { formatDateTime, formatRelative } from '../../lib/format';
 import { Button } from '../../ui/Button';
@@ -12,8 +12,8 @@ import { Panel, PanelHeader, SectionLabel } from '../../ui/Panel';
 import { Tag } from '../../ui/Tag';
 import { useToast } from '../../ui/Toast';
 import { cn } from '../../ui/cn';
-import { EXEC_STATUS, approvalBlockedReason, executeRunOf, isCreator, isStalled } from './meta';
-import { journey } from './oneClick';
+import { EXEC_STATUS, approvalBlockedReason, executeRunOf, isCreator, isStalled, targetLabel } from './meta';
+import { evidence, journey } from './oneClick';
 
 /** Plan → Review → (Approval) → Run → Verified → Finding closed, with where this plan is. */
 export function Journey({ plan }) {
@@ -45,6 +45,51 @@ export function Journey({ plan }) {
           );
         })}
       </ol>
+    </Panel>
+  );
+}
+
+const FACT_TONE = { low: 'text-low', medium: 'text-medium', neutral: 'text-ink-3' };
+
+/**
+ * What the fix does in plain words, how much changes, and what AWS says about
+ * use: the "is this safe?" a reviewer or approver needs before the JSON.
+ */
+export function WhatChanges({ plan, compact = false }) {
+  const { impact, counts, facts } = evidence(plan);
+  if (!impact && !counts && !facts.length) return null;
+  const body = (
+    <div className="flex flex-col gap-2 text-[12.5px] text-ink-2">
+      {impact && <p className={compact ? '' : 'text-[13.5px] text-ink'}>{impact}</p>}
+      {(counts || facts.length > 0) && (
+        <ul className="flex flex-col gap-1.5">
+          {counts && (
+            <li className="flex gap-2">
+              <ArrowRightLeft aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-ink-3" />
+              <span>
+                In {targetLabel(plan.targetArn)}: {counts}.
+              </span>
+            </li>
+          )}
+          {facts.map((f) => (
+            <li key={f.text} className="flex gap-2">
+              {f.tone === 'medium' ? (
+                <TriangleAlert aria-hidden="true" className={cn('mt-0.5 size-3.5 shrink-0', FACT_TONE[f.tone])} />
+              ) : (
+                <History aria-hidden="true" className={cn('mt-0.5 size-3.5 shrink-0', FACT_TONE[f.tone])} />
+              )}
+              <span>{f.text}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+  if (compact) return <div className="rounded-[var(--radius-control)] border border-line bg-surface-2 px-3 py-2.5">{body}</div>;
+  return (
+    <Panel>
+      <PanelHeader title="What this fix does" subtitle="In plain words, with what AWS says about use." />
+      <div className="mt-3">{body}</div>
     </Panel>
   );
 }
@@ -211,6 +256,29 @@ export function OneClickActions({ plan, approvals, executions, can, onChanged, o
         )}
       </>
     );
+  } else if (s === 'APPROVED' && plan.batchId && !run && !executions.length) {
+    /* Plans of a batch do not start on approval: the batch is started as one. */
+    body = (
+      <>
+        <Outcome tone="brand" icon={Layers} title="Approved, waiting for its batch">
+          <p>This fix is part of a batch: it does not start on approval. Starting the batch starts every approved fix in it.</p>
+        </Outcome>
+        <Button
+          variant="primary"
+          icon={Wand2}
+          loading={busy}
+          locked={write && execute ? undefined : lock}
+          onClick={() =>
+            act(async () => {
+              const { queued, skipped } = await executeBatch(plan.batchId);
+              notify({ variant: queued.length ? 'success' : 'info', title: `${queued.length} fix${queued.length === 1 ? '' : 'es'} started`, description: skipped.length ? `${skipped.length} not started: ${skipped[0].error}` : undefined });
+            })
+          }
+        >
+          Start the batch&rsquo;s approved fixes
+        </Button>
+      </>
+    );
   } else if (['APPROVED', 'SCHEDULED', 'EXECUTING'].includes(s)) {
     const retry = s === 'APPROVED' && (plan.statusReason || stalled);
     body = retry ? (
@@ -320,12 +388,7 @@ export function OneClickActions({ plan, approvals, executions, can, onChanged, o
           </>
         }
       >
-        {plan.diff.length > 0 && (
-          <p className="text-[12.5px] text-ink-2">
-            {plan.diff.length} change{plan.diff.length === 1 ? '' : 's'}: {plan.diff.filter((d) => d.change === 'removed').length} removed, {plan.diff.filter((d) => d.change === 'added').length} added,{' '}
-            {plan.diff.filter((d) => d.change === 'changed').length} changed.
-          </p>
-        )}
+        <WhatChanges plan={plan} compact />
       </Modal>
 
       <Modal
@@ -333,7 +396,13 @@ export function OneClickActions({ plan, approvals, executions, can, onChanged, o
         onClose={() => !busy && setDialog(null)}
         tone={dialog === 'reject' ? 'critical' : 'brand'}
         title={dialog === 'reject' ? 'Reject this fix?' : 'Approve this fix?'}
-        description={dialog === 'reject' ? 'The plan stops here. Say why, so the person who made it knows what to change.' : 'The fix then runs in AWS by itself.'}
+        description={
+          dialog === 'reject'
+            ? 'The plan stops here. Say why, so the person who made it knows what to change.'
+            : plan.batchId
+              ? 'It then runs when the batch is started.'
+              : 'The fix then runs in AWS by itself.'
+        }
         footer={
           <>
             <Button onClick={() => setDialog(null)}>Back</Button>
@@ -342,13 +411,18 @@ export function OneClickActions({ plan, approvals, executions, can, onChanged, o
                 Reject
               </Button>
             ) : (
-              <Button variant="primary" loading={busy} onClick={() => act(() => approvePlan(plan.id, note.trim()), { title: 'Approved', description: 'The fix starts by itself.' })}>
+              <Button variant="primary" loading={busy} onClick={() => act(() => approvePlan(plan.id, note.trim()), { title: 'Approved', description: plan.batchId ? 'It runs when the batch is started.' : 'The fix starts by itself.' })}>
                 Approve
               </Button>
             )}
           </>
         }
       >
+        {dialog === 'approve' && (
+          <div className="mb-3">
+            <WhatChanges plan={plan} compact />
+          </div>
+        )}
         <label className="text-[12.5px] text-ink-3" htmlFor="oc-comment">
           {dialog === 'reject' ? 'Why (needed)' : 'Comment (optional)'}
         </label>

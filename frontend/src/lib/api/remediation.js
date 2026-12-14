@@ -17,6 +17,7 @@ import { ApiError } from './http';
  *   GET  /audit?plan_id=
  *   GET  /actions, GET /accounts[/{id}], PUT /accounts/{id},
  *   POST /accounts/{id}/validate, GET /accounts/{id}/setup
+ *   POST /batches/{id}/execute
  *
  * Success is { data, ...extras }; errors { error: { code, message, field } }
  * (read by lib/api/http.js), so every failure arrives as an ApiError.
@@ -80,6 +81,7 @@ export function normalizePlan(p = {}) {
     updatedAt: p.updated_at ?? null,
     policyId: p.policy_id ?? null,
     supersededBy: p.superseded_by || '',
+    batchId: p.batch_id || '',
     /* Made by the rule engine's automatic remediation: only approve, reject and cancel apply. */
     byEngine: Boolean(p.policy_id) || String(p.created_by || '').startsWith('auto:'),
   };
@@ -257,11 +259,24 @@ export async function updateRemediationAccount(accountId, changes) {
     enabled_regions: changes.enabledRegions ?? [],
   };
   if (changes.graceDays) payload.grace_days = changes.graceDays;
+  /* Left out: the account keeps its External ID (or gets one). One shared ID is how a StackSet deploys the role to many accounts. */
+  if (changes.externalId) payload.remediation_external_id = changes.externalId;
   return normalizeAccount(data(await client.put(`${BASE}/accounts/${enc(accountId)}`, payload, { timeout: 60000 })));
 }
 
 export async function validateRemediationAccount(accountId) {
   return normalizeAccount(data(await client.post(`${BASE}/accounts/${enc(accountId)}/validate`, {}, { timeout: 60000 })));
+}
+
+/* ── Batches (made through the API; the console starts their approved plans) ── */
+
+/**
+ * Starts the approved plans of a batch: { queued, skipped }. Batch plans do not
+ * start on approval, and an all-or-nothing batch starts only as a whole.
+ */
+export async function executeBatch(batchId) {
+  const d = obj(data(await client.post(`${BASE}/batches/${enc(batchId)}/execute`, {})));
+  return { queued: arr(d.queued), skipped: arr(d.skipped) };
 }
 
 /* ── Findings to fix (the remediation backlog) ─────────────────────────── */
@@ -271,13 +286,15 @@ export async function validateRemediationAccount(accountId) {
  * it is at (null when none yet), plus `summary` for the page's cards.
  * stage: '' | todo | in_progress | waiting_scan; status: OPEN | RESOLVED | ALL.
  */
-export async function fetchFindingsToFix({ status, severity, q, stage, identityClass } = {}, { page = 1, pageSize = 25 } = {}, signal) {
+export async function fetchFindingsToFix({ status, severity, q, stage, identityClass, ruleId, accountId } = {}, { page = 1, pageSize = 25 } = {}, signal) {
   const params = { limit: pageSize, offset: (page - 1) * pageSize };
   if (status) params.status = status;
   if (severity) params.severity = severity;
   if (q) params.q = q;
   if (stage) params.stage = stage;
   if (identityClass) params.identity_class = identityClass;
+  if (ruleId) params.rule_id = ruleId;
+  if (accountId) params.account_id = accountId;
   const b = body(await client.get(`${BASE}/findings`, { params, signal }));
   return {
     findings: arr(b.data),

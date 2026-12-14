@@ -5,7 +5,7 @@ import { Field, Input, Textarea } from '../../ui/Field';
 import { Panel, PanelHeader, SectionLabel } from '../../ui/Panel';
 import { Tag } from '../../ui/Tag';
 import { cn } from '../../ui/cn';
-import { ACTION_NAME, accountOf, asksOf, buildPolicy, defaultKeep, isRead, policyRows, principalsOf } from './oneClick';
+import { ACTION_NAME, accountOf, asksOf, buildPolicy, defaultKeep, isRead, policyRows, principalsOf, suggestions, usageOf } from './oneClick';
 
 const ARN = /^arn:aws[\w-]*:[\w-]*:[\w-]*:\d{12}:\S+$/;
 const FIELD_LABEL = {
@@ -30,8 +30,8 @@ function Check({ checked, onChange, children, tone }) {
 
 /* ── Policy editor: keep only the actions the app uses ─────────────────── */
 
-function PolicyEditor({ doc, state, onChange }) {
-  const rows = useMemo(() => policyRows(doc), [doc]);
+function PolicyEditor({ doc, usage, state, onChange }) {
+  const rows = useMemo(() => policyRows(doc, usage), [doc, usage]);
   const [adding, setAdding] = useState({});
   const set = (patch) => onChange({ ...state, ...patch });
   const keep = state.keep;
@@ -44,6 +44,7 @@ function PolicyEditor({ doc, state, onChange }) {
     setAdding({ ...adding, [key]: '' });
   };
   const generated = buildPolicy(doc, rows, keep, state.extra);
+  const notUsed = usage ? `Not used in the last ${usage.days} days` : '';
   if (state.json !== null) {
     return (
       <div className="flex flex-col gap-2">
@@ -67,7 +68,16 @@ function PolicyEditor({ doc, state, onChange }) {
           const all = [...r.options, ...(state.extra[key] ?? [])];
           return (
             <div key={key} className="grid items-start gap-x-3 gap-y-1 border-b border-line px-3 py-2.5 last:border-b-0 sm:grid-cols-[7rem_9rem_minmax(0,1fr)]">
-              <span className="text-[13px] font-semibold text-ink uppercase">{r.service === '*' ? 'Every service' : r.service}</span>
+              <span className="flex flex-col items-start gap-1">
+                <span className="text-[13px] font-semibold text-ink uppercase">{r.service === '*' ? 'Every service' : r.service}</span>
+                {r.used === false && (
+                  <span title={notUsed}>
+                    <Tag size="sm" tone="neutral">
+                      Not used
+                    </Tag>
+                  </span>
+                )}
+              </span>
               <span className="flex flex-wrap gap-1">
                 {r.today.map((a) => (
                   <code key={a} className={cn('rounded bg-surface-3 px-1.5 py-0.5 font-mono text-[11.5px]', a.includes('*') ? 'text-critical' : 'text-ink-2')}>
@@ -80,6 +90,7 @@ function PolicyEditor({ doc, state, onChange }) {
                 {all.map((a) => (
                   <Check key={a} checked={Boolean(keep[`${r.statement}|${a}`])} onChange={(v) => set({ keep: { ...keep, [`${r.statement}|${a}`]: v } })}>
                     <span className="font-mono">{a}</span>
+                    {usage?.used.has(a) && <span className="ml-1.5 text-[11px] font-medium text-low">used</span>}
                     {!isRead(a) && <span className="ml-1.5 text-[11px] text-ink-3">changes data</span>}
                   </Check>
                 ))}
@@ -97,7 +108,16 @@ function PolicyEditor({ doc, state, onChange }) {
                     value={adding[key] ?? ''}
                     onChange={(e) => setAdding({ ...adding, [key]: e.target.value })}
                     aria-label={`Add an action for ${r.service}`}
+                    list={`ni-sugg-${r.statement}-${r.service}`}
+                    autoComplete="off"
                   />
+                  <datalist id={`ni-sugg-${r.statement}-${r.service}`}>
+                    {suggestions(r.service, usage)
+                      .filter((a) => !all.includes(a))
+                      .map((a) => (
+                        <option key={a} value={a} />
+                      ))}
+                  </datalist>
                   <Button size="sm" type="submit" icon={Plus}>
                     Add action
                   </Button>
@@ -176,8 +196,8 @@ function initial(asks, plan) {
   const v = {};
   for (const a of asks) {
     if (a.kind === 'policy') {
-      const rows = policyRows(before.document);
-      v.policy = { keep: defaultKeep(rows), extra: {}, json: null };
+      const usage = usageOf(plan);
+      v.policy = { keep: defaultKeep(policyRows(before.document, usage), usage), extra: {}, json: null };
     } else if (a.kind === 'keep') {
       const chosen = {};
       for (const p of principalsOf(before.trust_policy)) chosen[p.value] = p.kind === 'AWS' && accountOf(p.value) === plan.accountId;
@@ -267,12 +287,13 @@ export function NeedsInput({ plan, busy, onSubmit, onGuided }) {
   const [errors, setErrors] = useState({});
   const before = plan.beforeState ?? {};
   const fixable = asks.filter((a) => a.kind !== 'none');
-  const usage = asks.some((a) => a.kind === 'policy') && /usage|used none/i.test(asks.find((a) => a.kind === 'policy').detail);
+  const noHistory = asks.some((a) => a.kind === 'policy') && /usage|used none/i.test(asks.find((a) => a.kind === 'policy').detail);
+  const usage = useMemo(() => usageOf(plan), [plan]);
 
   const submit = () => {
     const { params, errors: errs } = toParams(fixable, v);
     if (params.proposed_document === null) {
-      const rows = policyRows(before.document);
+      const rows = policyRows(before.document, usage);
       params.proposed_document = buildPolicy(before.document, rows, v.policy.keep, v.policy.extra);
       if (!params.proposed_document.Statement.length) errs.policy = 'Keep at least one action: AWS does not accept an empty policy.';
     }
@@ -294,7 +315,7 @@ export function NeedsInput({ plan, busy, onSubmit, onGuided }) {
               <TriangleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-medium" />
               <span>
                 <b className="font-semibold text-ink">{a.check}: </b>
-                {a.kind === 'policy' && usage ? 'This role has no usage history, so we cannot tell which permissions it needs. Choose what to keep.' : a.detail}
+                {a.kind === 'policy' && noHistory && !usage ? 'This role has no usage history, so we cannot tell which permissions it needs. Choose what to keep.' : a.detail}
               </span>
             </p>
 
@@ -304,8 +325,12 @@ export function NeedsInput({ plan, busy, onSubmit, onGuided }) {
                   Policy <b className="font-mono font-medium text-ink-2">{before.policy_ref || 'unnamed'}</b>
                   {before.policy_kind ? ` (${before.policy_kind})` : ''}. Wildcards in red are what the finding is about.
                 </p>
-                <PolicyEditor doc={before.document} state={v.policy} onChange={(policy) => setV({ ...v, policy })} />
-                <p className="text-[12px] text-ink-3">Ask the app owner which actions the app really uses. Resources and conditions stay as they are.</p>
+                <PolicyEditor doc={before.document} usage={usage} state={v.policy} onChange={(policy) => setV({ ...v, policy })} />
+                <p className="text-[12px] text-ink-3">
+                  {usage
+                    ? `Ticked: what AWS saw it use in the last ${usage.days} days. Resources and conditions stay as they are.`
+                    : 'Ask the app owner which actions the app really uses. Resources and conditions stay as they are.'}
+                </p>
               </>
             )}
 
