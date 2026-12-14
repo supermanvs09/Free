@@ -328,14 +328,15 @@ function drawL6(T) {
   const em = eio(m), dip = 1 - 0.55 * Math.sin(Math.PI * m), born = eo(seg(T, 37.0, 37.4));
   sbP.forEach((pg, i) => { const pts = A[i].map((a, j) => [lerp(a[0], B[i][j][0], em), lerp(a[1], B[i][j][1], em)]); const cx = pts.reduce((s, p) => s + p[0], 0) / 4, cy = pts.reduce((s, p) => s + p[1], 0) / 4; const sc = dip * born; pg.setAttribute('points', P(pts.map(([x, y]) => [cx + (x - cx) * sc, cy + (y - cy) * sc]))); });
   // title typed per step, erased while the blocks move
-  const vis = T < MO[0][0] ? 0 : T >= MO[0][1] && T < MO[1][0] ? 1 : T >= MO[1][1] ? 2 : -1;
+  const cx0 = (q) => q[0] + 0.7 * (q[1] - q[0]); // reference keeps the old title while its blocks shrink, clears it late in the morph
+  const vis = T < cx0(MO[0]) ? 0 : T >= MO[0][1] && T < cx0(MO[1]) ? 1 : T >= MO[1][1] ? 2 : -1;
   if (vis < 0) { html(stT[0], ''); html(stT[1], ''); }
   else { const s = STEPS[vis], a = seg(T, TY[vis], TY[vis] + 0.45), b = seg(T, TY[vis] + 0.12, TY[vis] + 0.62), cur = T < TY[vis] + 1.0;
     html(stT[0], esc(typed(s.t[0], a)) + (cur && a < 1 ? '<i class="caret"></i>' : ''));
     html(stT[1], esc(typed(s.t[1], b)) + (cur && a >= 1 && (b < 1 || blink(T)) ? '<i class="caret"></i>' : '')); }
   const si = Math.max(0, vis < 0 ? (T < MO[1][0] ? 0 : 1) : vis), so = vis < 0 ? 0 : seg(T, TY[vis] - 0.1, TY[vis] + 0.25);
-  html(stD, esc(STEPS[si].d)); css(stD, { opacity: vis < 0 ? 1 - seg(m, 0, 0.3) : so });
-  html(stS, STEPS[si].s.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')); css(stS, { opacity: vis < 0 ? 1 - seg(m, 0, 0.3) : so });
+  html(stD, esc(STEPS[si].d)); css(stD, { opacity: vis < 0 ? 0 : so * (1 - seg(m, 0.5, 0.7)) });
+  html(stS, STEPS[si].s.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')); css(stS, { opacity: vis < 0 ? 0 : so * (1 - seg(m, 0.5, 0.7)) });
 }
 
 // ---------- L7 typed promise ----------
