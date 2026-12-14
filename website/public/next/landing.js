@@ -95,7 +95,7 @@ function drawL1(T) {
   // measured from the reference: fast to 0.59 by 4.5 s, a slow drift, then a second push to full
   const sc = kf(T, [[4.1, 0.139], [4.2, 0.37], [4.35, 0.51], [4.5, 0.59], [4.75, 0.655], [5.0, 0.71], [5.25, 0.89], [5.5, 0.98], [5.7, 1]], lin), g = seg(T, 4.1, 5.7), top = g > 0 ? lerp(900 - 12 / 0.139, 0, hp) : lerp(900, 900 - 12 / 0.139, eo(r));
   css(byId.L1, { transformOrigin: '50% 100%', transform: g >= 1 ? 'none' : `translateY(${kf(T, [[4.1, 0], [4.5, -38], [5.0, -68], [5.25, -6], [5.5, 0]], lin).toFixed(1)}px) scale(${sc.toFixed(4)})`, clipPath: top <= 0.5 ? 'none' : `inset(${top.toFixed(1)}px 0 0 0)`, background: 'transparent' });
-  css($('#wash'), { opacity: (1 - seg(T, 4.55, 5.1)).toFixed(3) });
+  css($('#wash'), { opacity: (0.55 * (1 - seg(T, 4.5, 5.15))).toFixed(3) });
   const c1 = seg(T, 4.55, 5.3), c2 = seg(T, 4.7, 5.55);
   html(h1a, esc(typed('Identity Security', c1)) + (T < 5.95 && T > 4.5 && (c1 < 1 || blink(T)) ? '<i class="caret"></i>' : ''));
   html(h1b, esc(typed('For The AI Era', c2)) + (T < 6.2 && T > 4.65 && (c2 < 1 || blink(T)) ? '<i class="caret"></i>' : ''));
@@ -109,7 +109,7 @@ function drawL1(T) {
   css(veil, { background: `rgba(150,150,156,${(0.55 * m).toFixed(3)})` });
   css(menu, { height: `${596 * eo(m)}px`, visibility: m > 0.001 ? 'visible' : 'hidden' });
   // zoom into the black panel
-  const z = eio(seg(T, 8.55, 9.6)), s = Math.exp(lerp(0, Math.log(3.6), z));
+  const z = eio(seg(T, 8.7, 9.75)), s = Math.exp(lerp(0, Math.log(3.6), z));
   css(hero, { transform: `translate(${lerp(0, -495, z)}px,${lerp(0, 145, z)}px) scale(${s.toFixed(4)})`, filter: m > 0.01 ? `blur(${(7 * m).toFixed(2)}px)` : 'none' });
   css(hbT, { opacity: T < 8.7 ? 1 : 0 }); ZOOM.s = s; ZOOM.z = z;
 }
@@ -118,7 +118,7 @@ function drawL1(T) {
 const ZOOM = { s: 1, z: 0 };
 function drawL1b(T) {
   // the panel's own sentence rides the zoom: it re-centres in the panel and grows to 2x (45 px)
-  const z = eio(seg(T, 8.55, 9.6)), s = Math.exp(lerp(0, Math.log(3.6), z));
+  const z = eio(seg(T, 8.7, 9.75)), s = Math.exp(lerp(0, Math.log(3.6), z));
   const cx = 1215 - 495 * z, cy = 305 + 145 * z, f = Math.min(s, 1.96) / 1.96, o = ei(seg(T, 10.05, 10.4));
   const sx = lerp(1018 + 145, cx, eo(seg(T, 8.7, 9.1))), sy = lerp(440, cy, eo(seg(T, 8.7, 9.1)));
   css($('#zt'), { transform: `translate(${(sx - 720).toFixed(1)}px,${(sy - 442 - 240 * o).toFixed(1)}px) scale(${(f).toFixed(4)})`, opacity: 1 - o });
@@ -306,8 +306,8 @@ const STEPS = [
 ];
 const TY = [37.15, 39.15, 41.2], MO = [[38.55, 39.1], [40.75, 41.35]];
 function drawL6(T) {
-  css(stW, { top: kf(T, [[35.35, 900], [35.6, 785], [36.3, 223], [37.1, -330], [37.55, -700]]) + 'px', paddingTop: '207px', visibility: T < 37.8 ? 'inherit' : 'hidden' });
-  css(stL, { top: kf(T, [[36.3, 913], [37.1, 360], [37.55, 0]]) + 'px' });
+  css(stW, { top: kf(T, [[35.55, 900], [35.8, 785], [36.5, 223], [37.0, 90], [37.4, -420], [37.75, -700]]) + 'px', paddingTop: '237px', visibility: T < 37.8 ? 'inherit' : 'hidden' });
+  css(stL, { top: kf(T, [[36.5, 913], [37.0, 770], [37.4, 250], [37.75, 0]]) + 'px' });
   const k = T < MO[0][1] ? 0 : T < MO[1][1] ? 1 : 2;
   stN.forEach((n, i) => n.classList.toggle('on', i === (T < MO[0][0] ? 0 : T < MO[1][0] ? 1 : 2)));
   // blocks morph, dipping smaller mid-way
