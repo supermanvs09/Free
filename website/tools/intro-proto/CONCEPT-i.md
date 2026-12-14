@@ -56,3 +56,10 @@ The hero headline is "Discover every human, machine and AI agent identity." J pe
 - The line passes once more over the D and seals them into the solid mark.
 - The lockup goes to the header and the headline rises as the caption of what was just seen. ~5.6 s, one ground.
 Same line, two jobs (find, then secure), so every beat causes the next. No product icons: they are a list, and a list is not an intro.
+
+## I3 (i3-select.html): I2's story, with references from rebrand.gallery
+- Superhuman: the sentence holds a selected word in a box; the box is an object, and it becomes the next scene.
+  Here "Every [human]" → "[machine]" → "[AI agent]" in a brand-blue box that resizes to each word; then
+  "Every" rolls to "Secured by", the box empties, and its four corners travel onto the slash's four corners.
+- Magnific / Nava: the rest of the D is drawn as its own construction line (the bowl in light) around that slash, then filled.
+- Bytebase: the products come out of the one mark and go back into it (bigger, named, held ~1.2 s).
