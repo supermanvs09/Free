@@ -266,3 +266,4 @@ button{font:inherit;color:inherit;background:none;border:0}
 #cta{top:398px}
 #orb2{position:absolute;left:720px;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;
   background:radial-gradient(circle,rgba(120,180,255,.95) 0 3px,rgba(70,140,255,.55) 6px,rgba(40,100,230,.22) 30%,rgba(30,80,200,0) 68%)}
+#bigT{position:absolute;font:400 76px/1 var(--sans);color:#fff;white-space:pre;letter-spacing:-.02em;border-right:7px solid var(--acc-t);padding-right:4px}
