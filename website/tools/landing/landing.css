@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;background:none;border:0}
 .burger{display:grid;gap:5px;width:20px}.burger b{height:1.4px;background:#0b0b0c}
 .hd-cta{position:absolute;left:1179px;top:29px;width:181px;height:37px;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 16px;font-size:15px;font-weight:450}
 .hd-cta svg{width:17px;height:17px}
-#h1{position:absolute;left:80px;top:318px;font-size:71px;font-weight:400;letter-spacing:-.02em;line-height:1.08}
+#h1{position:absolute;left:80px;top:312px;font-size:76px;font-weight:400;letter-spacing:-.02em;line-height:1.08}
 #h1 span{display:block;height:1.08em;white-space:pre}
 #hblack{position:absolute;left:990px;top:98px;width:450px;height:414px;background:#000;color:#fff}
 #hblack p{position:absolute;left:28px;bottom:30px;font-size:23px;line-height:1.22;letter-spacing:-.01em}
@@ -78,7 +78,7 @@ button{font:inherit;color:inherit;background:none;border:0}
 .matrix b{color:#b9bdc6;font-weight:400}
 
 /* L2 */
-#rd-t{position:absolute;left:84px;top:374px;font-size:52px;font-weight:400;letter-spacing:-.02em;line-height:1.1}
+#rd-t{position:absolute;left:84px;top:370px;font-size:56px;font-weight:400;letter-spacing:-.02em;line-height:1.1}
 #rd-t span{display:block}
 #rd-t .acc{text-shadow:0 0 24px rgba(70,148,247,.55)}
 #mx2{left:190px;top:505px;width:300px;height:330px}
@@ -267,3 +267,4 @@ button{font:inherit;color:inherit;background:none;border:0}
 #orb2{position:absolute;left:720px;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;
   background:radial-gradient(circle,rgba(120,180,255,.95) 0 3px,rgba(70,140,255,.55) 6px,rgba(40,100,230,.22) 30%,rgba(30,80,200,0) 68%)}
 #bigT{position:absolute;font:400 76px/1 var(--sans);color:#fff;white-space:pre;letter-spacing:-.02em;border-right:7px solid var(--acc-t);padding-right:4px}
+#hblack p{white-space:pre-line}
