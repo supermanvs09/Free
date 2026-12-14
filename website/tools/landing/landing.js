@@ -62,7 +62,7 @@ function drawL0(T) {
 }
 
 // ---------- L1 hero ----------
-const hero = $('#hero'), h1a = $('#h1a'), h1b = $('#h1b'), veil = $('#veil'), menu = $('#menu'), menuLbl = $('#menu-lbl'), hbT = $('#hblack p');
+const hdHero = $('#hero .hd'), hero = $('#hero'), h1a = $('#h1a'), h1b = $('#h1b'), veil = $('#veil'), menu = $('#menu'), menuLbl = $('#menu-lbl'), hbT = $('#hblack p');
 const graph = $('#graph');
 (function buildGraph() {
   const root = [495, 372], nodes = [];
@@ -87,7 +87,7 @@ const graph = $('#graph');
   graph._flow = [...graph.querySelectorAll('.flow')];
 })();
 let liveMenu = 0, liveMenuTo = 0;
-const menuAmt = (T) => (REC ? seg(T, 7.05, 7.25) * (1 - seg(T, 8.45, 8.72)) : liveMenu);
+const menuAmt = (T) => (REC ? seg(T, 7.05, 7.25) * (1 - seg(T, 8.3, 8.52)) : liveMenu);
 function drawL1(T) {
   // the page rises as a white block from the bottom centre (clip-path inset)
   // a bar rises, then the whole page scales up from it (uniform scale; the top edge unrolls faster)
@@ -109,20 +109,24 @@ function drawL1(T) {
   css(veil, { background: `rgba(150,150,156,${(0.55 * m).toFixed(3)})` });
   css(menu, { height: `${596 * eo(m)}px`, visibility: m > 0.001 ? 'visible' : 'hidden' });
   // zoom into the black panel
-  const z = eio(seg(T, 8.7, 9.75)), s = Math.exp(lerp(0, Math.log(3.6), z));
+  const z = T < 8.85 ? 0 : kf(T, [[8.85, 0], [9.0, 0.27], [9.2, 0.63], [9.4, 0.84], [9.65, 1]], (p) => p), s = Math.exp(lerp(0, Math.log(3.6), z));
   css(hero, { transform: `translate(${lerp(0, -495, z)}px,${lerp(0, 145, z)}px) scale(${s.toFixed(4)})`, filter: m > 0.01 ? `blur(${(7 * m).toFixed(2)}px)` : 'none' });
   hbT._full = hbT._full || [...hbT.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('\n'); if (REC) txt(hbT, typed(hbT._full, seg(T, 4.75, 5.55)));
+  css(hdHero, { opacity: T > 8.8 ? 0 : 1 });
   css(hbT, { opacity: T < 8.7 ? 1 : 0 }); ZOOM.s = s; ZOOM.z = z;
 }
 
 // ---------- L1b zoomed line ----------
 const ZOOM = { s: 1, z: 0 };
+// the page header stays pinned while the page zooms under it (a clone above the zooming hero)
+const hdPin = $('#hero .hd').cloneNode(true); hdPin.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id')); css(hdPin, { background: '#fff', color: '#0b0b0c', zIndex: 5 }); hdPin.querySelector('.hd-logo span').textContent = 'Deep Algorithms'; byId.L1b.appendChild(hdPin);
 function drawL1b(T) {
+  css(hdPin, { opacity: T > 8.8 && T < 9.1 ? 1 : 0 });
   // the panel's own sentence rides the zoom: it re-centres in the panel and grows to 2x (45 px)
-  const z = eio(seg(T, 8.7, 9.75)), s = Math.exp(lerp(0, Math.log(3.6), z));
+  const z = T < 8.85 ? 0 : kf(T, [[8.85, 0], [9.0, 0.27], [9.2, 0.63], [9.4, 0.84], [9.65, 1]], (p) => p), s = Math.exp(lerp(0, Math.log(3.6), z));
   const cx = 1215 - 495 * z, cy = 305 + 145 * z, f = Math.min(s, 1.96) / 1.96, o = ei(seg(T, 10.05, 10.4));
   const sx = lerp(1018 + 145, cx, eo(seg(T, 8.7, 9.1))), sy = lerp(440, cy, eo(seg(T, 8.7, 9.1)));
-  css($('#zt'), { transform: `translate(${(sx - 720).toFixed(1)}px,${(sy - 442 - 240 * o).toFixed(1)}px) scale(${(f).toFixed(4)})`, opacity: 1 - o });
+  css($('#zt'), { visibility: T < 8.7 ? 'hidden' : 'visible', transform: `translate(${(sx - 720).toFixed(1)}px,${(sy - 442 - 240 * o).toFixed(1)}px) scale(${(f).toFixed(4)})`, opacity: 1 - o });
 }
 
 // ---------- L2 radar ----------
