@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro P · the family</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* Intro P: the Bytebase opening rebuilt with our own marks. adapID, Zenstra, ICMS and the D pop into a row,
+     each makes its own move, the three fold into the D, the name wipes on, the products return huge in the
+     corners, then leave as the logo goes home to the header. */
+  html, body { background: #f7f6f2; color: #141820; overflow: hidden; }
+  #sv { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 3; overflow: visible; pointer-events: none; }
+  #wd { position: fixed; left: 0; top: 0; z-index: 4; transform-origin: 0 0; }
+  .p { position: fixed; left: 0; top: 0; z-index: 2; object-fit: contain; transform-origin: 50% 50%; }
+  .c { position: fixed; left: 0; top: 0; z-index: 1; object-fit: contain; transform-origin: 50% 50%; }
+  #hdr nav { color: #3a414d; } #hero h1 { color: #11151c; } #hero .sub { color: #5b6472; }
+  .ghost { border-color: rgba(17,21,28,.2); color: #11151c; } .cta { background: #0068a8; }
+  #replay { background: rgba(0,0,0,.05); color: #333; border-color: rgba(0,0,0,.12); }
+</style></head>
+<body>
+<svg id="sv" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="fillclip"><polygon id="fc"/></clipPath></defs>
+  <g id="m"><g clip-path="url(#fillclip)"><path id="mb" fill="#0068a8" fill-rule="evenodd"/><polygon id="ms" fill="#00a8e8"/></g></g></svg>
+<img id="wd" src="/public/brand/wordmark.webp" alt="">
+<img class="p" src="/public/brand/products/adapid.webp" alt=""><img class="p" src="/public/brand/products/zenstra.webp" alt=""><img class="p" src="/public/brand/products/icms.webp" alt="">
+<img class="c" src="/public/brand/products/adapid.webp" alt=""><img class="c" src="/public/brand/products/zenstra.webp" alt=""><img class="c" src="/public/brand/products/icms.webp" alt="">
+<script type="module">
+import { REC, cl, lin, ex, eo, eio, ei, mix, $, $$, run, mountHero, heroIn } from './common.js';
+import { BOWL, SLASH } from '/src/home/introMark.js';
+if (REC) document.documentElement.classList.add('rec');
+mountHero(); $('#hdr-logo').src = '/public/brand/logo-lockup.webp';
+$('#mb').setAttribute('d', BOWL); $('#ms').setAttribute('points', SLASH);
+
+const D = [223 / 374, 300 / 374], N = [D[1], -D[0]];
+const poly = (pts) => pts.map((q) => q.join(',')).join(' ');
+const fill = (f) => { const sw = mix(-260, 260, f), c0 = [154 + N[0] * sw, 161 + N[1] * sw], B = 900;
+  $('#fc').setAttribute('points', poly([[c0[0] - D[0] * B, c0[1] - D[1] * B], [c0[0] + D[0] * B, c0[1] + D[1] * B], [c0[0] + D[0] * B - N[0] * B, c0[1] + D[1] * B - N[1] * B], [c0[0] - D[0] * B - N[0] * B, c0[1] - D[1] * B - N[1] * B]])); };
+
+// shared ending (same as v-ten): mark to centred lockup, wordmark wiped on, home to the header
+function lockup(t, { k0, mx0, my0, LOCK, WORD, F0 }) {
+  const W = innerWidth, H = innerHeight, L = Math.min(W * .3, 520), LH = L * 142 / 640, kLock = .2047 * L / 308;
+  const lk = eio(lin(t, LOCK, .5)), fly = eio(lin(t, F0, .6)), END = F0 + .62;
+  const hl = $('#hdr-logo').getBoundingClientRect(), x0 = (W - L) / 2, y0 = (H - LH) / 2;
+  const fx = mix(x0, hl.left, fly), fy = mix(y0, hl.top, fly), fs = mix(1, hl.width / L, fly);
+  const k = mix(k0, kLock * fs, lk), mx = mix(mx0, fx, lk), my = mix(my0, fy + (LH - 322 * kLock) / 2 * fs, lk);
+  $('#m').setAttribute('transform', `translate(${mx} ${my}) scale(${k})`);
+  const wd = $('#wd'), ww = .7516 * L, sc = k / kLock, r = eio(lin(t, WORD, .55)), shift = ww * .12 * sc;
+  const dR = mx + 308 * k, ex0 = mx + .2484 * L * sc - (1 - r) * shift;
+  wd.style.width = ww + 'px';
+  wd.style.transform = `translate(${ex0}px, ${my - (LH - 322 * kLock) / 2 * sc}px) scale(${sc})`;
+  wd.style.clipPath = `inset(0 ${(1 - r) * 100}% 0 ${Math.max(0, (dR + 2 - ex0) / sc)}px)`;
+  wd.style.opacity = t >= WORD && t < END ? 1 : 0;
+  $('#sv').style.display = t < END ? 'block' : 'none';
+  $('#hdr-logo').style.opacity = t >= END ? 1 : 0;
+  heroIn(t, F0 + .4);
+  return { cx: mx + 154 * k, cy: my + 161 * k };
+}
+
+// timing (s)
+const POP = .05, STEP = .14, MOVE = .72, FOLD = 1.55, LOCK = 1.62, WORD = 1.85, CIN = 2.0, COUT = 3.12, F0 = 3.3;
+window.DUR = 4.8;
+const ps = $$('.p'), cs = $$('.c');
+
+run((t) => {
+  const W = innerWidth, H = innerHeight, S = H * .2, gap = H * .06;
+  const x0 = W / 2 - (4 * S + 3 * gap) / 2, cy = H / 2;
+  const slotX = (i) => x0 + i * (S + gap) + S / 2;
+
+  // the D: last in the row, lands from oversize and fills along its own slash
+  const dA = ex(lin(t, POP + 3 * STEP, .55)), kD = S / 322 * mix(1.7, 1, dA);
+  fill(eio(lin(t, POP + 3 * STEP, .5)));
+  $('#m').style.opacity = dA > 0 ? 1 : 0;
+  $('#sv').style.filter = dA > 0 && dA < .97 ? `blur(${(1 - dA) * 10}px)` : 'none';
+  $('#wd').style.display = 'block';
+  const d = lockup(t, { k0: kD, mx0: slotX(3) - 154 * kD, my0: cy - 161 * kD, LOCK, WORD, F0 });
+
+  // the three products: pop in from oversize, each makes its own move, then fold into the D
+  ps.forEach((p, i) => {
+    const a = ex(lin(t, POP + i * STEP, .55)), q = lin(t, MOVE + i * .1, .55);
+    let ty = 0, rot = 0, ry = 0, sx = 1, sy = 1;
+    if (i === 0) { ty = -Math.sin(Math.PI * eo(q)) * S * .28; const land = lin(t, MOVE + .5, .18); sy = 1 - .14 * Math.sin(Math.PI * land); sx = 1 + .1 * Math.sin(Math.PI * land); }
+    if (i === 1) { rot = 180 * eio(q); sx = sy = 1 + .18 * Math.sin(Math.PI * q); }
+    if (i === 2) { ry = 360 * eio(q); }
+    const f = eio(lin(t, FOLD + (2 - i) * .06, .42));
+    const x = mix(slotX(i), d.cx, f), y = mix(cy, d.cy, f), s = mix(mix(1.8, 1, a), .25, f);
+    const sz = S * (i === 1 ? 1.15 : 1);
+    p.style.display = a > 0 && f < 1 ? 'block' : 'none';
+    p.style.width = p.style.height = sz + 'px';
+    p.style.opacity = cl(a * 3) * (1 - lin(f, .75, .25));
+    p.style.filter = a < .97 ? `blur(${(1 - a) * 10}px)` : 'none';
+    p.style.transform = `translate(${x - sz / 2}px, ${y - sz / 2 + ty}px) perspective(${sz * 5}px) rotateY(${ry}deg) rotate(${rot}deg) scale(${s * sx}, ${s * sy})`;
+  });
+
+  // the products come back huge, cropped by the frame's corners around the name; then they leave outward
+  const C = [[.03, .1, .7, -14, -1, -1], [.95, .14, .5, 18, 1, -1], [.96, .94, .8, -10, 1, 1]];
+  cs.forEach((c, i) => {
+    const [fx, fy, fs, r0, ox, oy] = C[i], sz = H * fs;
+    const a = ex(lin(t, CIN + i * .09, .75)), o = ei(lin(t, COUT + i * .04, .42));
+    const off = (1 - a + o * 1.1) * sz * .75, dr = (1 - a) * -20 + o * 12;
+    const drift = Math.max(0, t - CIN) * 2.4 * (i % 2 ? 1 : -1);
+    c.style.display = a > 0 && o < 1 ? 'block' : 'none';
+    c.style.width = c.style.height = sz + 'px';
+    c.style.transform = `translate(${W * fx + ox * off - sz / 2}px, ${H * fy + oy * off - sz / 2}px) rotate(${r0 + dr + drift}deg)`;
+  });
+});
+</script>
+</body></html>
