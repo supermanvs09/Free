@@ -281,12 +281,13 @@ const orb2 = orb.cloneNode(); orb2.id = 'orb2'; byId.L5.insertBefore(orb2, $('#g
 function drawL5(T) {
   css(byId.L5, { background: T < 31.95 ? 'transparent' : '#000' });
   const up = kf(T, [[34.15, 0], [34.95, -620], [35.75, -706], [36.45, -760]]);
-  const R = kf(T, [[31.3, 800], [33.3, 665]]), cy0 = kf(T, [[31.3, 600], [31.8, 482], [32.6, 183], [33.3, -215]]) + R, cy = cy0 + up;
-  sOut.setAttribute('cx', 720); sOut.setAttribute('cy', cy); sOut.setAttribute('r', R);
+  const R = kf(T, [[31.3, 800], [33.3, 665]]), top0 = kf(T, [[31.3, 600], [31.6, 520], [31.9, 466], [32.3, 442], [32.5, 306], [32.7, 64], [33.3, -215]]), cy0 = top0 + R, cy = cy0 + up;
+  sOut.setAttribute('cx', 720); sOut.setAttribute('cy', cy); sOut.setAttribute('r', R); css(sOut, { stroke: T < 33.2 ? '#3d78e0' : '#3a3c44' });
   lats.forEach((l, i) => { const a = l * Math.PI / 180; css(sLat[i], {}); sLat[i].setAttribute('cx', 720); sLat[i].setAttribute('cy', cy + R * Math.sin(a)); sLat[i].setAttribute('rx', R * Math.cos(a)); sLat[i].setAttribute('ry', R * Math.cos(a) * 0.085); });
   const rot = T * 9;
   lons.forEach((l, i) => { const a = (l + rot) % 180 * Math.PI / 180; sLon[i].setAttribute('cx', 720); sLon[i].setAttribute('cy', cy); sLon[i].setAttribute('rx', Math.abs(R * Math.cos(a))); sLon[i].setAttribute('ry', R); });
-  css(sph, { opacity: seg(T, 31.3, 31.7) }); const gl = seg(T, 32.0, 33.1); [...sLat, ...sLon].forEach((e, i) => css(e, { opacity: seg(gl, (i % 7) / 10, (i % 7) / 10 + 0.4) }));
+  const mr = kf(T, [[31.6, 250], [31.9, 340], [32.4, 360], [32.7, 480], [33.0, 800], [33.3, 1200], [33.5, 1800]]), mk = `radial-gradient(circle ${mr.toFixed(0)}px at 720px ${(top0 + up).toFixed(0)}px, #000 55%, transparent 100%)`;
+  css(sph, { opacity: seg(T, 31.3, 31.7), maskImage: T < 33.6 ? mk : 'none', webkitMaskImage: T < 33.6 ? mk : 'none' }); const gl = seg(T, 32.85, 33.7); [...sLat, ...sLon].forEach((e, i) => css(e, { opacity: seg(gl, (i % 7) / 10, (i % 7) / 10 + 0.4) }));
   css(orb2, { top: Math.min(kf(T, [[31.15, 262], [31.8, 445]]), cy + R) + 'px', opacity: T > 31.15 ? 1 : 0 });
   css($('#g-line'), { opacity: seg(T, 31.6, 32.2) * 0.8 });
   const tops = [159, 371, 620]; gbs.forEach((b, i) => { const p = eo(seg(T, 32.3 + i * 0.16, 32.9 + i * 0.16)); css(b, { top: tops[i] + up + (cy0 - 450) * 0.85 + 'px', opacity: p }); });
