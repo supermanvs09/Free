@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro N · drawn, said, pressed</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* Cloudflare's opening grammar in our brand (see CONCEPT-N.md): construction lines draw the D on a grained brand
+     ground; it shrinks above a line said word by word, its last word rolling; the line collapses into the hero's own
+     button, which pushes in until its white is the page; the button lands where the hero keeps it. */
+  html, body { background: #f7f6f2; color: #141820; }
+  #blue { position: fixed; inset: 0; z-index: 1; background: #0068a8; overflow: hidden; }
+  #bloom { position: absolute; left: 50%; bottom: 0; width: 64vw; height: 62vh; transform: translate(-50%, 50%); border-radius: 50%;
+           background: radial-gradient(closest-side, rgba(214,244,255,.95), rgba(120,214,255,.55) 45%, rgba(0,168,232,0) 100%); }
+  #grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .22; mix-blend-mode: overlay; }
+  #cv { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; overflow: visible; }
+  #line { position: fixed; left: 0; right: 0; z-index: 3; display: flex; justify-content: center; white-space: nowrap;
+          font-weight: 470; letter-spacing: -.02em; color: #fff; }
+  #line .w { display: inline-block; margin-right: .26em; }
+  #noun { position: relative; display: inline-block; height: 1.25em; overflow: hidden; vertical-align: top; }
+  #noun span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+  #pill { position: fixed; left: 0; top: 0; z-index: 4; display: flex; align-items: center; justify-content: center; border-radius: 999px;
+          background: #f7f6f2; color: #11151c; font-weight: 540; letter-spacing: -.02em; white-space: nowrap; transform-origin: 50% 50%; }
+  #sel { position: fixed; z-index: 6; border: 1.5px solid #0068a8; pointer-events: none; }
+  #sel i { position: absolute; width: 11px; height: 11px; background: #fff; border: 1.5px solid #0068a8; }
+  #hdr nav { color: #3a414d; } #hero h1 { color: #11151c; } #hero .sub { color: #5b6472; }
+  .ghost { border-color: rgba(17,21,28,.2); color: #11151c; } .cta { background: #0068a8; }
+  #replay { background: rgba(0,0,0,.05); color: #333; border-color: rgba(0,0,0,.12); }
+</style></head>
+<body>
+<div id="blue"><div id="bloom"></div>
+  <svg id="grain"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#gn)"/></svg></div>
+<svg id="cv" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="fillclip"><polygon id="fc"/></clipPath></defs>
+  <g id="cons" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2">
+    <line id="hx" pathLength="1"/><line id="vx" pathLength="1"/><rect id="bb" pathLength="1"/><circle id="ci" pathLength="1"/>
+    <g id="hs"></g></g>
+  <g id="m">
+    <g id="mo" fill="none" stroke="#fff" stroke-linejoin="round"><polygon id="os" pathLength="1"/><path id="ob" pathLength="1"/></g>
+    <g clip-path="url(#fillclip)"><path id="mb" fill="#fff" fill-rule="evenodd"/><polygon id="ms" fill="#bfeaff"/></g>
+  </g></svg>
+<div id="line"><span class="w">Identity</span><span class="w">security</span><span class="w">for</span><span class="w">every</span><span id="noun"><span>human</span><span>machine</span><span>AI agent</span></span></div>
+<div id="pill">Book a demo</div>
+<div id="sel"><i style="left:-7px;top:-7px"></i><i style="right:-7px;top:-7px"></i><i style="left:-7px;bottom:-7px"></i><i style="right:-7px;bottom:-7px"></i></div>
+<script type="module">
+import { REC, cl, lin, ex, eio, ei, mix, $, $$, run, mountHero, heroIn } from './common.js';
+import { BOWL, SLASH } from '/src/home/introMark.js';
+if (REC) document.documentElement.classList.add('rec');
+mountHero(); $('#hdr-logo').src = '/public/brand/logo-lockup.webp';
+
+function rdp(p, e) {
+  if (p.length < 3) return p;
+  const [a, b] = [p[0], p[p.length - 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  let dm = 0, im = 0;
+  for (let i = 1; i < p.length - 1; i++) { const d = Math.abs((b[0] - a[0]) * (a[1] - p[i][1]) - (a[0] - p[i][0]) * (b[1] - a[1])) / L; if (d > dm) { dm = d; im = i; } }
+  return dm > e ? [...rdp(p.slice(0, im + 1), e).slice(0, -1), ...rdp(p.slice(im), e)] : [a, b];
+}
+const smooth = BOWL.split('M').filter(Boolean).map((s) => 'M' + rdp(s.replace(/Z/g, '').trim().split(/\s*L\s*/).map((q) => q.split(',').map(Number)), 1.4).map((q) => q.join(',')).join(' L') + 'Z').join(' ');
+$('#mb').setAttribute('d', BOWL); $('#ms').setAttribute('points', SLASH); $('#ob').setAttribute('d', smooth); $('#os').setAttribute('points', SLASH);
+const NS = 'http://www.w3.org/2000/svg';
+const HS = [0, 1, 2, 3].map(() => { const r = document.createElementNS(NS, 'rect'); r.setAttribute('fill', '#0068a8'); r.setAttribute('stroke-opacity', '.8'); $('#hs').appendChild(r); return r; });
+
+// beats (s)
+const DRAW = 0, FILLT = 1.15, SHRINK = 1.6, SAY = 2.35, NOUNS = [2.85, 3.45, 4.0], FOLD = 4.6, PUSH = 4.95, LAND = 5.5, HERO = 5.75, SEL = 6.25;
+const WT = [SAY, SAY + .12, SAY + .27, SAY + .37];
+const words = $$('#line .w'), nouns = $$('#noun span');
+let nw = null;
+
+function draw(t) {
+  const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2;
+  // the mark: large and centred while it is drawn, then small above the line
+  const kBig = H * .42 / 322, kSm = H * .085 / 322, sh = eio(lin(t, SHRINK, .7));
+  const k = mix(kBig, kSm, sh), my = mix(cy, H * .375, sh);
+  const mx0 = cx - 154 * k, my0 = my - 161 * k;
+  $('#m').setAttribute('transform', `translate(${mx0} ${my0}) scale(${k})`);
+
+  // construction: axes, the box, the bowl's circle and its handles, drawn outward from the centre
+  const a = (s, d) => ex(lin(t, DRAW + s, d)), cf = 1 - lin(t, FILLT + .15, .4);
+  const set = (id, o) => { const e = $(id); for (const k2 in o) e.setAttribute(k2, o[k2]); };
+  const bx = cx - 154 * kBig, by = cy - 161 * kBig, bw = 308 * kBig, bh = 322 * kBig;
+  set('#hx', { x1: cx - W * .5 * a(0, .7), x2: cx + W * .5 * a(0, .7), y1: cy, y2: cy });
+  set('#vx', { y1: cy - H * .5 * a(.05, .7), y2: cy + H * .5 * a(.05, .7), x1: cx, x2: cx });
+  set('#bb', { x: bx, y: by, width: bw, height: bh }); $('#bb').style.strokeDasharray = `${a(.2, .6)} 1`;
+  set('#ci', { cx: mx0 + 148 * kBig, cy: by + 161 * kBig, r: 150 * kBig }); $('#ci').style.strokeDasharray = `${a(.3, .7)} 1`;
+  HS.forEach((r, i) => { const x = bx + (i % 2) * bw, y = by + (i > 1) * bh, s = 10 * a(.5, .3); r.setAttribute('x', x - s / 2); r.setAttribute('y', y - s / 2); r.setAttribute('width', s); r.setAttribute('height', s); r.setAttribute('stroke', '#fff'); });
+  $('#cons').style.opacity = cf * (t < FILLT + .6 ? 1 : 0);
+  // the D's own outline drawn after its guides, then filled along the slash's angle
+  $('#mo').style.strokeWidth = 1.6 / k;
+  $('#os').style.strokeDasharray = `${a(.35, .7)} 1`; $('#ob').style.strokeDasharray = `${eio(lin(t, .45, .8))} 1`;
+  $('#mo').style.opacity = 1 - lin(t, FILLT + .3, .2);
+  const D = [223 / 374, 300 / 374], N = [D[1], -D[0]], fu = ex(lin(t, FILLT, .45)), sw = mix(-260, 260, fu), c0 = [154 + N[0] * sw, 161 + N[1] * sw], B = 900;
+  $('#fc').setAttribute('points', [[c0[0] - D[0] * B, c0[1] - D[1] * B], [c0[0] + D[0] * B, c0[1] + D[1] * B], [c0[0] + D[0] * B - N[0] * B, c0[1] + D[1] * B - N[1] * B], [c0[0] - D[0] * B - N[0] * B, c0[1] - D[1] * B - N[1] * B]].map((q) => q.join(',')).join(' '));
+
+  // the light rises from below as the line is said
+  const bl = ex(lin(t, SHRINK + .1, 1.1));
+  $('#bloom').style.opacity = bl; $('#bloom').style.transform = `translate(-50%, ${mix(80, 50, bl)}%) scale(${mix(.7, 1, bl)})`;
+
+  // the line, word by word; the last word rolls like a counter, and the line re-centres around it
+  const fz = Math.round(H * .046), ln = $('#line');
+  ln.style.fontSize = fz + 'px'; ln.style.top = (H * .5 - fz * .6) + 'px';
+  if (!nw || nw.fz !== fz) { nw = nouns.map((n) => n.scrollWidth); nw.fz = fz; }
+  words.forEach((w, i) => { const q = ex(lin(t, WT[i], .45)); w.style.opacity = q; w.style.transform = `translateY(${(1 - q) * .35}em)`; w.style.filter = q < .99 ? `blur(${(1 - q) * 8}px)` : 'none'; });
+  let ni = 0; NOUNS.forEach((n, i) => { if (t >= n) ni = i; });
+  const rq = (i) => eio(lin(t, NOUNS[i], .32));
+  const box = $('#noun'); let wcur = nw[0];
+  for (let i = 1; i < 3; i++) wcur = mix(wcur, nw[i], rq(i));
+  box.style.width = wcur + 'px';
+  nouns.forEach((n, i) => {
+    const inq = i === 0 ? ex(lin(t, NOUNS[0], .45)) : rq(i), outq = i < 2 ? rq(i + 1) : 0;
+    n.style.transform = `translateY(${(1 - inq) * 110 - outq * 110}%)`;
+    n.style.opacity = t >= NOUNS[i] - .01 && outq < 1 ? 1 : 0;
+    n.style.filter = i === 0 && inq < .99 ? `blur(${(1 - inq) * 8}px)` : 'none';
+  });
+  box.style.opacity = t >= NOUNS[0] ? 1 : 0;
+  // the line collapses inward and becomes the hero's button
+  const fo = ei(lin(t, FOLD, .3));
+  ln.style.transform = `scaleX(${1 - fo * .8})`; ln.style.opacity = 1 - lin(t, FOLD + .12, .18); ln.style.filter = fo > 0 ? `blur(${fo * 10}px)` : 'none';
+  const mk = 1 - lin(t, FOLD, .25); $('#m').style.opacity = mk;
+
+  // the button: grows out of the folded line, pushes in until its white is the page, then lands where the hero keeps it
+  const pill = $('#pill'), cta = $('#hero .btns .cta').getBoundingClientRect();
+  const ph = fz * 2.1, pw = fz * 7.4, pg = ex(lin(t, FOLD + .1, .4));
+  const push = ei(lin(t, PUSH, .45)), back = ex(lin(t, LAND, .6));
+  const zs = Math.exp(mix(0, Math.log(34), push)); // through the button
+  const pcx = mix(mix(cx, cx + pw * .18, push), cta.left + cta.width / 2, back), pcy = mix(H * .5, cta.top + cta.height / 2, back);
+  const pS = back > 0 ? mix(zs, cta.height / ph, back) : mix(.35, 1, pg) * zs;
+  pill.style.width = pw + 'px'; pill.style.height = ph + 'px'; pill.style.fontSize = (fz * .92) + 'px';
+  pill.style.transform = `translate(${pcx - pw / 2}px, ${pcy - ph / 2}px) scale(${pS})`;
+  pill.style.opacity = t > FOLD + .1 && t < SEL + .05 ? cl(pg * 2) : 0;
+  pill.style.filter = push > .15 && back <= 0 ? `blur(${Math.sin(Math.PI * push) * 9}px)` : 'none';
+  // once the white fills the frame, the blue ground is gone and the light page is underneath
+  $('#blue').style.display = t > PUSH + .45 ? 'none' : 'block'; $('#cv').style.display = t < PUSH + .5 ? 'block' : 'none';
+  const land = back > .95;
+  pill.style.background = land ? '#0068a8' : '#f7f6f2'; pill.style.color = land ? '#fff' : '#11151c';
+  // the selection frame snaps to the landed button, then lets go
+  const sq = ex(lin(t, LAND + .45, .3)), so = t > LAND + .45 && t < SEL + .55 ? 1 - lin(t, SEL + .3, .25) : 0, pd = mix(26, 8, sq);
+  Object.assign($('#sel').style, { left: cta.left - pd + 'px', top: cta.top - pd + 'px', width: cta.width + pd * 2 + 'px', height: cta.height + pd * 2 + 'px', opacity: so });
+  heroIn(t, HERO);
+  $('#hero .btns .cta').style.visibility = t < SEL ? 'hidden' : 'visible';
+}
+run(draw);
+window.ready = true;
+</script>
+</body></html>
