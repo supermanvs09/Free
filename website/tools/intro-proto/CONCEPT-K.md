@@ -55,3 +55,15 @@ What it takes from the references:
 1. Is "the one that isn't" the story you want the first five seconds to tell? (It is about stopping, not finding.)
 2. Should the fake be a **human** glyph (stolen login, adapID's world) or an **AI agent** (rogue agent, Zenstra's world)?
 3. No words at all, or one closing line? If one, I would keep it to the hero's own sentence rather than add a slogan.
+
+## Designer's audit of K, before building
+1. **Danger: "dots become the logo"** is the most over-used intro. K survives only if each glyph is an
+   identity you can read, so: few and large (5 admitted + 1 fake, each a token ~7% of the screen), never particles.
+2. **The bowl must be built by the admitted, visibly.** Each identity that passes the check point turns into light
+   and extends the bowl's line by one step. Five admitted = the bowl almost closed. Cause and effect on every beat.
+3. **The fake must read in under half a second.** Same token, but it stops short of the check, its icon stutters
+   (person / key / blank) and its rim turns the one warning colour used in the whole intro. Then the bowl snaps shut in front of it.
+4. **Rhythm escalates**: arrivals at 0.35, 0.75, 1.1, 1.4, 1.65 s (each gap shorter), then a held beat before the fake.
+5. **One carried object**: the slash, in light, from frame 0 (already drawing) to the solid mark.
+6. **No words, no product icons.** The hero below has the words.
+7. **Ending gets smaller**: the solid D, the wordmark wiped on beside it, the lockup to the header; nothing held over 1 s.

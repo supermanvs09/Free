@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro K · the one that isn't</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* see CONCEPT-K.md. The D is the gate: identities pass through the slash and each one admitted extends the bowl;
+     the fake stops short, stutters, and the bowl shuts in front of it. */
+  #pool { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  #st { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 6; overflow: visible; pointer-events: none; }
+  #wd { position: fixed; left: 0; top: 0; z-index: 4; transform-origin: 0 0; }
+</style></head>
+<body>
+<div id="pool"></div>
+<svg id="st" xmlns="http://www.w3.org/2000/svg"><defs>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <clipPath id="fillclip"><polygon id="fc"/></clipPath><clipPath id="slamclip"><polygon id="sl"/></clipPath>
+  <!-- the identity kit, in a 20-unit box: person, machine, AI agent, and the fake's stutter frame (a key) -->
+  <g id="i0"><circle cy="-3.6" r="3.7"/><path d="M-7.2,8 C-7.2,2.2 -3.8,.6 0,.6 C3.8,.6 7.2,2.2 7.2,8 Z"/></g>
+  <g id="i1"><rect x="-7.5" y="-7" width="15" height="6" rx="1.8"/><rect x="-7.5" y="1" width="15" height="6" rx="1.8"/><circle cx="4.4" cy="-4" r="1.1" fill="#0a1626"/><circle cx="4.4" cy="4" r="1.1" fill="#0a1626"/></g>
+  <g id="i2"><rect x="-7.5" y="-3.8" width="15" height="11.5" rx="3.8"/><rect x="-.8" y="-8.4" width="1.6" height="4.6"/><circle cy="-8.8" r="1.6"/><circle cx="-3" cy="1.8" r="1.7" fill="#0a1626"/><circle cx="3" cy="1.8" r="1.7" fill="#0a1626"/></g>
+  <g id="i3"><circle cx="-3.6" r="3.6" fill="none" stroke="#eaf3ff" stroke-width="2"/><rect x="-.4" y="-1" width="8.4" height="2"/><rect x="5" y="-1" width="1.8" height="4.4"/></g>
+</defs>
+  <g id="m">
+    <g id="lo" filter="url(#glow)" fill="none" stroke="#36c6ff" stroke-linejoin="round" stroke-linecap="round">
+      <polygon id="os" pathLength="1"/><path id="ob" pathLength="1"/></g>
+    <g clip-path="url(#fillclip)"><path id="mb" fill="#0068a8" fill-rule="evenodd"/><polygon id="ms" fill="#00a8e8"/></g>
+    <g clip-path="url(#slamclip)"><polygon id="ss" fill="#00a8e8"/></g>
+    <g id="sparks" filter="url(#glow)"></g>
+    <g id="toks"></g>
+  </g></svg>
+<img id="wd" src="/public/brand/wordmark-inverse.webp" alt="">
+<script type="module">
+import { REC, cl, lin, ex, eio, ei, mix, $, run, mountHero, heroIn } from './common.js';
+import { BOWL, SLASH } from '/src/home/introMark.js';
+if (REC) document.documentElement.classList.add('rec');
+mountHero();
+
+// the traced bowl steps by single pixels; for a line of light, drop the stairs (Ramer-Douglas-Peucker)
+function rdp(p, e) {
+  if (p.length < 3) return p;
+  const [a, b] = [p[0], p[p.length - 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  let dm = 0, im = 0;
+  for (let i = 1; i < p.length - 1; i++) { const d = Math.abs((b[0] - a[0]) * (a[1] - p[i][1]) - (a[0] - p[i][0]) * (b[1] - a[1])) / L; if (d > dm) { dm = d; im = i; } }
+  return dm > e ? [...rdp(p.slice(0, im + 1), e).slice(0, -1), ...rdp(p.slice(im), e)] : [a, b];
+}
+const smooth = BOWL.split('M').filter(Boolean).map((sub) => 'M' + rdp(sub.replace(/Z/g, '').trim().split(/\s*L\s*/).map((s) => s.split(',').map(Number)), 1.4).map((q) => q.join(',')).join(' L') + 'Z').join(' ');
+$('#mb').setAttribute('d', BOWL); $('#ms').setAttribute('points', SLASH); $('#ob').setAttribute('d', smooth); $('#os').setAttribute('points', SLASH); $('#ss').setAttribute('points', SLASH);
+const OB = $('#ob'), OBL = OB.getTotalLength();
+
+const DL = Math.hypot(223, 300), D = [223 / DL, 300 / DL], N = [D[1], -D[0]];
+const A = [43.5, 12], at = (s) => [A[0] + D[0] * s, A[1] + D[1] * s]; // along the slash's centre line, in mark units
+const CHECK = DL * .4, START = -240, R = 25, FSTOP = DL * .2;
+// the admitted, quicker each time; then a held beat; then the fake
+const IDS = [[0, .3], [1, .72], [2, 1.08], [0, 1.38], [2, 1.62]], FAKE = 2.05, STOP = 2.58, SHUT = 2.98;
+const FILL = 3.08, LOCK = 3.7, WORD = 3.9, F0 = 4.8, END = F0 + .62, TRAVEL = .55;
+const NS = 'http://www.w3.org/2000/svg', mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const toks = [...IDS.map(([ty]) => ty), 0].map((ty) => {
+  const g = mk('g', {}, $('#toks'));
+  const ring = mk('circle', { r: R, fill: 'none', stroke: '#36c6ff', 'stroke-width': 1.6 }, g);
+  const disc = mk('circle', { r: R, fill: '#0a1626', stroke: '#36c6ff', 'stroke-width': 1.6 }, g);
+  const icon = mk('use', { href: '#i' + ty, fill: '#eaf3ff', transform: 'scale(1.3)' }, g);
+  return { g, ring, disc, icon, ty };
+});
+const SP = IDS.map(() => mk('circle', { r: 4.5, fill: '#bfeaff' }, $('#sparks')));
+const FR = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283 + .4; return { a, d: 26 + (i * 37 % 19), p: mk('polygon', { points: '-6,-4 6,-3 0,6', fill: '#ff6a4d' }, $('#toks')) }; });
+
+function draw(t) {
+  const W = innerWidth, H = innerHeight, phone = W < 700, cx = W / 2, cy = H / 2;
+  const kD = Math.min(H * .56, W * (phone ? .7 : .36)) / 322;
+  const L = Math.min(W * (phone ? .66 : .3), 520), LH = L * 142 / 640, kLock = .2047 * L / 308;
+  const lk = eio(lin(t, LOCK, .5)), fly = eio(lin(t, F0, .6));
+  const hl = $('#hdr-logo').getBoundingClientRect(), x0 = (W - L) / 2, y0 = (H - LH) / 2;
+  const fx = mix(x0, hl.left, fly), fy = mix(y0, hl.top, fly), fs = mix(1, hl.width / L, fly);
+  const k = mix(kD, kLock * fs, lk);
+  const mx = mix(cx - 154 * kD, fx, lk), my = mix(cy - 161 * kD, fy + (LH - 322 * kLock) / 2 * fs, lk);
+  $('#m').setAttribute('transform', `translate(${mx} ${my}) scale(${k})`);
+  const pl = ex(lin(t, 0, 1)) * (1 - eio(lin(t, F0, .6)));
+  $('#pool').style.background = `radial-gradient(${190 * kD}px ${170 * kD}px at ${cx}px ${cy}px, rgba(0,104,168,${.17 * pl}), transparent 70%)`;
+
+  // the gate: the slash in light, already drawing on the first frame
+  $('#lo').style.strokeWidth = 1.8 / kD;
+  $('#os').style.strokeDasharray = `${mix(.3, 1, eio(lin(t, 0, .55)))} 1`;
+  // each identity admitted adds a step of the bowl; the shut adds the last
+  let bowl = 0; IDS.forEach(([, a]) => { bowl += .17 * eio(lin(t, a + TRAVEL + .22, .38)); });
+  // each admitted identity becomes a spark that runs from the check to the bowl's growing end, and the bowl grows from there
+  IDS.forEach(([, a], i) => {
+    const q = eio(lin(t, a + TRAVEL - .02, .26)), c = at(CHECK), h = OB.getPointAtLength(OBL * Math.min(.999, i * .17 + .005));
+    SP[i].setAttribute('cx', mix(c[0], h.x, q)); SP[i].setAttribute('cy', mix(c[1], h.y, q));
+    SP[i].style.display = t > a + TRAVEL - .02 && t < a + TRAVEL + .3 ? 'block' : 'none';
+  });
+  bowl += .15 * ex(lin(t, SHUT, .22));
+  $('#ob').style.strokeDasharray = `${bowl} 1`;
+  $('#lo').style.opacity = 1 - lin(t, FILL + .3, .2);
+
+  // the admitted: ride the slash to the check, flash, and turn into the bowl's light
+  IDS.forEach(([, a], i) => {
+    const T = toks[i], mv = ex(lin(t, a, TRAVEL)), p = at(mix(START, CHECK, mv));
+    const conv = ei(lin(t, a + TRAVEL - .05, .25)), ok = ex(lin(t, a + TRAVEL - .08, .45));
+    T.g.setAttribute('transform', `translate(${p[0]} ${p[1]})`);
+    T.g.style.display = t < a || ok >= 1 ? 'none' : 'block';
+    T.disc.setAttribute('transform', `scale(${1 - conv})`); T.icon.setAttribute('transform', `scale(${1.3 * (1 - conv)})`);
+    T.ring.setAttribute('r', R * mix(1, 1.9, ok)); T.ring.style.opacity = ok > 0 ? 1 - ok : 0;
+  });
+
+  // the fake: the same person, it stops short, stutters, the bowl shuts in front of it, it breaks
+  const F = toks[5], fm = ex(lin(t, FAKE, TRAVEL)), stut = t >= STOP && t < SHUT + .05;
+  const back = ex(lin(t, SHUT, .35)) * 22, fp = at(mix(START, FSTOP, fm) - back);
+  const jit = stut ? Math.sin(t * 173) * 2.4 : 0;
+  F.g.setAttribute('transform', `translate(${fp[0] + jit * N[0]} ${fp[1] + jit * N[1]})`);
+  const broken = t >= SHUT + .06;
+  F.g.style.display = t < FAKE || broken ? 'none' : 'block';
+  const warn = lin(t, STOP, .12);
+  F.disc.setAttribute('stroke', warn > 0 ? '#ff6a4d' : '#36c6ff'); F.ring.style.opacity = 0;
+  if (stut) { const fr = Math.floor((t - STOP) / .06) % 3; F.icon.setAttribute('href', ['#i0', '#i3', '#none'][fr]); } else F.icon.setAttribute('href', '#i0');
+  FR.forEach(({ a, d, p }, i) => {
+    const q = ex(lin(t, SHUT + .06, .6)), c = at(FSTOP - 22);
+    const x = c[0] + Math.cos(a) * d * q * 1.6 - D[0] * 30 * q, y = c[1] + Math.sin(a) * d * q * 1.6 - D[1] * 30 * q;
+    p.setAttribute('transform', `translate(${x} ${y}) rotate(${a * 57 + q * 200}) scale(${(1 - q) * 1.4})`);
+    p.style.display = broken && q < 1 ? 'block' : 'none';
+  });
+
+  // the gate shuts: the slash goes solid from its top down, fast, in front of the fake
+  // it rises from the bottom up to the fake and throws it out, then closes the rest behind it
+  const sd = t < SHUT + .1 ? mix(DL + 60, FSTOP + R, ex(lin(t, SHUT - .16, .2))) : mix(FSTOP + R, -40, ex(lin(t, SHUT + .1, .25))), q0 = at(sd), BB = 600;
+  $('#sl').setAttribute('points', [[q0[0] - N[0] * BB, q0[1] - N[1] * BB], [q0[0] + N[0] * BB, q0[1] + N[1] * BB], [q0[0] + N[0] * BB + D[0] * BB, q0[1] + N[1] * BB + D[1] * BB], [q0[0] - N[0] * BB + D[0] * BB, q0[1] - N[1] * BB + D[1] * BB]].map((q) => q.join(',')).join(' '));
+  $('#ss').style.display = t >= SHUT - .16 ? 'block' : 'none';
+  // sealed: the outline fills solid along the slash's own angle
+  const fu = ex(lin(t, FILL, .4)), sw = mix(-260, 260, fu), c0 = [154 + N[0] * sw, 161 + N[1] * sw], B = 900;
+  $('#fc').setAttribute('points', [[c0[0] - D[0] * B, c0[1] - D[1] * B], [c0[0] + D[0] * B, c0[1] + D[1] * B], [c0[0] + D[0] * B - N[0] * B, c0[1] + D[1] * B - N[1] * B], [c0[0] - D[0] * B - N[0] * B, c0[1] - D[1] * B - N[1] * B]].map((q) => q.join(',')).join(' '));
+
+  // the wordmark, wiped on in reading order beside the D at its scale; the lockup goes home
+  const wd = $('#wd'), ww = .7516 * L, sc = k / kLock, r = eio(lin(t, WORD, .55)), shift = ww * .12 * sc;
+  const dR = mx + 308 * k, ex0 = mx + .2484 * L * sc - (1 - r) * shift;
+  wd.style.width = ww + 'px';
+  wd.style.transform = `translate(${ex0}px, ${my - (LH - 322 * kLock) / 2 * sc}px) scale(${sc})`;
+  wd.style.clipPath = `inset(0 ${(1 - r) * 100}% 0 ${Math.max(0, (dR + 2 - ex0) / sc)}px)`;
+  wd.style.opacity = t >= WORD && t < END ? 1 : 0;
+  $('#st').style.display = t < END ? 'block' : 'none';
+  $('#hdr-logo').style.opacity = t >= END ? 1 : 0;
+  heroIn(t, F0 + .4);
+}
+run(draw);
+window.ready = true;
+</script>
+</body></html>
