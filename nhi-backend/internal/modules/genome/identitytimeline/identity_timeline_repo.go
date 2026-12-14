@@ -138,7 +138,7 @@ func (r *IdentityTimelineRepository) AlertDimensions(
 				COALESCE(SUM(g.alerts) FILTER (WHERE LOWER(TRIM(g.status)) = 'open'), 0)::bigint AS open_count,
 				MAX(g.last_at) AS latest_occurred_at,
 				(array_agg(g.last_id ORDER BY g.last_at DESC, g.last_id DESC))[1] AS latest_id
-			FROM ` + resolved.Table("alert_groups_hourly") + ` AS g
+			FROM ` + resolved.Table("alert_hourly_groups") + ` AS g
 			JOIN requested_keys AS requested
 			  ON requested.source_type = g.source_type
 			 AND requested.identity_name = g.identity_name

@@ -20,7 +20,7 @@ type GroupedAnomalyStat struct {
 	LatestDay time.Time
 	Count     int
 	// Critical and Unranked count the groups whose highest stored severity
-	// (alert_severity) is Critical, or not known yet. Ranked: the rollup was
+	// (alert_hourly_severity) is Critical, or not known yet. Ranked: the rollup was
 	// ready, so the severity sync covers these alerts and the counts stand
 	// in for a separate severity read.
 	Critical, Unranked int
@@ -85,7 +85,7 @@ func GroupedAnomalyStats(ctx context.Context, sc *scope.DataScope, keys []Scoped
  SELECT a.account_id,a.source_type,a.identity_name,a.dimension,a.status,` + AlertGroupHashSQL + ` AS value_hash,a.created_at AS at,COALESCE(s.rank,0) AS rank
  FROM ` + sc.Table("alerts") + ` a
  JOIN requested k ON k.account_id=a.account_id AND k.source_type=a.source_type AND k.identity_name=a.identity_name
- LEFT JOIN ` + sc.Table("alert_severity") + ` s ON s.alert_id=a.id
+ LEFT JOIN ` + sc.Table("alert_hourly_severity") + ` s ON s.alert_id=a.id
  WHERE a.account_id=ANY($4::text[]) AND ((a.created_at >= $5 AND a.created_at < $7) OR (a.created_at >= $8 AND a.created_at < $6))
 ), groups AS (
  SELECT account_id,source_type,identity_name,dimension,status,MAX(at) AS latest_at,MAX(rank) AS rank
@@ -144,7 +144,7 @@ func DailyAnomalyGroups(ctx context.Context, sc *scope.DataScope, keys []ScopedM
 	if rollup {
 		dayRollup = `
    SELECT g.account_id,g.source_type,g.identity_name,g.dimension,g.status,g.value_hash
-   FROM ` + sc.Table("alert_groups_hourly") + ` g
+   FROM ` + sc.Table("alert_hourly_groups") + ` g
    JOIN requested k ON k.account_id=g.account_id AND k.source_type=g.source_type AND k.identity_name=g.identity_name
    WHERE g.account_id=ANY($4::text[]) AND g.hour >= $7 AND g.hour < $8 AND g.hour >= d.day_from AND g.hour < d.day_to
   UNION ALL`
@@ -214,7 +214,7 @@ func rollupBranch(sc *scope.DataScope, rollup bool, at string) string {
 	}
 	return `
  SELECT g.account_id,g.source_type,g.identity_name,g.dimension,g.status,g.value_hash,` + at + ` AS at,g.max_rank AS rank
- FROM ` + sc.Table("alert_groups_hourly") + ` g
+ FROM ` + sc.Table("alert_hourly_groups") + ` g
  JOIN requested k ON k.account_id=g.account_id AND k.source_type=g.source_type AND k.identity_name=g.identity_name
  WHERE g.account_id=ANY($4::text[]) AND g.hour >= $7 AND g.hour < $8
  UNION ALL`

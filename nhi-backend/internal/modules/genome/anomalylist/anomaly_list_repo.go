@@ -272,8 +272,8 @@ type pageResult struct {
 }
 
 // GroupPage groups the window [f.From, f.To) in one statement: full UTC
-// hours from alert_groups_hourly, the partial first and last hour from
-// alerts (severity from alert_severity). Postgres counts, orders and pages;
+// hours from alert_hourly_groups, the partial first and last hour from
+// alerts (severity from alert_hourly_severity). Postgres counts, orders and pages;
 // only the page's identities, their dimension totals and the groups shown
 // come back, so the cost no longer includes shipping every group (2M on a
 // 30-day worst case) to the API. f.EventID and the cursor are not supported.
@@ -339,7 +339,7 @@ func (r *Repository) GroupPage(ctx context.Context, sc *scope.DataScope, f Filte
 	q := `WITH src AS (
 	SELECT a.account_id, a.source_type, a.identity_name, a.dimension, a.status, a.value_hash,
 	       a.alerts, a.first_at, a.last_at, a.max_rank
-	FROM ` + sc.Table("alert_groups_hourly") + ` a
+	FROM ` + sc.Table("alert_hourly_groups") + ` a
 	WHERE a.hour >= ` + ph1 + ` AND a.hour < ` + ph2 + ` AND ` + cond + `
 	UNION ALL
 	SELECT a.account_id, a.source_type, a.identity_name, a.dimension, a.status, ` + common.AlertGroupHashSQL + `,
@@ -347,7 +347,7 @@ func (r *Repository) GroupPage(ctx context.Context, sc *scope.DataScope, f Filte
 	FROM (SELECT al.*, al.identity_metadata->>'display_name' AS display_name FROM ` + alerts + ` al
 	      WHERE (al.created_at >= ` + arg(from) + ` AND al.created_at < ` + ph1 + `)
 	         OR (al.created_at >= ` + ph2 + ` AND al.created_at < ` + arg(to) + `)) a
-	LEFT JOIN ` + sc.Table("alert_severity") + ` s ON s.alert_id = a.id
+	LEFT JOIN ` + sc.Table("alert_hourly_severity") + ` s ON s.alert_id = a.id
 	WHERE ` + cond + `
 ), g AS MATERIALIZED (
 	SELECT account_id, source_type, identity_name, dimension, status, value_hash,

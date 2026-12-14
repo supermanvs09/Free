@@ -14,7 +14,7 @@ import (
 	"nhi-backend-api/internal/platform/scope"
 )
 
-// Alert rollups (migrations/tenant/020_alert_rollups.sql): alert_groups_hourly
+// Alert rollups (migrations/tenant/020_alert_rollups.sql): alert_hourly_groups
 // holds every anomaly group per UTC hour, so a window reads its full hours
 // there and only its partial first and last hour from alerts.
 
@@ -33,7 +33,7 @@ func RollupReady(ctx context.Context, sc *scope.DataScope) bool {
 		return false
 	}
 	var ok bool
-	err := sc.DB.QueryRowContext(ctx, `SELECT ready AND NOT dirty FROM `+sc.Table("alert_rollup_state")).Scan(&ok)
+	err := sc.DB.QueryRowContext(ctx, `SELECT ready AND NOT dirty FROM `+sc.Table("alert_hourly_state")).Scan(&ok)
 	return err == nil && ok
 }
 
@@ -77,7 +77,7 @@ func HourEdges(from, to time.Time) (h1, h2 time.Time) {
 	return h1, h2
 }
 
-// Severity ranks as alert_severity stores them; 0 is "event not found".
+// Severity ranks as alert_hourly_severity stores them; 0 is "event not found".
 var severityNames = []string{"", "Unknown", "Pending", "Low", "Medium", "High", "Critical"}
 
 // SeverityOfRank is the display severity of a rank (nil for 0).
@@ -105,7 +105,7 @@ func RankOfEvent(ev AlertRiskEvent, ok bool) int16 {
 }
 
 // AlertRollupWorker builds each tenant's rollup when it is missing or dirty
-// and copies every alert's event severity from ClickHouse into alert_severity
+// and copies every alert's event severity from ClickHouse into alert_hourly_severity
 // (and the rollup's max_rank). One backend instance works on a tenant at a
 // time (advisory lock), so it is safe to run on every instance.
 type AlertRollupWorker struct {
@@ -167,7 +167,7 @@ func (w *AlertRollupWorker) tenant(ctx context.Context, schema string) bool {
 	defer conn.Close()
 	var ready, dirty, locked bool
 	// No state table: the tenant has no 020 migration (or no alerts) yet.
-	if conn.QueryRowContext(ctx, `SELECT ready, dirty FROM `+database.Table(schema, "alert_rollup_state")).Scan(&ready, &dirty) != nil {
+	if conn.QueryRowContext(ctx, `SELECT ready, dirty FROM `+database.Table(schema, "alert_hourly_state")).Scan(&ready, &dirty) != nil {
 		return false
 	}
 	if err := conn.QueryRowContext(ctx, `SELECT pg_try_advisory_lock(hashtext('alert_rollup'), hashtext($1))`, schema).Scan(&locked); err != nil || !locked {
@@ -245,8 +245,8 @@ func scanSeverityRows(rows *sql.Rows) ([]severityRow, error) {
 // newSeverities ranks the next batch of alerts that have none; it reports
 // whether there may be more.
 func (w *AlertRollupWorker) newSeverities(ctx context.Context, conn *sql.Conn, schema string) (bool, error) {
-	alerts, sev, state := database.Table(schema, "alerts"), database.Table(schema, "alert_severity"), database.Table(schema, "alert_rollup_state")
-	// The bound on s too: without it the anti join walks alert_severity
+	alerts, sev, state := database.Table(schema, "alerts"), database.Table(schema, "alert_hourly_severity"), database.Table(schema, "alert_hourly_state")
+	// The bound on s too: without it the anti join walks alert_hourly_severity
 	// from its first id on every batch (12.8M entries, 1.4s at 1.4 crore).
 	rows, err := conn.QueryContext(ctx, `
 		SELECT a.id, a.account_id, a.event_id, a.window_start, a.window_end, a.created_at, a.created_at < now() - make_interval(secs => $2)
@@ -282,7 +282,7 @@ func (w *AlertRollupWorker) newSeverities(ctx context.Context, conn *sql.Conn, s
 
 // recheckSeverities asks ClickHouse again for alerts due a recheck.
 func (w *AlertRollupWorker) recheckSeverities(ctx context.Context, conn *sql.Conn, schema string) (bool, error) {
-	alerts, sev := database.Table(schema, "alerts"), database.Table(schema, "alert_severity")
+	alerts, sev := database.Table(schema, "alerts"), database.Table(schema, "alert_hourly_severity")
 	// Rows of deleted alerts (account removed for good) never match the join.
 	if _, err := conn.ExecContext(ctx, `UPDATE `+sev+` SET recheck_at = NULL WHERE recheck_at < now() - interval '2 days'`); err != nil {
 		return false, err
@@ -335,7 +335,7 @@ func (w *AlertRollupWorker) rank(ctx context.Context, conn *sql.Conn, schema str
 		return err
 	}
 	defer tx.Rollback()
-	alerts, sev, groups := database.Table(schema, "alerts"), database.Table(schema, "alert_severity"), database.Table(schema, "alert_groups_hourly")
+	alerts, sev, groups := database.Table(schema, "alerts"), database.Table(schema, "alert_hourly_severity"), database.Table(schema, "alert_hourly_groups")
 	if _, err := tx.ExecContext(ctx, `
 		INSERT INTO `+sev+` (alert_id, rank, recheck_at)
 		SELECT id, rank, CASE WHEN again THEN now() + make_interval(secs => $4) END

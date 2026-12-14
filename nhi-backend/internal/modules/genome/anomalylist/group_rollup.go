@@ -11,7 +11,7 @@ import (
 	"nhi-backend-api/internal/platform/scope"
 )
 
-// rankOf is the alert_severity rank of a severity filter value (-1: none).
+// rankOf is the alert_hourly_severity rank of a severity filter value (-1: none).
 func rankOf(severity string) int {
 	if severity == "" {
 		return -1
