@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro Q · icon stack rise</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* Intro Q: Null Motion's 27-icon-stack-rise template (as ported in src/lib/nullmotion.jsx, same eases and
+     timings) at intro scale. The three product tiles rise as a 3D stack, settle, fan out with a guide line and a
+     glint; then the D tile rises in front, the products tuck behind it, the tile falls away and the D becomes the
+     lockup that goes home to the header. */
+  html, body { background: #f7f6f2; color: #141820; overflow: hidden; }
+  #stage { position: fixed; left: 50%; top: 50%; width: 0; height: 0; perspective: 1400px; z-index: 2; }
+  .card { position: absolute; display: grid; place-items: center; border-radius: 30%; background: linear-gradient(160deg, #ffffff, #e8f1fa);
+    border: 1px solid rgb(255 255 255 / .9); box-shadow: 0 34px 60px -26px rgb(10 30 60 / .45), 0 0 0 1px rgb(26 88 208 / .12), inset 0 -8px 18px rgb(10 58 107 / .08); }
+  .card img { width: 62%; height: 62%; object-fit: contain; }
+  #line { position: absolute; height: 1px; top: 0; background: linear-gradient(90deg, transparent, rgb(0 104 168 / .55), transparent); transform-origin: 50% 50%; }
+  #glint { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 168 232 / .35), transparent); }
+  #sv { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 4; overflow: visible; pointer-events: none; }
+  #wd { position: fixed; left: 0; top: 0; z-index: 4; transform-origin: 0 0; }
+  #hdr nav { color: #3a414d; } #hero h1 { color: #11151c; } #hero .sub { color: #5b6472; }
+  .ghost { border-color: rgba(17,21,28,.2); color: #11151c; } .cta { background: #0068a8; }
+  #replay { background: rgba(0,0,0,.05); color: #333; border-color: rgba(0,0,0,.12); }
+</style></head>
+<body>
+<div id="stage"><span id="glint"></span><span id="line"></span>
+  <span class="card p"><img src="/public/brand/products/adapid.webp" alt=""></span>
+  <span class="card p"><img src="/public/brand/products/zenstra.webp" alt=""></span>
+  <span class="card p"><img src="/public/brand/products/icms.webp" alt=""></span>
+  <span class="card" id="dc"></span>
+</div>
+<svg id="sv" xmlns="http://www.w3.org/2000/svg"><g id="m"><path id="mb" fill="#0068a8" fill-rule="evenodd"/><polygon id="ms" fill="#00a8e8"/></g></svg>
+<img id="wd" src="/public/brand/wordmark.webp" alt="">
+<script type="module">
+import { gsap } from '/node_modules/gsap/index.js';
+import { REC, lin, eio, mix, $, $$, run, mountHero, heroIn } from './common.js';
+import { BOWL, SLASH } from '/src/home/introMark.js';
+if (REC) document.documentElement.classList.add('rec');
+mountHero(); $('#hdr-logo').src = '/public/brand/logo-lockup.webp';
+$('#mb').setAttribute('d', BOWL); $('#ms').setAttribute('points', SLASH);
+
+const H = innerHeight, S = Math.round(H * .2), r = S / 88, step = S * 1.42;
+const cards = $$('.p'), dc = $('#dc'), line = $('#line'), glint = $('#glint');
+[...cards, dc].forEach((c, k) => { Object.assign(c.style, { width: S + 'px', height: S + 'px', left: -S / 2 + 'px', top: -S / 2 + 'px', zIndex: k === 3 ? 9 : 3 - Math.abs(k - 1) }); });
+Object.assign(line.style, { width: step * 3.2 + 'px', left: -step * 1.6 + 'px' });
+Object.assign(glint.style, { width: S * 2.6 + 'px', height: S * 2.6 + 'px', left: -S * 1.3 + 'px', top: -S * 1.3 + 'px' });
+
+// the template, unchanged in eases and timings (distances scaled to the tile size)
+const fan = [-1, 0, 1];
+gsap.set(cards, { y: 160 * r, opacity: 0, rotationX: 12, transformPerspective: 1400, x: 0, rotationZ: (k) => [-5, 0, 5][k] });
+gsap.set(dc, { y: 160 * r, opacity: 0, rotationX: 12, transformPerspective: 1400 });
+const tl = gsap.timeline({ paused: true, defaults: { ease: 'power4.out' } })
+  .to(cards, { opacity: 1, y: -12 * r, rotationX: -2, duration: .9, stagger: .07 }, 0)
+  .to(cards, { y: 0, rotationX: 0, duration: .3, ease: 'back.out(1.28)', stagger: .07 }, .8)
+  .to(cards, { x: (k) => fan[k] * step, rotationZ: (k) => fan[k] * 3, duration: .72, ease: 'back.out(1.38)', stagger: .04 }, 1.05)
+  .fromTo(line, { opacity: 0, scaleX: .06 }, { opacity: .7, scaleX: 1, duration: .5 }, 1.1)
+  .fromTo(glint, { opacity: 0, scale: .7 }, { opacity: .55, scale: 1.1, duration: .5 }, 1.1)
+  .to([line, glint], { opacity: .18, duration: .6 }, 1.9)
+  // the D tile: the same rise, in front of the fan
+  .to(dc, { opacity: 1, y: -12 * r, rotationX: -2, duration: .9 }, 1.95)
+  .to(dc, { y: 0, rotationX: 0, duration: .3, ease: 'back.out(1.28)' }, 2.6)
+  // the products tuck in behind the D
+  .to(cards, { x: 0, rotationZ: 0, scale: .86, duration: .5, ease: 'power3.in', stagger: { each: .04, from: 'edges' } }, 2.45)
+  .to(cards, { opacity: 0, duration: .12, ease: 'none' }, 2.93)
+  .to([line, glint], { opacity: 0, duration: .3, ease: 'power2.in' }, 2.5)
+  // the tile falls away, leaving the mark
+  .to(dc, { scale: 1.12, opacity: 0, duration: .32, ease: 'power2.in' }, 3.0);
+
+const LOCK = 3.05, WORD = 3.25, F0 = 3.9;
+window.DUR = 5.3;
+
+function lockup(t, k0, mx0, my0) {
+  const W = innerWidth, L = Math.min(W * .3, 520), LH = L * 142 / 640, kLock = .2047 * L / 308;
+  const lk = eio(lin(t, LOCK, .5)), fly = eio(lin(t, F0, .6)), END = F0 + .62;
+  const hl = $('#hdr-logo').getBoundingClientRect(), x0 = (W - L) / 2, y0 = (H - LH) / 2;
+  const fx = mix(x0, hl.left, fly), fy = mix(y0, hl.top, fly), fs = mix(1, hl.width / L, fly);
+  const k = mix(k0, kLock * fs, lk), mx = mix(mx0, fx, lk), my = mix(my0, fy + (LH - 322 * kLock) / 2 * fs, lk);
+  $('#m').setAttribute('transform', `translate(${mx} ${my}) scale(${k})`);
+  const wd = $('#wd'), ww = .7516 * L, sc = k / kLock, rr = eio(lin(t, WORD, .55)), shift = ww * .12 * sc;
+  const dR = mx + 308 * k, ex0 = mx + .2484 * L * sc - (1 - rr) * shift;
+  wd.style.width = ww + 'px';
+  wd.style.transform = `translate(${ex0}px, ${my - (LH - 322 * kLock) / 2 * sc}px) scale(${sc})`;
+  wd.style.clipPath = `inset(0 ${(1 - rr) * 100}% 0 ${Math.max(0, (dR + 2 - ex0) / sc)}px)`;
+  wd.style.opacity = t >= WORD && t < END ? 1 : 0;
+  $('#sv').style.display = t < END ? 'block' : 'none';
+  $('#hdr-logo').style.opacity = t >= END ? 1 : 0;
+  heroIn(t, F0 + .4);
+}
+
+run((t) => {
+  tl.seek(Math.min(t, tl.duration()), false);
+  // the D mark rides the D tile (62% of it, like the product marks) until the lockup takes it
+  const b = dc.getBoundingClientRect(), k0 = b.width * .62 / 322;
+  $('#m').style.opacity = t < 3 ? gsap.getProperty(dc, 'opacity') : 1;
+  lockup(t, k0, b.left + b.width / 2 - 154 * k0, b.top + b.height / 2 - 161 * k0);
+  $('#stage').style.display = t < LOCK + .4 ? 'block' : 'none';
+});
+</script>
+</body></html>
