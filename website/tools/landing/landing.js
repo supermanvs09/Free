@@ -40,12 +40,13 @@ const AX = Array.from({ length: 10 }, (_, i) => { const e = document.createEleme
 const ldW = $('#ld-word'), ldL = $('#ld-line'), c0 = byId.L0.querySelector('.corners');
 const MK = '<span style="display:inline-block;overflow:hidden;width:WWpx;height:34px;vertical-align:-5px"><img src="/public/brand/mark.webp" alt="" style="height:30px;width:30px;margin:2px 0 0 7px;filter:brightness(0) invert(.75)"></span>';
 function drawL0(T) {
-  FX.forEach((f, i) => css(f.e, { opacity: T > f.on && T < f.off && Math.floor(T * 11 + i) % 6 ? 1 : 0, transform: `translateX(${Math.round(Math.sin(T * 5 + i) * 3)}px)` }));
-  BX.forEach((b, i) => { const lit = ((T * 5 + i * 0.37) % 3) < 1.1 && T < 1.35; css(b.e, { opacity: T > b.on && T < 1.62 && Math.floor(T * 14 + i * 3) % 5 ? 1 : 0, background: lit ? (i % 3 ? '#3f7af0' : '#2a55c0') : '#16161b', transform: `translateX(${Math.round(Math.sin(T * 7 + i) * 8)}px)` }); });
-  AX.forEach((a, i) => css(a.e, { opacity: T > a.on && T < 1.62 ? 1 : 0, transform: `translate(${Math.round(Math.sin(T * 4 + i * 2) * 14)}px,0)` }));
+  FX.forEach((f, i) => css(f.e, { opacity: T > f.on && T < Math.min(f.off, 1.45) && Math.floor(T * 11 + i) % 6 ? 1 : 0, transform: `translateX(${Math.round(Math.sin(T * 5 + i) * 3)}px)` }));
+  BX.forEach((b, i) => { const lit = ((T * 5 + i * 0.37) % 3) < 1.1 && T < 1.35; css(b.e, { opacity: T > b.on && T < 1.45 && Math.floor(T * 14 + i * 3) % 5 ? 1 : 0, background: lit ? (i % 3 ? '#3f7af0' : '#2a55c0') : '#16161b', transform: `translateX(${Math.round(Math.sin(T * 7 + i) * 8)}px)` }); });
+  AX.forEach((a, i) => css(a.e, { opacity: T > a.on && T < 1.45 ? 1 : 0, transform: `translate(${Math.round(Math.sin(T * 4 + i * 2) * 14)}px,0)` }));
   const W = [['Discover', 0, 0.55], ['Every', 0.55, 1.05], ['Identity', 1.05, 1.62]].find((w) => T >= w[1] && T < w[2]);
-  txt(ldW, W ? scr(W[0], seg(T, W[1], W[1] + 0.16), T) : '');
-  { const k = eo(seg(T, 1.75, 2.25)), C = [[lerp(426, 80, k), lerp(269, 79, k)], [lerp(1041, 1359, k), lerp(269, 79, k)], [lerp(426, 80, k), lerp(634, 822, k)], [lerp(1041, 1359, k), lerp(634, 822, k)]];
+  const SL = (m) => `<span style="color:var(--acc);font-weight:300;${m}">\\</span>`; // reference: two accent slashes frame the last word once the noise clears
+  html(ldW, W ? (T > 1.45 && W[0] === 'Identity' ? SL('margin-right:130px') + 'Identity' + SL('margin-left:130px') : esc(scr(W[0], seg(T, W[1], W[1] + 0.16), T))) : '');
+  { const k = eo(seg(T, 1.75, 2.0)), C = [[lerp(426, 80, k), lerp(269, 79, k)], [lerp(1041, 1359, k), lerp(269, 79, k)], [lerp(426, 80, k), lerp(634, 822, k)], [lerp(1041, 1359, k), lerp(634, 822, k)]];
     css(c0, { opacity: T > 1.7 ? 1 : 0 }); [...c0.children].forEach((e, i) => css(e, { left: C[i][0].toFixed(1) + 'px', top: C[i][1].toFixed(1) + 'px', right: 'auto', bottom: 'auto' })); }
   let h = '';
   if (T > 1.72 && T < 3.12) {
@@ -53,7 +54,7 @@ function drawL0(T) {
     const w = 46 * eo(seg(T, 2.3, 2.55));
     if (w > 0.5) h = esc('Identity security') + MK.replace('WW', w.toFixed(1)) + esc('without the noise');
     else h = esc(scr(s, p, T));
-    css(ldL, { color: T > 2.35 ? '#a9a9ae' : '#bdbdc2', fontWeight: 300 });
+    css(ldL, { color: T > 2.35 ? '#e6e6e9' : '#bdbdc2', fontWeight: 300 });
   } else if (T >= 3.12 && T < 4.0) {
     const p = T < 3.6 ? seg(T, 3.12, 3.45) : 1 - seg(T, 3.62, 3.95);
     const o = scr('Own every identity', p, T, 9); h = o.length > 10 ? `<span style="color:#8a8a90">${esc(o.slice(0, 10))}</span>${esc(o.slice(10))}` : `<span style="color:#8a8a90">${esc(o)}</span>`; css(ldL, { color: '#fff', fontWeight: 300 });
