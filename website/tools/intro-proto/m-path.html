@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro M · one path, three checks</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* see CONCEPT-M.md. A blueprint on cream: a request travels the D's own outline; three product logos check it on
+     the way (adapID's keyhole turns, Zenstra's rays lock on, ICMS's fold masks); the camera pulls back and the path was the D. */
+  html, body { background: #f7f6f2; color: #141820; }
+  #bloom { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  #w { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; overflow: visible; }
+  #ov { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+  #grain { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 7; pointer-events: none; opacity: .07; mix-blend-mode: multiply; }
+  #wd { position: fixed; left: 0; top: 0; z-index: 4; transform-origin: 0 0; }
+  .node { position: absolute; left: 0; top: 0; width: 200px; height: 200px; }
+  .node .box { position: absolute; inset: 0; border: 1.5px solid #0068a8; background: rgba(0,104,168,.035); }
+  .node .box::before { content: ''; position: absolute; inset: 14px; border: 1.5px dashed rgba(0,104,168,.45); }
+  .node .h { position: absolute; width: 12px; height: 12px; background: #f7f6f2; border: 1.5px solid #0068a8; }
+  .node .lab { position: absolute; left: 0; bottom: calc(100% + 12px); font: 500 22px Inter; color: #0068a8; white-space: nowrap; letter-spacing: -.01em; }
+  .node .logo { position: absolute; left: 40px; top: 40px; width: 120px; height: 120px; }
+  .node .ring { position: absolute; inset: -2px; border: 2px solid #0068a8; }
+  .card { position: absolute; left: 0; top: 0; width: 540px; padding: 26px 30px 24px; background: #fff; border: 1px solid #dfe3ea; border-radius: 18px;
+          box-shadow: 0 1px 2px rgba(20,24,32,.04), 0 18px 40px -18px rgba(20,24,32,.22); }
+  .card .t { font: 560 30px Inter; letter-spacing: -.02em; color: #141820; }
+  .card .m { margin-top: 10px; font: 500 32px ui-monospace, 'SF Mono', Menlo, monospace; color: #3a414d; position: relative; white-space: nowrap; }
+  .card .chip { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; height: 44px; padding: 0 18px; border-radius: 999px; font: 520 22px Inter; color: #fff; background: #0068a8; }
+  .card .chip.ink { background: #141820; }
+  .card .chip i { width: 9px; height: 9px; border-radius: 50%; background: #fff; }
+  .strike { position: absolute; left: -4px; top: 52%; height: 3px; background: #141820; width: 0; }
+  .lay { position: absolute; inset: 0; }
+  .cloth { position: absolute; top: -6px; bottom: -6px; width: 70px; border-radius: 40px 0 0 40px; background: linear-gradient(90deg, #b9ecff, #18adf0 70%, #1068ad); }
+  .tick { position: absolute; width: 22px; height: 22px; border-color: #0068a8; border-style: solid; border-width: 0; }
+  #hdr nav { color: #3a414d; } #hero h1 { color: #11151c; } #hero .sub { color: #5b6472; }
+  .ghost { border-color: rgba(17,21,28,.2); color: #11151c; } .cta { background: #0068a8; }
+  #replay { background: rgba(0,0,0,.05); color: #333; border-color: rgba(0,0,0,.12); }
+</style></head>
+<body>
+<div id="bloom"></div>
+<svg id="w" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="fillclip"><polygon id="fc"/></clipPath></defs>
+  <g id="wg">
+    <g id="grid" stroke="#0068a8" stroke-opacity=".07"></g>
+    <g id="cons" stroke="#0068a8" stroke-opacity=".5" fill="none"><line id="c1"/><line id="c2"/></g>
+    <g id="dout" fill="none" stroke="#0068a8" stroke-linejoin="round"><polygon id="os" pathLength="1"/><path id="ob" pathLength="1"/></g>
+    <path id="pa" fill="none" stroke="#0068a8" stroke-opacity=".35"/>
+    <path id="pd" fill="none" stroke="#0068a8" stroke-linecap="round" pathLength="1"/>
+    <g clip-path="url(#fillclip)"><path id="mb" fill="#0068a8" fill-rule="evenodd"/><polygon id="ms" fill="#00a8e8"/></g>
+    <circle id="dot" r="1" fill="#0068a8"/>
+  </g></svg>
+<div id="ov"></div>
+<svg id="grain"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#gn)"/></svg>
+<img id="wd" src="/public/brand/wordmark.webp" alt="">
+<script type="module">
+import { REC, cl, lin, ex, eio, ei, mix, $, $$, run, mountHero, heroIn } from './common.js';
+import { BOWL, SLASH } from '/src/home/introMark.js';
+if (REC) document.documentElement.classList.add('rec');
+mountHero(); $('#hdr-logo').src = '/public/brand/logo-lockup.webp';
+const NS = 'http://www.w3.org/2000/svg', mk = (tag, a, p) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+
+// the bowl traced by pixels steps; for an outline, drop the stairs (Ramer-Douglas-Peucker)
+function rdp(p, e) {
+  if (p.length < 3) return p;
+  const [a, b] = [p[0], p[p.length - 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  let dm = 0, im = 0;
+  for (let i = 1; i < p.length - 1; i++) { const d = Math.abs((b[0] - a[0]) * (a[1] - p[i][1]) - (a[0] - p[i][0]) * (b[1] - a[1])) / L; if (d > dm) { dm = d; im = i; } }
+  return dm > e ? [...rdp(p.slice(0, im + 1), e).slice(0, -1), ...rdp(p.slice(im), e)] : [a, b];
+}
+const smooth = BOWL.split('M').filter(Boolean).map((s) => 'M' + rdp(s.replace(/Z/g, '').trim().split(/\s*L\s*/).map((q) => q.split(',').map(Number)), 1.4).map((q) => q.join(',')).join(' L') + 'Z').join(' ');
+$('#mb').setAttribute('d', BOWL); $('#ms').setAttribute('points', SLASH); $('#ob').setAttribute('d', smooth); $('#os').setAttribute('points', SLASH);
+for (let v = -400; v <= 720; v += 20) { mk('line', { x1: v, y1: -400, x2: v, y2: 720, 'vector-effect': 'non-scaling-stroke' }, $('#grid')); mk('line', { x1: -400, y1: v, x2: 720, y2: v, 'vector-effect': 'non-scaling-stroke' }, $('#grid')); }
+$$('#cons line').forEach((e) => e.setAttribute('vector-effect', 'non-scaling-stroke'));
+
+// the request's path: down the slash's centre line, then up and over the bowl's outer edge (mark units, 308x322 box)
+const P = [[43.5, 12], [122, 118], [201, 224], [236, 252], [266, 238], [281, 212], [287, 170], [284, 120], [270, 86], [248, 56], [222, 36], [190, 22], [150, 14], [110, 12], [84, 12]];
+let d = `M${P[0]}`;
+for (let i = 0; i < P.length - 1; i++) { // Catmull-Rom to Bezier
+  const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+  d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2}`;
+}
+$('#pa').setAttribute('d', d); $('#pd').setAttribute('d', d);
+const PA = $('#pa'), PL = PA.getTotalLength(), pt = (u) => { const q = PA.getPointAtLength(cl(u, 0, PL)); return [q.x, q.y]; };
+const near = ([x, y]) => { let b = 0, bd = 1e9; for (let u = 0; u <= PL; u += .5) { const q = pt(u), dd = Math.hypot(q[0] - x, q[1] - y); if (dd < bd) { bd = dd; b = u; } } return b; };
+const nrm = (u) => { const a = pt(u - 4), b = pt(u + 4), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
+
+// three checks: arrive, act, depart (seconds)
+const NODES = [
+  { at: [283, 200], a: .85, dp: 1.7, lab: 'adapID AI', logo: 'adapid' },
+  { at: [258, 68], a: 2.2, dp: 3.05, lab: 'Zenstra AI', logo: 'zenstra' },
+  { at: [168, 16], a: 3.5, dp: 4.3, lab: 'ICMS Compliance Suite', logo: 'icms' }];
+NODES.forEach((n) => { n.u = near(n.at); });
+const UEND = PL, TEND = 4.75, PULL = 4.2, FILL = 4.95, LOCK = 5.3, WORD = 5.5, F0 = 6.25, END = F0 + .62, KC = 6.5;
+
+const ov = $('#ov'), H4 = (c) => ['left:-7px;top:-7px', 'right:-7px;top:-7px', 'left:-7px;bottom:-7px', 'right:-7px;bottom:-7px'].map((s) => `<span class="h" style="${s}"></span>`).join('');
+const ADAPID = `<svg class="logo" viewBox="0 0 100 100"><path d="M50,5 C61,13 75,16 91,16 L91,47 C91,73 74,89 50,97 C26,89 9,73 9,47 L9,16 C25,16 39,13 50,5Z" fill="#74d5fc" stroke="#0d3f86" stroke-width="4.5" stroke-linejoin="round"/>
+  <path class="shk" d="M37,46 V36 a13,13 0 0 1 26,0 V46" fill="none" stroke="#4a4f57" stroke-width="5" stroke-linecap="round"/>
+  <rect x="29" y="45" width="42" height="36" rx="7" fill="#74d5fc" stroke="#4a4f57" stroke-width="5"/>
+  <g class="key"><circle cx="50" cy="60" r="5.5" fill="#fff" stroke="#4a4f57" stroke-width="4"/><line x1="50" y1="65.5" x2="50" y2="73" stroke="#4a4f57" stroke-width="4" stroke-linecap="round"/></g></svg>`;
+const CARDS = [
+  `<div class="t">Sign-in, new device</div><div class="m">priya.n · Pune</div><div class="chip"><i></i>Verified · 74 ms</div>`,
+  `<div class="t">AI agent · billing-bot</div><div class="m"><span class="cmd">DELETE /prod/customers</span><span class="strike"></span></div><div class="chip ink"><i></i>Blocked · outside its task</div>`,
+  `<div class="t">KYC record</div><div class="m" style="height:40px"><div class="lay raw">Aadhaar 2481 7730 4821</div><div class="lay msk">Aadhaar XXXX XXXX 4821</div><div class="cloth"></div></div><div class="chip"><i></i>Masked · DPDPA</div>`];
+const RAYS = ov.appendChild(document.createElementNS(NS, 'svg'));
+NODES.forEach((n, i) => {
+  n.el = document.createElement('div'); n.el.className = 'node';
+  n.el.innerHTML = `<div class="box">${H4()}</div><div class="ring"></div><div class="lab">${n.lab}</div>` + (n.logo === 'adapid' ? ADAPID : `<img class="logo" src="/public/brand/products/${n.logo}.webp" alt="">`);
+  n.card = document.createElement('div'); n.card.className = 'card'; n.card.innerHTML = CARDS[i];
+  ov.append(n.el, n.card);
+});
+// Zenstra's rays: four lines from the star; one reaches the command, and four ticks close on it
+const TKS = ov.appendChild(document.createElementNS(NS, 'svg'));
+[RAYS, TKS].forEach((e) => e.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;overflow:visible'));
+const RL = [0, 1, 2, 3].map(() => mk('line', { stroke: '#0068a8', 'stroke-width': 2, 'stroke-linecap': 'round' }, RAYS));
+const TK = [0, 1, 2, 3].map(() => mk('path', { fill: 'none', stroke: '#0068a8', 'stroke-width': 3 }, TKS));
+
+// path position over time: fast arrival, a held check, an eased move to the next
+function uAt(t) {
+  if (t < NODES[0].a) return mix(0, NODES[0].u, ex(lin(t, .1, NODES[0].a - .1)));
+  for (let i = 0; i < 3; i++) {
+    const n = NODES[i], nx = NODES[i + 1];
+    if (t < n.dp) return n.u;
+    if (nx && t < nx.a) return mix(n.u, nx.u, eio(lin(t, n.dp, nx.a - n.dp)));
+  }
+  return mix(NODES[2].u, UEND, eio(lin(t, NODES[2].dp, TEND - NODES[2].dp)));
+}
+const ext = (n, w, h) => Math.abs(n[0]) * w / 2 + Math.abs(n[1]) * h / 2;
+
+function draw(t) {
+  const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2;
+  const kD = Math.min(H * .56, W * .36) / 322;
+  const L = Math.min(W * .3, 520), LH = L * 142 / 640, kLock = .2047 * L / 308;
+  const u = uAt(t), dp = pt(u), dn = nrm(u);
+
+  // camera: rides the request at a fixed close zoom, framing the node and its card; then pulls back to the whole D
+  const CW = 540, CH = 200, U = 1.4, off = (100 + 46 + ext(dn, CW, CH)) * U;
+  const follow = [dp[0] + dn[0] * off / KC / 2, dp[1] + dn[1] * off / KC / 2];
+  const pb = eio(lin(t, PULL, .95));
+  const z = Math.exp(mix(Math.log(KC), Math.log(kD), pb));
+  const lk = eio(lin(t, LOCK, .5)), fly = eio(lin(t, F0, .6));
+  const hl = $('#hdr-logo').getBoundingClientRect(), x0 = (W - L) / 2, y0 = (H - LH) / 2;
+  const fx = mix(x0, hl.left, fly), fy = mix(y0, hl.top, fly), fs = mix(1, hl.width / L, fly);
+  const k = mix(z, kLock * fs, lk);
+  // world point -> screen; before the lockup, the camera centre; after, the D's corner rides the lockup
+  const cc = [mix(follow[0], 154, pb), mix(follow[1], 161, pb)];
+  let tx = cx - cc[0] * z, ty = cy - cc[1] * z;
+  tx = mix(tx, fx, lk); ty = mix(ty, fy + (LH - 322 * kLock) / 2 * fs, lk);
+  const S = (w) => [tx + w[0] * k, ty + w[1] * k];
+  $('#wg').setAttribute('transform', `translate(${tx} ${ty}) scale(${k})`);
+
+  // ground: blueprint grid fades as the camera leaves; one bloom of brand blue rises with the reveal
+  $('#grid').style.opacity = 1 - lin(t, PULL + .3, .6);
+  $('#bloom').style.background = `radial-gradient(70% 55% at 50% 108%, rgba(0,104,168,${.05 + .13 * pb * (1 - fly)}), transparent 70%)`;
+  // construction lines through the slash's first point, drawn outward on frame 0, gone once the request leaves
+  const cq = ex(lin(t, 0, .5)), cf = 1 - lin(t, .45, .3), A0 = [43.5, 12], D = [223 / 374, 300 / 374], R0 = 2000 / KC * cq;
+  [[D, 'c1'], [[D[1], -D[0]], 'c2']].forEach(([v, id]) => { const e = $('#' + id); e.setAttribute('x1', A0[0] - v[0] * R0); e.setAttribute('y1', A0[1] - v[1] * R0); e.setAttribute('x2', A0[0] + v[0] * R0); e.setAttribute('y2', A0[1] + v[1] * R0); e.style.opacity = cf; });
+
+  // the path: dashed ahead, solid behind the request; the request is a dot that turns into each card
+  $('#pd').style.strokeDasharray = `${u / PL} 1`;
+  $('#pa').style.opacity = 1 - lin(t, FILL, .3); $('#pd').style.opacity = 1 - lin(t, FILL + .1, .3);
+  const dot = $('#dot'); dot.setAttribute('cx', dp[0]); dot.setAttribute('cy', dp[1]); dot.setAttribute('r', 9 / k); dot.style.opacity = t < TEND + .1 ? 1 : 0;
+
+  // the D outline draws as the camera leaves, then fills along the slash's own angle
+  const oq = eio(lin(t, PULL + .2, .7));
+  $('#dout').style.strokeWidth = 2.5 / k; $('#pa').style.strokeWidth = 2 / k; $('#pa').style.strokeDasharray = `${7 / k} ${8 / k}`; $('#pd').style.strokeWidth = 3.5 / k; $('#dout').style.opacity = 1 - lin(t, FILL + .35, .2);
+  $('#os').style.strokeDasharray = `${mix(.35, 1, eio(lin(t, 0, .7)))} 1`; $('#os').style.strokeOpacity = mix(.35, 1, oq); $('#ob').style.strokeDasharray = `${oq} 1`;
+  const N = [D[1], -D[0]], fu = ex(lin(t, FILL, .45)), sw = mix(-260, 260, fu), c0 = [154 + N[0] * sw, 161 + N[1] * sw], B = 900;
+  $('#fc').setAttribute('points', [[c0[0] - D[0] * B, c0[1] - D[1] * B], [c0[0] + D[0] * B, c0[1] + D[1] * B], [c0[0] + D[0] * B - N[0] * B, c0[1] + D[1] * B - N[1] * B], [c0[0] - D[0] * B - N[0] * B, c0[1] - D[1] * B - N[1] * B]].map((q) => q.join(',')).join(' '));
+
+  // nodes and cards, upright, sized with the camera
+  const sv = z / KC * U;
+  NODES.forEach((n, i) => {
+    const np = S(pt(n.u)), nn = nrm(n.u);
+    const show = ex(lin(t, n.a - .55, .4)) * (1 - ex(lin(t, FILL - .1, .35)));
+    n.el.style.transform = `translate(${np[0] - 100}px, ${np[1] - 100}px) scale(${sv * mix(.85, 1, show)})`;
+    n.el.style.opacity = show;
+    const act = ex(lin(t, n.a + .12, .4)), glow = lin(t, n.a + .12, .5);
+    $('.ring', n.el).style.opacity = glow > 0 && glow < 1 ? 1 - glow : 0;
+    $('.ring', n.el).style.transform = `scale(${1 + glow * .18})`;
+    // the card unfolds from the dot as it arrives, and folds back into it when it leaves
+    const open = ex(lin(t, n.a - .2, .45)), shut = ei(lin(t, n.dp - .18, .2)), o = open * (1 - shut);
+    const cofs = (100 + 46 + ext(nn, CW, CH)) * sv, cp = [np[0] + nn[0] * cofs * o, np[1] + nn[1] * cofs * o];
+    n.card.style.transform = `translate(${cp[0] - CW / 2}px, ${cp[1] - CH / 2}px) scale(${sv * mix(.15, 1, o)})`;
+    n.card.style.opacity = o > .02 ? cl(o * 3) : 0;
+    const chip = $('.chip', n.card), cq2 = ex(lin(t, n.a + .42, .35));
+    chip.style.opacity = cq2; chip.style.transform = `translateY(${(1 - cq2) * 10}px)`;
+    n.ccx = cp; n.act = act;
+  });
+  // adapID: the shackle lifts and the keyhole turns
+  const A = NODES[0].act;
+  $('.shk', NODES[0].el).setAttribute('transform', `translate(0 ${-7 * A})`);
+  $('.key', NODES[0].el).setAttribute('transform', `rotate(${90 * A} 50 60)`);
+  // Zenstra: the star's rays lock on the command, then it is struck through
+  const Z = NODES[1], zs = S(pt(Z.u)), zq = ex(lin(t, Z.a + .08, .35)), zon = t > Z.a && t < Z.dp - .1;
+  $('.logo', Z.el).style.transform = `scale(${1 + .12 * Math.sin(Math.PI * cl(zq))}) rotate(${45 * zq}deg)`;
+  const cmd = $('.cmd', Z.card).getBoundingClientRect(), tc = [cmd.left + cmd.width / 2, cmd.top + cmd.height / 2];
+  RL.forEach((l, i) => {
+    const dir = [[1, 0], [0, 1], [-1, 0], [0, -1]][i], len = 70 * sv * zq;
+    l.setAttribute('x1', zs[0]); l.setAttribute('y1', zs[1]);
+    const toCard = i === 0 || i === 3; // the ray toward the card reaches it
+    const e = toCard && i === 0 ? [mix(zs[0], tc[0], zq), mix(zs[1], tc[1], zq)] : [zs[0] + dir[0] * len, zs[1] + dir[1] * len];
+    l.setAttribute('x2', e[0]); l.setAttribute('y2', e[1]); l.style.opacity = zon ? (i === 0 ? .9 : .5) * (1 - lin(t, Z.a + .7, .2)) : 0;
+  });
+  const tq = ex(lin(t, Z.a + .25, .3)), pad = mix(60, 8, tq), bw = cmd.width / 2 + pad, bh = cmd.height / 2 + pad * .6, s = 14;
+  TK.forEach((p, i) => {
+    const sx = i % 2 ? 1 : -1, sy = i < 2 ? -1 : 1, x = tc[0] + sx * bw, y = tc[1] + sy * bh;
+    p.setAttribute('d', `M${x - sx * s},${y} L${x},${y} L${x},${y - sy * s}`);
+    p.style.opacity = zon && t > Z.a + .25 ? 1 - lin(t, Z.a + .75, .2) : 0;
+  });
+  $('.strike', Z.card).style.width = `${cmd.width / sv * ei(lin(t, Z.a + .45, .2)) + 8}px`;
+  $('.strike', Z.card).style.opacity = t > Z.a + .45 ? 1 : 0;
+  // ICMS: the fold sweeps across the number like cloth and leaves it masked
+  const I = NODES[2], m = $('.m', I.card), mw = m.scrollWidth, fq = eio(lin(t, I.a + .12, .45)), fx2 = fq * (mw + 40) - 40;
+  $('.raw', I.card).style.clipPath = `inset(0 0 0 ${Math.max(0, fx2)}px)`;
+  $('.msk', I.card).style.clipPath = `inset(0 ${Math.max(0, mw - fx2)}px 0 0)`;
+  const cloth = $('.cloth', I.card); cloth.style.left = `${fx2 - 10}px`; cloth.style.opacity = fq > 0 && fq < 1 ? 1 : 0;
+
+  // wordmark beside the D at its scale, wiped on in reading order; the lockup goes home
+  const wd = $('#wd'), ww = .7516 * L, sc = k / kLock, r = eio(lin(t, WORD, .55)), shift = ww * .12 * sc;
+  const dR = tx + 308 * k, ex0 = tx + .2484 * L * sc - (1 - r) * shift;
+  wd.style.width = ww + 'px';
+  wd.style.transform = `translate(${ex0}px, ${ty - (LH - 322 * kLock) / 2 * sc}px) scale(${sc})`;
+  wd.style.clipPath = `inset(0 ${(1 - r) * 100}% 0 ${Math.max(0, (dR + 2 - ex0) / sc)}px)`;
+  wd.style.opacity = t >= WORD && t < END ? 1 : 0;
+  $('#w').style.display = t < END ? 'block' : 'none'; ov.style.display = t < FILL + .5 ? 'block' : 'none';
+  $('#hdr-logo').style.opacity = t >= END ? 1 : 0;
+  heroIn(t, F0 + .4);
+}
+run(draw);
+window.ready = true;
+</script>
+</body></html>
