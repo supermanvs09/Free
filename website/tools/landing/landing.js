@@ -275,13 +275,13 @@ function drawL4(T) {
 
 // ---------- L5 globe ----------
 const sph = $('#sphere'), gbs = [$('#gb1'), $('#gb2'), $('#gb3')], gx = $('#gx'), gHow = $('#g-how');
-const lats = [-40, 0, 40], lons = [0, 45, 90, 135];
+const lats = [-54, -36, -18, 0, 18, 36, 54], lons = [0, 45, 90, 135];
 const sOut = sv('circle', {}, sph), sLat = lats.map(() => sv('ellipse', {}, sph)), sLon = lons.map(() => sv('ellipse', { 'stroke-dasharray': '16 12' }, sph));
 const orb2 = orb.cloneNode(); orb2.id = 'orb2'; byId.L5.insertBefore(orb2, $('#g-line'));
 function drawL5(T) {
   css(byId.L5, { background: T < 31.95 ? 'transparent' : '#000' });
-  const up = kf(T, [[34.2, 0], [35.0, -620], [35.8, -706], [36.5, -760]]);
-  const R = kf(T, [[31.3, 800], [33.3, 680]]), cy0 = kf(T, [[31.3, 600], [31.8, 482], [32.6, 183], [33.3, -215]]) + R, cy = cy0 + up;
+  const up = kf(T, [[34.15, 0], [34.95, -620], [35.75, -706], [36.45, -760]]);
+  const R = kf(T, [[31.3, 800], [33.3, 665]]), cy0 = kf(T, [[31.3, 600], [31.8, 482], [32.6, 183], [33.3, -215]]) + R, cy = cy0 + up;
   sOut.setAttribute('cx', 720); sOut.setAttribute('cy', cy); sOut.setAttribute('r', R);
   lats.forEach((l, i) => { const a = l * Math.PI / 180; css(sLat[i], {}); sLat[i].setAttribute('cx', 720); sLat[i].setAttribute('cy', cy + R * Math.sin(a)); sLat[i].setAttribute('rx', R * Math.cos(a)); sLat[i].setAttribute('ry', R * Math.cos(a) * 0.085); });
   const rot = T * 9;
@@ -291,7 +291,7 @@ function drawL5(T) {
   css($('#g-line'), { opacity: seg(T, 31.6, 32.2) * 0.8 });
   const tops = [159, 371, 620]; gbs.forEach((b, i) => { const p = eo(seg(T, 32.3 + i * 0.16, 32.9 + i * 0.16)); css(b, { top: tops[i] + up + (cy0 - 450) * 0.85 + 'px', opacity: p }); });
   css(gx, { top: 300 + up + (cy0 - 450) * 0.85 + 'px', opacity: seg(T, 32.9, 33.2) });
-  css(gHow, { top: kf(T, [[34.5, 1000], [35.0, 761], [35.8, 663], [36.1, 620]]) + 'px', opacity: 1 });
+  css(gHow, { top: kf(T, [[34.4, 1000], [34.9, 761], [35.7, 663], [36.0, 620]]) + 'px', opacity: 1 });
 }
 
 // ---------- L6 how it works ----------
