@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro J · discover, then secure</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* J: the intro performs the hero's own sentence. A dark field of unseen identities; the slash sweeps across as a scan
+     and each one it touches is found and shown for what it is (human, machine, AI agent); the found identities gather
+     into the D; the slash passes once more and seals them into the solid mark; the lockup goes home; the headline
+     "Discover every human, machine and AI agent identity." rises as the caption of what was just seen. */
+  #cv { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 6; pointer-events: none; }
+  #wd { position: fixed; left: 0; top: 0; z-index: 6; transform-origin: 0 0; }
+</style></head>
+<body>
+<canvas id="cv"></canvas>
+<img id="wd" src="/public/brand/wordmark-inverse.webp" alt="">
+<script type="module">
+import { REC, cl, lin, ex, eio, ei, mix, $, run, mountHero, heroIn } from './common.js';
+import { BOWL, SLASH } from '/src/home/introMark.js';
+if (REC) document.documentElement.classList.add('rec');
+mountHero();
+
+const cv = $('#cv'), cx2 = cv.getContext('2d');
+const PB = new Path2D(BOWL), PS = new Path2D('M' + SLASH.split(' ').join(' L') + 'Z');
+const DL = Math.hypot(223, 300), D = [223 / DL, 300 / DL], N = [D[1], -D[0]]; // slash direction, its perpendicular
+
+// a seeded field: the same identities every run, so recording is frame-exact
+let seed = 7; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const COUNT = 1500, COL = ['#3cc4ff', '#2f7fe0', '#eaf3ff']; // human, machine, AI agent
+const test = document.createElement('canvas').getContext('2d');
+const tgt = []; while (tgt.length < COUNT) { const x = rnd() * 308, y = rnd() * 322; if (test.isPointInPath(PB, x, y, 'evenodd') || test.isPointInPath(PS, x, y)) tgt.push([x, y]); }
+const pts = Array.from({ length: COUNT }, () => ({ u: rnd(), v: rnd(), ph: rnd() * 6.28, sp: .4 + rnd() * .6, ty: rnd() < .4 ? 0 : rnd() < .58 ? 1 : 2, r: .75 + rnd() * .55, lag: rnd() }));
+// pair field and target in the same order along the scan, so the gathering flows instead of crossing over itself
+const byN = (a, b) => a[0] * N[0] + a[1] * N[1] - (b[0] * N[0] + b[1] * N[1]);
+tgt.sort(byN); pts.sort((a, b) => byN([a.u * 16, a.v * 9], [b.u * 16, b.v * 9])); pts.forEach((p, i) => { p.t = tgt[i]; p.sl = test.isPointInPath(PS, p.t[0], p.t[1]); });
+
+const SCAN = .3, SCAN_D = 1.5, GATHER = 2.0, SEAL = 3.3, LOCK = 3.85, WORD = 4.15, F0 = 5.0, END = F0 + .62;
+
+function shape(c, ty, x, y, s) {
+  if (ty === 0) { c.moveTo(x + s, y); c.arc(x, y, s, 0, 6.2832); }
+  else if (ty === 1) c.rect(x - s * .88, y - s * .88, s * 1.76, s * 1.76);
+  else { c.moveTo(x, y - s * 1.3); c.lineTo(x + s * 1.3, y); c.lineTo(x, y + s * 1.3); c.lineTo(x - s * 1.3, y); c.closePath(); }
+}
+// a half-plane through point q, on the side that N points away from (the side the line has already passed)
+const half = (c, q, B) => { c.beginPath(); c.moveTo(q[0] - D[0] * B, q[1] - D[1] * B); c.lineTo(q[0] + D[0] * B, q[1] + D[1] * B); c.lineTo(q[0] + D[0] * B - N[0] * B, q[1] + D[1] * B - N[1] * B); c.lineTo(q[0] - D[0] * B - N[0] * B, q[1] - D[1] * B - N[1] * B); c.closePath(); };
+function beam(c, q, B, w, a) {
+  const g = c.createLinearGradient(q[0] - N[0] * w * 14, q[1] - N[1] * w * 14, q[0] + N[0] * w, q[1] + N[1] * w);
+  g.addColorStop(0, 'rgba(60,196,255,0)'); g.addColorStop(.93, `rgba(60,196,255,${.10 * a})`); g.addColorStop(1, `rgba(60,196,255,${.0})`);
+  c.fillStyle = g; half(c, [q[0] + N[0] * w, q[1] + N[1] * w], B); c.fill(); // a soft wake behind the line
+  c.strokeStyle = `rgba(150,225,255,${a})`; c.lineWidth = w * .18; c.shadowColor = '#3cc4ff'; c.shadowBlur = w * 1.6;
+  c.beginPath(); c.moveTo(q[0] - D[0] * B, q[1] - D[1] * B); c.lineTo(q[0] + D[0] * B, q[1] + D[1] * B); c.stroke(); c.shadowBlur = 0;
+}
+
+function draw(t) {
+  const dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight, phone = W < 700, cx = W / 2, cy = H / 2, diag = Math.hypot(W, H);
+  if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  const c = cx2; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  if (t >= END) { $('#wd').style.opacity = 0; $('#hdr-logo').style.opacity = 1; heroIn(t, F0 + .3); return; }
+  const kD = Math.min(H * .5, W * (phone ? .62 : .34)) / 322, L = Math.min(W * (phone ? .66 : .3), 520), LH = L * 142 / 640, kLock = .2047 * L / 308;
+  const dx = cx - 154 * kD, dy = cy - 161 * kD;
+  const sz = Math.max(1.7, Math.min(W, H) * .0032);
+
+  // the scan: the slash's own line crossing the whole screen
+  const proj = (x, y) => (x - cx) * N[0] + (y - cy) * N[1], ext = (Math.abs(W * N[0]) + Math.abs(H * N[1])) / 2 + 40;
+  const sv = mix(-ext, ext, eio(lin(t, SCAN, SCAN_D)));
+
+  // the lockup: the D shrinks to its lockup place, then flies with the wordmark to the header
+  const lk = eio(lin(t, LOCK, .5)), fly = eio(lin(t, F0, .6));
+  const hl = $('#hdr-logo').getBoundingClientRect(), x0 = (W - L) / 2, y0 = (H - LH) / 2;
+  const fx = mix(x0, hl.left, fly), fy = mix(y0, hl.top, fly), fs = mix(1, hl.width / L, fly);
+  const k = mix(kD, kLock * fs, lk), mx = mix(dx, fx, lk), my = mix(dy, fy + (LH - 322 * kLock) / 2 * fs, lk);
+
+  // the seal: the line passes over the gathered D once more; behind it the identities are the solid mark
+  const se = eio(lin(t, SEAL, .45)), sealP = (-190 + 380 * se); // in mark units, along N from the mark centre
+  const sealQ = [154 + N[0] * sealP, 161 + N[1] * sealP];
+
+  // ── identities ──
+  // buckets: unseen (grey), found by type, and gathered (taking the colour of the part of the D it lands in)
+  const BK = ['rgba(130,150,178,.42)', ...COL, '#00a8e8', '#1f78c8'], bk = BK.map(() => []);
+  for (const p of pts) {
+    const fxp = p.u * W + Math.sin(t * p.sp + p.ph) * 6, fyp = p.v * H + Math.cos(t * p.sp * .8 + p.ph) * 5;
+    const found = lin(proj(fxp, fyp), sv, -60); // 0 until the line reaches it, 1 once it is well behind
+    const g = eio(lin(t, GATHER + p.lag * .45 + (p.t[0] * N[0] + p.t[1] * N[1] + 200) / 400 * .35, .8));
+    if (se > 0 && ((p.t[0] - sealQ[0]) * N[0] + (p.t[1] - sealQ[1]) * N[1]) < 0) continue; // sealed into the mark
+    const isFound = found > 0 || t > SCAN + SCAN_D;
+    // found: a short flare, then its size; gathered: a touch smaller so the D reads as one body
+    const fl = isFound ? 1 + 1.4 * (1 - ex(cl(found))) : .85, s = sz * p.r * fl * mix(1, .8, g) * (k / kD) ** .3;
+    const b = !isFound ? 0 : g > .6 ? (p.sl ? 4 : 5) : 1 + p.ty;
+    bk[b].push([mix(fxp, mx + p.t[0] * k, g), mix(fyp, my + p.t[1] * k, g), s, b === 0 ? 0 : p.ty]);
+  }
+  bk.forEach((list, i) => { c.beginPath(); c.fillStyle = BK[i]; for (const [x, y, s, ty] of list) shape(c, ty, x, y, s); c.fill(); });
+  // the solid mark behind the seal line
+  if (se > 0) {
+    c.save(); c.translate(mx, my); c.scale(k, k);
+    if (se < 1) { half(c, sealQ, 900); c.clip(); }
+    c.fillStyle = '#0068a8'; c.fill(PB, 'evenodd'); c.fillStyle = '#00a8e8'; c.fill(PS);
+    c.restore();
+  }
+  // the lines of light themselves
+  const sa = (1 - lin(t, SCAN + SCAN_D - .15, .2)) * (t > SCAN ? 1 : 0);
+  if (sa > 0) beam(c, [cx + N[0] * sv, cy + N[1] * sv], diag, Math.max(10, H * .014), sa);
+  if (se > 0 && se < 1) { c.save(); c.translate(mx, my); c.scale(k, k); beam(c, sealQ, 260, 7, 1 - se * se); c.restore(); }
+
+  // ── wordmark: wiped on in reading order beside the D, at the D's scale ──
+  const wd = $('#wd'), ww = .7516 * L, sc = k / kLock, r = eio(lin(t, WORD, .5));
+  const Lx = mx + .2484 * L * sc - (1 - r) * ww * .1 * sc;
+  wd.style.width = ww + 'px';
+  wd.style.transform = `translate(${Lx}px, ${my - (LH - 322 * kLock) / 2 * sc}px) scale(${sc})`;
+  wd.style.clipPath = `inset(0 ${(1 - r) * 100}% 0 0)`;
+  wd.style.opacity = t >= WORD ? 1 : 0;
+  $('#hdr-logo').style.opacity = 0;
+  heroIn(t, F0 + .3);
+}
+run(draw);
+window.ready = true;
+</script>
+</body></html>

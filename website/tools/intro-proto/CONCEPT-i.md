@@ -45,3 +45,14 @@ a letter-typed wordmark, and a dead white frame before the wipe.
 - No lines until "Secured by": then the D's own edges draw in light under the words, and fill along the slash.
 - The person, server and robot glyphs are gone. The three real product icons come out of the D, are named, and go back in.
 - The wordmark wipes on in reading order at the D's scale; the lockup flies to the header; the hero rises after it lands.
+
+## J (j-discover.html): one idea instead of a list
+I and I2 were still a slideshow: sentence, then logo, then icons, then wordmark, each unrelated to the next.
+The hero headline is "Discover every human, machine and AI agent identity." J performs that sentence with no words:
+- Frame 0: a field of ~1500 faint grey points drifting: identities nobody has seen yet.
+- The slash's own line sweeps the screen as a scan; each point it passes is found and shown for what it is
+  (cyan circle human, blue square machine, white diamond AI agent).
+- The found identities gather into the D, taking the colour of the part they land in.
+- The line passes once more over the D and seals them into the solid mark.
+- The lockup goes to the header and the headline rises as the caption of what was just seen. ~5.6 s, one ground.
+Same line, two jobs (find, then secure), so every beat causes the next. No product icons: they are a list, and a list is not an intro.
