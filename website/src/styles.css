@@ -1038,9 +1038,9 @@ html.is-translated font { background: none !important; box-shadow: none !importa
 /* per-product signature moves (lib/nullmotion.jsx) */
 .nm-fix, .nm-bots, .nm-search { border: 1px solid rgb(14 17 22 / .09); border-radius: 20px; background: #fff; padding: 22px 24px; box-shadow: 0 30px 70px -50px rgb(11 42 82 / .4); }
 .nm-fix { max-width: 760px; margin: 28px auto 0; }
-.nm-fixk, .nm-botk { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: #8a909b; }
+.nm-fixk, .nm-botk { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: #5f6570; }
 .nm-fixn b { font-size: 46px; font-weight: 600; letter-spacing: -.04em; color: #0e1116; font-variant-numeric: tabular-nums; }
-.nm-fixn span { margin-left: 8px; font-size: 15px; color: #8a909b; }
+.nm-fixn span { margin-left: 8px; font-size: 15px; color: #5f6570; }
 .nm-fixchip { padding: 7px 14px; border-radius: 999px; background: #e8f6ef; color: #0c7546; font-size: 13.5px; font-weight: 600; }
 .nm-fixrow { position: relative; margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border-radius: 12px; background: #fafbfd; border: 1px solid rgb(14 17 22 / .08); }
 .nm-fixrow b { display: block; font-size: 15px; color: #0e1116; } .nm-fixrow small { font-size: 12.5px; color: #626873; }
@@ -1067,7 +1067,7 @@ html.is-translated font { background: none !important; box-shadow: none !importa
 .nm-sbar span { flex: 1; color: #0e1116; font-weight: 500; }
 .nm-sbar kbd { padding: 4px 10px; border-radius: 12px; background: #8a5600; color: #fff; font: 600 12px var(--font-sans); }
 .nm-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -.15em; background: #8a5600; animation: nm-blink 1s steps(2) infinite; }
-.nm-ans { display: grid; grid-template-columns: 140px 1fr auto; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 12px; background: #fafbfd; border: 1px solid rgb(14 17 22 / .07); font-size: 14px; }
+.nm-ans { display: grid; grid-template-columns: 140px 1fr auto; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 12px; background: #fafbfd; border: 1px solid rgb(14 17 22 / .07); font-size: 14px; color: #1c2633; }
 .nm-ans b { font-size: 13px; color: #1c2633; } .nm-ans small { font-size: 12.5px; color: #0c7546; font-weight: 600; }
 .nm-ans.crit { background: #fff5f5; border-color: #f3c4c2; } .nm-ans.crit small { color: #a1251c; }
 @media (max-width: 640px) { .nm-ans { grid-template-columns: 1fr; gap: 2px; } }
