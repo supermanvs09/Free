@@ -217,7 +217,7 @@ button{font:inherit;color:inherit;background:none;border:0}
 #cursor{position:absolute;left:0;top:0;pointer-events:none;z-index:50}
 #L1b{background:transparent}
 .card{z-index:2}#orb{z-index:0}#blocks,#flow{position:relative;z-index:3}
-.corners.k i{background:#0b0b0c;width:7px;height:7px}#L1{background:transparent}
+.corners.k i{background:#0b0b0c;width:14px;height:14px}#L1{background:transparent}
 #wash{position:absolute;inset:0;background:#fff;pointer-events:none}
 
 /* glass pill + overlapping circle button (pixel lock) */

@@ -453,7 +453,7 @@ function drawL9(T) {
     c.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`); c.g.setAttribute('opacity', 1 - out);
     if (!c.dot) { c.a.setAttribute('transform', `scale(${1 - q})`); c.b.setAttribute('transform', `scale(${q})`); } });
   const f = eo(seg(T, 52.5, 52.8)); css(fd, { opacity: f, transform: `scale(${lerp(0.5, 1, f)})` });
-  html(fname, esc(typed('Deep Algorithms', seg(T, 52.95, 53.55))) + (T > 52.7 && T < 53.6 && blink(T) ? '<i class="caret" style="width:2px"></i>' : ''));
+  txt(fname, scr('Deep Algorithms', seg(T, 52.95, 53.6), T, 11, 2)); // reference scrambles the name in, no caret
 }
 
 // ---------- L10 call to action ----------
