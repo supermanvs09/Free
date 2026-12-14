@@ -59,7 +59,7 @@ function FilmTeaser() {
   return (
     <div className="ft" ref={box}>
       <button type="button" className="ft-open" onClick={() => openFilm(0, OVERVIEW)} aria-label={`Watch the AI-SPM overview film, ${OVERVIEW.length}, with sound and captions`}>
-        <video ref={vid} className="ft-v" src="/video/ai-spm-teaser.mp4" poster={OVERVIEW.poster} muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} />
+        <video ref={vid} className="ft-v" src="/video/ai-spm-teaser.mp4" poster={OVERVIEW.poster} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
         <span className="ft-shade" aria-hidden="true" />
         <span className="ft-cta" aria-hidden="true"><span className="ft-play"><Play /></span><span><b>Watch the overview</b><small>AI-SPM in {OVERVIEW.length}, with sound</small></span></span>
       </button>
