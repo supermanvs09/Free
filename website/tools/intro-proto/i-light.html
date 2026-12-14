@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro I · every identity, secured by D</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* see CONCEPT-i.md. Act 1 navy, act 2 white, hand-off onto the dark site */
+  #dark { position: fixed; inset: 0; z-index: 10; background: radial-gradient(80% 70% at 50% 50%, #0b1c36 0%, #06101f 62%, #040a14 100%); }
+  #lt { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 11; overflow: visible; }
+  #word { position: fixed; left: 0; right: 0; top: 50%; margin: 0; z-index: 12; text-align: center; color: #eef4fb; font-weight: 550; letter-spacing: -.01em; }
+  #act2 { position: fixed; inset: 0; z-index: 13; }
+  #paper { position: absolute; inset: 0; background: #fff; }
+  #sv { position: absolute; inset: 0; width: 100vw; height: 100vh; overflow: visible; }
+  .cell { position: absolute; left: 0; top: 0; will-change: transform; }
+  .cell > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .cell img { filter: drop-shadow(0 10px 14px rgba(11,58,102,.14)); }
+  #wd { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+</style></head>
+<body>
+<div id="dark"></div>
+<svg id="lt" xmlns="http://www.w3.org/2000/svg"><defs>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g filter="url(#glow)"><polygon id="b1" fill="#36c6ff"/><polygon id="b2" fill="#36c6ff"/>
+  <g id="lo"><path id="bowl" fill="none" stroke="#2f8fe6" pathLength="1" stroke-linejoin="round"/></g></g></svg>
+<p id="word"></p>
+<div id="act2">
+  <div id="paper"></div>
+  <svg id="sv" xmlns="http://www.w3.org/2000/svg"><g id="m"><path id="mb" fill="#0068a8" fill-rule="evenodd"/><polygon points="12,12 75,12 297,312 236,312" fill="#00a8e8"/></g></svg>
+  <!-- the kit: human, machine, AI agent, each in one of the D's three colours; each flips into a product -->
+  <div class="cell" data-k="human"><svg viewBox="0 0 100 100"><circle cx="50" cy="31" r="19" fill="#00a8e8"/><path d="M14,92 C14,64 30,55 50,55 C70,55 86,64 86,92 Z" fill="#00a8e8"/></svg><img src="/public/brand/products/adapid.webp" alt=""></div>
+  <div class="cell" data-k="machine"><svg viewBox="0 0 100 100"><rect x="12" y="14" width="76" height="72" rx="16" fill="#0068a8"/><rect x="26" y="32" width="48" height="10" rx="5" fill="#fff"/><rect x="26" y="52" width="48" height="10" rx="5" fill="#fff"/><circle cx="68" cy="73" r="4" fill="#00a8e8"/></svg><img src="/public/brand/products/icms.webp" alt=""></div>
+  <div class="cell" data-k="agent"><svg viewBox="0 0 100 100"><line x1="50" y1="8" x2="50" y2="28" stroke="#201820" stroke-width="7" stroke-linecap="round"/><rect x="12" y="26" width="76" height="62" rx="22" fill="#201820"/><circle cx="36" cy="57" r="8" fill="#fff"/><circle cx="64" cy="57" r="8" fill="#00a8e8"/></svg><img src="/public/brand/products/zenstra.webp" alt=""></div>
+  <img id="wd" src="/public/brand/wordmark.webp" alt="">
+</div>
+<script type="module">
+import { REC, cl, lin, ex, eio, ei, mix, $, $$, run, mountHero, heroIn } from './common.js';
+import { BOWL } from '/src/home/introMark.js';
+if (REC) document.documentElement.classList.add('rec');
+mountHero();
+$('#mb').setAttribute('d', BOWL); $('#bowl').setAttribute('d', BOWL);
+
+const DL = Math.hypot(223, 300), D = [223 / DL, 300 / DL], N = [D[1], -D[0]];
+// the sentence; its last word is the logo
+const WORDS = [['Every human.', .15], ['Every machine.', .66], ['Every AI agent.', 1.17], ['Secured by', 1.7]];
+const CUT = 2.35, ROW = 2.78, FLIP = 3.4, OUT = 3.95, WORD = 4.42, F0 = 5.15, WIPE = F0 + .55, END = WIPE + .6;
+// slash centre and its two long edges, in mark units (308 x 322 box)
+const SC = [155.25, 162], HALF = 63 * N[0] / 2;
+const CELLS = $$('.cell'), ORDER = ['human', 'machine', 'D', 'agent'];
+const IN = { human: ROW, machine: ROW + .13, agent: ROW + .26 }, GONE = { human: OUT, machine: OUT + .13, agent: OUT + .26 };
+
+function draw(t) {
+  const W = innerWidth, H = innerHeight, phone = W < 700, cx = W / 2, cy = H / 2 - H * .02, diag = Math.hypot(W, H);
+  // sizes: the outline fills the screen, the row is modest, the lockup is small
+  const kOut = Math.min(H * .84, W * (phone ? .9 : .62)) / 322, kRow = Math.min(H * .15, W * (phone ? .15 : .11)) / 322;
+  const L = Math.min(W * (phone ? .66 : .3), 520), LH = L * 142 / 640, kLock = .2047 * L / 308;
+
+  // ── act 1: the sentence and the D drawn in light ──
+  const dark = t < CUT;
+  $('#dark').style.opacity = $('#lt').style.opacity = dark ? 1 : 0;
+  let wi = -1; WORDS.forEach(([, a], i) => { if (t >= a) wi = i; });
+  const w = $('#word'), txt = wi < 0 ? '' : WORDS[wi][0];
+  if (w.textContent !== txt) w.textContent = txt;
+  const wu = wi < 0 ? 1 : ex(lin(t, WORDS[wi][1], .3));
+  const fz = Math.max(17, H * .027); w.style.fontSize = fz + 'px';
+  // the words live inside the D's counter, left of the slash, so the light never crosses them (below it on a phone)
+  const inCounter = 112 * kOut > fz * 8.2, wx = inCounter ? cx + (118 - 154) * kOut : cx, wy = inCounter ? cy + (236 - 162) * kOut : cy + 190 * kOut;
+  w.style.top = wy + 'px';
+  w.style.transform = `translate(${wx - W / 2}px, -50%) scale(${mix(1.1, 1, wu)})`; w.style.filter = `blur(${(1 - wu) * 5}px)`;
+  w.style.opacity = dark ? 1 - lin(t, CUT - .2, .15) : 0;
+  // the outline sits exactly where the solid D will land
+  const ox = cx - 154 * kOut, oy = cy - 162 * kOut, sc = [ox + SC[0] * kOut, oy + SC[1] * kOut];
+  const bu = eio(lin(t, 0, 2.05));
+  [[$('#b1'), 1], [$('#b2'), -1]].forEach(([b, side]) => {
+    const off = side * mix(diag * .6, HALF * kOut, bu), th = 1.6;
+    const c = [sc[0] + N[0] * off, sc[1] + N[1] * off], a = [c[0] - D[0] * diag, c[1] - D[1] * diag], e = [c[0] + D[0] * diag, c[1] + D[1] * diag];
+    b.setAttribute('points', [[a[0] + N[0] * th, a[1] + N[1] * th], [e[0] + N[0] * th, e[1] + N[1] * th], [e[0] - N[0] * th, e[1] - N[1] * th], [a[0] - N[0] * th, a[1] - N[1] * th]].map((p) => p.join(',')).join(' '));
+    b.style.opacity = ex(lin(t, .05, .6));
+  });
+  // the bowl draws itself around the slash in the last half second
+  const du = eio(lin(t, 1.72, .55));
+  $('#lo').setAttribute('transform', `translate(${ox} ${oy}) scale(${kOut})`);
+  const bw = $('#bowl'); bw.style.strokeWidth = 2.4 / kOut; bw.style.strokeDasharray = `${du} 1`; bw.style.opacity = du > 0 ? 1 : 0;
+
+  // ── the cut: the outline is the solid D, which shrinks fast to row size ──
+  $('#act2').style.display = t >= CUT && t < END ? 'block' : 'none';
+  const shrink = ex(lin(t, CUT, .5)), kD0 = mix(kOut, kRow, shrink);
+  // row layout: every member has a presence that eases, so the row re-centres as it grows and empties
+  const pres = (k) => k === 'D' ? 1 : ex(lin(t, IN[k], .2)) * (1 - eio(lin(t, GONE[k], .2)));
+  const cw = 322 * kRow, gap = cw * .34;
+  const widths = ORDER.map((k) => (k === 'D' ? 308 * kRow : cw) * pres(k)), gaps = ORDER.map((k) => gap * pres(k));
+  const total = widths.reduce((s, x) => s + x, 0) + gaps.reduce((s, x) => s + x, 0) - gap;
+  let x = cx - total / 2; const at = {};
+  ORDER.forEach((k, i) => { at[k] = x + widths[i] / 2; x += widths[i] + gaps[i]; });
+  // the lockup: the D steps left as the wordmark types out
+  const lk = eio(lin(t, WORD, .45)), fly = eio(lin(t, F0, .6));
+  const hl = $('#hdr-logo').getBoundingClientRect(), x0 = (W - L) / 2, y0 = (H - LH) / 2 - H * .02;
+  const fx = mix(x0, hl.left, fly), fy = mix(y0, hl.top, fly), fs = mix(1, hl.width / L, fly);
+  const k = mix(kD0, kLock * fs, lk);
+  const dcx = t < ROW ? cx : at.D;
+  const mx = mix(dcx - 154 * kD0, fx, lk), my = mix(cy - 162 * kD0, fy + (LH - 322 * kLock) / 2 * fs, lk);
+  $('#m').setAttribute('transform', `translate(${mx} ${my}) scale(${k})`);
+  // the kit: pop in from oversize, flip into the product, pop out
+  CELLS.forEach((el) => {
+    const key = el.dataset.k, a = IN[key], g = GONE[key];
+    const pin = ex(lin(t, a, .22)), pout = ei(lin(t, g, .14)), f = FLIP + ORDER.indexOf(key) * .05;
+    const s = cw * .92;
+    el.style.width = el.style.height = s + 'px';
+    el.style.transform = `translate(${at[key] - s / 2}px, ${cy - s / 2}px) scale(${mix(.35, 1, pin) * (1 - pout)})`;
+    el.style.opacity = t < a || pout >= 1 ? 0 : 1;
+    const gq = ei(lin(t, f, .1)), pq = ex(lin(t, f + .08, .3));
+    el.firstElementChild.style.transform = `scale(${1 - gq})`;
+    el.lastElementChild.style.transform = `scale(${pq * mix(1.25, 1, pq)})`; el.lastElementChild.style.opacity = pq > 0 ? 1 : 0;
+  });
+  // the wordmark types out in steps, a letter at a time
+  const wd = $('#wd'), ww = .7516 * L, steps = 10, tw = Math.floor(lin(t, WORD + .18, .5) * steps) / steps;
+  wd.style.width = ww + 'px';
+  wd.style.transform = `translate(${fx + .2484 * L * fs}px, ${fy}px) scale(${fs})`;
+  wd.style.clipPath = `inset(0 ${(1 - tw) * 100}% 0 0)`;
+  wd.style.opacity = t >= WORD + .18 ? 1 : 0;
+
+  // ── hand-off: the white leaves along the slash's own angle, uncovering the dark site and its logo ──
+  const wp = eio(lin(t, WIPE, .6)), span = diag * .62, s = mix(-span, span, wp);
+  const P = [cx + N[0] * s, cy + N[1] * s], B = diag * 2;
+  const poly = [[P[0] - D[0] * B, P[1] - D[1] * B], [P[0] + D[0] * B, P[1] + D[1] * B], [P[0] + D[0] * B + N[0] * B, P[1] + D[1] * B + N[1] * B], [P[0] - D[0] * B + N[0] * B, P[1] - D[1] * B + N[1] * B]];
+  $('#act2').style.clipPath = t >= WIPE ? `polygon(${poly.map((p) => `${p[0]}px ${p[1]}px`).join(',')})` : 'none';
+  $('#hdr-logo').style.opacity = t >= WIPE ? 1 : 0;
+  heroIn(t, WIPE - .15);
+}
+run(draw);
+window.ready = true;
+</script>
+</body></html>
