@@ -122,7 +122,7 @@ button{font:inherit;color:inherit;background:none;border:0}
 .t-in .caret{background:var(--acc-t);height:14px;width:9px}
 #pb-k{position:absolute;left:0;right:0;top:58px;text-align:center;font-size:10.5px}
 #pb-t{position:absolute;left:0;right:0;top:96px;text-align:center;font-size:37px;font-weight:400;letter-spacing:-.02em;line-height:1.1}
-#sides .sd{position:absolute;width:200px;font:400 11px/1.45 var(--mono);text-transform:uppercase;letter-spacing:.02em;white-space:pre}
+#sides .sd{position:absolute;width:200px;font:400 11px/1.45 var(--sans);text-transform:uppercase;letter-spacing:.02em;white-space:pre}
 #sides .sd b{display:block;color:#fff;font-weight:400;margin-bottom:6px;font-size:11.5px}
 #sides .sd span{color:#76767e}
 #sides .cn{position:absolute;height:1px;background:#4a4a50}
@@ -220,3 +220,31 @@ button{font:inherit;color:inherit;background:none;border:0}
 .card{z-index:2}#orb{z-index:0}#blocks,#flow{position:relative;z-index:3}
 .corners.k i{background:#0b0b0c;width:7px;height:7px}#L1{background:transparent}
 #wash{position:absolute;inset:0;background:#fff;pointer-events:none}
+
+/* glass pill + overlapping circle button (pixel lock) */
+.pill.gl{height:60px;padding:0 84px 0 30px;gap:0;background:linear-gradient(180deg,rgba(40,52,86,.55),rgba(14,18,34,.75));border:1.5px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 40px 90px -10px rgba(40,100,240,.6);font-size:24px;font-weight:400}
+.pill.gl .pt{text-shadow:0 0 14px rgba(160,200,255,.75)}
+.pill.gl .pc{position:absolute;right:-40px;top:50%;width:100px;height:100px;margin-top:-50px;border-radius:50%;border:1.5px solid rgba(255,255,255,.26);background:radial-gradient(circle at 40% 30%,rgba(255,255,255,.12),rgba(30,44,80,.35) 60%,rgba(20,30,70,.55));backdrop-filter:blur(6px);display:grid;place-items:center;box-shadow:0 30px 70px -10px rgba(50,110,250,.55)}
+.pill.gl .px{width:34px;height:42px;filter:drop-shadow(0 0 6px rgba(160,200,255,.8))}
+#pill{left:calc(50% - 20px);top:420px}
+#cta{left:548px;top:368px;height:80px;padding:0 104px 0 36px;font-size:27px;text-decoration:none}
+#cta .pc{width:114px;height:114px;margin-top:-57px;right:-52px}
+#cta .px{width:40px;height:49px}
+
+/* card internals measured from the reference: 28px top pad, 82px collapsed inner, title centred in it, art clipped while the inner grows */
+.card{padding:28px 24px 0}
+.c-in h3{top:33px}
+.art{top:60px;bottom:auto;height:338px}
+.cap{padding:16px 0 18px}
+#orb{background:radial-gradient(circle,rgba(70,130,255,.34) 0,rgba(50,110,240,.2) 30%,rgba(30,80,200,0) 68%)}
+#pb-t{top:106px;line-height:1.22}
+#p-head{top:65px}#ph-t{margin-top:33px}#ph-s{margin-top:32px}
+#L4{background:transparent}
+#sides .sd{font-size:12.5px}#sides .sd b{font-size:13px}
+#flow .fb b{font-weight:400;font-size:18.5px;letter-spacing:.01em}
+#flow .fb span,#flow .fb.big small{font-family:var(--sans);font-size:11px;letter-spacing:.05em}
+#flow .fb.big{justify-content:flex-start;padding-top:96px}
+#flow #fl2{position:absolute;height:1px;background:#9a9aa2;transform-origin:left}
+#flow #fl2 em{position:absolute;left:50%;top:-4px;width:7px;height:9px;margin-left:-4px;border:1px solid #9a9aa2;background:#000}
+#L7{background:radial-gradient(140% 90% at 50% 0%,#1c2a62 0%,#0f1838 40%,#020308 85%)}
+#fd{left:678px;top:352px;width:84px;height:84px}

@@ -20,7 +20,7 @@ const txt = (el, h) => { if (el._t !== h) { el._t = h; el.textContent = h; } };
 const css = (el, o) => { for (const k in o) { const v = String(o[k]); if (el.style[k] !== v) el.style[k] = v; } };
 const show = (el, on) => css(el, { visibility: on ? 'visible' : 'hidden' });
 const GL = '01#%&*+=<>/\\|_';
-const scr = (s, p, T, seed = 0) => { const n = s.length, k = Math.floor(p * n + 1e-6); let o = s.slice(0, k); for (let i = k; i < Math.min(n, k + 5) && p > 0; i++) o += s[i] === ' ' ? ' ' : GL[Math.floor(rnd(i * 31 + Math.floor(T * 24) * 7 + seed) * GL.length)]; return o; };
+const scr = (s, p, T, seed = 0, w = 5) => { const n = s.length, k = Math.floor(p * n + 1e-6); let o = s.slice(0, k); for (let i = k; i < Math.min(n, k + w) && p > 0; i++) o += s[i] === ' ' ? ' ' : GL[Math.floor(rnd(i * 31 + Math.floor(T * 24) * 7 + seed) * GL.length)]; return o; };
 const typed = (s, p) => s.slice(0, Math.round(cl(p) * s.length));
 const blink = (T) => Math.floor(T * 2.4) % 2 === 0;
 const NS = 'http://www.w3.org/2000/svg';
@@ -145,22 +145,28 @@ const _x = 0, s1 = $('#s1'), s1b = $('#s1b'), s2 = $('#s2'), s2b = $('#s2b'), pi
 const grow = (el, p) => { if (!el._w) { css(el, { maxWidth: 'none' }); el._w = el.scrollWidth + 4; } css(el, { maxWidth: `${(el._w * eio(p)).toFixed(1)}px`, overflow: 'hidden', verticalAlign: 'bottom', marginLeft: `${16 * eio(p)}px`, opacity: seg(p, 0.25, 1), filter: p < 1 ? `blur(${((1 - p) * 7).toFixed(1)}px)` : 'none', whiteSpace: 'nowrap' }); };
 const rise = (el, p, out = 0, dy = 50) => css(el, { opacity: eo(p) * (1 - out), transform: `translateY(${(1 - eo(p)) * dy - 70 * ei(out)}px)` });
 function drawL3(T) {
-  matrix(mx3, T, 3); css(mx3, { opacity: seg(T, 12.0, 12.4) * (1 - seg(T, 18.6, 18.9)) });
+  matrix(mx3, T, 3); css(mx3, { opacity: seg(T, 12.0, 12.4) });
+  css(byId.L3, { transform: `translateY(${(PSC(T) - 830).toFixed(1)}px)` });
   rise(s1, seg(T, 12.0, 12.4), seg(T, 13.55, 13.85)); grow(s1b, seg(T, 12.85, 13.25));
   const pu = eio(seg(T, 14.75, 15.15)), po = seg(T, 16.45, 16.7), pi = eo(seg(T, 13.85, 14.25));
   css(pill, { opacity: pi * (1 - po), transform: `translate(-50%,${lerp(0, -118, pu)}px) scale(${(lerp(0.82, 1, pi) * lerp(1, 0.8, pu)).toFixed(3)})` });
   rise(s2, seg(T, 14.85, 15.25), seg(T, 16.45, 16.7)); grow(s2b, seg(T, 15.85, 16.25));
-  const so = seg(T, 18.55, 18.95), m = eo(seg(T, 16.7, 17.0)), hop = Math.sin(Math.PI * seg(T, 17.05, 17.4));
+  const so = 0, m = eo(seg(T, 16.7, 17.0)), hop = Math.sin(Math.PI * seg(T, 17.05, 17.4));
   css(s3m, { opacity: m * (1 - so), transform: `translateY(${(1 - m) * 40 - hop * 10 - 80 * ei(so)}px) rotate(${-14 * hop}deg)` });
   rise(s3, seg(T, 16.8, 17.15), so);
 }
 
+
+// pixel lock for glass pills
+document.querySelectorAll('svg.px').forEach((s) => { const L = ['..#####..', '.#.....#.', '.#.....#.', '.#.....#.', '#########', '#.......#', '#...#...#', '#...#...#', '#.......#', '#########', '.........'];
+  L.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '#') sv('rect', { x, y, width: 1.02, height: 1.02, fill: '#fff' }, s); })); });
+
 // ---------- L4 products, problem ----------
 const pHead = $('#p-head'), phT = [...$('#ph-t').children], cards = [$('#c1'), $('#c2'), $('#c3')], orb = $('#orb');
-const CK = [
-  { x: 815, k: [[19.0, 905], [19.35, 646], [20.0, 332], [20.6, 212], [21.4, 194], [22.2, -620]], e: [19.8, 20.7] },
-  { x: 83, k: [[21.5, 905], [21.9, 646], [22.5, 330], [23.0, 240], [23.3, 214], [24.0, -620]], e: [22.3, 23.1] },
-  { x: 450, k: [[23.7, 905], [24.1, 697], [24.9, 351], [25.6, 270]], e: [24.7, 25.5] },
+const CK = [ // tops measured from the reference frames
+  { x: 815, k: [[18.95, 905], [19.5, 630], [20.0, 360], [20.5, 236], [21.0, 212], [21.5, -78], [22.0, -242], [22.5, -457], [23.0, -700]], e: [19.6, 20.6] },
+  { x: 76, k: [[21.25, 905], [21.5, 814], [22.0, 648], [22.5, 434], [23.0, 244], [23.5, 231], [24.0, -155], [24.5, -239], [25.0, -700]], e: [22.0, 23.0] },
+  { x: 455, k: [[23.7, 905], [24.0, 744], [24.5, 661], [25.0, 398], [25.5, 338], [26.0, 271]], e: [24.5, 25.3] },
 ];
 const iso = (x, y, z, s = 1) => [(x - y) * 0.866 * s, (x + y) * 0.5 * s - z * s];
 const P = (pts) => pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
@@ -173,11 +179,17 @@ const P = (pts) => pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' '
     if (j < 3) sv('polyline', { points: P([iso(i * u, j * u, 0), iso(i * u, (j + 1) * u, 0)]), ...st }, a1);
   }
   for (let z = 1; z <= 2; z++) for (let i = 0; i <= 3; i++) { sv('polyline', { points: P([iso(i * u, 0, z * u), iso(i * u, 3 * u, z * u)]), ...st }, a1); sv('polyline', { points: P([iso(0, i * u, z * u), iso(3 * u, i * u, z * u)]), ...st }, a1); }
+  // glowing top tier inside the cube (light pooled under the lid)
+  const df = sv('defs', {}, a1), lg = sv('linearGradient', { id: 'tg', x1: 0, y1: 0, x2: 0, y2: 1 }, df);
+  sv('stop', { offset: 0, 'stop-color': '#4f8dff', 'stop-opacity': 0.95 }, lg); sv('stop', { offset: 1, 'stop-color': '#1b4fd9', 'stop-opacity': 0 }, lg);
+  const z2 = 1.7 * u, z3 = 3 * u;
+  sv('polygon', { points: P([iso(3 * u, 0, z3), iso(3 * u, 3 * u, z3), iso(3 * u, 3 * u, z2), iso(3 * u, 0, z2)]), fill: 'url(#tg)', opacity: 0.85 }, a1);
+  sv('polygon', { points: P([iso(0, 3 * u, z3), iso(3 * u, 3 * u, z3), iso(3 * u, 3 * u, z2), iso(0, 3 * u, z2)]), fill: 'url(#tg)', opacity: 0.6 }, a1);
   const lid = sv('g', { class: 'lid' }, a1);
   const c = [[-6, -6], [3 * u + 6, -6], [3 * u + 6, 3 * u + 6], [-6, 3 * u + 6]];
   sv('polygon', { points: P(c.map(([x, y]) => iso(x, y, 3 * u + 10))), fill: '#0c1020', stroke: '#8fb6ff', 'stroke-width': 1.2 }, lid);
-  sv('polygon', { points: P([iso(3 * u + 6, -6, 3 * u + 10), iso(3 * u + 6, 3 * u + 6, 3 * u + 10), iso(3 * u + 6, 3 * u + 6, 3 * u + 2), iso(3 * u + 6, -6, 3 * u + 2)]), fill: '#1b6fd9' }, lid);
-  sv('polygon', { points: P([iso(-6, 3 * u + 6, 3 * u + 10), iso(3 * u + 6, 3 * u + 6, 3 * u + 10), iso(3 * u + 6, 3 * u + 6, 3 * u + 2), iso(-6, 3 * u + 6, 3 * u + 2)]), fill: '#1450a8' }, lid);
+  sv('polygon', { points: P([iso(3 * u + 6, -6, 3 * u + 10), iso(3 * u + 6, 3 * u + 6, 3 * u + 10), iso(3 * u + 6, 3 * u + 6, 3 * u + 2), iso(3 * u + 6, -6, 3 * u + 2)]), fill: '#1d2232', stroke: '#8fb6ff', 'stroke-width': 0.8 }, lid);
+  sv('polygon', { points: P([iso(-6, 3 * u + 6, 3 * u + 10), iso(3 * u + 6, 3 * u + 6, 3 * u + 10), iso(3 * u + 6, 3 * u + 6, 3 * u + 2), iso(-6, 3 * u + 6, 3 * u + 2)]), fill: '#141824', stroke: '#8fb6ff', 'stroke-width': 0.8 }, lid);
   const [cx, cy] = iso(1.5 * u, 1.5 * u, 3 * u + 10);
   sv('image', { href: '/public/brand/products/adapid.webp', x: cx - 24, y: cy - 24, width: 48, height: 48, transform: `matrix(0.866 0.5 -0.866 0.5 ${cx - 0.866 * cx + 0.866 * cy} ${cy - 0.5 * cx - 0.5 * cy})` }, lid);
   const [gx, gy] = iso(1.5 * u, 1.5 * u, 0);
@@ -195,14 +207,14 @@ const P = (pts) => pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' '
 })();
 const sides = $('#sides');
 const SD = [['Identity sprawl', 'Too many accounts\nto track', 194, 360, 'l'], ['Standing access', 'Rights nobody\nremoves', 194, 491, 'l'], ['Shadow agents', 'AI acting\nunseen', 194, 620, 'l'], ['Manual reviews', 'Teams lose\nhours', 1118, 360, 'r'], ['Leaked secrets', 'Keys in code\nand chat', 1118, 491, 'r'], ['Slow audits', 'Evidence takes\nweeks', 1118, 620, 'r']].map(([t, s, x, y, k]) => {
-  const d = document.createElement('div'); d.className = 'sd'; css(d, { left: x + 'px', top: y + 'px' }); d.innerHTML = '<b></b><span></span>'; sides.appendChild(d);
+  const d = document.createElement('div'); d.className = 'sd'; css(d, k === 'l' ? { left: x - 54 + 'px', top: y + 'px', textAlign: 'right' } : { left: x + 'px', top: y + 'px' }); d.innerHTML = '<b></b><span></span>'; sides.appendChild(d);
   const c = document.createElement('i'); c.className = 'cn ' + k; css(c, k === 'l' ? { left: '354px', width: '60px', top: y + 31 + 'px' } : { left: '1036px', width: '60px', top: y + 31 + 'px' }); sides.appendChild(c);
   return { d, c, t, s, x, y };
 });
 const FB = [[80, 394, 248, 118], [448, 303, 542, 301], [1110, 394, 250, 120]];
 const fbs = [$('#fb1'), $('#fb2'), $('#fb3')];
 fbs.forEach((e, i) => css(e, { left: FB[i][0] + 'px', top: FB[i][1] + 'px', width: FB[i][2] + 'px', height: FB[i][3] + 'px' }));
-css($('#fl1'), { left: '328px', width: '120px', top: '453px' });
+css($('#fl1'), { left: '328px', width: '120px', top: '453px' }); css($('#fl2'), { left: '990px', width: '120px', top: '453px' });
 const blocks = $('#blocks');
 const SRC = [...SD.map((s) => [s.x, s.y, 140, 52]), ...[0, 1, 2, 3, 4, 5].map((i) => [472, 337 + i * 25.6, [170, 230, 190, 200, 150, 170][i], 12]), [472, 652, 260, 12], [472, 688, 160, 12]];
 const BL = SRC.map(() => { const e = document.createElement('i'); blocks.appendChild(e); return e; });
@@ -210,44 +222,48 @@ const pbT = [...$('#pb-t').children], pbSay = $('#pb-say'), termL = [...$('#term
 function drawCard(el, c, T, i) {
   const y = kf(T, c.k, (p) => p), e = eio(seg(T, c.e[0], c.e[1]));
   css(el, { left: c.x + 'px', top: y.toFixed(1) + 'px', visibility: T > c.k[0][0] && y > -600 ? 'inherit' : 'hidden' });
-  css(el.firstElementChild, { height: `${lerp(44, 400, e).toFixed(1)}px` });
-  const art = el.querySelector('.art'); if (art) css(art, { opacity: seg(e, 0.55, 1), transform: `translateY(${(1 - e) * 30}px)` });
-  css(el, { boxShadow: `0 0 0 1px #0a0a0a, 0 30px 120px rgba(40,100,230,${(0.18 * e).toFixed(3)})` });
+  css(el.firstElementChild, { height: `${lerp(82, 398, e).toFixed(1)}px` });
+  const art = el.querySelector('.art'); if (art) css(art, { opacity: 1 - 0.55 * seg(-y, -230, 60) });
+  
 }
+const PG = (T) => -440 * eio(seg(T, 29.2, 30.3)) - 70 * seg(T, 30.3, 31.0) - 410 * eio(seg(T, 31.0, 31.8));
+const PSC = (T) => 830 * (1 - eo(seg(T, 18.2, 19.5))); // statements -> products as one page scroll
 function drawL4(T) {
-  css($('#p-line'), { opacity: seg(T, 18.8, 19.3) * (1 - seg(T, 31.0, 31.6)) });
+  css($('#p-line'), { opacity: seg(T, 18.9, 19.4) * (1 - seg(T, 31.0, 31.6)) });
   // head
   const hu = eio(seg(T, 19.7, 20.5));
-  css(pHead, { transform: `translateY(${-560 * hu}px)`, opacity: seg(T, 18.75, 18.95) });
-  const a = seg(T, 18.85, 19.45), b = seg(T, 19.0, 19.6);
-  html(phT[0], esc(typed('Identity security', a)) + (T < 19.9 && (a < 1 || blink(T)) ? '<i class="caret"></i>' : ''));
-  html(phT[1], esc(typed('with clarity', b)) + (T < 20.1 && (b < 1 || blink(T)) ? '<i class="caret"></i>' : ''));
-  css($('#ph-s'), { opacity: seg(T, 19.4, 19.7) });
+  css(pHead, { transform: `translateY(${(PSC(T) - 560 * hu).toFixed(1)}px)` });
+  const a = seg(T, 18.42, 19.0), b = seg(T, 18.6, 19.15);
+  txt($('#ph-k'), scr('Our products', seg(T, 18.35, 18.75), T, 3, 1));
+  html(phT[0], esc(typed('Identity security', a)) + (T > 18.42 && T < 19.9 && (a < 1 || blink(T)) ? '<i class="caret"></i>' : ''));
+  html(phT[1], esc(typed('with clarity', b)) + (T > 18.55 && T < 20.1 && (b < 1 || blink(T)) ? '<i class="caret"></i>' : ''));
+  { const S = 'From scattered identities to governed access', k = Math.round(S.length * seg(T, 18.85, 19.35)); html($('#ph-s'), esc(S.slice(0, k)) + '<span style="visibility:hidden">' + esc(S.slice(k)) + '</span>'); }
   // cards
-  const prob = seg(T, 27.25, 27.6);
+  const prob = seg(T, 26.95, 27.15);
   cards.forEach((el, i) => drawCard(el, CK[i], T, i));
   css(cards[2], { opacity: 1 - prob });
   const lid = $('#art1')._lid; lid.setAttribute('transform', `translate(0 ${(-6 - 5 * Math.sin(T * 2.2)).toFixed(2)})`);
   $('#art2')._pl.forEach((g, k) => g.setAttribute('transform', `translate(${(Math.sin(T * 1.6 + k * 2.1) * 14).toFixed(1)} ${(-k * 36 + 40 + Math.sin(T * 1.6 + k * 2.1) * 4).toFixed(1)})`));
-  termL.forEach((l, i) => css(l, { opacity: T > 25.2 + i * 0.16 ? (i === Math.floor((T - 25.2) / 0.16) ? 0.6 : 1) : 0 }));
-  const e3 = seg(T, 25.3, 25.8); css($('#term'), { opacity: e3 }); css(tOk, { opacity: T > 26.2 ? 1 : 0 }); css(tIn.parentNode, { opacity: e3 });
-  txt(tIn, typed('build audit package', seg(T, 26.35, 26.9)));
+  termL.forEach((l, i) => { const t0 = 24.65 + i * (i < 4 ? 0.12 : 0.4); css(l, { opacity: T > t0 ? (T < t0 + 0.1 ? 0.45 : 1) : 0 }); });
+  css(tOk, { opacity: T > 24.95 ? 1 : 0 }); css(tIn.parentNode, { opacity: T > 25.6 ? 1 : 0 });
+  txt(tIn, typed('build audit package', seg(T, 25.75, 26.4)));
   // problem: title, side labels
-  css($('#pb-k'), { opacity: seg(T, 25.55, 25.7) * (1 - seg(T, 27.4, 27.7)) });
+  css($('#pb-k'), { opacity: (T > 25.5 ? 1 : 0) * (1 - seg(T, 27.2, 27.4)) }); txt($('#pb-k'), scr('The problem', seg(T, 25.5, 26.0), T, 4, 1));
   const ta = seg(T, 25.6, 26.15), tb = seg(T, 25.75, 26.4);
-  html(pbT[0], esc(typed('Security teams are', ta)) + (T > 25.6 && T < 27.3 && (ta < 1 || blink(T)) ? '<i class="caret"></i>' : ''));
-  html(pbT[1], esc(typed('losing time to sprawl', tb)) + (T > 25.75 && T < 27.3 && (tb < 1 || blink(T)) ? '<i class="caret"></i>' : ''));
-  css($('#pb-t'), { opacity: 1 - 0.75 * seg(T, 27.4, 27.7) * 1 - 0.25 * seg(T, 27.7, 28.0) });
-  SD.forEach((s, i) => { const p = seg(T, 25.85 + i * 0.05, 26.35 + i * 0.05); s.d.firstChild.textContent = scr(s.t, p, T, i); s.d.lastChild.textContent = p > 0.4 ? scr(s.s, seg(p, 0.4, 1), T, i + 9) : ''; css(s.d, { opacity: (p > 0 ? 1 : 0) * (1 - prob) }); css(s.c, { opacity: seg(T, 26.2, 26.5) * (1 - prob), transform: `scaleX(${eo(seg(T, 26.2, 26.55))})`, transformOrigin: s.x < 700 ? 'right' : 'left' }); });
+  html(pbT[0], esc(typed('Security teams are', ta)) + (T > 25.6 && T < 26.8 && (ta < 1 || blink(T)) ? '<i class="caret"></i>' : ''));
+  html(pbT[1], esc(typed('losing time to sprawl', tb)) + (T > 25.75 && T < 26.8 && (tb < 1 || blink(T)) ? '<i class="caret"></i>' : ''));
+  css($('#pb-t'), { opacity: 1 - 0.6 * seg(T, 26.75, 27.0) - 0.4 * seg(T, 27.2, 27.4) });
+  SD.forEach((s, i) => { const p = seg(T, 25.6 + i * 0.05, 26.2 + i * 0.05); s.d.firstChild.textContent = scr(s.t, p, T, i, 1); s.d.lastChild.textContent = p > 0.4 ? scr(s.s, seg(p, 0.4, 1), T, i + 9, 1) : ''; css(s.d, { opacity: (p > 0 ? 1 : 0) * (1 - prob) }); css(s.c, { opacity: seg(T, 25.95, 26.25) * (1 - prob), transform: `scaleX(${eo(seg(T, 25.95, 26.3))})`, transformOrigin: s.x < 700 ? 'right' : 'left' }); });
   // everything becomes ice-blue blocks that rearrange into the flow
-  const ap = seg(T, 27.2, 27.45), mv = eio(seg(T, 27.55, 28.15)), fo = seg(T, 28.05, 28.4);
+  const ap = seg(T, 26.8, 27.1), mv = eio(seg(T, 27.12, 27.55)), fo = seg(T, 27.5, 27.72);
   BL.forEach((e, i) => { const s = SRC[i], t = FB[i % 3]; const x = lerp(s[0], t[0], mv), y = lerp(s[1], t[1], mv), w = lerp(s[2] * eo(ap), t[2], mv), h = lerp(s[3], t[3], mv);
-    css(e, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: w.toFixed(1) + 'px', height: h.toFixed(1) + 'px', opacity: (ap > 0 ? (mv > 0 ? 0.6 : 0.92) : 0) * (1 - fo) * (T < 29 ? 1 : 0), background: '#bcd3f5' }); });
-  const fl = seg(T, 28.05, 28.35) * (1 - seg(T, 29.4, 29.75));
-  css($('#flow'), { opacity: fl, transform: `scale(${lerp(1, 0.97, seg(T, 29.4, 29.75))})` });
+    const a = seg(ap, (i % 9) / 14, (i % 9) / 14 + 0.35); css(e, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: (w * (mv > 0 ? 1 : eo(a) / Math.max(eo(ap), 1e-3))).toFixed(1) + 'px', height: h.toFixed(1) + 'px', opacity: (a > 0 ? 1 : 0) * (1 - fo) * (T < 29 ? 1 : 0), background: '#bcd3f5' }); });
+  const fl = seg(T, 27.5, 27.75) * (1 - seg(T, 29.55, 29.95)), fsc = PG(T);
+  css($('#flow'), { opacity: fl, transform: `translateY(${fsc.toFixed(1)}px)` });
+  css($('#fl2'), { transform: `scaleX(${eo(seg(T, 28.3, 28.75))})` });
   // the light rises; one statement
-  css(orb, { top: kf(T, [[18.8, 700], [19.6, 450], [29.4, 450], [30.1, 346], [31.0, -150]]).toFixed(1) + 'px', opacity: seg(T, 18.8, 19.2) * (1 - seg(T, 27.3, 27.6) + seg(T, 29.3, 29.7)) });
-  css(pbSay, { top: kf(T, [[29.7, 568], [30.1, 568], [31.0, 392], [31.9, -80]]).toFixed(1) + 'px', opacity: seg(T, 29.7, 30.0) });
+  css(orb, { top: (T < 28 ? kf(T, [[18.5, 720], [19.5, 636], [20.4, 450]]) : 750 + PG(T)).toFixed(1) + 'px', opacity: seg(T, 18.5, 18.9) * (1 - seg(T, 26.9, 27.2) + seg(T, 28.3, 28.8)) * (T < 31.15 ? 1 : 0) });
+  css(pbSay, { top: (930 + PG(T)).toFixed(1) + 'px', opacity: 1 });
 }
 
 // ---------- L5 globe ----------
@@ -257,18 +273,18 @@ const sOut = sv('circle', {}, sph), sLat = lats.map(() => sv('ellipse', {}, sph)
 const orb2 = orb.cloneNode(); orb2.id = 'orb2'; byId.L5.insertBefore(orb2, $('#g-line'));
 function drawL5(T) {
   css(byId.L5, { background: T < 31.95 ? 'transparent' : '#000' });
-  const up = eio(seg(T, 34.6, 35.6)) * -330;
-  const R = kf(T, [[31.2, 70], [32.0, 260], [33.3, 665]]), cy = kf(T, [[31.2, 1010], [32.0, 775], [33.3, 450]]) + up;
+  const up = kf(T, [[34.2, 0], [35.0, -620], [35.8, -706], [36.5, -760]]);
+  const R = kf(T, [[31.3, 600], [33.3, 665]]), cy0 = kf(T, [[31.3, 1330], [31.8, 1133], [32.6, 812], [33.3, 450]]), cy = cy0 + up;
   sOut.setAttribute('cx', 720); sOut.setAttribute('cy', cy); sOut.setAttribute('r', R);
   lats.forEach((l, i) => { const a = l * Math.PI / 180; css(sLat[i], {}); sLat[i].setAttribute('cx', 720); sLat[i].setAttribute('cy', cy + R * Math.sin(a)); sLat[i].setAttribute('rx', R * Math.cos(a)); sLat[i].setAttribute('ry', R * Math.cos(a) * 0.085); });
   const rot = T * 9;
   lons.forEach((l, i) => { const a = (l + rot) % 180 * Math.PI / 180; sLon[i].setAttribute('cx', 720); sLon[i].setAttribute('cy', cy); sLon[i].setAttribute('rx', Math.abs(R * Math.cos(a))); sLon[i].setAttribute('ry', R); });
-  css(sph, { opacity: seg(T, 31.3, 31.9) });
-  css(orb2, { top: kf(T, [[31.2, 960], [32.0, 508], [33.3, 445]]) + up + 'px', opacity: seg(T, 31.2, 31.6) });
+  css(sph, { opacity: seg(T, 31.3, 31.7) }); const gl = seg(T, 32.0, 33.1); [...sLat, ...sLon].forEach((e, i) => css(e, { opacity: seg(gl, (i % 7) / 10, (i % 7) / 10 + 0.4) }));
+  css(orb2, { top: kf(T, [[31.15, 262], [31.8, 445]]) + up + 'px', opacity: T > 31.15 ? 1 : 0 });
   css($('#g-line'), { opacity: seg(T, 31.6, 32.2) * 0.8 });
-  const tops = [159, 371, 620]; gbs.forEach((b, i) => { const p = eo(seg(T, 32.9 + i * 0.16, 33.5 + i * 0.16)); css(b, { top: tops[i] + up + (1 - p) * 30 + 'px', opacity: p }); });
-  css(gx, { top: 300 + up + 'px', opacity: seg(T, 33.2, 33.5) });
-  css(gHow, { top: kf(T, [[34.7, 920], [35.6, 725], [36.0, 560]]) + 'px', opacity: seg(T, 34.8, 35.2) });
+  const tops = [159, 371, 620]; gbs.forEach((b, i) => { const p = eo(seg(T, 32.3 + i * 0.16, 32.9 + i * 0.16)); css(b, { top: tops[i] + up + (cy0 - 450) * 0.85 + 'px', opacity: p }); });
+  css(gx, { top: 300 + up + (cy0 - 450) * 0.85 + 'px', opacity: seg(T, 32.9, 33.2) });
+  css(gHow, { top: kf(T, [[34.5, 1000], [35.0, 761], [35.8, 663], [36.1, 620]]) + 'px', opacity: 1 });
 }
 
 // ---------- L6 how it works ----------
@@ -286,10 +302,10 @@ const STEPS = [
     s: [['Audit package', '< 5 min'], ['Personal data', 'Masked'], ['Status', 'Ready']],
     p: [SQ(526, 248, 644, 364), SQ(796, 248, 914, 364), SQ(526, 517, 644, 635), SQ(796, 517, 914, 635)] },
 ];
-const TY = [37.25, 39.65, 41.65], MO = [[39.0, 39.6], [41.0, 41.6]];
+const TY = [37.15, 39.15, 41.2], MO = [[38.55, 39.1], [40.75, 41.35]];
 function drawL6(T) {
-  css(stW, { top: kf(T, [[35.6, 900], [36.0, 378], [36.7, 0]]) + 'px', paddingTop: lerp(148, 215, seg(T, 36.0, 36.7)) + 'px', visibility: T < 37.6 ? 'inherit' : 'hidden' });
-  css(stL, { top: kf(T, [[36.65, 900], [37.0, 618], [37.5, 0], [42.85, 0], [43.35, -900]]) + 'px' });
+  css(stW, { top: kf(T, [[35.55, 900], [35.8, 785], [36.5, 223], [37.3, -330], [37.75, -700]]) + 'px', paddingTop: '237px', visibility: T < 37.8 ? 'inherit' : 'hidden' });
+  css(stL, { top: kf(T, [[36.5, 913], [37.3, 360], [37.75, 0]]) + 'px' });
   const k = T < MO[0][1] ? 0 : T < MO[1][1] ? 1 : 2;
   stN.forEach((n, i) => n.classList.toggle('on', i === (T < MO[0][0] ? 0 : T < MO[1][0] ? 1 : 2)));
   // blocks morph, dipping smaller mid-way
@@ -298,7 +314,7 @@ function drawL6(T) {
   else if (T >= MO[0][1] && T < MO[1][0]) A = B = STEPS[1].p;
   else if (T >= MO[1][0] && T < MO[1][1]) { A = STEPS[1].p; B = STEPS[2].p; m = seg(T, ...MO[1]); }
   else if (T >= MO[1][1]) A = B = STEPS[2].p;
-  const em = eio(m), dip = 1 - 0.55 * Math.sin(Math.PI * m), born = eo(seg(T, 37.35, 37.85));
+  const em = eio(m), dip = 1 - 0.55 * Math.sin(Math.PI * m), born = eo(seg(T, 37.0, 37.4));
   sbP.forEach((pg, i) => { const pts = A[i].map((a, j) => [lerp(a[0], B[i][j][0], em), lerp(a[1], B[i][j][1], em)]); const cx = pts.reduce((s, p) => s + p[0], 0) / 4, cy = pts.reduce((s, p) => s + p[1], 0) / 4; const sc = dip * born; pg.setAttribute('points', P(pts.map(([x, y]) => [cx + (x - cx) * sc, cy + (y - cy) * sc]))); });
   // title typed per step, erased while the blocks move
   const vis = T < MO[0][0] ? 0 : T >= MO[0][1] && T < MO[1][0] ? 1 : T >= MO[1][1] ? 2 : -1;
@@ -313,27 +329,27 @@ function drawL6(T) {
 
 // ---------- L7 typed promise ----------
 const inp = $('#inp'), iA = $('#i-a'), iB = $('#i-b'), iC = $('#i-c'), fill = $('#fillbar');
-const PXA = [[3, 0], [4, 1], [0, 2], [2, 2], [3, 2], [4, 2], [5, 2], [4, 3], [3, 4]];
+const PXA = [[3, 0], [4, 1], [5, 2], [0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [5, 4], [4, 5], [3, 6]]; // shaft + chevron, as drawn in the reference
 const pxa = document.createElement('div'); css(pxa, { position: 'absolute', left: 0, top: 0 }); byId.L7.appendChild(pxa);
 const pxC = PXA.map(() => { const e = document.createElement('i'); css(e, { position: 'absolute', background: '#fff' }); pxa.appendChild(e); return e; });
 const bigC = document.createElement('i'); css(bigC, { position: 'absolute', background: '#4694f7', width: '4px' }); byId.L7.appendChild(bigC);
 const S7a = 'Identity security, ', S7b = 'clearly ', S7c = 'delivered';
 function drawL7(T) {
-  const mv = eio(seg(T, 43.45, 43.9)), rs = eo(seg(T, 42.95, 43.35));
-  const u = lerp(11, 6, mv), cx = lerp(640, 302, mv), cy = lerp(450 + (1 - rs) * 120, 452, mv);
-  pxC.forEach((e, i) => css(e, { left: (cx + (PXA[i][0] - 3) * u).toFixed(1) + 'px', top: (cy + (PXA[i][1] - 2.5) * u).toFixed(1) + 'px', width: (u * 0.86).toFixed(1) + 'px', height: (u * 0.86).toFixed(1) + 'px', opacity: rs }));
-  css(bigC, { left: lerp(735, 0, 0) + 'px', top: '412px', height: '76px', opacity: T > 43.0 && T < 43.5 && blink(T * 1.6) ? 1 : 0 });
-  const bo = seg(T, 43.6, 43.9);
+  const mv = eio(seg(T, 43.12, 43.48)), rs = 1;
+  const u = lerp(21, 6, mv), cx = lerp(676, 302, mv), cy = 452;
+  pxC.forEach((e, i) => css(e, { left: (cx + (PXA[i][0] - 3) * u).toFixed(1) + 'px', top: (cy + (PXA[i][1] - 3.5) * u).toFixed(1) + 'px', width: (u * 0.86).toFixed(1) + 'px', height: (u * 0.86).toFixed(1) + 'px', opacity: rs }));
+  css(bigC, { left: (cx + 3.6 * u + 10).toFixed(1) + 'px', top: (452 - 75 * (1 - mv)).toFixed(1) + 'px', height: (150 * (1 - mv)).toFixed(1) + 'px', width: '7px', opacity: T < 43.12 ? 1 : 0 });
+  const bo = seg(T, 43.3, 43.5);
   css(inp, { borderColor: `rgba(255,255,255,${(0.2 * bo).toFixed(3)})` }); css($('#i-ar'), { borderRightColor: `rgba(255,255,255,${(0.2 * bo).toFixed(3)})` });
-  const all = S7a + S7b + S7c, n = Math.round(seg(T, 43.75, 45.0) * all.length);
-  const a = all.slice(0, n), sel = Math.round(seg(T, 45.1, 45.35) * S7c.length);
+  const all = S7a + S7b + S7c, n = Math.round(kf(T, [[43.2, 0], [43.5, 6], [44.0, 10], [44.6, 11], [45.0, all.length]], (p) => p));
+  const a = all.slice(0, n), sel = Math.round(seg(T, 45.05, 45.3) * S7c.length);
   const tb = a.slice(S7a.length);
   txt(iA, a.slice(0, S7a.length));
   const db = tb.slice(S7b.length);
   html(iB, esc(tb.slice(0, S7b.length)) + (sel > 0 ? `<mark>${esc(db.slice(0, sel))}</mark>${esc(db.slice(sel))}` : `<span style="color:#fff">${esc(db)}</span>`));
-  css(iC, { opacity: T > 43.7 && T < 45.5 && (n < all.length || blink(T)) ? 1 : 0 });
+  css(iC, { opacity: T > 43.3 && T < 45.45 && (n < all.length || blink(T)) ? 1 : 0 });
   // the bar fills, then opens into the left half of the next scene
-  const f = seg(T, 45.55, 45.8), g = eio(seg(T, 45.85, 46.3));
+  const f = seg(T, 45.45, 45.7), g = eio(seg(T, 45.85, 46.3));
   css(fill, { opacity: f, left: lerp(252, 0, g) + 'px', top: lerp(402, 0, g) + 'px', width: lerp(944, 722, g) + 'px', height: lerp(100, 900, g) + 'px' });
   css(inp, { opacity: 1 - seg(T, 45.9, 46.1) }); css(pxa, { opacity: 1 - seg(T, 45.9, 46.1) });
 }
@@ -341,7 +357,7 @@ function drawL7(T) {
 // ---------- L8 word wheel ----------
 const W8 = ['Humans', 'Machines', 'AI agents', 'Access', 'Secrets', 'Fraud', 'Compliance', 'Audits', 'Agents'];
 const words = $('#words');
-const WL = W8.map((w) => { const li = document.createElement('li'); const ar = document.createElement('i'); PXA.forEach(([x, y]) => { const b = document.createElement('b'); css(b, { left: x * 8 + 'px', top: y * 8 + 5 + 'px' }); ar.appendChild(b); }); li.appendChild(ar); li.appendChild(document.createTextNode(w)); words.appendChild(li); return { li, ar }; });
+const WL = W8.map((w) => { const li = document.createElement('li'); const ar = document.createElement('i'); PXA.forEach(([x, y]) => { const b = document.createElement('b'); css(b, { left: x * 7 + 'px', top: y * 7 + 2 + 'px' }); ar.appendChild(b); }); li.appendChild(ar); li.appendChild(document.createTextNode(w)); words.appendChild(li); return { li, ar }; });
 const wrT = $('#wr-t'), mapC = $('#map'), net = $('#net');
 const MAP = { land: null };
 const proj = (lat, lon) => [752 + (lon + 170) / 350 * 650, 270 + (80 - lat) / 140 * 360];
@@ -380,16 +396,16 @@ async function buildMap() {
   netG._hub = hub;
 }
 function drawL8(T) {
-  const st = (T - 46.3) / 0.82, k = Math.floor(st), a = 1 + cl(k, 0, 4) + (st >= 0 && k < 5 ? eio(cl((st - k) / 0.5)) : 0);
+  const st = (T - 45.9) / 0.82, k = Math.floor(st), a = 1 + cl(k, 0, 4) + (st >= 0 && k < 5 ? eio(cl((st - k) / 0.5)) : 0);
   WL.forEach(({ li, ar }, i) => { const d = i - a, on = cl(1 - Math.abs(d)); css(li, { top: (410 + d * 127).toFixed(1) + 'px', opacity: (cl(1 - Math.abs(d) * 0.28, 0.12) * (Math.abs(d) < 0.5 ? 1 : 0.62)).toFixed(3) }); css(ar, { width: (76 * on).toFixed(1) + 'px', opacity: on }); });
   css(words, { transform: `translateY(${(1 - eo(seg(T, 46.2, 46.6))) * 160}px)` });
   css($('#wr'), { opacity: seg(T, 46.25, 46.45) });
-  const sw = T < 48.0 ? scr('Identities across every region', seg(T, 46.35, 46.8), T, 4) : scr('Identity signals connected', seg(T, 48.05, 48.5), T, 5);
+  const sw = T < 48.0 ? scr('Identities across every region', seg(T, 46.15, 46.5), T, 4) : scr('Identity signals connected', seg(T, 48.05, 48.5), T, 5);
   const last = T < 48 ? 'region' : 'connected';
   html(wrT, sw.endsWith(last) ? esc(sw.slice(0, -last.length)) + `<b>${last}</b>` : esc(sw));
-  const mo = seg(T, 46.4, 46.9) * (1 - seg(T, 47.85, 48.1));
-  css(mapC, { opacity: mo, clipPath: `inset(0 ${(1 - eio(seg(T, 46.4, 47.1))) * 100}% 0 0)` });
-  if (mkG) mkG.forEach((g, i) => { const p = eo(seg(T, 46.9 + i * 0.12, 47.2 + i * 0.12)); g.setAttribute('opacity', p * (1 - seg(T, 47.85, 48.1))); });
+  const mo = seg(T, 46.15, 46.45) * (1 - seg(T, 47.85, 48.1));
+  css(mapC, { opacity: mo, clipPath: `inset(0 ${(1 - eio(seg(T, 46.15, 46.7))) * 100}% 0 0)` });
+  if (mkG) mkG.forEach((g, i) => { const p = eo(seg(T, 46.35 + i * 0.1, 46.65 + i * 0.1)); g.setAttribute('opacity', p * (1 - seg(T, 47.85, 48.1))); });
   if (netG) { const o = seg(T, 48.15, 48.4); netG.setAttribute('opacity', o);
     netG._ring.forEach((r, i) => r.setAttribute("r", Math.max(0, (i ? 66 : 98) * eo(seg(T, 48.15, 48.7)) + 2 * Math.sin(T * 2 + i))));
     netG._hub.setAttribute('transform', `translate(0 ${(Math.sin(T * 2.2) * 3).toFixed(2)})`);
@@ -409,16 +425,16 @@ const GLY = {
 const CELLS = [];
 for (let r = 0; r < 6; r++) for (let c = 0; c < 16; c++) {
   const v = rnd(r * 40 + c + 3000), x = 259 + c * 59.4 + (r % 2) * 8, y = 265 + r * 76.2;
-  const kind = v < 0.22 ? 'dot' : v < 0.32 ? 'dotd' : v < 0.52 ? 'person' : v < 0.67 ? 'key' : v < 0.8 ? 'agent' : 'warn';
+  const kind = v < 0.3 ? 'dot' : v < 0.45 ? 'dotd' : v < 0.58 ? 'person' : v < 0.67 ? 'key' : v < 0.8 ? 'agent' : 'warn';
   const col = kind === 'dot' ? '#c9c9cf' : kind === 'dotd' ? '#3a3a40' : kind === 'warn' ? (rnd(v * 1e6) < 0.5 ? '#ef8a2c' : '#1b6fd9') : rnd(v * 1e6) < 0.4 ? '#1b6fd9' : rnd(v * 3e6) < 0.5 ? '#ef8a2c' : '#a6a6ad';
   const g = sv('g', {}, icons), a = sv('g', {}, g), b = sv('g', {}, g);
   GLY[kind === 'dotd' ? 'dot' : kind](a, col); if (kind !== 'dot' && kind !== 'dotd') GLY.ok(b, '#1b6fd9');
-  CELLS.push({ g, a, b, x, y, dot: kind.startsWith('dot'), on: 50.35 + rnd(r * 40 + c + 3500) * 0.7, turn: 51.3 + rnd(r * 40 + c + 4000) * 1.0, go: 52.0 + rnd(r * 40 + c + 4500) * 0.3 });
+  CELLS.push({ g, a, b, x, y, dot: kind.startsWith('dot'), on: 49.4 + rnd(r * 40 + c + 3500) * 0.6, turn: 50.9 + rnd(r * 40 + c + 4000) * 1.1, go: 52.0 + rnd(r * 40 + c + 4500) * 0.3 });
 }
 function drawL9(T) {
   css(byId.L9.querySelector('.corners'), { opacity: seg(T, 52.5, 52.7) });
   CELLS.forEach((c) => { const p = eo(seg(T, c.on, c.on + 0.25)), q = seg(T, c.turn, c.turn + 0.2), m = eio(seg(T, c.go, c.go + 0.55));
-    const x = lerp(c.x, 720, m), y = lerp(c.y, 400, m), s = p * lerp(1, 0.2, m);
+    const x = lerp(c.x, 720, m), y = lerp(c.y, 400, m), s = p * lerp(c.dot ? 1 : 1.9, 0.4, m);
     c.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`); c.g.setAttribute('opacity', 1 - seg(m, 0.75, 1));
     if (!c.dot) { c.a.setAttribute('transform', `scale(${1 - q})`); c.b.setAttribute('transform', `scale(${q})`); } });
   const f = eo(seg(T, 52.5, 52.8)); css(fd, { opacity: f, transform: `scale(${lerp(0.5, 1, f)})` });
@@ -433,15 +449,15 @@ function drawL10(T) { const p = eo(seg(T, 53.7, 53.95)); css(cta, { opacity: p, 
 const dots = $('#dots'), dx = dots.getContext('2d'); let PT = [], simT = -1;
 function buildDots() {
   const o = document.createElement('canvas'); o.width = 1440; o.height = 900; const x = o.getContext('2d');
-  x.font = '400 168px "DM Sans"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText('Deep Algorithms', 720, 440);
+  x.font = '400 150px "DM Sans"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText('Deep Algorithms', 720, 440);
   const d = x.getImageData(0, 0, 1440, 900).data; PT = [];
-  for (let y = 0; y < 900; y += 6) for (let X = (y / 6) % 2 ? 3 : 0; X < 1440; X += 6) if (d[(y * 1440 + X) * 4 + 3] > 128) { const i = PT.length; PT.push({ tx: X, ty: y, sx: 720 + (rnd(i + 7000) - 0.5) * 1600, sy: 440 + (rnd(i + 8000) - 0.5) * 1100, dl: rnd(i + 9000) * 0.5, x: 0, y: 0, vx: 0, vy: 0 }); }
+  for (let y = 0; y < 900; y += 6) for (let X = (y / 6) % 2 ? 3 : 0; X < 1440; X += 6) if (d[(y * 1440 + X) * 4 + 3] > 128) { const i = PT.length; PT.push({ tx: X, ty: y, sx: X + (rnd(i + 7000) - 0.5) * 140, sy: y + 60 + rnd(i + 8000) * 160, dl: rnd(i + 9000) * 0.5, x: 0, y: 0, vx: 0, vy: 0 }); }
 }
 const curAt = (T) => [kf(T, CUR.map((k) => [k[0], k[1]])), kf(T, CUR.map((k) => [k[0], k[2]]))];
 let mouse = [-999, -999];
 function stepDots(T) {
-  const F0 = 56.4;
-  if (T < F0) { PT.forEach((p) => { const e = eo(seg(T, 55.3 + p.dl * 0.5, 55.85 + p.dl * 0.6)); p.x = lerp(p.sx, p.tx, e); p.y = lerp(p.sy, p.ty, e); p.vx = p.vy = 0; }); simT = -1; return; }
+  const F0 = 55.6;
+  if (T < F0) { PT.forEach((p) => { const e = eo(seg(T, 54.45 + p.dl * 0.4, 54.95 + p.dl * 0.5)); p.x = lerp(p.sx, p.tx, e); p.y = lerp(p.sy, p.ty, e); p.vx = p.vy = 0; }); simT = -1; return; }
   if (simT < 0 || T < simT || T - simT > 4.5) { PT.forEach((p) => { p.x = p.tx; p.y = p.ty; p.vx = p.vy = 0; }); simT = F0; }
   const dt = 1 / 60;
   while (simT + dt <= T + 1e-9) { simT += dt; const [mx, my] = REC ? curAt(simT) : mouse;
@@ -450,7 +466,7 @@ function stepDots(T) {
 function drawL11(T) {
   stepDots(T); dx.clearRect(0, 0, 1440, 900); dx.fillStyle = 'rgba(70,148,247,.9)';
   for (const p of PT) { dx.beginPath(); dx.arc(p.x, p.y, 1.55, 0, 6.283); dx.fill(); }
-  const o = seg(T, 55.4, 55.9); css(byId.L11.querySelector('nav'), { opacity: o }); css(byId.L11.querySelector('.ft'), { opacity: o });
+  const o = seg(T, 54.3, 54.6); css(byId.L11.querySelector('nav'), { opacity: o }); css(byId.L11.querySelector('.ft'), { opacity: o });
 }
 
 // ---------- chrome: rail, cursor ----------
@@ -466,16 +482,16 @@ function drawChrome(T) {
 // ---------- scene table ----------
 const SC = [
   ['L0', 0, 5.3, drawL0], ['L1', 3.95, 10.05, drawL1], ['L1b', 8.7, 10.9, drawL1b], ['L2', 10.55, 12.1, drawL2], ['L3', 12.0, 18.98, drawL3],
-  ['L4', 18.7, 31.95, drawL4], ['L5', 31.15, 36.75, drawL5], ['L6', 35.55, 43.4, drawL6], ['L7', 42.8, 46.35, drawL7], ['L8', 46.2, 50.9, drawL8],
-  ['L9', 50.25, 53.9, drawL9], ['L10', 53.4, 55.65, drawL10], ['L11', 55.15, DUR + 1, drawL11],
+  ['L4', 18.2, 31.95, drawL4], ['L5', 31.15, 36.75, drawL5], ['L6', 35.55, 43.0, drawL6], ['L7', 42.0, 46.35, drawL7], ['L8', 46.2, 49.9, drawL8],
+  ['L9', 49.1, 53.9, drawL9], ['L10', 53.4, 55.05, drawL10], ['L11', 54.1, DUR + 1, drawL11],
 ];
 function render(T) {
   for (const [id, a, b, f] of SC) { const el = byId[id], on = T >= a && T < b; show(el, on); if (on) f(T); }
   // slides: a scene leaves upward over the next one
-  css(byId.L8, { transform: `translateY(${-900 * eio(seg(T, 50.35, 50.85))}px)`, zIndex: 3 });
-  css(byId.L9, { transform: `translateY(${-900 * eio(seg(T, 53.45, 53.85))}px)`, zIndex: T > 53.3 ? 4 : 1 });
-  css(byId.L10, { transform: `translateY(${-900 * eio(seg(T, 55.2, 55.6))}px)`, zIndex: T > 55 ? 5 : 2 });
-  css(byId.L6, { zIndex: T > 42.7 ? 6 : 'auto' });
+  css(byId.L8, { zIndex: 3 });
+  css(byId.L9, { transform: `translateY(${(T < 51 ? 900 * (1 - eio(seg(T, 49.15, 49.85))) : -900 * eio(seg(T, 53.45, 53.85))).toFixed(1)}px)`, zIndex: 4 });
+  { const p = eio(seg(T, 54.15, 55.0)); css(byId.L10, { transform: `translateY(${(-900 * p).toFixed(1)}px)`, zIndex: 2 }); css(byId.L11, { transform: `translateY(${(900 * (1 - p)).toFixed(1)}px)`, zIndex: 6 }); }
+  css(byId.L7, { transform: `translateY(${(900 * (1 - eio(seg(T, 42.25, 43.15)))).toFixed(1)}px)`, zIndex: T > 42 ? 7 : 'auto' });
   drawChrome(T);
 }
 
