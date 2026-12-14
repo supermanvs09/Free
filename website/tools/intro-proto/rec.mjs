@@ -11,7 +11,7 @@ const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', a
 const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
 p.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
 p.on('pageerror', (e) => console.log('PAGEERROR', e.message));
-await p.goto(`http://127.0.0.1:4180/tools/intro-proto/${page}?rec`, { waitUntil: 'networkidle' });
+await p.goto(`http://127.0.0.1:4180/tools/intro-proto/${page}${page.includes("?") ? "&" : "?"}rec`, { waitUntil: 'networkidle' });
 await p.evaluate(() => document.fonts.ready);
 await p.waitForFunction(() => window.ready === undefined || window.ready === true, null, { timeout: 60000 });
 const shoot = async (t, f) => { await p.evaluate((tt) => window.seek(tt), t); await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await p.screenshot({ path: f, type: 'jpeg', quality: 88 }); };
