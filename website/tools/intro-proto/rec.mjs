@@ -8,7 +8,7 @@ const [page, dur, out, stills] = process.argv.slice(2);
 const FPS = +(process.env.FPS || 30);
 const dir = out + '.frames'; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+const p = await b.newPage({ viewport: { width: +(process.env.W || 1920), height: +(process.env.H || 1080) } });
 p.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
 p.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 await p.goto(`http://127.0.0.1:4180/tools/intro-proto/${page}${page.includes("?") ? "&" : "?"}rec`, { waitUntil: 'networkidle' });
