@@ -140,16 +140,15 @@ func (w *AlertRollupWorker) Run(ctx context.Context) {
 		if err != nil {
 			slog.WarnContext(ctx, "alert rollup: list tenants", "err", err)
 		}
-		backlog := false
 		for _, schema := range tenants {
 			if ctx.Err() != nil {
 				return
 			}
-			backlog = w.tenant(ctx, schema) || backlog
+			w.tenant(ctx, schema)
 		}
-		if backlog { // a backfill: next round now, tenants still take turns
-			continue
-		}
+		// ponytail: a backfill waits between rounds too (each round is up to
+		// tenantBudget per tenant), so its ClickHouse lookups take at most about
+		// half of a small server; a big backfill just takes longer.
 		select {
 		case <-ctx.Done():
 			return

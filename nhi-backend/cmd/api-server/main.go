@@ -484,7 +484,11 @@ func main() {
 	// Alert rollups (migrations/tenant/020): builds each migrated tenant's
 	// rollup and copies alert severities from ClickHouse; pages read raw
 	// alerts until a tenant's rollup is ready.
-	go (&genomefullcommon.AlertRollupWorker{DB: db.DB, Tenants: correlation.TenantSchemas(db.DB, db.GlobalSchema()), Events: genomeAlertEvents}).Run(sigCtx)
+	// NHI_ALERT_ROLLUP=off stops it: no ClickHouse severity lookups; a rollup
+	// already built stays current through its triggers, else pages read raw alerts.
+	if !strings.EqualFold(os.Getenv("NHI_ALERT_ROLLUP"), "off") {
+		go (&genomefullcommon.AlertRollupWorker{DB: db.DB, Tenants: correlation.TenantSchemas(db.DB, db.GlobalSchema()), Events: genomeAlertEvents}).Run(sigCtx)
+	}
 	go func() { serveErr <- server.ListenAndServe() }()
 	slog.Info("API server listening", "addr", server.Addr, "log_level", cfg.Logging.Level, "log_format", cfg.Logging.Format)
 
