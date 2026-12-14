@@ -4,18 +4,20 @@ import { reducedMotion } from '../lib/reduced.js';
 import { BOWL, SLASH } from './introMark.js';
 
 /* The opening, after rebrand.gallery's Magnific and Bytebase reveals
-   (tools/intro-proto/h-icons.html is the prototype):
+   (tools/intro-proto/g-kit.html is the prototype):
    1. search: single words on navy while two beams close in at the slash's angle;
    2. the cut: white, and the fused beam is the D's slash as the D lands from 3x;
-   3. our three products (adapID, ICMS, Zenstra) pop in beside the D and fold into it;
+   3. the kit: human, machine and AI agent forms pop in beside the D, keep changing shape, and are taken into it;
    4. the wordmark slides out and the lockup flies into the header while the hero rises.
    Once per visit (session), never for reduced motion or automated browsers,
    any click, key or wheel skips it, and ?intro forces it. */
 
 const SEEN = 'da-intro';
 const WORDS = [['Securing', .12], ['identity', .4], ['for', .66], ['Banking', .9], ['Healthcare', 1.22], ['Government', 1.54], ['AI Agents', 1.86]];
-const CUT = 2.3, ROW = 2.55, KIT = 2.98, GOV = 3.95, LOCK = 4.3, WIPE = 4.6, F0 = 5.3, END = F0 + .62;
-const PRODUCTS = [['adapid', 'adapID AI'], ['icms', 'ICMS'], ['zenstra', 'Zenstra AI']];
+const CUT = 2.3, KIT = 2.75, GOV = 3.75, LOCK = 3.95, WIPE = 4.3, F0 = 5.0, END = F0 + .62;
+// the kit: human (circle), machine (rounded square), AI agent (diamond); every form keeps changing between the three
+const SH = [[50, 0, 1], [22, 0, .9], [14, 45, .78]];
+const FC = ['#00a8e8', '#0068a8', '#201820', '#0068a8'], FOFF = [0, 1, 2, 0.5], FPOS = [-2, -1, 1, 2];
 const DL = Math.hypot(223, 300), D = [223 / DL, 300 / DL], N = [D[1], -D[0]];
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lin = (t, a, d) => cl((t - a) / d);
@@ -62,24 +64,24 @@ function draw(t, el) {
   const tx = hl && hl.width ? hl : { left: x0, top: y0, width: L };
   const fx = mix(x0, tx.left, fly), fy = mix(y0, tx.top, fly), fs = mix(1, tx.width / L, fly), kLock = .2047 * L / 308;
   const land = mix(3, 1, ex(lin(t, CUT, .55))) * (1 + .015 * lin(t, CUT + .5, 1.2)), lk = eio(lin(t, LOCK, .55));
-  const row = eio(lin(t, ROW, .5)) * (1 - eio(lin(t, GOV + .1, .45))), rowDx = -(phone ? 1.25 : 1.42) * u * row;
-  const pulse = 1 + .06 * Math.sin(Math.PI * lin(t, GOV + .36, .3));
-  const k = mix(kBig * land * pulse, kLock * fs, lk);
-  const mx = mix(cx + rowDx - 154 * kBig * land * pulse, fx, lk), my = mix(cy - 162 * kBig * land * pulse, fy + (LH - 322 * kLock) / 2 * fs, lk);
+  const k = mix(kBig * land, kLock * fs, lk);
+  const mx = mix(cx - 154 * kBig * land, fx, lk), my = mix(cy - 162 * kBig * land, fy + (LH - 322 * kLock) / 2 * fs, lk);
   el.mark.setAttribute('transform', `translate(${mx} ${my}) scale(${k})`);
   el.svg.style.opacity = t >= CUT ? 1 : 0;
   // the page shows through as the lockup flies home
   el.paper.style.opacity = t < CUT ? 0 : 1 - lin(t, F0, .35);
-  // 3 · the products pop in beside the D, then fold into it
-  const gcx = mx + 100 * k, gcy = my + 175 * k, isz = (phone ? .55 : .78) * u, step = phone ? .68 : .95, x0p = phone ? -.15 : -.3;
-  el.prods.forEach((p, i) => {
-    const a = KIT + i * .15, pu = ex(lin(t, a, .5)), gu = ei(lin(t, GOV + i * .05, .34));
-    const hx = cx + (x0p + i * step) * u, hy = cy + Math.sin((t - a) * 2.4 + i) * u * .012 * pu;
-    const x = mix(hx, gcx, gu), y = mix(hy + (1 - pu) * -.12 * u, gcy, gu);
-    p.style.width = isz + 'px'; p.style.fontSize = Math.max(12, u * .088) + 'px';
-    p.lastChild.style.opacity = cl(1 - gu * 4) * ex(lin(t, a + .18, .4));
-    p.style.transform = `translate(${x - isz / 2}px, ${y - isz * .5}px) rotate(${(1 - pu) * -10 + gu * 25}deg) scale(${mix(1.7, 1, pu) * (1 - .9 * gu)})`;
-    p.style.opacity = t < a || gu >= 1 ? 0 : 1;
+  // 3 · the kit pops in one by one beside the D, each shape-shifting; then all are taken into the D
+  const step = u * .62, sz = u * .42, gcx = mx + 160 * k, gcy = my + 162 * k;
+  el.forms.forEach((f, i) => {
+    const a = KIT + i * .11, pu = ex(lin(t, a, .45)), gu = ei(lin(t, GOV + i * .04, .3));
+    const hx = cx + Math.sign(FPOS[i]) * (154 * kBig + step * (Math.abs(FPOS[i]) - .35)), hy = cy;
+    const x = mix(hx, gcx, gu), y = mix(hy, gcy, gu);
+    const ph = Math.max(0, t - a) / .46 + FOFF[i], s0 = Math.floor(ph) % 3, s1 = (s0 + 1) % 3, m = eio(cl((ph % 1 - .55) / .45));
+    const r = mix(SH[s0][0], SH[s1][0], m), rot = mix(SH[s0][1], SH[s1][1], m), sc = mix(SH[s0][2], SH[s1][2], m);
+    const s = mix(1.9, 1, pu) * (1 - .85 * gu) * sc;
+    f.style.width = f.style.height = sz + 'px'; f.style.borderRadius = r + '%'; f.style.background = FC[i];
+    f.style.transform = `translate(${x - sz / 2}px, ${y - sz / 2}px) rotate(${rot}deg) scale(${s})`;
+    f.style.opacity = t < a || gu >= 1 ? 0 : 1;
   });
   // 4 · the wordmark slides out of the D
   const kw = ex(lin(t, WIPE, .6)), ww = .7516 * L;
@@ -109,7 +111,7 @@ export default function Intro() {
     const q = (s) => r.querySelector(s);
     const el = {
       dark: q('.ih-dark'), beams: q('.ih-beams'), b1: q('.ih-b1'), b2: q('.ih-b2'), word: q('.ih-word'), svg: q('.ih-sv'), mark: q('.ih-m'),
-      paper: q('.ih-paper'), prods: [...r.querySelectorAll('.ih-p')], wd: q('.ih-wd'),
+      paper: q('.ih-paper'), forms: [...r.querySelectorAll('.ih-f')], wd: q('.ih-wd'),
       target: [...document.querySelectorAll('header .hdr-logo')].find((i) => i.getBoundingClientRect().width > 0 && getComputedStyle(i).opacity !== '0') || document.querySelector('header .hdr-logo'),
     };
     let done = false, raf = 0, t2, handed = false;
@@ -156,7 +158,7 @@ export default function Intro() {
       <svg className="ih-beams"><defs><filter id="ih-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
         <polygon className="ih-b1" fill="#00a8e8" filter="url(#ih-glow)" /><polygon className="ih-b2" fill="#2a86d6" filter="url(#ih-glow)" /></svg>
       <p className="ih-word" />
-      {PRODUCTS.map(([k, n]) => <div key={k} className="ih-p"><img src={`/brand/products/${k}.webp`} alt="" /><span>{n}</span></div>)}
+      {FC.map((c, i) => <div key={i} className="ih-f" />)}
       <img className="ih-wd" src="/brand/wordmark.webp" alt="" />
       <svg className="ih-sv"><g className="ih-m"><path fill="#0068a8" fillRule="evenodd" d={BOWL} /><polygon points={SLASH} fill="#00a8e8" /></g></svg>
     </div>,

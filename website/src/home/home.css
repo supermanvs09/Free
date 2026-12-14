@@ -447,9 +447,7 @@
 .ih-dark { inset: 0; background: radial-gradient(80% 70% at 50% 50%, #0b1c36 0%, #06101f 62%, #040a14 100%); }
 .ih-beams, .ih-sv { inset: 0; width: 100vw; height: 100vh; overflow: visible; }
 .ih-word { left: 0; right: 0; top: 50%; margin: 0; text-align: center; color: #eef4fb; font-weight: 600; letter-spacing: -.01em; }
-.ih-p { left: 0; top: 0; display: flex; flex-direction: column; align-items: center; opacity: 0; will-change: transform; }
-.ih-p img { width: 100%; height: auto; filter: drop-shadow(0 18px 22px rgb(11 58 102 / .16)); }
-.ih-p span { margin-top: .5em; font-weight: 550; color: #11151c; letter-spacing: -.01em; white-space: nowrap; }
+.ih-f { left: 0; top: 0; opacity: 0; will-change: transform; }
 .ih-wd { left: 0; top: 0; opacity: 0; transform-origin: 0 0; }
 
 /* split words (titles and the hero) rise from behind their own line */
