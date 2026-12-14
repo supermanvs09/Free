@@ -440,13 +440,13 @@ for (let r = 0; r < 6; r++) for (let c = 0; c < 16; c++) {
   const col = kind === 'dot' ? '#c9c9cf' : kind === 'dotd' ? '#3a3a40' : kind === 'warn' ? (rnd(v * 1e6) < 0.5 ? '#ef8a2c' : '#1b6fd9') : rnd(v * 1e6) < 0.4 ? '#1b6fd9' : rnd(v * 3e6) < 0.5 ? '#ef8a2c' : '#a6a6ad';
   const g = sv('g', {}, icons), a = sv('g', {}, g), b = sv('g', {}, g);
   GLY[kind === 'dotd' ? 'dot' : kind](a, col); if (kind !== 'dot' && kind !== 'dotd') GLY.ok(b, '#1b6fd9');
-  CELLS.push({ g, a, b, x, y, dot: kind.startsWith('dot'), on: 49.75 + rnd(r * 40 + c + 3500) * 0.7, turn: 50.9 + rnd(r * 40 + c + 4000) * 1.1, go: 52.0 + rnd(r * 40 + c + 4500) * 0.3 });
+  CELLS.push({ g, a, b, x, y, dot: kind.startsWith('dot'), on: 49.75 + rnd(r * 40 + c + 3500) * 0.7, turn: 50.7 + rnd(r * 40 + c + 4000) * 1.0, go: 52.22 + 0.35 * Math.max(0, 1 - (Math.abs(x - 720) / 460 + Math.abs(y - 455) / 200) / 1.3) });
 }
 function drawL9(T) {
   css(byId.L9.querySelector('.corners'), { opacity: seg(T, 52.5, 52.7) });
-  CELLS.forEach((c) => { const p = eo(seg(T, c.on, c.on + 0.25)), q = seg(T, c.turn, c.turn + 0.2), m = eio(seg(T, c.go, c.go + 0.55));
-    const x = lerp(c.x, 720, m), y = lerp(c.y, 400, m), s = p * lerp(c.dot ? 1 : 1.9, 0.4, m);
-    c.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`); c.g.setAttribute('opacity', 1 - seg(m, 0.75, 1));
+  CELLS.forEach((c) => { const p = eo(seg(T, c.on, c.on + 0.25)), q = seg(T, c.turn, c.turn + 0.2), m = 0, out = seg(T, c.go, c.go + 0.1);
+    const x = lerp(c.x, 720, m), y = lerp(c.y, 400, m), s = p * (c.dot ? 1 : 1.55);
+    c.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`); c.g.setAttribute('opacity', 1 - out);
     if (!c.dot) { c.a.setAttribute('transform', `scale(${1 - q})`); c.b.setAttribute('transform', `scale(${q})`); } });
   const f = eo(seg(T, 52.5, 52.8)); css(fd, { opacity: f, transform: `scale(${lerp(0.5, 1, f)})` });
   html(fname, esc(typed('Deep Algorithms', seg(T, 52.95, 53.55))) + (T > 52.7 && T < 53.6 && blink(T) ? '<i class="caret" style="width:2px"></i>' : ''));
