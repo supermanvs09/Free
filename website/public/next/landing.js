@@ -412,7 +412,7 @@ async function buildMap() {
   netG._hub = hub;
 }
 function drawL8(T) {
-  const st = (T - 45.8) / 0.82, k = Math.floor(st), a = 1 + cl(k, 0, 4) + (st >= 0 && k < 5 ? eio(cl((st - k) / 0.5)) : 0);
+  const st = (T - 45.8) / 0.82, k = Math.floor(st), a = T >= 46.0 ? 3 - eio(seg(T, 47.3, 47.6)) : 1 + cl(k, 0, 4) + (st >= 0 && k < 5 ? eio(cl((st - k) / 0.5)) : 0); // reference: holds one word, steps back up one at 47.3-47.6, then holds
   WL.forEach(({ li, ar }, i) => { const d = i - a, on = cl(1 - Math.abs(d) * 2); css(li, { top: (410 + d * 127).toFixed(1) + 'px', opacity: (cl(1 - Math.abs(d) * 0.28, 0.12) * (Math.abs(d) < 0.5 ? 1 : 0.62)).toFixed(3) }); css(ar, { width: (76 * on).toFixed(1) + 'px', opacity: on }); });
   css(words, { transform: `translateY(${(1 - eo(seg(T, 46.2, 46.6))) * 160}px)` });
   css($('#wr'), { opacity: seg(T, 46.1, 46.3) });
