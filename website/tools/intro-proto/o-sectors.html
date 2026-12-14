@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro O · four sectors</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* Intro O (V5 rebuilt): four sector tiles pop in, flip to the identity each protects, drop into one sentence
+     as inline icons (Bytebase), burst into an icon field that gathers into the D (Cybersentrix), lockup, hero. */
+  html, body { background: #f7f6f2; color: #141820; }
+  #sv { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 3; overflow: visible; pointer-events: none; }
+  #wd { position: fixed; left: 0; top: 0; z-index: 4; transform-origin: 0 0; }
+  .tile { position: fixed; left: 0; top: 0; z-index: 5; transform-style: preserve-3d; transform-origin: 50% 50%; }
+  .tile > div { position: absolute; inset: 0; backface-visibility: hidden; display: grid; place-items: center; box-shadow: 0 .06em .18em rgba(10,30,60,.18), inset 0 1px 0 rgba(255,255,255,.18); }
+  .tile .bk { transform: rotateY(180deg); }
+  .tile svg { width: 62%; height: 62%; fill: #fff; }
+  .ln { position: fixed; left: 0; right: 0; z-index: 4; text-align: center; white-space: nowrap; font-weight: 470; letter-spacing: -.025em; color: #141820; }
+  .ln .w { display: inline-block; }
+  .ln .slot { display: inline-block; vertical-align: -.2em; }
+  #fld { position: fixed; inset: 0; z-index: 4; width: 100vw; height: 100vh; pointer-events: none; }
+  #hdr nav { color: #3a414d; } #hero h1 { color: #11151c; } #hero .sub { color: #5b6472; }
+  .ghost { border-color: rgba(17,21,28,.2); color: #11151c; } .cta { background: #0068a8; }
+  #replay { background: rgba(0,0,0,.05); color: #333; border-color: rgba(0,0,0,.12); }
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <!-- sector glyphs (front) and the identity each one protects (back); 100x100, evenodd holes -->
+  <symbol id="g0" viewBox="0 0 100 100"><path d="M50 10 L90 33 H10Z M17 40h12v34H17Z M44 40h12v34H44Z M71 40h12v34H71Z M10 79h80v10H10Z"/></symbol>
+  <symbol id="b0" viewBox="0 0 100 100"><path fill-rule="evenodd" d="M20 22h60a9 9 0 0 1 9 9v38a9 9 0 0 1-9 9H20a9 9 0 0 1-9-9V31a9 9 0 0 1 9-9Z M11 35v10h78V35Z M21 56h18v11H21Z"/></symbol>
+  <symbol id="g1" viewBox="0 0 100 100"><path d="M39 12h22v27h27v22H61v27H39V61H12V39h27Z"/></symbol>
+  <symbol id="b1" viewBox="0 0 100 100"><path fill-rule="evenodd" d="M26 8h48a9 9 0 0 1 9 9v66a9 9 0 0 1-9 9H26a9 9 0 0 1-9-9V17a9 9 0 0 1 9-9Z M38 38a12 12 0 1 0 24 0a12 12 0 1 0-24 0Z M31 60h38v8H31Z M38 73h24v7H38Z"/></symbol>
+  <symbol id="g2" viewBox="0 0 100 100"><path fill-rule="evenodd" d="M12 12h76v21H12Z M12 40h76v21H12Z M12 68h76v21H12Z M70 19h9v7h-9Z M70 47h9v7h-9Z M70 75h9v7h-9Z"/></symbol>
+  <symbol id="b2" viewBox="0 0 100 100"><path fill-rule="evenodd" d="M10 50a20 20 0 1 0 40 0a20 20 0 1 0-40 0Z M22 50a8 8 0 1 0 16 0a8 8 0 1 0-16 0Z M50 44h40v12H50Z M70 56h9v15h-9Z M83 56h7v10h-7Z"/></symbol>
+  <symbol id="g3" viewBox="0 0 100 100"><path d="M50 6 C54 36 64 46 94 50 C64 54 54 64 50 94 C46 64 36 54 6 50 C36 46 46 36 50 6Z"/></symbol>
+  <symbol id="b3" viewBox="0 0 100 100"><path fill-rule="evenodd" d="M26 30h48a11 11 0 0 1 11 11v31a11 11 0 0 1-11 11H26a11 11 0 0 1-11-11V41a11 11 0 0 1 11-11Z M32 50h11v11H32Z M57 50h11v11H57Z M46 15h8v15h-8Z M42 7h16v9H42Z"/></symbol>
+</defs></svg>
+<svg id="fld" xmlns="http://www.w3.org/2000/svg"></svg>
+<svg id="sv" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="fillclip"><polygon id="fc"/></clipPath></defs>
+  <g id="m"><g clip-path="url(#fillclip)"><path id="mb" fill="#0068a8" fill-rule="evenodd"/><polygon id="ms" fill="#00a8e8"/></g></g></svg>
+<img id="wd" src="/public/brand/wordmark.webp" alt="">
+<p class="ln" id="l1"></p><p class="ln" id="l2"></p>
+<script type="module">
+import { REC, cl, lin, ex, eo, eio, ei, mix, $, $$, run, mountHero, heroIn } from './common.js';
+import { BOWL, SLASH } from '/src/home/introMark.js';
+if (REC) document.documentElement.classList.add('rec');
+mountHero(); $('#hdr-logo').src = '/public/brand/logo-lockup.webp';
+$('#mb').setAttribute('d', BOWL); $('#ms').setAttribute('points', SLASH);
+
+// the four sectors the user named; colours from the D itself (bowl blue, slash cyan, ink, and both for AI)
+const SEC = [
+  { word: 'banking,', bg: '#0068a8', ink: '#0068a8' },
+  { word: 'healthcare,', bg: '#00a8e8', ink: '#0094cf' },
+  { word: 'machines', bg: '#141a24', ink: '#141a24', and: true },
+  { word: 'AI agents.', bg: 'linear-gradient(135deg,#00a8e8,#0068a8 70%)', ink: '#0a7fc0' },
+];
+const use = (id) => `<svg viewBox="0 0 100 100"><use href="#${id}"/></svg>`;
+const tiles = SEC.map((s, i) => {
+  const d = document.createElement('div'); d.className = 'tile';
+  d.innerHTML = `<div class="fr" style="background:${s.bg}">${use('g' + i)}</div><div class="bk" style="background:${s.bg}">${use('b' + i)}</div>`;
+  document.body.appendChild(d); return d;
+});
+
+// copy: line 1 plain, line 2 carries an icon slot before each sector word
+$('#l1').innerHTML = 'Identity security for'.split(' ').map((w) => `<span class="w">${w}</span>`).join(' ');
+$('#l2').innerHTML = SEC.map((s, i) => `${s.and ? '<span class="w">and</span> ' : ''}<span class="slot"></span>&#8202;<span class="w">${s.word}</span>`).join(' ');
+const w1 = $$('#l1 .w'), w2 = $$('#l2 .w'), slots = $$('#l2 .slot');
+const sectorWord = SEC.map((s, i) => w2.filter((w) => w.textContent === s.word)[0]);
+
+// the icon field: a grid of small sector glyphs that ripples out from the four tiles and gathers into the D
+const COLS = 19, ROWS = 7, cells = [];
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+  if (((r * 7 + c * 13) % 11) === 0) continue;            // a few gaps so it reads as a field, not a table
+  const k = (c * 5 + r * 3 + (c * r) % 4) % 4;
+  const u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  u.setAttribute('href', '#g' + k); $('#fld').appendChild(u); cells.push({ r, c, k, u });
+}
+
+// each field cell gets a home inside the D (bowl or slash), so the field gathers into the mark's own shape
+const rnd = ((a) => () => ((a = (a * 16807) % 2147483647) / 2147483647))(7);
+cells.forEach((c) => { for (;;) { const x = rnd() * 308, y = rnd() * 322, p = new DOMPoint(x, y);
+  const inS = $('#ms').isPointInFill(p), inB = $('#mb').isPointInFill(p);
+  if (inS || inB) { c.hx = x; c.hy = y; c.col = inS ? '#00a8e8' : '#0068a8'; break; } } });
+const D = [223 / 374, 300 / 374], N = [D[1], -D[0]];
+const poly = (pts) => pts.map((q) => q.join(',')).join(' ');
+const fill = (f) => { const sw = mix(-260, 260, f), c0 = [154 + N[0] * sw, 161 + N[1] * sw], B = 900;
+  $('#fc').setAttribute('points', poly([[c0[0] - D[0] * B, c0[1] - D[1] * B], [c0[0] + D[0] * B, c0[1] + D[1] * B], [c0[0] + D[0] * B - N[0] * B, c0[1] + D[1] * B - N[1] * B], [c0[0] - D[0] * B - N[0] * B, c0[1] - D[1] * B - N[1] * B]])); };
+const hexRGB = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
+const lerpC = (a, b, q) => { const A = hexRGB(a), B = hexRGB(b); return `rgb(${A.map((v, i) => Math.round(mix(v, B[i], q))).join(',')})`; };
+
+// shared ending (same as v-ten): mark to centred lockup, wordmark wiped on, home to the header
+function lockup(t, { k0, mx0, my0, LOCK, WORD, F0 }) {
+  const W = innerWidth, H = innerHeight, L = Math.min(W * .3, 520), LH = L * 142 / 640, kLock = .2047 * L / 308;
+  const lk = eio(lin(t, LOCK, .5)), fly = eio(lin(t, F0, .6)), END = F0 + .62;
+  const hl = $('#hdr-logo').getBoundingClientRect(), x0 = (W - L) / 2, y0 = (H - LH) / 2;
+  const fx = mix(x0, hl.left, fly), fy = mix(y0, hl.top, fly), fs = mix(1, hl.width / L, fly);
+  const k = mix(k0, kLock * fs, lk), mx = mix(mx0, fx, lk), my = mix(my0, fy + (LH - 322 * kLock) / 2 * fs, lk);
+  $('#m').setAttribute('transform', `translate(${mx} ${my}) scale(${k})`);
+  const wd = $('#wd'), ww = .7516 * L, sc = k / kLock, r = eio(lin(t, WORD, .55)), shift = ww * .12 * sc;
+  const dR = mx + 308 * k, ex0 = mx + .2484 * L * sc - (1 - r) * shift;
+  wd.style.width = ww + 'px';
+  wd.style.transform = `translate(${ex0}px, ${my - (LH - 322 * kLock) / 2 * sc}px) scale(${sc})`;
+  wd.style.clipPath = `inset(0 ${(1 - r) * 100}% 0 ${Math.max(0, (dR + 2 - ex0) / sc)}px)`;
+  wd.style.opacity = t >= WORD && t < END ? 1 : 0;
+  $('#sv').style.display = t < END ? 'block' : 'none';
+  $('#hdr-logo').style.opacity = t >= END ? 1 : 0;
+  heroIn(t, F0 + .4);
+}
+
+const fillAt = (t) => eio(lin(t, DFORM, .55));
+// timing (s)
+const POP = .05, FLIP = .7, BACK = 1.25, DROP = 1.78, SAY1 = 2.3, SAY2 = 2.42, OUT = 3.55, FIELD = 3.75, GATHER = 4.22, DFORM = 4.58, LOCK = 5.08, WORD = 5.28, F0 = 5.93;
+let laid = 0, fz = 0, sl = [];
+function layout(H) {
+  if (laid === H) return; laid = H; fz = Math.round(H * .056);
+  [$('#l1'), $('#l2')].forEach((l, i) => { l.style.fontSize = fz + 'px'; l.style.top = (H * (i ? .5 : .385)) + 'px'; });
+  slots.forEach((s) => { s.style.width = s.style.height = fz * 1.2 + 'px'; s.style.margin = `0 ${fz * .12}px`; });
+  // measure at rest: line words without transforms
+  [...w1, ...w2].forEach((w) => { w.style.transform = 'none'; });
+  sl = slots.map((s) => s.getBoundingClientRect());
+}
+
+window.DUR = 7.3;
+run((t) => {
+  const W = innerWidth, H = innerHeight; layout(H);
+  const T0 = H * .2, gap = H * .05, rowX = W / 2 - (4 * T0 + 3 * gap) / 2, rowY = H * .5 - T0 / 2;
+
+  // 1-3: tiles pop in from oversize, flip to their identity and back, then drop into the sentence slots
+  tiles.forEach((d, i) => {
+    const a = ex(lin(t, POP + i * .11, .55)), s0 = mix(1.9, 1, a);
+    const f1 = eio(lin(t, FLIP + i * .09, .5)), f2 = eio(lin(t, BACK + i * .06, .45));
+    const ang = 180 * f1 + 180 * f2, lift = 1 + .1 * Math.sin(Math.PI * f1) + .1 * Math.sin(Math.PI * f2);
+    const g = eio(lin(t, DROP + i * .09, .6)), r = sl[i];
+    const x = mix(rowX + i * (T0 + gap), r.left, g), y = mix(rowY, r.top, g), sz = mix(T0, r.width, g);
+    const out = ei(lin(t, OUT + .05, .25));                  // shrink into the field's first cells
+    d.style.display = a > 0 && out < 1 ? 'block' : 'none';
+    d.style.width = d.style.height = sz + 'px';
+    d.style.fontSize = sz * .5 + 'px';
+    [...d.children].forEach((f) => { f.style.borderRadius = sz * .24 + 'px'; });
+    d.style.transform = `translate(${x}px,${y}px) perspective(${sz * 6}px) rotateY(${ang}deg) scale(${s0 * lift * (1 - out * .7)})`;
+    d.style.opacity = cl(a * 3) * (1 - out);
+    d.style.filter = a < .97 ? `blur(${(1 - a) * 10}px)` : 'none';
+  });
+
+  // 3: the sentence; line 1 first, then each sector word as its icon lands beside it
+  const showW = (w, a, o) => { w.style.opacity = a * (1 - o); w.style.transform = `translateY(${(1 - a) * .45 + o * .35}em)`; w.style.filter = a < .99 || o > 0 ? `blur(${(1 - a) * 7 + o * 6}px)` : 'none'; };
+  const o = ei(lin(t, OUT, .3));
+  w1.forEach((w, i) => showW(w, ex(lin(t, SAY1 + i * .13, .45)), o));
+  w2.forEach((w) => { const si = sectorWord.indexOf(w); const at = si >= 0 ? SAY2 + si * .22 : SAY2 + 2 * .22 - .08; showW(w, ex(lin(t, at, .45)), o); });
+  $('#l1').style.display = $('#l2').style.display = t < OUT + .35 ? 'block' : 'none';
+
+  // 4: the field ripples out from the four icons, turns brand blue, and gathers into the centre
+  const cs = H * .05, gs = H * .03, gx = W / 2 - (COLS - 1) * cs / 2, gy = H * .5 - (ROWS - 1) * cs / 2;
+  const seeds = sl.map((r) => [r.left + r.width / 2, r.top + r.height / 2]);
+  const fld = $('#fld'); fld.style.display = t > FIELD - .05 && t < DFORM + .6 ? 'block' : 'none';
+  const kB = H * .3 / 322, mdx = W / 2 - 154 * kB, mdy = H / 2 - 161 * kB;
+  cells.forEach((c) => { const { r, k, u } = c, col = c.c;
+    const px = gx + col * cs, py = gy + r * cs;
+    const dn = Math.min(...seeds.map((s) => Math.hypot(s[0] - px, s[1] - py))) / W;
+    const a = ex(lin(t, FIELD + dn * .9, .35));
+    const dc = Math.hypot(px - W / 2, py - H / 2) / W;
+    const gq = eio(lin(t, GATHER + (.5 - dc) * .3, .5));      // inner cells leave first, outer ones follow
+    const blue = lin(t, GATHER - .2, .35);
+    const tx = mdx + c.hx * kB, ty = mdy + c.hy * kB;
+    const x = mix(px, tx, gq), y = mix(py, ty, gq), s = gs * mix(mix(.5, 1, a), .55, gq);
+    u.setAttribute('x', x - s / 2); u.setAttribute('y', y - s / 2); u.setAttribute('width', s); u.setAttribute('height', s);
+    u.setAttribute('fill', lerpC(SEC[k].ink.length === 7 ? SEC[k].ink : '#0a7fc0', c.col, blue));
+    // a cell goes once the fill edge has swept past its home
+    const swept = fillAt(t) * 520 - 260 - ((c.hx - 154) * N[0] + (c.hy - 161) * N[1]);
+    u.setAttribute('opacity', cl(a * 2) * (1 - cl(swept / 40)));
+  });
+
+  // 5: the D forms where the field gathered, then the shared lockup and hand-off to the header
+  const kD = kB;
+  fill(fillAt(t)); $('#m').style.opacity = t > DFORM ? 1 : 0;
+  $('#wd').style.display = 'block';
+  lockup(t, { k0: kD, mx0: W / 2 - 154 * kD, my0: H / 2 - 161 * kD, LOCK, WORD, F0 });
+});
+</script>
+</body></html>
