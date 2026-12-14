@@ -87,7 +87,8 @@ const graph = $('#graph');
   graph._flow = [...graph.querySelectorAll('.flow')];
 })();
 let liveMenu = 0, liveMenuTo = 0;
-const menuAmt = (T) => (REC ? seg(T, 7.05, 7.25) * (1 - seg(T, 8.3, 8.52)) : liveMenu);
+const menuAmt = (T) => (REC ? seg(T, 6.92, 7.05) * (1 - seg(T, 8.3, 8.42)) : liveMenu);
+const MNL = [...document.querySelectorAll('#menu nav a')]; MNL.unshift([...document.querySelector('#menu .mn-hd span').childNodes].find((n) => n.nodeType === 3)); MNL.forEach((e) => { e._s = e.textContent; });
 function drawL1(T) {
   // the page rises as a white block from the bottom centre (clip-path inset)
   // a bar rises, then the whole page scales up from it (uniform scale; the top edge unrolls faster)
@@ -105,9 +106,11 @@ function drawL1(T) {
   [...$('#arrows').children].forEach((a, i) => css(a, { opacity: 0.35 + 0.65 * (Math.floor(T * 3 - i) % 3 === 0 ? 1 : 0) }));
   // menu: hover scramble, grey blurred page, panel drops from the top right
   const m = menuAmt(T);
-  txt(menuLbl, REC && T > 6.72 && T < 7.08 ? scr('Menu', seg(T, 6.75, 7.05), T, 3) : 'Menu');
+  // reference: the panel slides in from the right inside its own box (measured 6.9-7.35), items scramble in, slides back out at 8.35
+  const mo = REC ? kf(T, [[6.85, 0], [6.9, 0.11], [7.05, 0.58], [7.2, 0.88], [7.35, 1]], (p) => p) : eo(liveMenu), off = 417 * (1 - mo), cq = REC ? seg(T, 8.3, 8.55) : 0, cL = 417 * cq * cq; // closing wipes from the left, content still
   css(veil, { background: `rgba(150,150,156,${(0.55 * m).toFixed(3)})` });
-  css(menu, { height: `${596 * eo(m)}px`, visibility: m > 0.001 ? 'visible' : 'hidden' });
+  css(menu, { height: '596px', transform: `translateX(${off.toFixed(1)}px)`, clipPath: `inset(0 ${off.toFixed(1)}px 0 ${cL.toFixed(1)}px)`, opacity: REC ? 1 - 0.55 * seg(T, 8.3, 8.42) : 1, visibility: mo > 0.001 && cq < 1 ? 'visible' : 'hidden' });
+  if (REC) { MNL.forEach((e, i) => txt(e, scr(e._s, seg(T, 7.0 + i * 0.05, 7.4 + i * 0.05), T, i + 20, 3))); }
   // zoom into the black panel
   const z = T < 8.85 ? 0 : kf(T, [[8.85, 0], [9.0, 0.27], [9.2, 0.63], [9.4, 0.84], [9.65, 1]], (p) => p), s = Math.exp(lerp(0, Math.log(3.6), z));
   css(hero, { transform: `translate(${lerp(0, -495, z)}px,${lerp(0, 145, z)}px) scale(${s.toFixed(4)})`, filter: m > 0.01 ? `blur(${(7 * m).toFixed(2)}px)` : 'none' });
