@@ -518,3 +518,7 @@ if (REC) {
     render(Math.min(T, DUR)); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
+
+// pixel-dissolve fill on the CTA: cells switch on in a random order on hover, off in another
+{ const pf = document.createElement('span'); pf.className = 'pf'; const cta = document.getElementById('cta'); cta.prepend(pf);
+  for (let i = 0; i < 72; i++) { const c = document.createElement('i'); c.style.transitionDelay = `${(rnd(i + 12000) * 0.32).toFixed(3)}s`; pf.appendChild(c); } }

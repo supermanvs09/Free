@@ -247,3 +247,10 @@ button{font:inherit;color:inherit;background:none;border:0}
 #flow #fl2 em{position:absolute;left:50%;top:-4px;width:7px;height:9px;margin-left:-4px;border:1px solid #9a9aa2;background:#000}
 #L7{background:radial-gradient(140% 90% at 50% 0%,#1c2a62 0%,#0f1838 40%,#020308 85%)}
 #fd{left:678px;top:352px;width:84px;height:84px}
+/* hover details (live page only): arrow shift on menu links, pixel-dissolve fill on the CTA */
+#menu nav a{position:relative;display:inline-block;justify-self:start;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+#menu nav a::before{content:'\2192';position:absolute;left:-30px;opacity:0;transform:translateX(-12px);transition:opacity .25s,transform .38s cubic-bezier(.2,.8,.2,1);color:var(--acc)}
+#menu nav a:hover{transform:translateX(30px)}#menu nav a:hover::before{opacity:1;transform:none}
+#cta .pf{position:absolute;inset:0;border-radius:inherit;overflow:hidden;display:grid;grid-template-columns:repeat(18,1fr);grid-template-rows:repeat(4,1fr);pointer-events:none}
+#cta .pf i{background:var(--acc);opacity:0;transition:opacity 0s}
+#cta:hover .pf i{opacity:1}#cta .pt{position:relative}
