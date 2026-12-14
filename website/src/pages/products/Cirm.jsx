@@ -102,7 +102,6 @@ export default function Cirm() {
     <Page>
       <Seo title={p.seoTitle} description={p.description} path={p.path} crumbs={[{ name: 'adapID AI', path: p.path }]} />
       <Hero
-        mark="adapid"
         crumbs={[{ name: 'Products', to: '/' }, { name: 'adapID AI' }]}
         title="Know the moment a trusted identity stops acting like itself."
         lead="adapID scores every person and service account against its own normal, for the whole session, and steps up, holds or revokes access the moment behaviour shifts."

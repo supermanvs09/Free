@@ -24,7 +24,7 @@ export function Page({ children }) {
              a portrait)
    - open    no card: the headline on the page, a product screen tilted in 3D
    - wide    the words across the top, one wide product picture under them */
-export function Hero({ variant = 'photo', mark, crumbs = [], title, lead, primary = { label: 'Book a demo', to: '/request-demo' }, secondary, photo, alt = '', pos = '50% 50%', float, floatAt = 'bl', cards = [], visual }) {
+export function Hero({ variant = 'photo', crumbs = [], title, lead, primary = { label: 'Book a demo', to: '/request-demo' }, secondary, photo, alt = '', pos = '50% 50%', float, floatAt = 'bl', cards = [], visual }) {
   const media = {
     photo: (
       <div className="e-hero-ph">
@@ -58,7 +58,6 @@ export function Hero({ variant = 'photo', mark, crumbs = [], title, lead, primar
                 ))}
               </nav>
             )}
-            {mark && <img className="e-mark" src={`/brand/products/${mark}.webp`} alt="" width="72" height="72" />}
             <h1 id="e-hero-h" className="e-h1">{typeof title === 'string' ? title.split(' ').map((w, i, all) => <span key={i} className="w"><span style={{ '--i': i }}>{w}{i < all.length - 1 ? '\u00a0' : ''}</span></span>) : title}</h1>
             {lead && <p className="e-lead">{lead}</p>}
             <div className="e-btns">
@@ -220,7 +219,6 @@ export function Related({ title = 'Works alongside', items, id = 'e-rel-h' }) {
         <div className="e-cards">
           {items.map((x) => (
             <Link key={x.to} to={x.to} className="e-card">
-              <img className="e-card-mark" src={`/brand/products/${x.to.startsWith('/dpdpa') ? 'icms' : x.to.startsWith('/agentic') ? 'zenstra' : 'adapid'}.webp`} alt="" width="40" height="40" loading="lazy" />
               <span className="e-small" style={{ marginTop: 0, paddingTop: 0, color: 'var(--e-ink-3)', fontWeight: 500 }}>{x.line}</span>
               <span className="e-h3" style={{ marginTop: 10 }}>{x.name}</span>
               <span className="e-body" style={{ marginTop: 10 }}>{x.body}</span>

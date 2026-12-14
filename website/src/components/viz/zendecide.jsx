@@ -7,7 +7,7 @@ import { useInView, useReducedMotion, cx } from '../../lib/motion.js';
    each decision lands on the record. Then it plays again. Illustrative. */
 
 const ROWS = [
-  { agent: 'support-agent', act: 'export all members', sys: 'Member records', verdict: 'BLOCKED', tone: '#a1251c', why: 'outside its task' },
+  { agent: 'support-agent', act: 'export all members', sys: 'Member records', verdict: 'BLOCKED', tone: '#c4352a', why: 'outside its task' },
   { agent: 'payments-agent', act: 'pay invoice', sys: 'Payments', verdict: 'HELD → APPROVED', tone: '#a86400', why: '₹18,40,000, approved by Ravi Shah' },
   { agent: 'code-agent', act: 'push commit', sys: 'Secrets store', verdict: 'ALLOWED', tone: '#0c7546', why: 'within its task' },
 ];
@@ -52,7 +52,7 @@ export function ZenDecideFirst() {
               <span className="absolute grid h-3 w-3 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border transition-colors duration-300" style={{ left: `${LINE}%`, top: `${y}%`, background: d ? r.tone : '#fff', borderColor: d ? r.tone : '#4050c8' }} />
               <span className={cx('absolute -translate-y-1/2 whitespace-nowrap font-mono text-[12px] font-semibold tracking-[.06em] transition-opacity duration-300', d ? 'opacity-100' : 'opacity-0')} style={{ left: `${LINE + 2}%`, top: `${y - 9}%`, color: r.tone }}>{r.verdict}</span>
               <div className="absolute flex -translate-y-1/2 flex-col items-center" style={{ right: '0%', top: `${y}%`, width: '14%' }}>
-                <span className="grid h-9 w-11 place-items-center rounded-[9px] border transition-colors duration-500" style={{ borderColor: d && r.verdict === 'BLOCKED' ? '#a1251c' : 'rgb(14 17 22 / .18)', background: '#fff' }}>
+                <span className="grid h-9 w-11 place-items-center rounded-[9px] border transition-colors duration-500" style={{ borderColor: d && r.verdict === 'BLOCKED' ? '#c4352a' : 'rgb(14 17 22 / .18)', background: '#fff' }}>
                   <span className="block h-[2px] w-5 rounded bg-[#9aa3b0] shadow-[0_5px_0_#9aa3b0,0_-5px_0_#9aa3b0]" />
                 </span>
                 <span className="mt-1 whitespace-nowrap font-mono text-[12px] text-[#434852]">{r.sys}</span>

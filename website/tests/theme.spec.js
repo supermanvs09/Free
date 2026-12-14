@@ -4,35 +4,36 @@ import { watch } from './helpers.js';
 const bg = (loc) => loc.evaluate((el) => getComputedStyle(el).backgroundColor);
 const sheets = (page) => page.locator('.page > :not(.dark, .fixed)');
 
-test('light by default: warm paper pages and near-black headings, on every kind of page', async ({ page }) => {
+test('one dark theme: navy-black pages (never pure black), light words, on every kind of page', async ({ page }) => {
   const errors = watch(page);
   for (const path of ['/', '/why-deep-algorithms', '/blogs', '/request-demo']) {
     await page.goto(path);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     const [br, bgc, bb] = (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).match(/\d+/g).map(Number);
-    expect(br + bgc + bb, path).toBeGreaterThan(690);
+    expect(br + bgc + bb, path).toBeLessThan(45);   // still very dark
+    expect(bb, path).toBeGreaterThan(br);           // but tinted navy, as the premium competitors do
     const h = page.locator('h1').first();
     const c = await h.evaluate((el) => getComputedStyle(el).color);
     const [r, g, b] = c.match(/\d+/g).map(Number);
-    expect(r + g + b, path).toBeLessThan(150);      // headings are near black
+    expect(r + g + b, path).toBeGreaterThan(600);   // headings are near white
   }
   expect(errors).toEqual([]);
 });
 
-test('the theme switch turns the whole site dark, is remembered, and turns it back', async ({ page }) => {
+test('the theme switch turns the whole site light, is remembered, and turns it back', async ({ page }) => {
   await page.goto('/agentic-ai/agentic-identity');
   const html = page.locator('html');
-  await expect(html).toHaveAttribute('data-theme', 'light');
-  await page.locator('header').getByRole('button', { name: 'Switch to the dark theme' }).click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
-  for (const path of ['/', '/blogs', '/promptbreak']) {
-    await page.goto(path);
-    await expect(html).toHaveAttribute('data-theme', 'dark');
-    const [r, g, b] = (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).match(/\d+/g).map(Number);
-    expect(r + g + b, path).toBeLessThan(90);
-  }
   await page.locator('header').getByRole('button', { name: 'Switch to the light theme' }).click();
   await expect(html).toHaveAttribute('data-theme', 'light');
+  for (const path of ['/', '/blogs', '/promptbreak']) {
+    await page.goto(path);
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    const [r, g, b] = (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).match(/\d+/g).map(Number);
+    expect(r + g + b, path).toBeGreaterThan(690);
+  }
+  await page.locator('header').getByRole('button', { name: 'Switch to the dark theme' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
 });
 
 test('the header keeps its tone over the hero and when scrolled', async ({ page }) => {

@@ -530,14 +530,3 @@
 .pbw-hint { margin: 14px 0 0; font-size: 13px; color: var(--ink-3); }
 @keyframes pbw-in { from { opacity: 0; translate: 0 8px; } }
 @media (max-width: 520px) { .pbw-labels button { font-size: 12px; padding: 6px 8px; } .pbw-mid b { font-size: 40px; } }
-
-/* The five levels as a staircase of stickers: each step higher, the last one gold */
-.pb-path { list-style: none; display: flex; align-items: flex-end; justify-content: center; gap: 10px; max-width: 860px; margin: 76px auto 8px; padding: 0; }
-.pb-path li { --lift: calc((var(--i) - 1) * 10px); display: grid; justify-items: start; gap: 2px; min-width: 0; flex: 1 1 0; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1.5px solid #0b0d12; text-align: left; translate: 0 calc(var(--lift) * -1); rotate: calc((var(--i) - 3) * 1.4deg); box-shadow: 3px 4px 0 #0b0d12; transition: translate .35s cubic-bezier(.2, .8, .2, 1), rotate .35s cubic-bezier(.2, .8, .2, 1); }
-.pb-path li:hover { translate: 0 calc(var(--lift) * -1 - 6px); rotate: 0deg; }
-.pb-path li:last-child { background: #ffd166; }
-.pb-path-n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--pb-mint); color: #0b0d12; font-size: 13px; font-weight: 700; }
-.pb-path b { margin-top: 6px; font-size: 14px; font-weight: 600; line-height: 1.2; color: #0b0d12; }
-.pb-path small { font-size: 12px; color: #4a4f5c; font-variant-numeric: tabular-nums; }
-@media (max-width: 700px) { .pb-path { flex-wrap: wrap; gap: 8px; } .pb-path li { flex: 1 1 30%; translate: none; } }
-@media (prefers-reduced-motion: reduce) { .pb-path li { transition: none; } }

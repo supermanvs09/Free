@@ -102,17 +102,6 @@ export default function Promptbreak({ tab = 'play' }) {
               ? <span className="pb-when"><Icon name="Clock" size={17} />{round.label}<b>{span(round.c)}</b></span>
               : <span className="pb-when">{round.label}</span>}
           </div>
-          {!board && (
-            <ol className="pb-path" aria-label="The five levels">
-              {LEVELS.map((l) => (
-                <li key={l.n} style={{ '--i': l.n }}>
-                  <span className="pb-path-n" aria-hidden="true">{l.n}</span>
-                  <b>{l.name}</b>
-                  <small>{l.pts.toLocaleString('en-IN')} pts</small>
-                </li>
-              ))}
-            </ol>
-          )}
           {!board && <Specimen round={round} />}
         </div>
       </section>

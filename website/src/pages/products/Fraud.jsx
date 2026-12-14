@@ -128,7 +128,6 @@ export default function Fraud() {
     <Page>
       <Seo title={p.seoTitle} description={p.description} path={p.path} crumbs={[{ name: 'adapID AI', path: '/adapid-ai' }, { name: 'Identity Fraud Prevention', path: p.path }]} />
       <EHero
-        mark="adapid"
         crumbs={[{ name: 'Products', to: '/' }, { name: 'adapID AI', to: '/adapid-ai' }, { name: 'Identity Fraud Prevention' }]}
         title="Stop takeover, scams and mule payments before money moves."
         lead="One SDK reads the customer, the device and the payment together, and decides in under 80 ms, with a reason you can show the regulator."

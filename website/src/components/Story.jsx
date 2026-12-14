@@ -93,7 +93,7 @@ const CHIP_ICONS = ['User', 'MapPin', 'DeviceMobile'];
 /* What the product itself recorded: one object, the steps it took, the verdict.
    Rows tick in one after another (Null Motion notification-stack timing), the
    verdict lands last with a small squash. tone: 0 neutral, 1 good, 2 risk. */
-const TONE = [['bg-[#eef1f5] text-[#5b6472]', 'Info'], ['bg-[#e8f6ef] text-[#0c7546]', 'OK'], ['bg-[#fdecec] text-[#a1251c]', 'Risk']];
+const TONE = [['bg-[#eef1f5] text-[#5b6472]', 'Info'], ['bg-[#e8f6ef] text-[#0c7546]', 'OK'], ['bg-[#fdecec] text-[#c4352a]', 'Risk']];
 function DecisionLog({ log: L }) {
   const ref = useRef(null);
   useOnView(ref, (g, el) => g.timeline()
@@ -114,7 +114,7 @@ function DecisionLog({ log: L }) {
         {L.rows.map(([k, t, tone], i) => (
           <li key={i} className="dl-row grid grid-cols-[66px_1fr_auto] items-start gap-3 border-t border-[#0e1116]/[.06] py-2.5 text-[13px]">
             <span className="mono pt-px text-[12px] text-[#8a909b]">{k}</span>
-            <span className={cx('min-w-0 break-words leading-snug', tone === 2 ? 'font-medium text-[#a1251c]' : 'text-[#2b313b]')}>{t}</span>
+            <span className={cx('min-w-0 break-words leading-snug', tone === 2 ? 'font-medium text-[#c4352a]' : 'text-[#2b313b]')}>{t}</span>
             <span className={cx('rounded-full px-2 py-0.5 text-[12px] font-semibold', TONE[tone][0])}>{TONE[tone][1]}</span>
           </li>
         ))}
@@ -158,14 +158,14 @@ export function StoryCard({ story: R, log }) {
         {log ? <div className="relative w-full max-w-[330px] md:origin-bottom-right md:scale-[.92] md:-mb-2 md:-mr-2"><DecisionLog log={log} /></div> : <div aria-hidden="true" className="rc-rec w-full max-w-[380px] overflow-hidden rounded-[20px] bg-white">
           <div className="relative h-[150px] md:h-[170px]">
             <img src={R.photo} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: R.pos || '50% 30%' }} loading="lazy" decoding="async" />
-            <span className={cx('absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold shadow-sm', alert ? 'bg-[#fdecec] text-[#a1251c]' : 'bg-[#e8f6ef] text-[#0c7546]')}>
+            <span className={cx('absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold shadow-sm', alert ? 'bg-[#fdecec] text-[#c4352a]' : 'bg-[#e8f6ef] text-[#0c7546]')}>
               <i className={cx('h-1.5 w-1.5 rounded-full', alert ? 'bg-[#e5484d]' : 'bg-[#1f9d63]')} />{alert ? 'Flagged' : 'Verified'}
             </span>
           </div>
           <ul className="divide-y divide-[#0e1116]/[.07] px-4">
             {R.chips.map((c, i) => (
-              <li key={c} className={cx('rc-chip flex items-center gap-3 py-2.5 text-[13.5px]', i === 0 ? 'font-semibold text-[#0e1116]' : 'text-[#434852]', R.alert === i && 'font-medium !text-[#a1251c]')} style={{ animationDelay: `${150 + i * 120}ms` }}>
-                <span className={cx('grid h-6 w-6 shrink-0 place-items-center rounded-[7px]', R.alert === i ? 'bg-[#fdecec] text-[#a1251c]' : 'bg-[#eef5fc] text-[#1a58d0]')}><Icon name={(R.icons || CHIP_ICONS)[i]} size={13} weight="bold" /></span>{c}
+              <li key={c} className={cx('rc-chip flex items-center gap-3 py-2.5 text-[13.5px]', i === 0 ? 'font-semibold text-[#0e1116]' : 'text-[#434852]', R.alert === i && 'font-medium !text-[#c4352a]')} style={{ animationDelay: `${150 + i * 120}ms` }}>
+                <span className={cx('grid h-6 w-6 shrink-0 place-items-center rounded-[7px]', R.alert === i ? 'bg-[#fdecec] text-[#c4352a]' : 'bg-[#eef5fc] text-[#1a58d0]')}><Icon name={(R.icons || CHIP_ICONS)[i]} size={13} weight="bold" /></span>{c}
               </li>
             ))}
           </ul>

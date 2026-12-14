@@ -154,7 +154,7 @@ export function FixClick() {
       .to(cur, { x: 60, y: 40, opacity: 0, duration: .6, ease: 'power2.in' }, '-=.3');
   }, { threshold: .4 });
   return (
-    <div ref={ref} className="nm-fix" role="img" aria-label="Illustration: removing GenericAll on Server Admins closes 41 of the 57 paths to Tier 0, leaving 16.">
+    <div ref={ref} className="nm-fix" aria-label="Illustration: removing GenericAll on Server Admins closes 41 of the 57 paths to Tier 0, leaving 16.">
       <div aria-hidden="true">
         <div className="flex items-end justify-between gap-6">
           <div><p className="nm-fixk">Paths to Tier 0</p><p className="nm-fixn"><b>{n}</b><span>of 57</span></p></div>
@@ -179,7 +179,7 @@ export function HubSpokes() {
     .from(el.querySelectorAll('.nm-spoke'), { strokeDashoffset: 1, duration: .6, ease: 'power3.out', stagger: .07 }, '-=.3')
     .from(el.querySelectorAll('.nm-node'), { opacity: 0, scale: .6, duration: .5, ease: 'back.out(1.7)', stagger: .07 }, '-=.5'), { threshold: .35 });
   return (
-    <div ref={ref} className="nm-hubwrap" role="img" aria-label="Illustration: the Zenstra gateway at the centre, connected to copilots, Claude agents, n8n flows, MCP servers, Cursor and custom agents.">
+    <div ref={ref} className="nm-hubwrap" aria-label="Illustration: the Zenstra gateway at the centre, connected to copilots, Claude agents, n8n flows, MCP servers, Cursor and custom agents.">
       <svg viewBox="0 0 420 300" aria-hidden="true" className="block h-auto w-full">
         <defs><radialGradient id="nm-hubg"><stop offset="0" stopColor="#4f7bff" /><stop offset="1" stopColor="#2a3fc4" /></radialGradient></defs>
         {SPOKES.map(([n, d]) => { const a = (d * Math.PI) / 180, x = 210 + Math.cos(a) * 150, y = 150 + Math.sin(a) * 105; return <line key={n} x1="210" y1="150" x2={x} y2={y} className="nm-spoke" pathLength="1" />; })}
@@ -207,7 +207,7 @@ export function SearchType() {
       .to(el.querySelectorAll('.nm-ans'), { opacity: 1, y: 0, duration: .55, ease: 'back.out(1.4)', stagger: .18 }, '+=.25');
   }, { threshold: .35 });
   return (
-    <div ref={ref} className="nm-search" role="img" aria-label="Illustration: asking who opened patient records last night returns three accesses with their purposes; one export without consent is held.">
+    <div ref={ref} className="nm-search" aria-label="Illustration: asking who opened patient records last night returns three accesses with their purposes; one export without consent is held.">
       <div aria-hidden="true">
         <div className="nm-sbar"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg><span>{q}<i className="nm-caret" /></span><kbd>Ask ICMS</kbd></div>
         <ul className="mt-3 grid gap-2">

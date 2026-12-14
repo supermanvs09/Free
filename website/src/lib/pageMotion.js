@@ -83,21 +83,6 @@ function bootScrollFx() {
   on();
 }
 
-// primary buttons lean toward the pointer (one delegated listener for every page)
-const MAG = '.e-btn.solid, .hx-btn.solid';
-function bootMagnet() {
-  if (!window.matchMedia('(hover: hover)').matches) return;
-  let cur = null;
-  window.addEventListener('pointermove', (e) => {
-    const el = e.target.closest?.(MAG);
-    if (cur && cur !== el) { cur.style.translate = ''; cur = null; }
-    if (!el) return;
-    cur = el;
-    const r = el.getBoundingClientRect();
-    el.style.translate = `${((e.clientX - r.left - r.width / 2) * 0.2).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1)}px`;
-  }, { passive: true });
-}
-
 export function bootPageMotion() {
   if (booted || typeof window === 'undefined' || reduced()) return;
   booted = true;
@@ -111,5 +96,4 @@ export function bootPageMotion() {
   // a new route has rendered (App fires da:route): scan again, twice, for lazy pages
   window.addEventListener('da:route', () => { setTimeout(scan, 150); setTimeout(scan, 900); });
   bootScrollFx();
-  bootMagnet();
 }

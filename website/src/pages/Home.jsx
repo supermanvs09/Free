@@ -4,7 +4,7 @@ import { Seo } from '../lib/head.jsx';
 import ProductMark from '../components/ProductMark.jsx';
 import { CERTS, CUSTOMERS } from '../data/site.js';
 import { SOLUTION_PAGES } from '../data/solutions.js';
-import { POSTS } from '../data/posts.js';
+import { POSTS, formatDate } from '../data/posts.js';
 import CertSeal from '../components/CertSeal.jsx';
 import { PRODUCT_MENU } from '../data/nav.js';
 import FilmModal, { OVERVIEW, openFilm } from '../components/home/FilmModal.jsx';
@@ -13,7 +13,6 @@ import AgenticSecurity from '../components/AgenticSecurity.jsx';
 import { Feature, IdentityGraph, NhiInventory, PostureGlance, SignalsPipeline, Wide } from '../components/showcase.jsx';
 import Platforms from '../home/Platforms.jsx';
 import Intro from '../home/Intro.jsx';
-import HeroEditorial from '../home/HeroEditorial.jsx';
 import { startScrollStory } from '../home/scrollStory.js';
 import { ClaudeBlock } from '../home/Agents.jsx';
 import { Roll, ScrollWords } from '../components/ui.jsx';
@@ -59,7 +58,7 @@ function FilmTeaser() {
   return (
     <div className="ft" ref={box}>
       <button type="button" className="ft-open" onClick={() => openFilm(0, OVERVIEW)} aria-label={`Watch the AI-SPM overview film, ${OVERVIEW.length}, with sound and captions`}>
-        <video ref={vid} className="ft-v" src="/video/ai-spm-teaser.mp4" poster={OVERVIEW.poster} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
+        <video ref={vid} className="ft-v" src="/video/ai-spm-teaser.mp4" poster={OVERVIEW.poster} muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} />
         <span className="ft-shade" aria-hidden="true" />
         <span className="ft-cta" aria-hidden="true"><span className="ft-play"><Play /></span><span><b>Watch the overview</b><small>AI-SPM in {OVERVIEW.length}, with sound</small></span></span>
       </button>
@@ -67,8 +66,6 @@ function FilmTeaser() {
     </div>
   );
 }
-
-const Chip = ({ k, r }) => <span className="pw-chip" style={{ '--r': `${r}deg` }} aria-hidden="true"><img src={`/img/logos/${k}.webp`} alt="" loading="lazy" decoding="async" /></span>;
 
 const WHO = [
   ['bfsi', 'ind-bfsi', 'Banks and fintechs', 'Mule payments stopped at the payee.', '50% 35%'],
@@ -86,22 +83,27 @@ export default function Home() {
       <Intro />
       <Seo path="/" description="Deep Algorithms discovers every human, machine and AI agent identity in your enterprise and protects each one from AI-driven threats with Continuous AI Security Posture Management. ISO 27001, SOC 2 Type II, ISO 42001." />
 
-      {/* 1 · HERO: the live sentence, set huge, with our three products standing in it */}
-      <HeroEditorial />
-
-      {/* 2 · PROOF, in the first scroll: the sentence carries real logos, then every customer on two moving rows */}
-      <section className="dx-proof pw" aria-labelledby="proof-h">
+      {/* 1 · HERO: the promise and two actions, in the middle of the first screen */}
+      <section className="dx-hero rd-hero" aria-labelledby="hero-h">
         <div className="dx-wrap">
-          <h2 id="proof-h" className="pw-h">Trusted by <Chip k="canara-bank" r={-4} />banks, <Chip k="meity" r={3} />government and <Chip k="iit-kanpur" r={-2} />enterprises across India</h2>
+          <h1 id="hero-h" className="rise" style={{ '--d': '40ms' }}>Discover every human, machine and AI&nbsp;agent identity.</h1>
+          <p className="rd-sub2 rise" style={{ '--d': '120ms' }}>Securing your Identities and Digital Ecosystem from AI&#8209;driven threats.</p>
+          <div className="dx-hero-cta rise" style={{ '--d': '200ms' }}>
+            <Link to="/request-demo" className="dx-btn solid"><Roll>Book a demo</Roll></Link>
+            <a href="#agentic-ai" className="dx-btn ghost" onClick={(e) => { e.preventDefault(); const el = document.getElementById('agentic-ai'); if (el) { scrollToY(el.getBoundingClientRect().top + window.scrollY - 72); el.focus({ preventScroll: true }); } }}><Roll>Try agentic AI security</Roll><Arrow /></a>
+          </div>
+          <p className="rd-certs rise" style={{ '--d': '280ms' }}>{CERTS.map((c) => c.name).join('  ·  ')}</p>
         </div>
-        <div className="dx-logos pw-rows">
-          {[CUSTOMERS.slice(0, 9), CUSTOMERS.slice(9)].map((row, ri) => (
-            <div key={ri} className={`pw-row${ri ? ' rev' : ''}`}>
-              <ul className="pw-track">
-                {[...row, ...row, ...row].map(([k, n], i) => <li key={i} aria-hidden={i >= row.length || undefined}><img src={`/img/logos/${k}.webp`} alt={i < row.length ? n : ''} loading="lazy" decoding="async" /></li>)}
-              </ul>
-            </div>
-          ))}
+      </section>
+
+      {/* 2 · PROOF, in the first scroll */}
+      <section className="dx-proof" aria-labelledby="proof-h">
+        <div className="dx-wrap">
+          <h2 id="proof-h" className="dx-proof-h">Trusted by banks, government and enterprises across India</h2>
+          <LogoGrid className="dx-logos" keys={[...LOGOS, ...CUSTOMERS.map(([k]) => k).filter((k) => !LOGOS.includes(k))]} />
+          <ul className="dx-certs" aria-label="Certifications">
+            {CERTS.map((c) => <li key={c.code}>{c.name}</li>)}
+          </ul>
         </div>
       </section>
 
@@ -216,7 +218,15 @@ export default function Home() {
       </section>
 
       {/* 7 · RESEARCH: every post in a row you move with two arrows */}
-      <PostRail dark posts={POSTS} id="res-h" eyebrow="Research" title="How identities get attacked, and how to stop it." className="dx-band ink pr-dx" allLabel="All research" />
+      <PostRail dark posts={POSTS} id="res-h" eyebrow="Research" title="How identities get attacked, and how to stop it." className="dx-band ink pr-dx" allLabel="All research"
+          card={(p) => (
+            <Link to={`/blogs/${p.slug}`} className="rs-card">
+              <span className="rs-cat">{p.category}</span>
+              <span className="rs-t">{p.title}</span>
+              <span className="rs-x">{p.excerpt}</span>
+              <span className="rs-m">{formatDate(p)} · {p.read} min read</span>
+            </Link>
+          )} />
 
       {/* 8 · THE CLOSE: one ask, over a horizon of light */}
       <CtaBand id="close-h" />

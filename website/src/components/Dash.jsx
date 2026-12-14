@@ -64,7 +64,7 @@ export function Fit({ w = 1200, h, m, children, className = '' }) {
     return () => ro.disconnect();
   }, [w, h, m]);
   return (
-    <div ref={box} className={`db-fit ${className}`} aria-hidden="true" inert style={h ? { aspectRatio: `${w} / ${h}` } : undefined}>
+    <div ref={box} className={`db-fit ${className}`} aria-hidden="true" style={h ? { aspectRatio: `${w} / ${h}` } : undefined}>
       <div ref={inner} className="db-fit-in" style={{ width: w }}>{children}</div>
     </div>
   );

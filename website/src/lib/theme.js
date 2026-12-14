@@ -1,10 +1,10 @@
-/* The site theme: light (default) or dark. One choice for every page,
+/* The site theme: dark (default) or light. One choice for every page,
    Promptbreak included. Stored in
    localStorage under 'da-theme' and applied before paint by index.html;
    this module only changes it afterwards. */
 const KEY = 'da-theme';
 
-export const getTheme = () => (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+export const getTheme = () => (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 
 export function setTheme(t) {
   const r = document.documentElement;

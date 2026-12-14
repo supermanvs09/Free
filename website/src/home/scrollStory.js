@@ -33,7 +33,16 @@ export async function startScrollStory(root) {
   const still = (el) => phone && (el.matches(PIC) || !!el.querySelector(PIC));
   const off = onSmoothScroll(() => ScrollTrigger.update());
   const ctx = gsap.context(() => {
-    // 1 hero: HeroEditorial animates its own words and pills
+    // 1 hero: after the intro (or at once when there is none)
+    const hero = root.querySelector('#hero-h');
+    if (hero) {
+      const w = words(hero);
+      // after the intro the page is simply there (the intro dissolves into it, as on go.ai);
+      // without an intro the words rise into place
+      if (!document.documentElement.classList.contains('intro-on')) {
+        gsap.fromTo(w, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger: 0.045 });
+      }
+    }
 
     // 2 titles
     root.querySelectorAll('.dx-h2, .ai-big').forEach((h) => {

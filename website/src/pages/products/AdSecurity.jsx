@@ -1,5 +1,5 @@
 import { Page, Hero as EHero, Stats as EStats, Benefits as EBenefits, Faq as EFaq, Related } from '../../components/ent/Ent.jsx';
-import { AdminSprawl, ProductStage } from '../../components/showcase.jsx';
+import { AdminSprawl } from '../../components/showcase.jsx';
 import { FixClick } from '../../lib/nullmotion.jsx';
 import { ItdrFlow } from '../../components/viz/refs.jsx';
 import { Seo } from '../../lib/head.jsx';
@@ -36,13 +36,12 @@ export default function AdSecurity() {
     <Page>
       <Seo title={p.seoTitle} description={p.description} path={p.path} crumbs={[{ name: 'adapID AI', path: '/adapid-ai' }, { name: 'Active Directory Security', path: p.path }]} />
       <EHero
-        mark="adapid"
         crumbs={[{ name: 'Products', to: '/' }, { name: 'adapID AI', to: '/adapid-ai' }, { name: 'Active Directory Security' }]}
         title="Cut every route to Domain Admins. Stop anyone already on one."
         lead="adapID maps every path to Tier 0, names the one change that closes the most, and contains live attacks while they run."
         primary={{ label: 'Book an assessment', to: '/request-demo' }}
         secondary={{ label: 'How it works', to: '#how-h' }}
-        variant="vis" visual={<div className="e-hero-inset tall"><ProductStage className="fill" rings={[['user', 'key', 'lock'], ['cube', 'user', 'key', 'sync']]} /></div>}
+        photo="/img/roles/soc.webp" pos="50% 30%" alt="A security analyst at his monitors in the operations room"
       />
       <EStats title="One compromised account is usually a few hops from the whole domain." items={[p.stats[0], p.stats[1]]} />
 

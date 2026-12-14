@@ -417,28 +417,12 @@ export function AiThreats() {
 }
 
 /* ── Posture at a glance: a photograph with floating cards ── */
-/* A product's own mark on a colour field, its identities in orbit: the picture
-   used where a stock photo of a person used to stand. */
-export function ProductStage({ mark = 'adapid', rings = [['user', 'key', 'lock'], ['cube', 'sync', 'user', 'key']], tone = '', className = '' }) {
-  return (
-    <div className={`pg-stage ${tone} ${className}`} aria-hidden="true">
-      <span className="pg-slash" />
-      {rings.map((ics, k) => (
-        <span key={k} className={`pg-ring r${k + 1}`}>
-          {ics.map((n, i) => <span key={i} className="pg-orb" style={{ '--a': `${(360 / ics.length) * i + (k + 1) * 30}deg` }}><i><I n={n} s={18} c="#0b2a7a" /></i></span>)}
-        </span>
-      ))}
-      <img className="pg-hero" src={`/brand/products/${mark}.webp`} alt="" width="260" height="260" />
-    </div>
-  );
-}
-
 export function PostureGlance() {
   const sev = [['Critical', 6, '#dc2626'], ['High', 41, '#f97316'], ['Medium', 128, '#facc15'], ['Low', 302, '#94a3b8']];
   return (
     <Fit w={1240} h={640} m={420} className="sc-fit">
       <div className="pg">
-        <ProductStage />
+        <img className="pg-photo" src="/img/photos/p-glance.webp" alt="" />
         <div className="pg-card pg-sev">
           <p className="pg-h">Open issues by severity <span>This week</span></p>
           <div className="pg-legend">{sev.map(([t, n, c]) => <span key={t}><i style={{ background: c }} />{t} <b>{n}</b></span>)}</div>

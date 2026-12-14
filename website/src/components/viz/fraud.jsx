@@ -407,12 +407,12 @@ export function MuleCheck() {
           <span className="text-[12px] text-[#5b6472]">13 senders</span>
         </div>
         <div className="mc-acct grid place-items-center">
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-[#fdecec] text-[#a1251c] ring-4 ring-[#fdecec]/60"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8M12 10v8M19 10v8M3 20h18" /></svg></span>
-          <span className="mono mt-1.5 text-[12px] text-[#a1251c]">••4410</span>
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-[#fdecec] text-[#c4352a] ring-4 ring-[#fdecec]/60"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8M12 10v8M19 10v8M3 20h18" /></svg></span>
+          <span className="mono mt-1.5 text-[12px] text-[#c4352a]">••4410</span>
         </div>
         <div className="flex flex-col items-start gap-1">
           <span className="mb-1 text-[12px] font-semibold text-[#8a909b]">Out in 6 min</span>
-          {['a/c ••2291', 'a/c ••0318', 'Wallet', 'ATM cash'].map((t) => <span key={t} className="mc-out rounded-full bg-[#fdecec] px-2 py-0.5 text-[12px] font-medium text-[#a1251c]">→ {t}</span>)}
+          {['a/c ••2291', 'a/c ••0318', 'Wallet', 'ATM cash'].map((t) => <span key={t} className="mc-out rounded-full bg-[#fdecec] px-2 py-0.5 text-[12px] font-medium text-[#c4352a]">→ {t}</span>)}
         </div>
       </div>
       {/* the evidence, then the score */}
@@ -420,12 +420,12 @@ export function MuleCheck() {
         {MULE.map(([t, tag]) => (
           <li key={t} className="mc-row flex items-center gap-3 border-b border-[#0e1116]/[.06] py-2.5 text-[13.5px] text-[#2b313b] last:border-0">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#e5484d]" /><span className="min-w-0 flex-1">{t}</span>
-            <span className="rounded-full bg-[#fdecec] px-2 py-0.5 text-[12px] font-semibold text-[#a1251c]">{tag}</span>
+            <span className="rounded-full bg-[#fdecec] px-2 py-0.5 text-[12px] font-semibold text-[#c4352a]">{tag}</span>
           </li>
         ))}
       </ol>
       <div className="px-5 pb-5 pt-3">
-        <div className="flex items-baseline justify-between text-[12.5px] text-[#5b6472]"><span>Mule risk</span><span><b className="mc-score text-[22px] font-semibold tracking-[-0.02em] text-[#a1251c]">91</b> / 100</span></div>
+        <div className="flex items-baseline justify-between text-[12.5px] text-[#5b6472]"><span>Mule risk</span><span><b className="mc-score text-[22px] font-semibold tracking-[-0.02em] text-[#c4352a]">91</b> / 100</span></div>
         <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#eef1f5]"><div className="mc-bar h-full origin-left rounded-full bg-gradient-to-r from-[#f3c27a] via-[#ef7d57] to-[#e5484d]" style={{ transform: 'scaleX(.91)' }} /></div>
         <div className="mc-verdict mt-4 flex items-center gap-3 rounded-[14px] bg-gradient-to-r from-[#1a4cb4] to-[#2a68e0] px-4 py-3 text-white shadow-[0_16px_30px_-14px_rgb(10_94_163/.8)]">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z" /><path d="m8.5 12 2.5 2.5 4.5-5" /></svg>

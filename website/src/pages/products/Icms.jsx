@@ -1,5 +1,5 @@
 import { Page, Hero as EHero, Stats as EStats, Benefits as EBenefits, Faq as EFaq, Related } from '../../components/ent/Ent.jsx';
-import { BreachWindow, ConsentCheck, Feature, PiiDiscovery, ProductStage } from '../../components/showcase.jsx';
+import { BreachWindow, ConsentCheck, Feature, PiiDiscovery } from '../../components/showcase.jsx';
 import { SearchType } from '../../lib/nullmotion.jsx';
 import { useState } from 'react';
 import { Seo } from '../../lib/head.jsx';
@@ -58,13 +58,12 @@ export default function Icms() {
     <Page>
       <Seo title={p.seoTitle} description={p.description} path={p.path} crumbs={[{ name: 'ICMS Compliance Suite', path: p.path }]} />
       <EHero
-        mark="icms"
         crumbs={[{ name: 'Products', to: '/' }, { name: 'ICMS Compliance Suite' }]}
         title="Protect every piece of PII. Prove DPDPA compliance."
         lead="Find personal data wherever it lives, check every access against purpose and consent, and keep the evidence ready for the Data Protection Board."
         primary={{ label: 'Book a gap analysis', to: '/request-demo' }}
         secondary={{ label: 'The Act, duty by duty', to: '#duty-h' }}
-        variant="navy" visual={<div className="e-hero-inset tall"><ProductStage mark="icms" tone="amber" className="fill" rings={[['user', 'lock', 'key'], ['cube', 'user', 'sync', 'lock']]} /></div>}
+        variant="navy" photo="/img/photos/doctor-tablet.webp" pos="50% 30%" alt="A doctor reading a patient's record on a tablet"
       />
       <EStats title="Under the DPDP Act, every access to personal data needs a reason you can prove." items={[p.stats[0], p.stats[1]]} />
 
