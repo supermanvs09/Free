@@ -4,7 +4,7 @@ import { CopyButton } from '../../ui/Copyable';
 import { Tag } from '../../ui/Tag';
 import { cn } from '../../ui/cn';
 import { severityMeta } from '../../lib/domain';
-import { riskMeta } from './meta';
+import { riskMeta, statusMeta } from './meta';
 
 /* Guided plan statuses as the guide names them (GUIDED_DASHBOARD_FRONTEND.md §6). */
 export const GUIDED_STATUS = {
@@ -16,10 +16,10 @@ export const GUIDED_STATUS = {
   CANCELLED: { label: 'Cancelled', tone: 'neutral' },
   SUPERSEDED: { label: 'Replaced by a newer plan', tone: 'neutral' },
 };
-export const guidedStatus = (s) => GUIDED_STATUS[s] ?? { label: s ? s.replace(/_/g, ' ').toLowerCase() : 'Unknown', tone: 'neutral' };
+export const guidedStatus = (s) => GUIDED_STATUS[s] ?? statusMeta(s);
 
-export function PlanStatusTag({ status, size = 'sm' }) {
-  const m = guidedStatus(status);
+export function PlanStatusTag({ status, mode, size = 'sm' }) {
+  const m = mode === 'ONE_CLICK' ? statusMeta(status) : guidedStatus(status);
   return (
     <Tag tone={m.tone} size={size} dot>
       {m.label}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Clock3, Hand, ListTodo, SearchX, ShieldCheck } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock3, Hand, Inbox, ListTodo, SearchX, ShieldCheck } from 'lucide-react';
 import { fetchActions, fetchFindingsToFix, fetchPlans } from '../../lib/api/remediation';
 import { useDebouncedValue, useQuery } from '../../lib/hooks';
 import { formatNumber, formatRelative } from '../../lib/format';
@@ -17,7 +17,10 @@ import { SegmentedControl, Tabs } from '../../ui/Tabs';
 import { RefreshButton, TableToolbar } from '../../ui/TableTools';
 import { RecordBar, ResultCount } from '../../ui/WorkArea';
 import { TONE_BG, cn } from '../../ui/cn';
-import { fixName, targetLabel } from './meta';
+import { MODE_LABEL, ONE_CLICK_ENABLED, fixName, targetLabel } from './meta';
+import { OneClickSetup } from './OneClickSetup';
+import { useAccess } from '../../app/useAccess';
+import { Tag } from '../../ui/Tag';
 import { PlanStatusTag, SeverityTag } from './parts';
 
 const SEVERITIES = ['Critical', 'High', 'Medium', 'Low'];
@@ -251,16 +254,37 @@ const PLAN_TABS = [
   { value: 'RESOLVED', label: 'Fixed' },
   { value: '', label: 'All' },
 ];
+const ONE_CLICK_TABS = [
+  { value: 'READY', label: 'Ready to run' },
+  { value: 'DRAFT', label: 'Needs input' },
+  { value: 'PENDING_APPROVAL', label: 'Waiting for approval' },
+  { value: 'EXECUTING', label: 'Running' },
+  { value: 'VERIFIED', label: 'Fixed in AWS' },
+  { value: 'FAILED', label: 'Failed' },
+  { value: '', label: 'All' },
+];
 
 function PlansTab({ params, set }) {
   const navigate = useNavigate();
   const status = params.has('status') ? params.get('status') : 'READY';
+  const mode = ONE_CLICK_ENABLED && ['GUIDED', 'ONE_CLICK'].includes(params.get('mode')) ? params.get('mode') : ONE_CLICK_ENABLED ? '' : 'GUIDED';
   const page = Math.max(1, Number(params.get('page')) || 1);
   const pageSize = 20;
   const catalog = useQuery(() => fetchActions().catch(() => []), []);
-  const query = useQuery((signal) => fetchPlans({ mode: 'GUIDED', status }, { page, pageSize }, signal), [status, page]);
+  const query = useQuery((signal) => fetchPlans({ mode, status }, { page, pageSize }, signal), [mode, status, page]);
+  const tabs = mode === 'ONE_CLICK' ? ONE_CLICK_TABS : PLAN_TABS;
   const columns = [
-    { key: 'status', header: 'Status', width: '22%', cell: (p) => <PlanStatusTag status={p.status} /> },
+    {
+      key: 'status',
+      header: 'Status',
+      width: '22%',
+      cell: (p) => (
+        <span className="flex flex-col items-start gap-1">
+          <PlanStatusTag status={p.status} mode={p.mode} />
+          {ONE_CLICK_ENABLED && <span className="text-[11.5px] text-ink-3">{MODE_LABEL[p.mode] ?? p.mode}</span>}
+        </span>
+      ),
+    },
     {
       key: 'fix',
       header: 'Fix',
@@ -301,21 +325,33 @@ function PlansTab({ params, set }) {
           </TableToolbar>
         }
       >
-        <SegmentedControl label="Plan status" options={PLAN_TABS} value={status} onChange={(v) => set({ status: v === 'READY' ? null : v, page: '' })} />
+        {ONE_CLICK_ENABLED && (
+          <SegmentedControl
+            label="How the plan fixes"
+            options={[
+              { value: '', label: 'All' },
+              { value: 'ONE_CLICK', label: 'One-click' },
+              { value: 'GUIDED', label: 'Guided' },
+            ]}
+            value={mode}
+            onChange={(v) => set({ mode: v, status: null, page: '' })}
+          />
+        )}
+        <SegmentedControl label="Plan status" options={tabs} value={tabs.some((t) => t.value === status) ? status : ''} onChange={(v) => set({ status: v === 'READY' ? null : v, page: '' })} />
         <ResultCount shown={formatNumber(query.data?.plans.length ?? 0)} total={formatNumber(query.data?.total ?? 0)} unit="plans" loading={query.isLoading && !query.data} />
       </RecordBar>
       {query.isError && !query.data ? (
         <ErrorState error={query.error} onRetry={query.refetch} />
       ) : (
         <DataGrid
-          caption="Guided plans"
+          caption="Plans"
           columns={columns}
           rows={query.data?.plans ?? []}
           rowKey={(p) => p.id}
           loading={query.isLoading && !query.data}
           refreshing={query.isRefreshing}
           onRowClick={(p) => navigate(`/remediation/plans/${encodeURIComponent(p.id)}`)}
-          emptyState={<EmptyState icon={ListTodo} title="No plan here" description="A plan is made when someone starts a guided fix from a finding. These numbers count plans, not findings." />}
+          emptyState={<EmptyState icon={ListTodo} title="No plan here" description="A plan is made when someone starts a fix from a finding. These numbers count plans, not findings." />}
         />
       )}
       {(query.data?.total ?? 0) > pageSize && (
@@ -325,9 +361,89 @@ function PlansTab({ params, set }) {
   );
 }
 
+/** Plans waiting for an approver. Approve or reject on the plan page, after seeing the change. */
+function ApprovalsTab() {
+  const navigate = useNavigate();
+  const { can } = useAccess();
+  const catalog = useQuery(() => fetchActions().catch(() => []), []);
+  const query = useQuery((signal) => fetchPlans({ status: 'PENDING_APPROVAL' }, { page: 1, pageSize: 50 }, signal), []);
+  const columns = [
+    {
+      key: 'fix',
+      header: 'Fix',
+      primary: true,
+      width: '34%',
+      cell: (p) => (
+        <span className="block min-w-0">
+          <span className="block truncate text-[13px] font-semibold text-ink">{fixName(p.actionType, catalog.data)}</span>
+          <span className="block truncate font-mono text-[11.5px] text-ink-3" title={p.targetArn}>
+            {targetLabel(p.targetArn)} · {p.accountId}
+          </span>
+        </span>
+      ),
+    },
+    { key: 'risk', header: 'Risk', width: '14%', cell: (p) => <Tag size="sm" tone={p.riskLevel === 'HIGH' || p.riskLevel === 'CRITICAL' ? 'high' : 'neutral'}>{p.riskLevel ? p.riskLevel.toLowerCase() : '-'}</Tag> },
+    {
+      key: 'by',
+      header: 'Asked by',
+      width: '28%',
+      cell: (p) => (
+        <span className="block min-w-0 text-[12.5px]">
+          <span className="block truncate text-ink-2">{p.byEngine ? 'Automatic remediation' : p.createdBy || 'unknown'}</span>
+          <span className="block text-ink-3">{formatRelative(p.updatedAt || p.createdAt)}{p.validUntil ? ` · expires ${formatRelative(p.validUntil)}` : ''}</span>
+        </span>
+      ),
+    },
+    {
+      key: 'go',
+      header: '',
+      width: '24%',
+      cell: (p) => (
+        <span className="flex justify-end">
+          <Button size="sm" variant="primary" iconRight={ArrowRight} onClick={(e) => (e.stopPropagation(), navigate(`/remediation/plans/${encodeURIComponent(p.id)}`))}>
+            Review
+          </Button>
+        </span>
+      ),
+    },
+  ];
+  return (
+    <Panel flush className="overflow-hidden">
+      <RecordBar
+        trailing={
+          <TableToolbar>
+            <RefreshButton onRefresh={query.refetch} refreshing={query.isRefreshing} label="Refresh approvals" />
+          </TableToolbar>
+        }
+      >
+        <p className="text-[12.5px] text-ink-3">
+          {can('remediation.approve') ? 'Open a plan to see the exact change, then approve or reject it. You cannot approve your own plans.' : 'Approvers (operators and admins) decide these. You can follow them here.'}
+        </p>
+      </RecordBar>
+      {query.isError && !query.data ? (
+        <ErrorState error={query.error} onRetry={query.refetch} />
+      ) : (
+        <DataGrid
+          caption="Plans waiting for approval"
+          columns={columns}
+          rows={query.data?.plans ?? []}
+          rowKey={(p) => p.id}
+          loading={query.isLoading && !query.data}
+          refreshing={query.isRefreshing}
+          onRowClick={(p) => navigate(`/remediation/plans/${encodeURIComponent(p.id)}`)}
+          emptyState={<EmptyState icon={Inbox} tone="positive" title="Nothing waits for approval" description="Risky One-click fixes, and any fix on a Critical finding, wait here for an approver." />}
+        />
+      )}
+    </Panel>
+  );
+}
+
 export default function RemediationPage() {
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') === 'plans' ? 'plans' : 'findings';
+  const { can } = useAccess();
+  const tabs = ONE_CLICK_ENABLED ? ['findings', 'plans', 'approvals', 'setup'] : ['findings', 'plans'];
+  const tab = tabs.includes(params.get('tab')) ? params.get('tab') : 'findings';
+  const approvals = useQuery((signal) => (ONE_CLICK_ENABLED ? fetchPlans({ status: 'PENDING_APPROVAL' }, { page: 1, pageSize: 1 }, signal) : Promise.resolve(null)), []);
   const set = (patch) => {
     const next = new URLSearchParams(params);
     for (const [k, v] of Object.entries(patch)) {
@@ -350,19 +466,29 @@ export default function RemediationPage() {
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Remediation"
-        lede="Fix what Posture found, by hand in AWS with exact steps. Mark a plan done when you have made the change; the next scan confirms it. Nothing is changed in AWS from here."
+        lede={
+          ONE_CLICK_ENABLED
+            ? 'Fix what Posture found: One-click makes the change in AWS for you after you review it, Guided gives you the exact steps. The next scan confirms each fix.'
+            : 'Fix what Posture found, by hand in AWS with exact steps. Mark a plan done when you have made the change; the next scan confirms it. Nothing is changed in AWS from here.'
+        }
         tabs={
           <Tabs
             tabs={[
               { value: 'findings', label: 'Findings to fix', count: shown?.open },
               { value: 'plans', label: 'Plans' },
+              ...(ONE_CLICK_ENABLED
+                ? [
+                    { value: 'approvals', label: 'Approvals', count: approvals.data?.total || undefined },
+                    { value: 'setup', label: 'One-click setup' },
+                  ]
+                : []),
             ]}
             value={tab}
-            onChange={(v) => setParams(v === 'plans' ? { tab: 'plans' } : {}, { replace: true })}
+            onChange={(v) => setParams(v === 'findings' ? {} : { tab: v }, { replace: true })}
           />
         }
       />
-      {firstSummary.isError && !shown ? (
+      {tab === 'approvals' || tab === 'setup' ? null : firstSummary.isError && !shown ? (
         <ErrorState error={firstSummary.error} onRetry={firstSummary.refetch} />
       ) : (
         <Journey
@@ -371,10 +497,13 @@ export default function RemediationPage() {
           onPick={(stage) => setParams(stage ? { stage } : {}, { replace: true })}
         />
       )}
-      {tab === 'findings' ? <FindingsTab params={params} set={set} summaryQuery={summaryQuery} /> : <PlansTab params={params} set={set} />}
+      {tab === 'findings' && <FindingsTab params={params} set={set} summaryQuery={summaryQuery} />}
+      {tab === 'plans' && <PlansTab params={params} set={set} />}
+      {tab === 'approvals' && <ApprovalsTab />}
+      {tab === 'setup' && <OneClickSetup canEdit={can('remediation.settings')} openAccount={params.get('account') || ''} onOpenAccount={(id) => set({ account: id || null })} />}
       <p className="text-[12px] text-ink-3">
-        Start from a finding: <b className="font-medium text-ink-2">Fix</b> shows its steps; <b className="font-medium text-ink-2">Start guided fix</b> makes a plan you tick
-        through and mark done. Findings also open from{' '}
+        Start from a finding: <b className="font-medium text-ink-2">Fix</b> shows what is wrong and how to fix it, by{' '}
+        {ONE_CLICK_ENABLED ? 'One-click or by the guided steps' : 'the guided steps'}. Findings also open from{' '}
         <Link to="/posture" className="font-medium text-brand hover:underline">
           Posture
         </Link>

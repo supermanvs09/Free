@@ -4,8 +4,8 @@
  */
 
 export const PLAN_STATUS = {
-  DRAFT: { label: 'Blocked by a pre-check', tone: 'medium', group: 'open' },
-  READY: { label: 'Ready', tone: 'info', group: 'open' },
+  DRAFT: { label: 'Needs your input', tone: 'medium', group: 'open' },
+  READY: { label: 'Ready to run', tone: 'info', group: 'open' },
   WAITING_EXTERNAL: { label: 'Waiting for the vendor', tone: 'medium', group: 'open' },
   PENDING_APPROVAL: { label: 'Waiting for approval', tone: 'brand', group: 'open' },
   APPROVED: { label: 'Approved', tone: 'brand', group: 'open' },
@@ -37,11 +37,9 @@ export const riskMeta = (risk) => RISK[String(risk || '').toUpperCase()] ?? { la
 
 export const MODE_LABEL = { GUIDED: 'Guided', ONE_CLICK: 'One-click' };
 
-/* For now remediation is guided only: the console shows the steps and tracks
-   the plan, and nothing is changed in AWS from here. One-click (plans the
-   backend applies, their approvals and the per-account setup) stays in the
-   API; set this to true to bring its screens back. */
-export const ONE_CLICK_ENABLED = false;
+/* One-click: plans the backend applies in AWS, their approvals and the
+   per-account setup. false hides all of it (guided only). */
+export const ONE_CLICK_ENABLED = true;
 
 export const EXEC_STATUS = {
   QUEUED: { label: 'Queued', tone: 'info' },

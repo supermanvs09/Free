@@ -79,6 +79,7 @@ export function normalizePlan(p = {}) {
     createdAt: p.created_at ?? null,
     updatedAt: p.updated_at ?? null,
     policyId: p.policy_id ?? null,
+    supersededBy: p.superseded_by || '',
     /* Made by the rule engine's automatic remediation: only approve, reject and cancel apply. */
     byEngine: Boolean(p.policy_id) || String(p.created_by || '').startsWith('auto:'),
   };
@@ -170,6 +171,11 @@ export async function executePlan(planId) {
 
 export async function fetchExecution(executionId, signal) {
   return normalizeExecution(data(await client.get(`${BASE}/executions/${enc(executionId)}`, { signal })));
+}
+
+/** The new access key of a rotate run, readable once (410 after). */
+export async function fetchExecutionCredential(executionId) {
+  return obj(data(await client.get(`${BASE}/executions/${enc(executionId)}/credential`)));
 }
 
 export async function rollbackPlan(planId) {

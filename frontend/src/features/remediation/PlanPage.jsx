@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, CircleSlash, Clock3, Minus, Plus, ShieldCheck, TriangleAlert, XCircle } from 'lucide-react';
-import { cancelPlan, confirmExternal, fetchFindingFix, fetchPlan, fetchPlanAudit, markPlanDone } from '../../lib/api/remediation';
+import { MOVING_STATUSES, cancelPlan, confirmExternal, createPlan, fetchFindingFix, fetchPlan, fetchPlanAudit, markPlanDone } from '../../lib/api/remediation';
 import { useQuery } from '../../lib/hooks';
 import { useAccess } from '../../app/useAccess';
 import { formatDateTime, formatNumber, formatRelative } from '../../lib/format';
@@ -18,6 +18,8 @@ import { useToast } from '../../ui/Toast';
 import { cn } from '../../ui/cn';
 import { AUDIT_EVENT, fixName, targetLabel } from './meta';
 import { CodeBlock, FactRow, PlanStatusTag, RiskTag, StepList } from './parts';
+import { NeedsInput } from './NeedsInput';
+import { Journey, OneClickActions, RunLog } from './OneClickPlan';
 
 const OPEN = ['DRAFT', 'READY', 'WAITING_EXTERNAL'];
 
@@ -88,12 +90,12 @@ function DiffList({ diff }) {
   );
 }
 
-function ExactChange({ plan }) {
+function ExactChange({ plan, paste = true }) {
   const [view, setView] = useState('diff');
-  const file = fileToPaste(plan);
+  const file = paste ? fileToPaste(plan) : null;
   return (
     <Panel>
-      <PanelHeader title="The exact change" subtitle="What the steps change, worked out from your account when the plan was made." />
+      <PanelHeader title="The exact change" subtitle={paste ? 'What the steps change, worked out from your account when the plan was made.' : 'What the fix changes in AWS, read from your account when the plan was made.'} />
       {file && <CodeBlock className="mt-4" code={file.content} filename={file.name} label={`${file.name}: paste this where the steps ask for it`} />}
       <div className="mt-4 flex items-center justify-between gap-3">
         <SectionLabel>What changes</SectionLabel>
@@ -196,6 +198,17 @@ export default function PlanPage() {
   const [dialog, setDialog] = useState(null); // 'done' | 'cancel'
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [busyNew, setBusyNew] = useState(false);
+  const navigate = useNavigate();
+
+  /* A One-click plan that is running changes within seconds: look every 4 seconds;
+     one waiting for an approver, every 30. */
+  useEffect(() => {
+    const every = MOVING_STATUSES.includes(plan?.status) ? 4000 : plan?.status === 'PENDING_APPROVAL' ? 30000 : 0;
+    if (!every) return undefined;
+    const id = setInterval(() => document.visibilityState === 'visible' && setRevision((n) => n + 1), every);
+    return () => clearInterval(id);
+  }, [plan?.status]);
 
   /* While waiting for the scan, look again every 90 seconds: it changes only after a scan. */
   useEffect(() => {
@@ -222,6 +235,91 @@ export default function PlanPage() {
   const lock = canWrite ? undefined : 'Analysts, operators and admins can update a plan. Your role can read only.';
   const allTicked = plan.steps.length > 0 && ticked === plan.steps.length;
   const done = DONE_TEXT[plan.status];
+
+  /* A new plan for the same finding (and fix), as One-click or Guided; the values chosen go in `params`. */
+  const newPlan = async (mode, params) => {
+    setBusyNew(true);
+    try {
+      const made = await createPlan({ findingIds: plan.findingIds.slice(0, 1), mode, actionType: mode === 'ONE_CLICK' ? plan.actionType : undefined, params });
+      if (made.existing && made.message) notify({ variant: 'info', title: 'A plan already exists', description: made.message });
+      else if (made.plan.status === 'DRAFT') notify({ variant: 'error', title: 'Still needs input', description: made.plan.statusReason });
+      navigate(`/remediation/plans/${encodeURIComponent(made.plan.id)}`);
+    } catch (error) {
+      notify({ variant: 'error', title: 'The plan was not made', description: error?.message });
+    } finally {
+      setBusyNew(false);
+    }
+  };
+
+  if (plan.mode === 'ONE_CLICK') {
+    const { approvals = [], executions = [] } = query.data;
+    return (
+      <div className="flex flex-col gap-5">
+        <PageHeader
+          title={name}
+          lede={
+            <span className="flex flex-wrap items-center gap-1.5">
+              <PlanStatusTag status={plan.status} mode="ONE_CLICK" />
+              <RiskTag risk={plan.riskLevel} />
+              <span className="text-[12px] text-ink-3">One-click{plan.byEngine ? ' · made by automatic remediation' : ''}</span>
+            </span>
+          }
+          actions={
+            <>
+              {plan.findingIds[0] && (
+                <Button variant="ghost" as={Link} to={`/remediation/findings/${encodeURIComponent(plan.findingIds[0])}`}>
+                  The finding
+                </Button>
+              )}
+              <Button variant="secondary" as={Link} to="/remediation?tab=plans" icon={ArrowLeft}>
+                Plans
+              </Button>
+            </>
+          }
+        />
+        <Journey plan={plan} />
+        <Panel>
+          <FactRow
+            items={[
+              { label: 'Target', value: targetLabel(plan.targetArn), copy: plan.targetArn },
+              plan.accountId && { label: 'AWS account', value: plan.accountId },
+              plan.region && { label: 'Region', value: plan.region },
+              { label: 'Made by', value: `${plan.createdBy || 'unknown'} · ${formatRelative(plan.createdAt)}` },
+              plan.status !== 'DRAFT' && { label: 'Approval', value: plan.requiredApprovals ? 'Needed' : 'Not needed' },
+              plan.scoreProjected !== null &&
+                plan.scoreCurrent !== null && {
+                  label: 'Posture score',
+                  value: `${formatNumber(Number(plan.scoreCurrent))} → ${formatNumber(Number(plan.scoreProjected))}`,
+                },
+            ]}
+          />
+        </Panel>
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="flex min-w-0 flex-col gap-5">
+            {plan.status === 'DRAFT' ? (
+              <NeedsInput key={plan.id} plan={plan} busy={busyNew} onSubmit={(params) => newPlan('ONE_CLICK', params)} onGuided={() => newPlan('GUIDED')} />
+            ) : (
+              plan.diff.length > 0 && <ExactChange plan={plan} paste={false} />
+            )}
+            <RunLog executions={executions} />
+            {plan.prechecks.length > 0 && <Checks prechecks={plan.prechecks} />}
+          </div>
+          <aside className="flex flex-col gap-4 xl:sticky xl:top-20">
+            <OneClickActions
+              plan={plan}
+              approvals={approvals}
+              executions={executions}
+              can={can}
+              onChanged={() => setRevision((n) => n + 1)}
+              onNewPlan={() => newPlan('ONE_CLICK')}
+              busyNew={busyNew}
+            />
+            <History planId={plan.id} revision={revision} />
+          </aside>
+        </div>
+      </div>
+    );
+  }
 
   const run = async (fn, success) => {
     setBusy(true);

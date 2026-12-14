@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, ArrowRight, ClipboardCopy, Hand, Info, Lock, Wand2 } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, ClipboardCopy, Hand, Info, Lock, Settings2, Wand2 } from 'lucide-react';
 import { createPlan, fetchFindingFix, fetchFindingPlans } from '../../lib/api/remediation';
 import { useQuery } from '../../lib/hooks';
 import { useAccess } from '../../app/useAccess';
 import { formatRelative } from '../../lib/format';
 import { PageHeader } from '../../shell/PageHeader';
 import { Button } from '../../ui/Button';
-import { Field, Input, Textarea } from '../../ui/Field';
+import { Field, Input, Select, Textarea } from '../../ui/Field';
 import { Panel, PanelHeader, SectionLabel } from '../../ui/Panel';
 import { DetailSkeleton } from '../../ui/Skeleton';
 import { ErrorState } from '../../ui/States';
@@ -15,6 +15,7 @@ import { Tag } from '../../ui/Tag';
 import { useToast } from '../../ui/Toast';
 import { cn } from '../../ui/cn';
 import { FactRow, PlanStatusTag, RiskTag, SeverityTag, StepList } from './parts';
+import { ONE_CLICK_ENABLED } from './meta';
 
 const OIDC_RULES = new Set(['STS-01', 'STS-04', 'EKS-04']);
 const ARN = /^arn:aws:iam::\d{12}:\S+$/;
@@ -109,23 +110,31 @@ function toParams(kind, value) {
   return { params, errors };
 }
 
-function ModeOption({ icon: Icon, title, text, selected, disabled, reason }) {
+function ModeOption({ icon: Icon, title, text, selected, disabled, reason, badge, onSelect }) {
   return (
-    <div
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      disabled={disabled}
+      onClick={onSelect}
       className={cn(
-        'flex gap-3 rounded-[var(--radius-control)] border p-3',
-        selected ? 'border-brand bg-info-soft/60' : 'border-line',
-        disabled && 'opacity-60',
+        'flex w-full gap-3 rounded-[var(--radius-control)] border p-3 text-left transition-colors',
+        selected ? 'border-brand bg-info-soft/60 ring-2 ring-brand/15' : 'border-line hover:border-line-strong',
+        disabled && 'cursor-not-allowed opacity-60',
       )}
     >
       <span className={cn('grid size-8 shrink-0 place-items-center rounded-full', selected ? 'bg-brand text-white' : 'bg-surface-3 text-ink-3')}>
         {disabled ? <Lock aria-hidden="true" className="size-4" /> : <Icon aria-hidden="true" className="size-4" />}
       </span>
       <span className="min-w-0">
-        <span className="block text-[13px] font-semibold text-ink">{title}</span>
+        <span className="flex flex-wrap items-center gap-1.5 text-[13px] font-semibold text-ink">
+          {title}
+          {badge && !disabled && <Tag size="sm" tone="brand">{badge}</Tag>}
+        </span>
         <span className="block text-[12px] leading-relaxed text-ink-3">{disabled ? reason : text}</span>
       </span>
-    </div>
+    </button>
   );
 }
 
@@ -140,6 +149,8 @@ export default function FindingFixPage() {
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [modeChoice, setModeChoice] = useState(null);
+  const [actionType, setActionType] = useState('');
 
   const d = fixQuery.data;
   const fix = d?.fix ?? null;
@@ -163,8 +174,31 @@ export default function FindingFixPage() {
   const guided = d.modes?.guided ?? {};
   const oneClick = d.modes?.one_click ?? {};
   const canWrite = can('remediation.plan');
+  const mode = modeChoice ?? (ONE_CLICK_ENABLED && oneClick.available ? 'ONE_CLICK' : 'GUIDED');
+  const pending = oneClick.pending_plan;
+  /* The account is not set up for One-click: an admin can do it from here. */
+  const setupFix = !oneClick.available && fix && !fix.manual && /account|role|set up|enabled|allowed/i.test(oneClick.reason || '') && d.account_id;
+
+  const fixForMe = async () => {
+    setBusy(true);
+    try {
+      const { plan, existing, message } = await createPlan({ findingIds: [findingId], mode: 'ONE_CLICK', actionType: actionType || undefined });
+      notify(
+        existing
+          ? { variant: 'info', title: 'A fix is already in progress', description: message }
+          : plan.status === 'DRAFT'
+            ? { variant: 'info', title: 'One more step', description: 'The fix needs a value from you before it can run.' }
+            : { variant: 'success', title: 'Fix plan ready', description: 'Review what changes, then run it.' },
+      );
+      navigate(`/remediation/plans/${encodeURIComponent(plan.id)}`);
+    } catch (error) {
+      setBusy(false);
+      notify({ variant: 'error', title: 'One-click is not possible', description: error?.message });
+    }
+  };
 
   const start = async () => {
+    if (mode === 'ONE_CLICK') return fixForMe();
     const { params, errors: errs } = kind ? toParams(kind, formValue) : { params: {}, errors: {} };
     setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -262,7 +296,7 @@ export default function FindingFixPage() {
                 </p>
               )}
               <div className="mt-5">
-                <SectionLabel className="mb-3">Steps {fix.manual ? '' : '(preview: the plan adds the exact file to paste)'}</SectionLabel>
+                <SectionLabel className="mb-3">Steps {fix.manual ? '' : mode === 'ONE_CLICK' ? '(if you do it by hand)' : '(preview: the plan adds the exact file to paste)'}</SectionLabel>
                 <StepList steps={fix.steps} />
               </div>
             </Panel>
@@ -275,8 +309,21 @@ export default function FindingFixPage() {
 
         <aside className="flex flex-col gap-4 xl:sticky xl:top-20">
           <Panel prominence="lead">
-            <PanelHeader title="Fix it" subtitle="Nothing is changed in AWS from here: you apply the steps, then mark the plan done." />
-            {openPlan ? (
+            <PanelHeader
+              title="Fix it"
+              subtitle={mode === 'ONE_CLICK' ? 'The platform makes the change in AWS for you, after you review it.' : 'You apply the steps in AWS, then mark the plan done.'}
+            />
+            {ONE_CLICK_ENABLED && pending ? (
+              <div className="mt-4 flex flex-col gap-3">
+                <p className="text-[13px] text-ink-2">
+                  A fix is already in progress{pending.by_engine ? ', made by automatic remediation' : pending.created_by ? `, made by ${pending.created_by}` : ''}.
+                </p>
+                <PlanStatusTag status={pending.status} mode="ONE_CLICK" />
+                <Button variant="primary" iconRight={ArrowRight} as={Link} to={`/remediation/plans/${encodeURIComponent(pending.plan_id)}`}>
+                  Open the fix
+                </Button>
+              </div>
+            ) : openPlan ? (
               <div className="mt-4 flex flex-col gap-3">
                 <p className="text-[13px] text-ink-2">
                   A guided plan already exists, made by {openPlan.createdBy || 'someone'} {formatRelative(openPlan.createdAt)}.
@@ -288,13 +335,36 @@ export default function FindingFixPage() {
               </div>
             ) : (
               <div className="mt-4 flex flex-col gap-3">
-                <ModeOption icon={Hand} title="Guided: do it yourself in AWS" text={guided.flow} selected={guided.available} disabled={!guided.available} reason={guided.reason} />
-                <ModeOption
-                  icon={Wand2}
-                  title="One-click: let the platform fix it"
-                  disabled
-                  reason={oneClick.available ? 'Not offered in this console: every fix is applied by hand.' : oneClick.reason || 'Not available for this finding.'}
-                />
+                <div role="radiogroup" aria-label="How to fix" className="flex flex-col gap-2">
+                  {ONE_CLICK_ENABLED && (
+                    <ModeOption
+                      icon={Wand2}
+                      title="One-click: fix it for me"
+                      text={oneClick.flow}
+                      badge={oneClick.approval_required ? 'Approval needed' : 'Runs right away'}
+                      selected={mode === 'ONE_CLICK'}
+                      disabled={!oneClick.available}
+                      reason={oneClick.reason || 'Not available for this finding.'}
+                      onSelect={() => setModeChoice('ONE_CLICK')}
+                    />
+                  )}
+                  <ModeOption icon={Hand} title="Guided: do it yourself in AWS" text={guided.flow} selected={mode === 'GUIDED'} disabled={!guided.available} reason={guided.reason} onSelect={() => setModeChoice('GUIDED')} />
+                </div>
+                {setupFix && can('remediation.settings') && (
+                  <Button variant="secondary" size="sm" icon={Settings2} as={Link} to={`/remediation?tab=setup&account=${encodeURIComponent(d.account_id)}`}>
+                    Set up One-click for {d.account_id}
+                  </Button>
+                )}
+                {mode === 'ONE_CLICK' && (d.other_fixes?.length ?? 0) > 0 && (
+                  <Field label="Which fix" htmlFor="oc-action" hint="Other fixes the platform can apply for this rule.">
+                    <Select
+                      id="oc-action"
+                      value={actionType || fix?.action_type || ''}
+                      onChange={(e) => setActionType(e.target.value === fix?.action_type ? '' : e.target.value)}
+                      options={[{ value: fix.action_type, label: `${fix.title} (recommended)` }, ...d.other_fixes.map((o) => ({ value: o.action_type, label: o.title }))]}
+                    />
+                  </Field>
+                )}
                 {donePlan && (
                   <p className="rounded-[var(--radius-control)] bg-surface-2 px-3 py-2 text-[12.5px] text-ink-2">
                     Marked done {formatRelative(donePlan.updatedAt)}; the next scan confirms it.{' '}
@@ -303,16 +373,27 @@ export default function FindingFixPage() {
                     </Link>
                   </p>
                 )}
-                {guided.available && kind && (
+                {mode === 'GUIDED' && guided.available && kind && (
                   <div className="border-t border-line pt-3">
                     <SectionLabel className="mb-2">The fix needs your input</SectionLabel>
                     <ParamsForm kind={kind} accountId={d.account_id} value={formValue} onChange={setForm} errors={errors} />
                   </div>
                 )}
-                {guided.available && (
-                  <Button variant="primary" size="lg" iconRight={ArrowRight} loading={busy} onClick={start} locked={canWrite ? undefined : 'Analysts, operators and admins can start a fix. Your role can read only.'}>
-                    Start guided fix
+                {(mode === 'ONE_CLICK' ? oneClick.available : guided.available) && (
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    icon={mode === 'ONE_CLICK' ? Wand2 : undefined}
+                    iconRight={mode === 'ONE_CLICK' ? undefined : ArrowRight}
+                    loading={busy}
+                    onClick={start}
+                    locked={canWrite ? undefined : 'Analysts, operators and admins can start a fix. Your role can read only.'}
+                  >
+                    {mode === 'ONE_CLICK' ? 'Fix it for me' : 'Start guided fix'}
                   </Button>
+                )}
+                {mode === 'ONE_CLICK' && oneClick.available && (
+                  <p className="text-[12px] text-ink-3">Nothing changes in AWS yet: you see the exact change first, then run it.</p>
                 )}
               </div>
             )}
