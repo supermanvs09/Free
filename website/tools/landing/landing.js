@@ -468,22 +468,22 @@ function buildDots() {
 const curAt = (T) => [kf(T, CUR.map((k) => [k[0], k[1]])), kf(T, CUR.map((k) => [k[0], k[2]]))];
 let mouse = [-999, -999];
 function stepDots(T) {
-  const F0 = 55.6;
-  if (T < F0) { PT.forEach((p) => { const e = eo(seg(T, 54.45 + p.dl * 0.4, 54.95 + p.dl * 0.5)); p.x = lerp(p.sx, p.tx, e); p.y = lerp(p.sy, p.ty, e); p.vx = p.vy = 0; }); simT = -1; return; }
+  const F0 = 55.3;
+  if (T < F0) { PT.forEach((p) => { p.x = p.tx; p.y = p.ty; p.vx = p.vy = 0; }); simT = -1; return; }
   if (simT < 0 || T < simT || T - simT > 4.5) { PT.forEach((p) => { p.x = p.tx; p.y = p.ty; p.vx = p.vy = 0; }); simT = F0; }
   const dt = 1 / 60;
   while (simT + dt <= T + 1e-9) { simT += dt; const [mx, my] = REC ? curAt(simT) : mouse;
     for (const p of PT) { let ax = (p.tx - p.x) * 14, ay = (p.ty - p.y) * 14; const ddx = p.x - mx, ddy = p.y - my, d2 = ddx * ddx + ddy * ddy; if (d2 < 22500) { const d = Math.sqrt(d2) + 1, f = (150 - d) * 60 / d; ax += ddx * f; ay += ddy * f + 160; } p.vx = (p.vx + ax * dt) * 0.9; p.vy = (p.vy + ay * dt) * 0.9; p.x += p.vx * dt; p.y += p.vy * dt; } }
 }
 function drawL11(T) {
-  stepDots(T); dx.clearRect(0, 0, 1440, 900); dx.fillStyle = 'rgba(70,148,247,.9)';
+  stepDots(T); dx.clearRect(0, 0, 1440, 900); dx.fillStyle = `rgba(70,148,247,${(0.95 * seg(T, 54.45, 55.05)).toFixed(3)})`; // formed wordmark fades up as it scrolls in
   for (const p of PT) { dx.beginPath(); dx.arc(p.x, p.y, 1.55, 0, 6.283); dx.fill(); }
   const o = seg(T, 54.3, 54.6); css(byId.L11.querySelector('nav'), { opacity: o }); css(byId.L11.querySelector('.ft'), { opacity: o });
 }
 
 // ---------- chrome: rail, cursor ----------
 const rail = $('#rail'), railOrb = $('#rail-orb'), cur = $('#cursor');
-const CUR = [[0, 1500, 600], [4.9, 1500, 600], [5.6, 1250, 560], [6.6, 1100, 54], [7.2, 1098, 50], [7.7, 1290, 260], [8.3, 1404, 36], [8.5, 1404, 36], [9.3, 1320, 72], [46.3, 1320, 72], [47.2, 400, 330], [49.6, 380, 318], [50.3, 1320, 72], [55.6, 1320, 72], [56.3, 1260, 470], [57.3, 860, 470], [58.3, 520, 520], [59.4, 1030, 770], [60, 1060, 780]];
+const CUR = [[0, 1500, 600], [4.9, 1500, 600], [5.6, 1250, 560], [6.6, 1100, 54], [7.2, 1098, 50], [7.7, 1290, 260], [8.3, 1404, 36], [8.5, 1404, 36], [9.3, 1320, 72], [46.3, 1320, 72], [47.2, 400, 330], [49.6, 380, 318], [50.3, 1320, 72], [54.6, 1340, 60], [55.0, 1470, 380], [55.4, 1440, 510], [55.8, 1255, 478], [56.2, 963, 444], [56.6, 731, 513], [57.2, 536, 792], [60, 536, 792]];
 const CLICKS = [7.15, 8.45];
 function drawChrome(T) {
   const rv = T > 10.6 && T < 18.6; show(rail, rv); css(rail, { left: '1368px' });
@@ -502,7 +502,7 @@ function render(T) {
   // slides: a scene leaves upward over the next one
   css(byId.L8, { zIndex: 3 });
   css(byId.L9, { transform: `translateY(${(T < 51 ? (T < 49.15 ? 900 : kf(T, [[49.15, 900], [49.5, 460], [50.0, 60], [50.25, 0]])) : -900 * (T > 53.7 ? 1 : 0)).toFixed(1)}px)`, zIndex: 4 });
-  { const p = eio(seg(T, 54.15, 55.0)); css(byId.L10, { transform: `translateY(${(-900 * p).toFixed(1)}px)`, zIndex: 2 }); css(byId.L11, { transform: `translateY(${(900 * (1 - p)).toFixed(1)}px)`, zIndex: 6 }); }
+  { const p = kf(T, [[54.15, 0], [54.6, 0.42], [55.0, 0.88], [55.4, 1]]); css(byId.L10, { transform: `translateY(${(-900 * p).toFixed(1)}px)`, zIndex: 2 }); css(byId.L11, { transform: `translateY(${(900 * (1 - p)).toFixed(1)}px)`, zIndex: 6 }); }
   css(byId.L7, { transform: `translateY(${(900 * (1 - eio(seg(T, 42.05, 43.0)))).toFixed(1)}px)`, zIndex: T > 42 ? 7 : 'auto' });
   drawChrome(T);
 }
