@@ -10,6 +10,7 @@
   #sv { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 3; overflow: visible; pointer-events: none; }
   #wd { position: fixed; left: 0; top: 0; z-index: 4; transform-origin: 0 0; }
   .p { position: fixed; left: 0; top: 0; z-index: 2; object-fit: contain; transform-origin: 50% 50%; }
+  .nm { position: fixed; left: 0; top: 0; z-index: 2; font: 500 20px/1 Inter, sans-serif; letter-spacing: -.01em; color: #3a414d; white-space: nowrap; }
   .c { position: fixed; left: 0; top: 0; z-index: 1; object-fit: contain; transform-origin: 50% 50%; }
   #hdr nav { color: #3a414d; } #hero h1 { color: #11151c; } #hero .sub { color: #5b6472; }
   .ghost { border-color: rgba(17,21,28,.2); color: #11151c; } .cta { background: #0068a8; }
@@ -20,6 +21,7 @@
   <g id="m"><g clip-path="url(#fillclip)"><path id="mb" fill="#0068a8" fill-rule="evenodd"/><polygon id="ms" fill="#00a8e8"/></g></g></svg>
 <img id="wd" src="/public/brand/wordmark.webp" alt="">
 <img class="p" src="/public/brand/products/adapid.webp" alt=""><img class="p" src="/public/brand/products/zenstra.webp" alt=""><img class="p" src="/public/brand/products/icms.webp" alt="">
+<span class="nm">adapID AI</span><span class="nm">Zenstra AI</span><span class="nm">ICMS</span>
 <img class="c" src="/public/brand/products/adapid.webp" alt=""><img class="c" src="/public/brand/products/zenstra.webp" alt=""><img class="c" src="/public/brand/products/icms.webp" alt="">
 <script type="module">
 import { REC, cl, lin, ex, eo, eio, ei, mix, $, $$, run, mountHero, heroIn } from './common.js';
@@ -54,20 +56,21 @@ function lockup(t, { k0, mx0, my0, LOCK, WORD, F0 }) {
 }
 
 // timing (s)
-const POP = .05, STEP = .14, MOVE = .72, FOLD = 1.55, LOCK = 1.62, WORD = 1.85, CIN = 2.0, COUT = 3.12, F0 = 3.3;
+const POP = .05, STEP = .16, MOVE = .78, FOLD = 1.5, LOCK = 1.6, WORD = 1.88, CIN = 2.0, COUT = 2.95, F0 = 3.25;
 window.DUR = 4.8;
-const ps = $$('.p'), cs = $$('.c');
+const ps = $$('.p'), cs = $$('.c'), nms = $$('.nm');
 
 run((t) => {
   const W = innerWidth, H = innerHeight, S = H * .2, gap = H * .06;
-  const x0 = W / 2 - (4 * S + 3 * gap) / 2, cy = H / 2;
+  const n = 1 + [1, 2, 3].reduce((s, i) => s + eio(lin(t, POP + i * STEP - .04, .3)), 0); // items in the row so far, eased
+  const x0 = W / 2 - (n * S + (n - 1) * gap) / 2, cy = H / 2;
   const slotX = (i) => x0 + i * (S + gap) + S / 2;
 
   // the D: last in the row, lands from oversize and fills along its own slash
   const dA = ex(lin(t, POP + 3 * STEP, .55)), kD = S / 322 * mix(1.7, 1, dA);
   fill(eio(lin(t, POP + 3 * STEP, .5)));
   $('#m').style.opacity = dA > 0 ? 1 : 0;
-  $('#sv').style.filter = dA > 0 && dA < .97 ? `blur(${(1 - dA) * 10}px)` : 'none';
+  $('#sv').style.filter = dA > 0 && dA < .97 ? `blur(${(1 - dA) * 3}px)` : 'none';
   $('#wd').style.display = 'block';
   const d = lockup(t, { k0: kD, mx0: slotX(3) - 154 * kD, my0: cy - 161 * kD, LOCK, WORD, F0 });
 
@@ -77,22 +80,24 @@ run((t) => {
     let ty = 0, rot = 0, ry = 0, sx = 1, sy = 1;
     if (i === 0) { ty = -Math.sin(Math.PI * eo(q)) * S * .28; const land = lin(t, MOVE + .5, .18); sy = 1 - .14 * Math.sin(Math.PI * land); sx = 1 + .1 * Math.sin(Math.PI * land); }
     if (i === 1) { rot = 180 * eio(q); sx = sy = 1 + .18 * Math.sin(Math.PI * q); }
-    if (i === 2) { ry = 360 * eio(q); }
-    const f = eio(lin(t, FOLD + (2 - i) * .06, .42));
+    if (i === 2) { rot = -14 * Math.sin(Math.PI * q); sx = sy = 1 + .16 * Math.sin(Math.PI * q); ty = -Math.sin(Math.PI * eo(q)) * S * .12; }
+    const f = eio(lin(t, FOLD + (2 - i) * .04, .36));
     const x = mix(slotX(i), d.cx, f), y = mix(cy, d.cy, f), s = mix(mix(1.8, 1, a), .25, f);
     const sz = S * (i === 1 ? 1.15 : 1);
     p.style.display = a > 0 && f < 1 ? 'block' : 'none';
     p.style.width = p.style.height = sz + 'px';
     p.style.opacity = cl(a * 3) * (1 - lin(f, .75, .25));
-    p.style.filter = a < .97 ? `blur(${(1 - a) * 10}px)` : 'none';
+    p.style.filter = a < .97 ? `blur(${(1 - a) * 3}px)` : 'none';
+    const nm = nms[i], na = eo(lin(t, POP + i * STEP + .25, .35)) * (1 - lin(t, FOLD - .12, .14));
+    nm.style.opacity = na; nm.style.transform = `translate(${x - nm.offsetWidth / 2}px, ${cy + S * .62 + (1 - na) * 10}px)`;
     p.style.transform = `translate(${x - sz / 2}px, ${y - sz / 2 + ty}px) perspective(${sz * 5}px) rotateY(${ry}deg) rotate(${rot}deg) scale(${s * sx}, ${s * sy})`;
   });
 
   // the products come back huge, cropped by the frame's corners around the name; then they leave outward
-  const C = [[.03, .1, .7, -14, -1, -1], [.95, .14, .5, 18, 1, -1], [.96, .94, .8, -10, 1, 1]];
+  const C = [[.08, .16, .5, -12, -1, -1], [.93, .17, .38, 16, 1, -1], [.92, .86, .52, -8, 1, 1]];
   cs.forEach((c, i) => {
     const [fx, fy, fs, r0, ox, oy] = C[i], sz = H * fs;
-    const a = ex(lin(t, CIN + i * .09, .75)), o = ei(lin(t, COUT + i * .04, .42));
+    const a = ex(lin(t, CIN + i * .09, .7)), o = ei(lin(t, COUT + i * .03, .36));
     const off = (1 - a + o * 1.1) * sz * .75, dr = (1 - a) * -20 + o * 12;
     const drift = Math.max(0, t - CIN) * 2.4 * (i % 2 ? 1 : -1);
     c.style.display = a > 0 && o < 1 ? 'block' : 'none';
