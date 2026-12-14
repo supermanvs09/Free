@@ -138,8 +138,8 @@ function drawL2(T0) {
   const T = T0 + 0.4 - 0.25 * seg(T0, 10.9, 11.7); // enters 0.4 s early; L3 covers it from 11.7 earlier than its authored times
   rdT.forEach((l, i) => { const p = eo(seg(T, 10.62 + i * 0.09, 11.15 + i * 0.09)); css(l, { opacity: p, transform: `translateY(${(1 - p) * 70}px)` }); });
   const g = eo(seg(T, 10.6, 11.7));
-  ring.setAttribute('r', (40 + 122 * g).toFixed(1)); ring.setAttribute('opacity', seg(T, 10.6, 10.9));
-  const a = (29 + (T - 10.6) * 52) * Math.PI / 180, R = 130 + 140 * g;
+  ring.setAttribute('r', kf(T0, [[10.4, 70], [10.7, 102], [10.9, 118], [11.2, 151], [11.7, 175]], (p) => p).toFixed(1)); ring.setAttribute('opacity', seg(T, 10.6, 10.9));
+  const a = (-150 + (T0 - 10.7) * 420) * Math.PI / 180, R = 130 + 140 * g;
   SW.forEach((p, k) => { p.setAttribute('d', arc(R, a - (k + 1) * 0.1, a - k * 0.1 + 0.004)); p.setAttribute('opacity', (seg(T, 10.7, 11.1) * Math.pow(1 - k / SW.length, 1.6) * 0.95).toFixed(3)); });
   const w = 0.03; beam.setAttribute('d', `M${18 * Math.cos(a)} ${18 * Math.sin(a)}L${R * Math.cos(a - w)} ${R * Math.sin(a - w)}L${R * Math.cos(a + 0.012)} ${R * Math.sin(a + 0.012)}Z`);
   matrix(mx2, T, 2); css(mx2, { opacity: seg(T, 10.8, 11.3) });
