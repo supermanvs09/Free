@@ -35,3 +35,13 @@
 ## 4. Open questions for you
 - **Sentence:** "Secured by" is the honest connector. Alternatives: "Every identity, found by", or ending on "trusts".
 - **Glyph-to-product flip:** it implies a pairing (human→adapID, machine→ICMS, agent→Zenstra). ICMS is compliance, not machine identity. If the pairing reads wrong, the flip can happen to all three at once instead.
+
+## I2 (i2-dark.html): what changed after review
+I felt too fast and odd: five ideas in 7.4 s, three grounds (navy, white, black), words at 2.7% H for 0.5 s,
+full-screen lines with no meaning for the first second, glyphs in a different style from the product icons,
+a letter-typed wordmark, and a dead white frame before the wipe.
+- One ground, the site's own #05070b, from first frame to hero. No white act, no wipe.
+- The sentence is centred at ~5.8% H, one line at a time (~0.75 s each), each lifting out of a mask.
+- No lines until "Secured by": then the D's own edges draw in light under the words, and fill along the slash.
+- The person, server and robot glyphs are gone. The three real product icons come out of the D, are named, and go back in.
+- The wordmark wipes on in reading order at the D's scale; the lockup flies to the header; the hero rises after it lands.
