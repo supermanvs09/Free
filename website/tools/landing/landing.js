@@ -29,16 +29,16 @@ const L = [...document.querySelectorAll('.L')];
 const byId = Object.fromEntries(L.map((e) => [e.id, e]));
 
 // ---------- matrix (binary rain under statements) ----------
-const matrix = (el, T, seed) => { const st = Math.floor(T * 9); if (el._st === st) return; el._st = st; let h = ''; for (let r = 0; r < 18; r++) { for (let c = 0; c < 20; c++) { const v = rnd(seed + r * 97 + c * 13 + st * 1009); h += v < 0.22 ? ' ' : v < 0.3 ? `<b>${v < 0.26 ? 1 : 0}</b>` : v < 0.65 ? '1' : '0'; } h += '\n'; } el.innerHTML = h; };
+const matrix = (el, T, seed) => { const st = Math.floor(T * 9); if (el._st === st) return; el._st = st; let h = ''; for (let r = 0; r < 18; r++) { for (let c = 0; c < 24; c++) { const v = rnd(seed + r * 97 + c * 13 + st * 1009); h += v < 0.22 ? ' ' : v < 0.3 ? `<b>${v < 0.26 ? 1 : 0}</b>` : v < 0.65 ? '1' : '0'; } h += '\n'; } el.innerHTML = h; };
 
 // ---------- L0 opening ----------
 const FR = ['svc-payments-prod', 'agent:claims-bot', 'mcp://crm.internal', 'token.rotate()', 'jit.grant(4h)', 'role:db-admin', 'key:AKIA…7Q', 'okta.user/1042', 'scope:read.ledger', 'oauth.refresh', 'session.risk 0.82', 'sa-backup-nightly', 'copilot:finance', 'policy.check()', 'ad://corp/hr', 'last_used 214d', 'owner: none', 'secret.leak?', 'agent.task=refund', 'idp.sync'];
 const frags = $('#frags');
-const FX = FR.map((t, i) => { const e = document.createElement('span'); e.textContent = t; let x, y, k = 0; do { x = 60 + rnd(i * 7 + 1 + k * 977) * 1240; y = 50 + rnd(i * 7 + 2 + k++ * 977) * 800; } while (y > 360 && y < 520 && x > 420 && x < 1020); css(e, { left: x + 'px', top: y + 'px' }); frags.appendChild(e); return { e, on: rnd(i + 50) * 0.45, off: 0.75 + rnd(i + 80) * 0.6 }; });
-const BX = Array.from({ length: 16 }, (_, i) => { const e = document.createElement('i'); const left = i % 2 === 0; const w = 18 + rnd(i + 200) * 56, h = 10 + rnd(i + 230) * 6; const x = left ? 60 + rnd(i + 260) * 340 : 1040 + rnd(i + 260) * 340; css(e, { left: x + 'px', top: 50 + rnd(i + 290) * 780 + 'px', width: w + 'px', height: h + 'px' }); frags.appendChild(e); return { e, on: 0.6 + rnd(i + 300) * 0.4 }; });
-const AX = Array.from({ length: 9 }, (_, i) => { const e = document.createElement('em'); e.textContent = i % 3 === 2 ? '/' : '→'; css(e, { left: 330 + rnd(i + 400) * 780 + 'px', top: 120 + rnd(i + 420) * 640 + 'px' }); frags.appendChild(e); return { e, on: 0.7 + rnd(i + 440) * 0.3 }; });
+const FX = FR.slice(0, 14).map((t, i) => { const e = document.createElement('span'); e.textContent = t.toUpperCase(); if (i % 4 === 1) e.style.color = 'rgba(80,140,240,.75)'; else if (i % 5 === 3) e.style.color = '#3c3c42'; let x, y, k = 0; do { x = 60 + rnd(i * 7 + 1 + k * 977) * 1240; y = 50 + rnd(i * 7 + 2 + k++ * 977) * 800; } while (y > 360 && y < 520 && x > 420 && x < 1020); css(e, { left: x + 'px', top: y + 'px' }); frags.appendChild(e); return { e, on: rnd(i + 50) * 0.45, off: 0.75 + rnd(i + 80) * 0.6 }; });
+const BX = Array.from({ length: 22 }, (_, i) => { const e = document.createElement('i'); const left = i % 2 === 0; const w = 26 + rnd(i + 200) * 56, h = 15 + rnd(i + 230) * 8; const x = left ? 60 + rnd(i + 260) * 170 : 1200 + rnd(i + 260) * 150; e.style.background = i % 7 === 0 ? 'rgba(40,90,190,.62)' : i % 7 === 3 ? 'rgba(40,80,170,.32)' : '#121216'; css(e, { left: x + 'px', top: 50 + rnd(i + 290) * 780 + 'px', width: w + 'px', height: h + 'px' }); frags.appendChild(e); return { e, on: 0.6 + rnd(i + 300) * 0.4 }; });
+const AX = Array.from({ length: 10 }, (_, i) => { const e = document.createElement('em'); e.textContent = ['←', '/', '↑', '/', '→', '/', '/', '→', '/', '↓'][i]; if (i === 4) e.style.color = '#4d8dff'; css(e, { left: 330 + rnd(i + 400) * 780 + 'px', top: 120 + rnd(i + 420) * 640 + 'px' }); frags.appendChild(e); return { e, on: 0.7 + rnd(i + 440) * 0.3 }; });
 const ldW = $('#ld-word'), ldL = $('#ld-line'), c0 = byId.L0.querySelector('.corners');
-const MK = '<img src="/public/brand/mark.webp" alt="" style="width:WWpx">';
+const MK = '<span style="display:inline-block;overflow:hidden;width:WWpx;height:34px;vertical-align:-5px"><img src="/public/brand/mark.webp" alt="" style="height:30px;width:30px;margin:2px 0 0 7px;filter:brightness(0) invert(.75)"></span>';
 function drawL0(T) {
   FX.forEach((f, i) => css(f.e, { opacity: T > f.on && T < f.off && Math.floor(T * 11 + i) % 6 ? 1 : 0, transform: `translateX(${Math.round(Math.sin(T * 5 + i) * 3)}px)` }));
   BX.forEach((b, i) => css(b.e, { opacity: T > b.on && T < 1.62 && Math.floor(T * 14 + i * 3) % 5 ? 1 : 0, transform: `translateX(${Math.round(Math.sin(T * 7 + i) * 8)}px)` }));
@@ -49,13 +49,13 @@ function drawL0(T) {
   let h = '';
   if (T > 1.72 && T < 3.12) {
     const s = 'Identity security without the noise', p = seg(T, 1.72, 2.25);
-    const w = 15 * eo(seg(T, 2.55, 2.85));
-    if (w > 0.5) h = esc('Identity security') + MK.replace('WW', w.toFixed(1)) + esc(' without the noise');
+    const w = 46 * eo(seg(T, 2.3, 2.55));
+    if (w > 0.5) h = esc('Identity security') + MK.replace('WW', w.toFixed(1)) + esc('without the noise');
     else h = esc(scr(s, p, T));
-    css(ldL, { color: T > 2.6 ? '#8e8e94' : '#bdbdc2' });
+    css(ldL, { color: T > 2.35 ? '#a9a9ae' : '#bdbdc2', fontWeight: 300 });
   } else if (T >= 3.12 && T < 4.0) {
     const p = T < 3.6 ? seg(T, 3.12, 3.45) : 1 - seg(T, 3.62, 3.95);
-    h = esc(scr('Own every identity', p, T, 9)); css(ldL, { color: '#d5d5da' });
+    const o = scr('Own every identity', p, T, 9); h = o.length > 10 ? `<span style="color:#8a8a90">${esc(o.slice(0, 10))}</span>${esc(o.slice(10))}` : `<span style="color:#8a8a90">${esc(o)}</span>`; css(ldL, { color: '#fff', fontWeight: 300 });
   }
   html(ldL, h);
 }
@@ -90,9 +90,11 @@ const menuAmt = (T) => (REC ? seg(T, 7.1, 7.5) * (1 - seg(T, 8.45, 8.72)) : live
 function drawL1(T) {
   // the page rises as a white block from the bottom centre (clip-path inset)
   // a bar rises, then the whole page scales up from it (uniform scale; the top edge unrolls faster)
-  const r = seg(T, 3.95, 4.15), g = eio(seg(T, 4.15, 5.6)), hp = eo(seg(T, 4.15, 4.95));
-  const sc = lerp(0.139, 1, g), top = g > 0 ? lerp(900 - 12 / 0.139, 0, hp) : lerp(900, 900 - 12 / 0.139, eo(r));
-  css(byId.L1, { transformOrigin: '50% 100%', transform: g >= 1 ? 'none' : `translateY(${(-24 * Math.sin(Math.PI * g)).toFixed(1)}px) scale(${sc.toFixed(4)})`, clipPath: top <= 0.5 ? 'none' : `inset(${top.toFixed(1)}px 0 0 0)`, background: 'transparent' });
+  const lin = (p) => p, r = seg(T, 3.95, 4.1), hp = eo(seg(T, 4.1, 4.35));
+  // measured from the reference: fast to 0.59 by 4.5 s, a slow drift, then a second push to full
+  const sc = kf(T, [[4.1, 0.139], [4.2, 0.37], [4.35, 0.51], [4.5, 0.59], [4.75, 0.655], [5.0, 0.71], [5.25, 0.89], [5.5, 0.98], [5.7, 1]], lin), g = seg(T, 4.1, 5.7), top = g > 0 ? lerp(900 - 12 / 0.139, 0, hp) : lerp(900, 900 - 12 / 0.139, eo(r));
+  css(byId.L1, { transformOrigin: '50% 100%', transform: g >= 1 ? 'none' : `translateY(${kf(T, [[4.1, 0], [4.5, -38], [5.0, -68], [5.25, -6], [5.5, 0]], lin).toFixed(1)}px) scale(${sc.toFixed(4)})`, clipPath: top <= 0.5 ? 'none' : `inset(${top.toFixed(1)}px 0 0 0)`, background: 'transparent' });
+  css($('#wash'), { opacity: (0.55 * (1 - seg(T, 4.5, 5.15))).toFixed(3) });
   const c1 = seg(T, 4.55, 5.3), c2 = seg(T, 4.7, 5.55);
   html(h1a, esc(typed('Identity Security', c1)) + (T < 5.95 && T > 4.5 && (c1 < 1 || blink(T)) ? '<i class="caret"></i>' : ''));
   html(h1b, esc(typed('For The AI Era', c2)) + (T < 6.2 && T > 4.65 && (c2 < 1 || blink(T)) ? '<i class="caret"></i>' : ''));
@@ -104,38 +106,43 @@ function drawL1(T) {
   const m = menuAmt(T);
   txt(menuLbl, REC && T > 6.72 && T < 7.08 ? scr('Menu', seg(T, 6.75, 7.05), T, 3) : 'Menu');
   css(veil, { background: `rgba(150,150,156,${(0.55 * m).toFixed(3)})` });
-  css(menu, { height: `${540 * eo(m)}px`, visibility: m > 0.001 ? 'visible' : 'hidden' });
+  css(menu, { height: `${596 * eo(m)}px`, visibility: m > 0.001 ? 'visible' : 'hidden' });
   // zoom into the black panel
-  const z = eio(seg(T, 8.85, 10.0)), s = Math.exp(lerp(0, Math.log(3.6), z));
-  css(hero, { transform: `translate(${lerp(0, -495, z)}px,${lerp(0, 145, z)}px) scale(${s.toFixed(4)})`, filter: m > 0.01 ? `blur(${(2.6 * m).toFixed(2)}px)` : 'none' });
-  css(hbT, { opacity: 1 - seg(T, 9.45, 9.75) });
+  const z = eio(seg(T, 8.7, 9.75)), s = Math.exp(lerp(0, Math.log(3.6), z));
+  css(hero, { transform: `translate(${lerp(0, -495, z)}px,${lerp(0, 145, z)}px) scale(${s.toFixed(4)})`, filter: m > 0.01 ? `blur(${(7 * m).toFixed(2)}px)` : 'none' });
+  css(hbT, { opacity: T < 8.7 ? 1 : 0 }); ZOOM.s = s; ZOOM.z = z;
 }
 
 // ---------- L1b zoomed line ----------
-const ztL = [...$('#zt').children];
+const ZOOM = { s: 1, z: 0 };
 function drawL1b(T) {
-  ztL.forEach((l, i) => { const c = Math.round(lerp(120, 255, seg(T, 9.6 + i * 0.22, 10.2 + i * 0.22))); css(l, { opacity: seg(T, 9.72 + i * 0.1, 10.0 + i * 0.1), color: `rgb(${c},${c},${c})` }); });
-  const o = ei(seg(T, 10.45, 10.85));
-  css($('#zt'), { transform: `translateY(${-240 * o}px)`, opacity: 1 - o });
+  // the panel's own sentence rides the zoom: it re-centres in the panel and grows to 2x (45 px)
+  const z = eio(seg(T, 8.7, 9.75)), s = Math.exp(lerp(0, Math.log(3.6), z));
+  const cx = 1215 - 495 * z, cy = 305 + 145 * z, f = Math.min(s, 1.96) / 1.96, o = ei(seg(T, 10.45, 10.85));
+  const sx = lerp(1018 + 145, cx, eo(seg(T, 8.7, 9.1))), sy = lerp(440, cy, eo(seg(T, 8.7, 9.1)));
+  css($('#zt'), { transform: `translate(${(sx - 720).toFixed(1)}px,${(sy - 442 - 240 * o).toFixed(1)}px) scale(${(f).toFixed(4)})`, opacity: 1 - o });
 }
 
 // ---------- L2 radar ----------
 const rdT = [...$('#rd-t').children], ring = $('#ring'), sweep = $('#sweep'), beam = $('#beam'), mx2 = $('#mx2');
+const SW = Array.from({ length: 18 }, () => sv('path', { fill: 'url(#swg)' }, $('#rd')));
+$('#rd').insertBefore(beam, SW[0]); SW.forEach((p) => $('#rd').insertBefore(p, beam));
 const arc = (r, a0, a1) => { const p = (a) => [r * Math.cos(a), r * Math.sin(a)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M0 0L${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}Z`; };
 function drawL2(T) {
   rdT.forEach((l, i) => { const p = eo(seg(T, 10.62 + i * 0.09, 11.15 + i * 0.09)); css(l, { opacity: p, transform: `translateY(${(1 - p) * 70}px)` }); });
   const g = eo(seg(T, 10.6, 11.7));
-  ring.setAttribute('r', (40 + 108 * g).toFixed(1)); ring.setAttribute('opacity', seg(T, 10.6, 10.9));
-  const a = (-95 + (T - 10.6) * 48) * Math.PI / 180, R = 120 + 150 * g;
-  sweep.setAttribute('d', arc(R, a, a + 1.25)); sweep.setAttribute('opacity', seg(T, 10.7, 11.1));
-  const b = a + 1.25, w = 0.035; beam.setAttribute('d', `M${20 * Math.cos(b)} ${20 * Math.sin(b)}L${R * Math.cos(b - w)} ${R * Math.sin(b - w)}L${R * Math.cos(b)} ${R * Math.sin(b)}Z`);
+  ring.setAttribute('r', (40 + 122 * g).toFixed(1)); ring.setAttribute('opacity', seg(T, 10.6, 10.9));
+  const a = (29 + (T - 10.6) * 52) * Math.PI / 180, R = 130 + 140 * g;
+  SW.forEach((p, k) => { p.setAttribute('d', arc(R, a - (k + 1) * 0.1, a - k * 0.1 + 0.004)); p.setAttribute('opacity', (seg(T, 10.7, 11.1) * Math.pow(1 - k / SW.length, 1.6) * 0.95).toFixed(3)); });
+  const w = 0.03; beam.setAttribute('d', `M${18 * Math.cos(a)} ${18 * Math.sin(a)}L${R * Math.cos(a - w)} ${R * Math.sin(a - w)}L${R * Math.cos(a + 0.012)} ${R * Math.sin(a + 0.012)}Z`);
   matrix(mx2, T, 2); css(mx2, { opacity: seg(T, 10.8, 11.3) });
   const o = ei(seg(T, 11.82, 12.08)); css(byId.L2, { opacity: 1 - o });
 }
 
 // ---------- L3 statements ----------
-const s1 = $('#s1'), s1b = $('#s1b'), s2 = $('#s2'), s2b = $('#s2b'), pill = $('#pill'), s3 = $('#s3'), s3m = $('#s3m'), mx3 = $('#mx3');
-const grow = (el, p) => { if (!el._w) { css(el, { maxWidth: 'none' }); el._w = el.scrollWidth + 4; } css(el, { maxWidth: `${(el._w * eio(p)).toFixed(1)}px`, overflow: 'hidden', verticalAlign: 'bottom', marginLeft: `${14 * eio(p)}px`, opacity: seg(p, 0.3, 1), whiteSpace: 'nowrap' }); };
+const _x = 0, s1 = $('#s1'), s1b = $('#s1b'), s2 = $('#s2'), s2b = $('#s2b'), pill = $('#pill'), s3 = $('#s3'), s3m = $('#s3m'), mx3 = $('#mx3');
+// the appended phrase opens its width (the line re-centres), arriving blurred and settling
+const grow = (el, p) => { if (!el._w) { css(el, { maxWidth: 'none' }); el._w = el.scrollWidth + 4; } css(el, { maxWidth: `${(el._w * eio(p)).toFixed(1)}px`, overflow: 'hidden', verticalAlign: 'bottom', marginLeft: `${16 * eio(p)}px`, opacity: seg(p, 0.25, 1), filter: p < 1 ? `blur(${((1 - p) * 7).toFixed(1)}px)` : 'none', whiteSpace: 'nowrap' }); };
 const rise = (el, p, out = 0, dy = 50) => css(el, { opacity: eo(p) * (1 - out), transform: `translateY(${(1 - eo(p)) * dy - 70 * ei(out)}px)` });
 function drawL3(T) {
   matrix(mx3, T, 3); css(mx3, { opacity: seg(T, 12.0, 12.4) * (1 - seg(T, 18.6, 18.9)) });
@@ -426,7 +433,7 @@ function drawL10(T) { const p = eo(seg(T, 53.7, 53.95)); css(cta, { opacity: p, 
 const dots = $('#dots'), dx = dots.getContext('2d'); let PT = [], simT = -1;
 function buildDots() {
   const o = document.createElement('canvas'); o.width = 1440; o.height = 900; const x = o.getContext('2d');
-  x.font = '400 168px "Inter Tight"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText('Deep Algorithms', 720, 440);
+  x.font = '400 168px "DM Sans"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText('Deep Algorithms', 720, 440);
   const d = x.getImageData(0, 0, 1440, 900).data; PT = [];
   for (let y = 0; y < 900; y += 6) for (let X = (y / 6) % 2 ? 3 : 0; X < 1440; X += 6) if (d[(y * 1440 + X) * 4 + 3] > 128) { const i = PT.length; PT.push({ tx: X, ty: y, sx: 720 + (rnd(i + 7000) - 0.5) * 1600, sy: 440 + (rnd(i + 8000) - 0.5) * 1100, dl: rnd(i + 9000) * 0.5, x: 0, y: 0, vx: 0, vy: 0 }); }
 }
@@ -451,14 +458,14 @@ const rail = $('#rail'), railOrb = $('#rail-orb'), cur = $('#cursor');
 const CUR = [[0, 1500, 600], [4.9, 1500, 600], [5.6, 1250, 560], [6.6, 1100, 54], [7.2, 1098, 50], [7.7, 1290, 260], [8.3, 1404, 36], [8.5, 1404, 36], [9.3, 1320, 72], [46.3, 1320, 72], [47.2, 400, 330], [49.6, 380, 318], [50.3, 1320, 72], [55.6, 1320, 72], [56.3, 1260, 470], [57.3, 860, 470], [58.3, 520, 520], [59.4, 1030, 770], [60, 1060, 780]];
 const CLICKS = [7.15, 8.45];
 function drawChrome(T) {
-  const rv = T > 10.6 && T < 18.95; show(rail, rv);
+  const rv = T > 10.6 && T < 18.95; show(rail, rv); css(rail, { left: '1368px' });
   if (rv) { const y = lerp(335, 700, seg(T, 10.6, 18.95)); css(railOrb, { top: y + 'px' }); rail.style.setProperty('--y0', y - 150 + 'px'); css(rail, { opacity: seg(T, 10.6, 11.0) * (1 - seg(T, 18.6, 18.95)) }); }
   if (REC) { const [x, y] = curAt(T); const c = CLICKS.reduce((m, t) => Math.max(m, 1 - Math.abs(T - t) / 0.09), 0); css(cur, { transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(1 - 0.18 * cl(c)).toFixed(3)})`, visibility: T > 5.2 ? 'visible' : 'hidden' }); }
 }
 
 // ---------- scene table ----------
 const SC = [
-  ['L0', 0, 5.3, drawL0], ['L1', 3.95, 10.05, drawL1], ['L1b', 9.25, 10.9, drawL1b], ['L2', 10.55, 12.1, drawL2], ['L3', 12.0, 18.98, drawL3],
+  ['L0', 0, 5.3, drawL0], ['L1', 3.95, 10.05, drawL1], ['L1b', 8.7, 10.9, drawL1b], ['L2', 10.55, 12.1, drawL2], ['L3', 12.0, 18.98, drawL3],
   ['L4', 18.7, 31.95, drawL4], ['L5', 31.15, 36.75, drawL5], ['L6', 35.55, 43.4, drawL6], ['L7', 42.8, 46.35, drawL7], ['L8', 46.2, 50.9, drawL8],
   ['L9', 50.25, 53.9, drawL9], ['L10', 53.4, 55.65, drawL10], ['L11', 55.15, DUR + 1, drawL11],
 ];
@@ -476,10 +483,10 @@ function render(T) {
 const stage = $('#stage');
 const fit = () => { const s = Math.min(innerWidth / 1440, innerHeight / 900); css(stage, { transform: `scale(${s})` }); };
 addEventListener('resize', fit); fit();
-const ready = Promise.all([document.fonts.ready, buildMap(), ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => { document.fonts.load('400 168px "Inter Tight"').then(buildDots); });
+const ready = Promise.all([document.fonts.ready, buildMap(), ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => { document.fonts.load('400 168px "DM Sans"').then(buildDots); });
 window.DUR = DUR;
 if (REC) {
-  window.ready = false; ready.then(() => document.fonts.load('400 168px "Inter Tight"')).then(() => { buildDots(); window.ready = true; });
+  window.ready = false; ready.then(() => document.fonts.load('400 168px "DM Sans"')).then(() => { buildDots(); window.ready = true; });
   window.seek = (t) => render(t);
 } else {
   document.body.classList.add('live');
