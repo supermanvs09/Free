@@ -160,8 +160,8 @@ function drawL3(T) {
   css(byId.L3, { transform: `translateY(${(PSC(T) - 830).toFixed(1)}px)` });
   rise(s1, seg(T, 11.68, 12.08), seg(T, 13.5, 13.8)); grow(s1b, seg(T, 12.5, 12.9));
   const pu = eio(seg(T, 14.6, 15.0)), po = seg(T, 16.45, 16.7), pi = eo(seg(T, 13.72, 14.0));
-  css(pill, { opacity: pi * (1 - po), transform: `translate(-50%,${lerp(0, -118, pu)}px) scale(${(lerp(0.82, 1, pi) * lerp(1, 0.8, pu)).toFixed(3)})` });
-  rise(s2, seg(T, 14.7, 15.1), seg(T, 16.45, 16.7)); grow(s2b, seg(T, 15.85, 16.25));
+  css(pill, { opacity: pi * (1 - po), transform: `translate(-50%,${lerp(0, -118, pu)}px) scale(${(lerp(0.82, 1, pi) * lerp(1, 0.8, pu) * lerp(1, 0.78, eio(seg(T, 15.7, 16.4)))).toFixed(3)})` });
+  rise(s2, seg(T, 14.7, 15.1), seg(T, 16.45, 16.7)); grow(s2b, seg(T, 15.85, 16.25)); { const g = Math.round(255 - 105 * seg(T, 15.9, 16.25)); css(s2, { color: `rgb(${g},${g},${g + 4})` }); } // reference greys the first half as the answer arrives
   const so = 0, m = eo(seg(T, 16.7, 17.0)), hop = Math.sin(Math.PI * seg(T, 17.05, 17.4));
   css(s3m, { opacity: m * (1 - so), transform: `translateY(${(1 - m) * 40 - hop * 10 - 80 * ei(so)}px) rotate(${-14 * hop}deg)` });
   rise(s3, seg(T, 16.8, 17.15), so);
