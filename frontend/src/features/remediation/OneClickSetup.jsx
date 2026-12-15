@@ -19,7 +19,61 @@ import { pool } from './oneClick';
    console can hand it out; update both together. */
 import TEMPLATE from './remediation-role.yaml?raw';
 
-const ROLE_NAME = 'ISPMRemediation';
+const ROLE_NAME = 'NHIPlatformRemediator';
+/* Permission policies for a role made by hand in the IAM console (the template has its own). */
+const POLICIES = [
+  {
+    name: 'NHIPlatformRemediatorPolicy',
+    doc: {
+      Version: '2012-10-17',
+      Statement: [
+        { Sid: 'DisableStaleKeys', Effect: 'Allow', Action: ['iam:ListAccessKeys', 'iam:GetAccessKeyLastUsed', 'iam:UpdateAccessKey'], Resource: '*' },
+        { Sid: 'FixRiskyTrust', Effect: 'Allow', Action: ['iam:GetRole', 'iam:UpdateAssumeRolePolicy'], Resource: '*' },
+        {
+          Sid: 'RestrictKeySecretAccess',
+          Effect: 'Allow',
+          Action: ['kms:GetKeyPolicy', 'kms:PutKeyPolicy', 'kms:ListGrants', 'kms:RevokeGrant', 'kms:CreateGrant', 'secretsmanager:GetResourcePolicy', 'secretsmanager:PutResourcePolicy', 'secretsmanager:DeleteResourcePolicy'],
+          Resource: '*',
+        },
+        {
+          Sid: 'RotateCredentials',
+          Effect: 'Allow',
+          Action: [
+            'kms:DescribeKey', 'kms:GetKeyRotationStatus', 'kms:EnableKeyRotation', 'kms:DisableKeyRotation', 'iam:GetRole', 'iam:UpdateRole',
+            'secretsmanager:DescribeSecret', 'secretsmanager:RotateSecret', 'secretsmanager:UpdateSecretVersionStage', 'lambda:InvokeFunction',
+            'iam:CreateAccessKey', 'iam:DeleteAccessKey', 'iam:ListAccessKeys', 'iam:GetAccessKeyLastUsed', 'iam:UpdateAccessKey',
+            'secretsmanager:CreateSecret', 'secretsmanager:PutSecretValue',
+          ],
+          Resource: '*',
+        },
+        {
+          Sid: 'RemoveExcessivePermissions',
+          Effect: 'Allow',
+          Action: [
+            'iam:ListRolePolicies', 'iam:GetRolePolicy', 'iam:PutRolePolicy', 'iam:ListAttachedRolePolicies', 'iam:AttachRolePolicy', 'iam:DetachRolePolicy',
+            'iam:GetPolicy', 'iam:GetPolicyVersion', 'iam:ListPolicyVersions', 'iam:CreatePolicyVersion', 'iam:DeletePolicyVersion', 'iam:SetDefaultPolicyVersion',
+            'iam:CreatePolicy', 'iam:DeletePolicy', 'iam:GenerateServiceLastAccessedDetails', 'iam:GetServiceLastAccessedDetails',
+          ],
+          Resource: '*',
+        },
+      ],
+    },
+  },
+  {
+    name: 'NHIPlatformRemediatorImds',
+    doc: { Version: '2012-10-17', Statement: [{ Sid: 'ISPMRemediationImds', Effect: 'Allow', Action: ['ec2:DescribeInstances', 'ec2:ModifyInstanceMetadataOptions'], Resource: '*' }] },
+  },
+];
+const json = (doc) => JSON.stringify(doc, null, 2);
+
+function CodeCopy({ value, copy = value, label }) {
+  return (
+    <div className="mt-1.5 flex items-start gap-1 rounded-[var(--radius-control)] border border-line bg-inset py-1.5 pr-1 pl-3">
+      <code className="max-h-72 min-w-0 flex-1 overflow-auto py-0.5 font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-ink-2">{value}</code>
+      <CopyButton value={copy} size="sm" label={label} />
+    </div>
+  );
+}
 /* The fixes that never need an approval (engine.ApprovalRequired): a cautious start. */
 const SAFE = ['deactivate_key', 'enable_key_rotation', 'set_session_duration'];
 const ARN = /^arn:aws[\w-]*:iam::\d{12}:role\/\S+$/;
@@ -124,6 +178,17 @@ function SetupDrawer({ accountId, account, regions, catalog, platformAccountId, 
     Object.assign(document.createElement('a'), { href: url, download: 'remediation-role.yaml' }).click();
     URL.revokeObjectURL(url);
   };
+  const trust = {
+    Version: '2012-10-17',
+    Statement: [
+      {
+        Effect: 'Allow',
+        Principal: { AWS: `arn:aws:iam::${platformAccountId || '<platform account id>'}:root` },
+        Action: 'sts:AssumeRole',
+        Condition: { StringEquals: { 'sts:ExternalId': externalId || '<external id>' } },
+      },
+    ],
+  };
   const types = typesOf(preset, allowed, catalog);
 
   const save = async (enabled) => {
@@ -216,10 +281,28 @@ function SetupDrawer({ accountId, account, regions, catalog, platformAccountId, 
           </details>
           <details>
             <summary className="cursor-pointer font-medium text-brand">With the AWS CLI</summary>
-            <div className="mt-1.5 flex items-start gap-1 rounded-[var(--radius-control)] border border-line bg-inset py-1.5 pr-1 pl-3">
-              <code className="min-w-0 flex-1 overflow-x-auto py-0.5 font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-ink-2">{command}</code>
-              <CopyButton value={command.replace(/ \\\n {2}/g, ' ')} size="sm" label="Copy command" />
-            </div>
+            <CodeCopy value={command} copy={command.replace(/ \\\n {2}/g, ' ')} label="Copy command" />
+          </details>
+          <details>
+            <summary className="cursor-pointer font-medium text-brand">By hand in the IAM console, without the template</summary>
+            <ol className="mt-1.5 flex list-decimal flex-col gap-2 pl-5">
+              <li>
+                IAM → Policies → Create policy → JSON. Paste each policy below and save it under the name shown.
+                {POLICIES.map((p) => (
+                  <div key={p.name} className="mt-2">
+                    <p className="font-mono text-[12px] text-ink-2">{p.name}</p>
+                    <CodeCopy value={json(p.doc)} label={`Copy ${p.name}`} />
+                  </div>
+                ))}
+              </li>
+              <li>
+                IAM → Roles → Create role → Custom trust policy. Paste this trust policy:
+                <CodeCopy value={json(trust)} label="Copy trust policy" />
+              </li>
+              <li>
+                Attach {POLICIES.map((p) => p.name).join(' and ')}, name the role {ROLE_NAME}, then Create role.
+              </li>
+            </ol>
           </details>
         </Step>
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Clock3, Hand, Inbox, ListTodo, SearchX, ShieldCheck, ThumbsUp } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock3, Hand, Inbox, ListTodo, RotateCcw, SearchX, ShieldCheck, ThumbsUp } from 'lucide-react';
 import { approvePlan, fetchActions, fetchFindingsToFix, fetchPlans } from '../../lib/api/remediation';
 import { useAuth } from '../../app/AuthContext';
 import { Modal } from '../../ui/Overlay';
@@ -131,9 +131,11 @@ function FindingsTab({ params, set, summaryQuery }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query.data]);
 
+  /* A fixed finding opens the plan that fixed it: before / after, and the undo. */
   const open = (f) => {
     const s = stageOf(f);
-    navigate(s === 'in_progress' || s === 'waiting_scan' ? `/remediation/plans/${encodeURIComponent(f.plan.plan_id)}` : `/remediation/findings/${encodeURIComponent(f.finding_id)}`);
+    const planId = s === 'in_progress' || s === 'waiting_scan' ? f.plan.plan_id : s === 'fixed' ? f.fix_plan?.plan_id : null;
+    navigate(planId ? `/remediation/plans/${encodeURIComponent(planId)}` : `/remediation/findings/${encodeURIComponent(f.finding_id)}`);
   };
 
   const columns = [
@@ -164,7 +166,20 @@ function FindingsTab({ params, set, summaryQuery }) {
       cell: (f) => {
         const s = stageOf(f);
         if (s === 'todo') return <span className="text-[12.5px] text-ink-3">No plan yet</span>;
-        if (s === 'fixed') return <span className="flex items-center gap-1 text-[12.5px] text-low"><CheckCircle2 aria-hidden="true" className="size-3.5" /> Fixed {formatRelative(f.resolved_at)}</span>;
+        if (s === 'fixed' && f.fix_plan?.status === 'ROLLED_BACK')
+          return (
+            <span className="flex flex-col text-[12.5px]">
+              <span className="flex items-center gap-1 font-medium text-medium"><RotateCcw aria-hidden="true" className="size-3.5" /> Fix undone</span>
+              <span className="text-ink-3">Back in To fix after the next sync</span>
+            </span>
+          );
+        if (s === 'fixed')
+          return (
+            <span className="flex flex-col text-[12.5px]">
+              <span className="flex items-center gap-1 text-low"><CheckCircle2 aria-hidden="true" className="size-3.5" /> Fixed {formatRelative(f.resolved_at)}</span>
+              {f.fix_plan && <span className="text-ink-3">{f.fix_plan.mode === 'ONE_CLICK' ? 'By One-click' : 'By hand, guided'}</span>}
+            </span>
+          );
         return <PlanStatusTag status={f.plan.status} />;
       },
     },
@@ -177,7 +192,7 @@ function FindingsTab({ params, set, summaryQuery }) {
         return (
           <span className="flex justify-end">
             <Button size="sm" variant={s === 'todo' ? 'primary' : 'secondary'} iconRight={ArrowRight} onClick={(e) => (e.stopPropagation(), open(f))}>
-              {s === 'todo' ? 'Fix' : s === 'in_progress' ? 'Continue' : s === 'waiting_scan' ? 'View plan' : 'View'}
+              {s === 'todo' ? 'Fix' : s === 'in_progress' ? 'Continue' : s === 'waiting_scan' ? 'View plan' : f.fix_plan ? 'Before / after' : 'View'}
             </Button>
           </span>
         );

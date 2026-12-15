@@ -330,7 +330,7 @@ export function OneClickActions({ plan, approvals, executions, can, onChanged, o
       FAILED: drift ? 'AWS changed after the plan was made, so it did not run. Make a new plan from what AWS has now.' : plan.statusReason || 'The run failed.',
       REJECTED: rejected?.comment ? `${rejected.approver}: “${rejected.comment}”` : 'The approver said no.',
       EXPIRED: 'Nobody approved it in time.',
-      ROLLED_BACK: 'Undone: AWS is back to how it was before.',
+      ROLLED_BACK: 'Undone: AWS is back to how it was before. After the next sync the finding is back in To fix.',
       CANCELLED: plan.statusReason || 'Cancelled.',
     }[s];
     body = (
@@ -456,7 +456,7 @@ export function OneClickActions({ plan, approvals, executions, can, onChanged, o
         tone="critical"
         icon={RotateCcw}
         title="Undo this fix?"
-        description="AWS is put back to how it was before the fix. The finding opens again at the next scan."
+        description="AWS is put back to how it was before the fix. After the next sync the finding is back in To fix."
         footer={
           <>
             <Button onClick={() => setDialog(null)}>Keep the fix</Button>

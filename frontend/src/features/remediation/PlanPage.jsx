@@ -90,8 +90,11 @@ function DiffList({ diff }) {
   );
 }
 
+/* Statuses where the change is already made: open on Before / After. */
+const CHANGED = ['EXECUTED', 'VERIFIED', 'RESOLVED', 'MANUALLY_DONE', 'ROLLED_BACK'];
+
 function ExactChange({ plan, paste = true }) {
-  const [view, setView] = useState('diff');
+  const [view, setView] = useState(CHANGED.includes(plan.status) ? 'both' : 'diff');
   const file = paste ? fileToPaste(plan) : null;
   return (
     <Panel>
@@ -119,6 +122,20 @@ function ExactChange({ plan, paste = true }) {
           </div>
         )}
       </div>
+    </Panel>
+  );
+}
+
+/* A guided fix was made by hand, so it is undone by hand: put back what was there before. */
+function UndoByHand({ plan }) {
+  const before = plan.beforeState && Object.keys(plan.beforeState).length > 0 ? plan.beforeState : null;
+  return (
+    <Panel>
+      <PanelHeader title="Undo this fix" subtitle="This fix was made by hand in AWS, so it is undone by hand." />
+      <p className="mt-3 text-[12.5px] text-ink-2">
+        {before ? 'Put this back in AWS where the steps made the change:' : 'Reverse the steps of this plan in AWS.'} After the next sync the finding is back in To fix.
+      </p>
+      {before && <CodeBlock className="mt-3" code={before} label="Before the fix" />}
     </Panel>
   );
 }
@@ -245,7 +262,9 @@ export default function PlanPage() {
       const made = await createPlan({ findingIds: plan.findingIds.slice(0, 1), mode, actionType: mode === 'ONE_CLICK' ? plan.actionType : undefined, params });
       if (made.existing && made.message) notify({ variant: 'info', title: 'A plan already exists', description: made.message });
       else if (made.plan.status === 'DRAFT') notify({ variant: 'error', title: 'Still needs input', description: made.plan.statusReason });
-      navigate(`/remediation/plans/${encodeURIComponent(made.plan.id)}`);
+      /* The new plan replaces this one (the backend marks it SUPERSEDED): replace it in the
+         history too, so Back goes to where the user came from, not to the dead plan. */
+      navigate(`/remediation/plans/${encodeURIComponent(made.plan.id)}`, { replace: true });
     } catch (error) {
       notify({ variant: 'error', title: 'The plan was not made', description: error?.message });
     } finally {
@@ -457,6 +476,7 @@ export default function PlanPage() {
               </div>
             </Panel>
           )}
+          {['RESOLVED', 'MANUALLY_DONE'].includes(plan.status) && <UndoByHand plan={plan} />}
           <History planId={plan.id} revision={revision} />
         </aside>
       </div>
