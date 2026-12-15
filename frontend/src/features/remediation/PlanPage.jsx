@@ -18,7 +18,9 @@ import { useToast } from '../../ui/Toast';
 import { cn } from '../../ui/cn';
 import { AUDIT_EVENT, fixName, targetLabel } from './meta';
 import { CodeBlock, FactRow, PlanStatusTag, RiskTag, StepList } from './parts';
-import { NeedsInput } from './NeedsInput';
+import { NeedsInput, PlanError, TargetArnForm } from './NeedsInput';
+import { mergeParams, planErrorOf } from './oneClick';
+import { loadUserParams, saveUserParams } from './userParams';
 import { Journey, OneClickActions, RunLog, WhatChanges } from './OneClickPlan';
 
 const OPEN = ['DRAFT', 'READY', 'WAITING_EXTERNAL'];
@@ -207,15 +209,13 @@ export default function PlanPage() {
   const [revision, setRevision] = useState(0);
   const query = useQuery((signal) => fetchPlan(planId, signal), [planId, revision]);
   const plan = query.data?.plan;
-  const fixQuery = useQuery(
-    (signal) => (plan?.findingIds?.[0] ? fetchFindingFix(plan.findingIds[0], signal).catch(() => null) : Promise.resolve(null)),
-    [plan?.findingIds?.[0]],
-  );
+  const fixQuery = useQuery((signal) => fetchFindingFix(plan.findingIds[0], signal).catch(() => null), [plan?.findingIds?.[0]], { enabled: Boolean(plan?.findingIds?.[0]) });
   const [checked, setCheck] = useChecks(planId, plan?.steps.length ?? 0);
   const [dialog, setDialog] = useState(null); // 'done' | 'cancel'
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [busyNew, setBusyNew] = useState(false);
+  const [planError, setPlanError] = useState(null);
   const navigate = useNavigate();
 
   /* A One-click plan that is running changes within seconds: look every 4 seconds;
@@ -255,18 +255,57 @@ export default function PlanPage() {
   const allTicked = plan.steps.length > 0 && ticked === plan.steps.length;
   const done = DONE_TEXT[plan.status];
 
-  /* A new plan for the same finding (and fix), as One-click or Guided; the values chosen go in `params`. */
-  const newPlan = async (mode, params) => {
+  const findingId = plan.findingIds[0];
+  const stored = findingId ? loadUserParams(findingId) : { actionType: '', params: {} };
+  /* What the user typed in earlier rounds counts only for the fix it was typed for. */
+  const userParams = stored.actionType === plan.actionType || !stored.actionType ? stored.params : {};
+
+  /* A new plan for the same finding, as One-click or Guided. One-click always sends the fix
+     (Fact 1) and everything the user typed so far (Fact 3). */
+  const newPlan = async (mode, params, actionType = plan.actionType) => {
     setBusyNew(true);
+    setPlanError(null);
     try {
-      const made = await createPlan({ findingIds: plan.findingIds.slice(0, 1), mode, actionType: mode === 'ONE_CLICK' ? plan.actionType : undefined, params });
-      if (made.existing && made.message) notify({ variant: 'info', title: 'A plan already exists', description: made.message });
-      else if (made.plan.status === 'DRAFT') notify({ variant: 'error', title: 'Still needs input', description: made.plan.statusReason });
+      const made = await createPlan({ findingIds: plan.findingIds.slice(0, 1), mode, actionType: mode === 'ONE_CLICK' ? actionType : undefined, params: mode === 'ONE_CLICK' ? params : undefined });
+      if (made.existing && made.message) notify({ variant: 'info', title: 'A fix is already in progress', description: made.message });
+      else if (made.plan.status === 'DRAFT') notify({ variant: 'info', title: 'One more step', description: 'The plan stopped at another check.' });
       /* The new plan replaces this one (the backend marks it SUPERSEDED): replace it in the
          history too, so Back goes to where the user came from, not to the dead plan. */
       navigate(`/remediation/plans/${encodeURIComponent(made.plan.id)}`, { replace: true });
     } catch (error) {
+      setPlanError({ ...planErrorOf(error), message: error?.message, params, actionType });
       notify({ variant: 'error', title: 'The plan was not made', description: error?.message });
+    } finally {
+      setBusyNew(false);
+    }
+  };
+  /* §3: add this round's values to the user's, keep them, and make the next plan. */
+  const send = (values, { replace = false } = {}) => {
+    const params = mergeParams(replace ? {} : userParams, values);
+    if (findingId) saveUserParams(findingId, plan.actionType, params);
+    return newPlan('ONE_CLICK', params);
+  };
+  /* §5.2: another fix works. The new plan is for a different fix, so this one is not
+     superseded by it: cancel it here, then make the new one with the user's values. */
+  const switchFix = async (actionType) => {
+    setBusyNew(true);
+    try {
+      await cancelPlan(plan.id, `Switched to ${actionType}`);
+    } catch (error) {
+      setBusyNew(false);
+      return notify({ variant: 'error', title: 'The plan was not cancelled', description: error?.message });
+    }
+    if (findingId) saveUserParams(findingId, actionType, userParams);
+    return newPlan('ONE_CLICK', userParams, actionType);
+  };
+  const cancelDraft = async () => {
+    setBusyNew(true);
+    try {
+      await cancelPlan(plan.id, 'Nothing a value can fix');
+      notify({ variant: 'success', title: 'Plan cancelled', description: 'Nothing changed in AWS.' });
+      setRevision((n) => n + 1);
+    } catch (error) {
+      notify({ variant: 'error', title: 'Not cancelled', description: error?.message });
     } finally {
       setBusyNew(false);
     }
@@ -318,8 +357,34 @@ export default function PlanPage() {
         </Panel>
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
           <div className="flex min-w-0 flex-col gap-5">
-            {plan.status === 'DRAFT' ? (
-              <NeedsInput key={plan.id} plan={plan} busy={busyNew} onSubmit={(params) => newPlan('ONE_CLICK', params)} onGuided={() => newPlan('GUIDED')} />
+            {planError?.kind === 'target' && (
+              <Panel>
+                <PanelHeader title="Which resource?" subtitle={planError.message} />
+                <div className="mt-3">
+                  <TargetArnForm initial={finding?.resource || plan.targetArn} busy={busyNew} onSend={(arn) => send({ target_arn: arn })} />
+                </div>
+              </Panel>
+            )}
+            {planError && planError.kind !== 'target' && <PlanError error={planError} accountId={plan.accountId} canSetup={can('remediation.settings')} busy={busyNew} onRetry={() => newPlan('ONE_CLICK', planError.params, planError.actionType)} />}
+            {plan.status === 'DRAFT' && !['success', 'error'].includes(fixQuery.status) && plan.findingIds[0] ? (
+              <Panel>
+                <DetailSkeleton rows={5} />
+              </Panel>
+            ) : plan.status === 'DRAFT' ? (
+              /* The form needs the finding (its fixes, and the actions its description names). */
+              <NeedsInput
+                key={plan.id}
+                plan={plan}
+                finding={finding}
+                userParams={userParams}
+                admin={can('remediation.settings')}
+                busy={busyNew}
+                onSend={send}
+                onSwitch={switchFix}
+                onGuided={() => newPlan('GUIDED')}
+                onCancel={cancelDraft}
+                onRetry={() => newPlan('ONE_CLICK', userParams)}
+              />
             ) : (
               <>
                 <WhatChanges plan={plan} />
@@ -336,7 +401,7 @@ export default function PlanPage() {
               executions={executions}
               can={can}
               onChanged={() => setRevision((n) => n + 1)}
-              onNewPlan={() => newPlan('ONE_CLICK')}
+              onNewPlan={() => newPlan('ONE_CLICK', userParams)}
               busyNew={busyNew}
             />
             <History planId={plan.id} revision={revision} />

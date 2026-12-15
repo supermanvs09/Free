@@ -88,6 +88,8 @@ export const Button = forwardRef(function Button(
       className={cn(BASE, VARIANTS[variant], variant !== 'link' && SIZES[size], className)}
       disabled={Tag === 'button' ? disabled || loading : undefined}
       aria-busy={loading || undefined}
+      /* A bare <button> in a <form> submits it; only an explicit type="submit" should. */
+      type={Tag === 'button' ? 'button' : undefined}
       {...rest}
     >
       {loading ? (

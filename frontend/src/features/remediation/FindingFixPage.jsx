@@ -17,6 +17,9 @@ import { cn } from '../../ui/cn';
 import { FactRow, PlanStatusTag, RiskTag, SeverityTag, StepList } from './parts';
 import { useOneClick } from './useOneClick';
 import { FixSimilar } from './BulkFix';
+import { PlanError, TargetArnForm } from './NeedsInput';
+import { mergeParams, planErrorOf } from './oneClick';
+import { loadUserParams, saveUserParams } from './userParams';
 
 const OIDC_RULES = new Set(['STS-01', 'STS-04', 'EKS-04']);
 const ARN = /^arn:aws:iam::\d{12}:\S+$/;
@@ -151,7 +154,11 @@ export default function FindingFixPage() {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [modeChoice, setModeChoice] = useState(null);
-  const [actionType, setActionType] = useState('');
+  const [actionType, setActionType] = useState(() => loadUserParams(findingId).actionType);
+  const [settings, setSettings] = useState({ granularity: false, prune: false, newName: '', hop: '', session: '' });
+  const [settingsError, setSettingsError] = useState('');
+  const [planErr, setPlanErr] = useState(null);
+  const [noOneClick, setNoOneClick] = useState('');
   const oneClickOn = useOneClick() === true;
 
   const d = fixQuery.data;
@@ -176,31 +183,82 @@ export default function FindingFixPage() {
   const guided = d.modes?.guided ?? {};
   const oneClick = d.modes?.one_click ?? {};
   const canWrite = can('remediation.plan');
-  const mode = oneClickOn ? (modeChoice ?? (oneClick.available ? 'ONE_CLICK' : 'GUIDED')) : 'GUIDED';
+  const mode = oneClickOn && !noOneClick ? (modeChoice ?? (oneClick.available ? 'ONE_CLICK' : 'GUIDED')) : 'GUIDED';
   const pending = oneClick.pending_plan;
   /* The account is not set up for One-click: an admin can do it from here. */
   const setupFix = oneClickOn && !oneClick.available && fix && !fix.manual && /account|role|set up|enabled|allowed/i.test(oneClick.reason || '') && d.account_id;
 
-  const fixForMe = async () => {
+  const fixes = fix ? [fix.action_type, ...(d.other_fixes ?? []).map((o) => o.action_type)] : [];
+  /* Fact 1: always send the fix on screen, the default one too. */
+  const chosen = fixes.includes(actionType) ? actionType : (fix?.action_type ?? '');
+
+  /* §7: settings for the first plan, sent in its params (a ready plan starts at once). */
+  const settingsParams = () => {
+    const p = {};
+    if (['scope_policy', 'replace_managed_policy'].includes(chosen)) {
+      if (settings.granularity) p.granularity = 'action';
+      if (settings.prune) p.prune_unused = true;
+    }
+    if (chosen === 'replace_managed_policy' && settings.newName.trim()) p.new_policy_name = settings.newName.trim();
+    if (chosen === 'enforce_imds' && settings.hop.trim()) {
+      const n = Number(settings.hop);
+      if (!Number.isInteger(n) || n < 1 || n > 64) return { error: 'The hop limit is a whole number from 1 to 64.' };
+      p.hop_limit = n;
+    }
+    if (chosen === 'set_session_duration' && settings.session.trim()) {
+      const n = Number(settings.session);
+      if (!Number.isInteger(n) || n < 3600 || n > 43200) return { error: 'The maximum session is 3600 to 43200 seconds.' };
+      p.new_max_session = n;
+    }
+    return { params: p };
+  };
+
+  /* The first One-click plan: a new start, so the values typed for an earlier plan are dropped. */
+  const fixForMe = async (params) => {
+    if (!params) {
+      const r = settingsParams();
+      setSettingsError(r.error ?? '');
+      if (r.error) return;
+      params = r.params;
+    }
     setBusy(true);
+    setPlanErr(null);
+    saveUserParams(findingId, chosen, params);
     try {
-      const { plan, existing, message } = await createPlan({ findingIds: [findingId], mode: 'ONE_CLICK', actionType: actionType || undefined });
+      const { plan, existing, message } = await createPlan({ findingIds: [findingId], mode: 'ONE_CLICK', actionType: chosen, params });
+      const s = plan.status;
       notify(
         existing
           ? { variant: 'info', title: 'A fix is already in progress', description: message }
-          : plan.status === 'DRAFT'
-            ? { variant: 'info', title: 'One more step', description: 'The fix needs a value from you before it can run.' }
-            : { variant: 'success', title: 'Fix plan ready', description: 'Review what changes, then run it.' },
+          : s === 'DRAFT'
+            ? { variant: 'info', title: 'One more step', description: 'The fix needs something from you before it can run.' }
+            : s === 'PENDING_APPROVAL'
+              ? { variant: 'success', title: 'Sent for approval', description: 'It runs by itself once someone approves it.' }
+              : ['APPROVED', 'SCHEDULED', 'EXECUTING'].includes(s)
+                ? { variant: 'success', title: 'Fix in progress', description: 'No approval is needed: it is running in AWS.' }
+                : s === 'WAITING_EXTERNAL'
+                  ? { variant: 'info', title: 'Confirm the External ID', description: 'Give it to whoever assumes the role, then confirm.' }
+                  : { variant: 'info', title: 'Plan ready', description: 'It was not sent on its own: send it from the plan.' },
       );
       navigate(`/remediation/plans/${encodeURIComponent(plan.id)}`);
     } catch (error) {
       setBusy(false);
-      notify({ variant: 'error', title: 'One-click is not possible', description: error?.message });
+      const e = { ...planErrorOf(error), message: error?.message, params };
+      if (e.kind === 'wrong-fix') {
+        setActionType('');
+        fixQuery.refetch();
+      }
+      if (e.kind === 'guided') {
+        setNoOneClick(error?.message || 'No automatic fix is defined for this rule.');
+        setModeChoice('GUIDED');
+      }
+      setPlanErr(e);
     }
   };
 
   const start = async () => {
     if (mode === 'ONE_CLICK') return fixForMe();
+    setPlanErr(null);
     const { params, errors: errs } = kind ? toParams(kind, formValue) : { params: {}, errors: {} };
     setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -345,8 +403,8 @@ export default function FindingFixPage() {
                       text={oneClick.flow}
                       badge={oneClick.approval_required ? 'Approval needed' : 'Runs right away'}
                       selected={mode === 'ONE_CLICK'}
-                      disabled={!oneClick.available}
-                      reason={oneClick.reason || 'Not available for this finding.'}
+                      disabled={!oneClick.available || Boolean(noOneClick)}
+                      reason={noOneClick || oneClick.reason || 'Not available for this finding.'}
                       onSelect={() => setModeChoice('ONE_CLICK')}
                     />
                   )}
@@ -361,7 +419,7 @@ export default function FindingFixPage() {
                   <Field label="Which fix" htmlFor="oc-action" hint="Other fixes the platform can apply for this rule.">
                     <Select
                       id="oc-action"
-                      value={actionType || fix?.action_type || ''}
+                      value={chosen}
                       onChange={(e) => setActionType(e.target.value === fix?.action_type ? '' : e.target.value)}
                       options={[{ value: fix.action_type, label: `${fix.title} (recommended)` }, ...d.other_fixes.map((o) => ({ value: o.action_type, label: o.title }))]}
                     />
@@ -380,6 +438,50 @@ export default function FindingFixPage() {
                     <SectionLabel className="mb-2">The fix needs your input</SectionLabel>
                     <ParamsForm kind={kind} accountId={d.account_id} value={formValue} onChange={setForm} errors={errors} />
                   </div>
+                )}
+                {mode === 'ONE_CLICK' && oneClick.available && ['scope_policy', 'replace_managed_policy', 'enforce_imds', 'set_session_duration'].includes(chosen) && (
+                  <details className="text-[12.5px]">
+                    <summary className="cursor-pointer font-medium text-brand">Advanced</summary>
+                    <div className="mt-2 flex flex-col gap-2">
+                      {['scope_policy', 'replace_managed_policy'].includes(chosen) && (
+                        <>
+                          <label className="flex items-start gap-2">
+                            <input type="checkbox" className="mt-0.5 size-4 accent-[var(--t-brand)]" checked={settings.granularity} onChange={(e) => setSettings({ ...settings, granularity: e.target.checked })} />
+                            Measure use per action, not per service
+                          </label>
+                          <label className="flex items-start gap-2">
+                            <input type="checkbox" className="mt-0.5 size-4 accent-[var(--t-brand)]" checked={settings.prune} onChange={(e) => setSettings({ ...settings, prune: e.target.checked })} />
+                            Also remove named actions that were not used
+                          </label>
+                        </>
+                      )}
+                      {chosen === 'replace_managed_policy' && (
+                        <Field label="Name of the new policy" htmlFor="oc-newname" hint="Empty: ISPM-<role>-scoped">
+                          <Input id="oc-newname" value={settings.newName} onChange={(e) => setSettings({ ...settings, newName: e.target.value })} />
+                        </Field>
+                      )}
+                      {chosen === 'enforce_imds' && (
+                        <Field label="Hop limit" htmlFor="oc-hop" hint="Use 2 for EKS or Kubernetes nodes. Empty: keep the default.">
+                          <Input id="oc-hop" type="number" min={1} max={64} value={settings.hop} onChange={(e) => setSettings({ ...settings, hop: e.target.value })} />
+                        </Field>
+                      )}
+                      {chosen === 'set_session_duration' && (
+                        <Field label="Maximum session, in seconds" htmlFor="oc-session" hint="3600 to 43200. Empty: the default.">
+                          <Input id="oc-session" type="number" min={3600} max={43200} value={settings.session} onChange={(e) => setSettings({ ...settings, session: e.target.value })} />
+                        </Field>
+                      )}
+                    </div>
+                  </details>
+                )}
+                {settingsError && <p className="text-[12.5px] font-medium text-critical">{settingsError}</p>}
+                {planErr?.kind === 'target' && (
+                  <div className="rounded-[var(--radius-control)] border border-medium/30 bg-medium-soft px-3 py-2.5">
+                    <p className="mb-2 text-[12.5px] text-ink-2">{planErr.message}</p>
+                    <TargetArnForm initial={d.resource} busy={busy} onSend={(arn) => fixForMe(mergeParams(planErr.params, { target_arn: arn }))} />
+                  </div>
+                )}
+                {planErr && planErr.kind !== 'target' && (
+                  <PlanError error={planErr} accountId={d.account_id} canSetup={can('remediation.settings')} busy={busy} onRetry={() => fixForMe(planErr.params)} />
                 )}
                 {(mode === 'ONE_CLICK' ? oneClick.available : guided.available) && (
                   <Button
@@ -400,7 +502,7 @@ export default function FindingFixPage() {
               </div>
             )}
           </Panel>
-          {oneClickOn && oneClick.available && canWrite && d.rule_id && <FixSimilar ruleId={d.rule_id} ruleName={d.rule_name} actionType={actionType} />}
+          {oneClickOn && oneClick.available && canWrite && d.rule_id && <FixSimilar ruleId={d.rule_id} ruleName={d.rule_name} actionType={chosen} />}
           {d.summary_text && (
             <Button variant="ghost" icon={ClipboardCopy} onClick={copyAll}>
               {copied ? 'Copied for a ticket' : 'Copy all, for a ticket'}

@@ -227,9 +227,10 @@ export function OneClickActions({ plan, approvals, executions, can, onChanged, o
     body = (
       <>
         <p className="text-[12.5px] text-ink-2">
+          The plan is ready, but it was not sent on its own.{' '}
           {needsApproval
-            ? 'An approver gets an e-mail. Once they approve, the fix runs in AWS by itself.'
-            : 'The fix runs in AWS as soon as you click. Nobody else needs to approve it.'}
+            ? 'Send it: an approver gets an e-mail, and once they approve, the fix runs in AWS by itself.'
+            : 'Run it: nobody else needs to approve it.'}
         </p>
         <Button variant="primary" size="lg" icon={needsApproval ? Send : Wand2} locked={write && execute ? undefined : lock} onClick={() => setDialog('run')}>
           {needsApproval ? 'Send for approval' : 'Run fix'}
@@ -325,9 +326,18 @@ export function OneClickActions({ plan, approvals, executions, can, onChanged, o
     );
   } else {
     const rejected = approvals.find((a) => a.decision === 'REJECTED');
-    const drift = /DRIFT_DETECTED/.test(plan.statusReason);
+    const reason = plan.statusReason;
+    const drift = /DRIFT_DETECTED/.test(reason);
+    const noCreds = /STATE_READ/.test(reason) && /cannot assume the remediation role|IMDS|credential/i.test(reason);
+    const denied = /AccessDenied|not authorized/i.test(reason);
     const text = {
-      FAILED: drift ? 'AWS changed after the plan was made, so it did not run. Make a new plan from what AWS has now.' : plan.statusReason || 'The run failed.',
+      FAILED: drift
+        ? 'AWS changed after the plan was made, so it did not run. Make a new plan from what AWS has now, and approve it again.'
+        : noCreds
+          ? 'The platform has no AWS credentials to assume the remediation role. An admin must restart the backend with AWS credentials; then make a new plan.'
+          : denied
+            ? 'The remediation role (NHIPlatformRemediator) is missing a permission. Fix its policy in AWS, then make a new plan.'
+            : reason || 'The run failed.',
       REJECTED: rejected?.comment ? `${rejected.approver}: “${rejected.comment}”` : 'The approver said no.',
       EXPIRED: 'Nobody approved it in time.',
       ROLLED_BACK: 'Undone: AWS is back to how it was before. After the next sync the finding is back in To fix.',
@@ -337,8 +347,14 @@ export function OneClickActions({ plan, approvals, executions, can, onChanged, o
       <>
         <Outcome tone={['FAILED', 'REJECTED'].includes(s) ? 'critical' : 'neutral'} icon={s === 'FAILED' ? XCircle : CircleSlash} title={{ FAILED: 'The fix failed', REJECTED: 'Rejected', EXPIRED: 'Expired', ROLLED_BACK: 'Rolled back', CANCELLED: 'Cancelled' }[s] ?? s}>
           <p className="break-words">{text}</p>
+          {s === 'FAILED' && (drift || noCreds || denied) && reason && <p className="mt-1 font-mono text-[11.5px] break-words text-ink-3">{reason}</p>}
         </Outcome>
-        {plan.findingIds[0] && newPlan()}
+        {s === 'FAILED' && denied && can('remediation.settings') && plan.accountId && (
+          <Button variant="secondary" as={Link} to={`/remediation?tab=setup&account=${encodeURIComponent(plan.accountId)}`}>
+            One-click setup
+          </Button>
+        )}
+        {plan.findingIds[0] && newPlan(s === 'EXPIRED' || s === 'FAILED' ? 'Create a new plan' : 'Make a new plan')}
       </>
     );
   }

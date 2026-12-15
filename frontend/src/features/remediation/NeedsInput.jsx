@@ -1,454 +1,650 @@
 import { useMemo, useState } from 'react';
-import { Braces, Hand, Plus, TriangleAlert, Wand2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRightLeft, Braces, CircleSlash, Hand, RefreshCw, Shuffle, TriangleAlert, Wand2 } from 'lucide-react';
 import { Button } from '../../ui/Button';
 import { Field, Input, Textarea } from '../../ui/Field';
 import { Panel, PanelHeader, SectionLabel } from '../../ui/Panel';
 import { Tag } from '../../ui/Tag';
 import { cn } from '../../ui/cn';
-import { ACTION_NAME, accountOf, asksOf, buildPolicy, defaultKeep, isRead, policyRows, principalsOf, suggestions, usageOf } from './oneClick';
+import { fixName } from './meta';
+import { ACTION_NAME, PARAM_KEYS, POLICY_FIXES, accountOf, checkParamsJson, classify, generateExternalId, mergeParams, principalsOf, statements } from './oneClick';
+import { PolicyEditor } from './PolicyEditor';
 
-const ARN = /^arn:aws[\w-]*:[\w-]*:[\w-]*:\d{12}:\S+$/;
-const FIELD_LABEL = {
-  policy_arn: 'Policy ARN',
-  version_id: 'Policy version (for example v3)',
-  bucket: 'S3 bucket name',
-  instance_id: 'EC2 instance id',
-  snapshot_id: 'Snapshot ARN or name',
-  target_arn: 'Resource ARN',
-  actions: 'Actions, comma separated',
-  hop_limit: 'Hop limit',
+const ARN = /^arn:aws[\w-]*:[\w-]*:[\w-]*:(\d{12})?:\S+$/;
+const arr = (v) => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]);
+
+const FIELD = {
+  policy_arn: { label: 'Managed policy ARN', placeholder: 'arn:aws:iam::123456789012:policy/name' },
+  version_id: { label: 'Policy version id', placeholder: 'v3' },
+  new_max_session: { label: 'Maximum session, in seconds', hint: '3600 (1 hour) to 43200 (12 hours)', min: 3600, max: 43200 },
+  hop_limit: { label: 'Hop limit', hint: '1 to 64. Use 2 for EKS or Kubernetes nodes.', min: 1, max: 64 },
+  bucket: { label: 'Bucket name' },
+  target_arn: { label: 'Resource ARN' },
+  instance_id: { label: 'Instance id', placeholder: 'i-0abc1234def567890' },
+  snapshot_id: { label: 'Snapshot id or ARN' },
+  image_id: { label: 'AMI id', placeholder: 'ami-0abc1234def567890' },
+  new_policy_name: { label: 'Name of the new policy' },
 };
 
-function Check({ checked, onChange, children, tone }) {
+/* §5.3: what to tell the user when no value can fix the plan. */
+const C_TEXT = {
+  already: { title: 'Nothing to fix: this is already done', text: 'The finding closes after the next scan.' },
+  gone: { title: 'The resource no longer exists', text: 'The finding closes after the next scan.' },
+  aws: { title: 'AWS does not allow this fix here', text: '' },
+  first: { title: 'Something must be done first', text: '' },
+  read: { title: 'AWS refused a read', text: '' },
+  unknown: { title: 'A value cannot fix this', text: '' },
+};
+
+function Check({ checked, onChange, disabled, children }) {
   return (
-    <label className="flex cursor-pointer items-start gap-2 rounded-md px-1.5 py-1 text-[12.5px] hover:bg-surface-2">
-      <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-[var(--t-brand)]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span className={cn('min-w-0 break-all', tone)}>{children}</span>
+    <label className={cn('flex items-start gap-2 rounded-md px-1.5 py-1 text-[12.5px]', disabled ? 'opacity-60' : 'cursor-pointer hover:bg-surface-2')}>
+      <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-[var(--t-brand)]" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+      <span className="min-w-0 break-all">{children}</span>
     </label>
   );
 }
 
-/* ── Policy editor: keep only the actions the app uses ─────────────────── */
+function Radio({ name, checked, onChange, title, text }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-2 text-[12.5px]">
+      <input type="radio" name={name} className="mt-0.5 size-4 shrink-0 accent-[var(--t-brand)]" checked={checked} onChange={onChange} />
+      <span>
+        <b className="font-medium text-ink">{title}</b>
+        {text && <span className="block text-ink-3">{text}</span>}
+      </span>
+    </label>
+  );
+}
 
-function PolicyEditor({ doc, usage, state, onChange }) {
-  const rows = useMemo(() => policyRows(doc, usage), [doc, usage]);
-  const [adding, setAdding] = useState({});
-  const set = (patch) => onChange({ ...state, ...patch });
-  const keep = state.keep;
-  const add = (r) => {
-    const key = `${r.statement}|${r.service}`;
-    const raw = String(adding[key] ?? '').trim();
-    const action = raw.includes(':') || r.service === '*' ? raw : `${r.service}:${raw}`;
-    if (!ACTION_NAME.test(action)) return;
-    set({ extra: { ...state.extra, [key]: [...(state.extra[key] ?? []), action] }, keep: { ...keep, [`${r.statement}|${action}`]: true } });
-    setAdding({ ...adding, [key]: '' });
-  };
-  const generated = buildPolicy(doc, rows, keep, state.extra);
-  const notUsed = usage ? `Not used in the last ${usage.days} days` : '';
-  if (state.json !== null) {
-    return (
-      <div className="flex flex-col gap-2">
-        <Textarea rows={14} className="font-mono text-[12px]" value={state.json} onChange={(e) => set({ json: e.target.value })} aria-label="New policy JSON" />
-        <Button size="sm" variant="ghost" className="self-start" onClick={() => set({ json: null })}>
-          Back to the checklist
-        </Button>
-      </div>
-    );
+function PrincipalTags({ value, accountId }) {
+  const own = accountId && accountOf(value) === accountId;
+  const outside = value === '*' || (!own && accountOf(value));
+  return (
+    <span className="ml-1.5 inline-flex gap-1 align-middle">
+      {own && <Tag size="sm" tone="low">your account</Tag>}
+      {outside && <Tag size="sm" tone={value === '*' ? 'critical' : 'medium'}>{value === '*' ? 'anyone' : 'another account'}</Tag>}
+    </span>
+  );
+}
+
+/** The ExternalId a trust policy has today (sts:ExternalId in a condition). */
+function currentExternalIds(doc) {
+  const ids = [];
+  for (const s of statements(doc)) for (const cond of Object.values(s?.Condition ?? {})) ids.push(...arr(cond?.['sts:ExternalId']).map(String));
+  return ids;
+}
+
+/* ── One form per group A check (§5.1). Each returns { values } or { error }. ── */
+
+function initialValues(c, plan, userParams, finding) {
+  const before = plan.beforeState ?? {};
+  switch (c.form) {
+    case 'trust': {
+      const keep = {};
+      for (const p of principalsOf(before.trust_policy)) if (p.kind === 'AWS' || p.kind === 'Anyone') keep[p.value] = userParams.keep_principals ? userParams.keep_principals.includes(p.value) : true;
+      return { keep, external_id: userParams.external_id ?? '', org_id: userParams.org_id ?? '', mfa: Boolean(userParams.require_mfa) };
+    }
+    case 'oidc':
+      return { sub: userParams.oidc_sub ?? '', aud: userParams.oidc_aud ?? 'sts.amazonaws.com' };
+    case 'key-policy':
+      return { remove: Object.fromEntries(arr(userParams.remove_principals).map((p) => [p, true])), caller: userParams.add_conditions?.caller_account ?? '', via: userParams.add_conditions?.via_service ?? '' };
+    case 'grant':
+      return { text: userParams.grant_id ?? userParams.grantee_principal ?? '' };
+    case 'secret-policy':
+      return { mode: userParams.mode === 'delete' ? 'delete' : 'remove_principals', remove: Object.fromEntries(arr(userParams.remove_principals).map((p) => [p, true])) };
+    case 'remove':
+    case 'unshare':
+      return { remove: Object.fromEntries(arr(userParams.remove_principals).map((p) => [p, true])), all: Boolean(userParams.remove_all_accounts) };
+    case 'key-id':
+      return { user: userParams.user_name ?? '', key: userParams.access_key_id ?? '' };
+    case 'delivery':
+      return { how: userParams.delivery_secret_arn ? 'secret' : 'show_once', secret: userParams.delivery_secret_arn ?? '' };
+    case 'deny-actions':
+      return { text: arr(userParams.actions).join(', ') };
+    case 'field':
+      return { value: String(userParams[c.key] ?? (c.key === 'target_arn' ? finding?.resource || '' : '')) };
+    default:
+      return {};
   }
+}
+
+function toValues(c, v, plan) {
+  const before = plan.beforeState ?? {};
+  const picked = (m) => Object.entries(m ?? {}).filter(([, on]) => on).map(([k]) => k);
+  switch (c.form) {
+    case 'trust': {
+      const all = Object.keys(v.keep);
+      const keep = picked(v.keep);
+      const ext = v.external_id.trim();
+      const org = v.org_id.trim();
+      if (org && !/^o-[a-z0-9]{10,32}$/.test(org)) return { error: 'An AWS Organization id looks like o-a1b2c3d4e5.' };
+      if (ext && ext.length < 16) return { error: 'Use at least 16 characters for the ExternalId (click Generate), or the finding stays open.' };
+      if (ext && currentExternalIds(before.trust_policy).includes(ext)) return { error: 'This ExternalId is already in the trust policy: use a new one (click Generate).' };
+      if (all.length && !keep.length && !org) return { error: 'Keep at least one principal, or add an Organization ID.' };
+      const changed = keep.length < all.length || ext || org || v.mfa;
+      if (!changed) return { error: 'Change at least one thing: untick a principal, or add an ExternalId, an Organization ID or MFA.' };
+      return {
+        values: {
+          keep_principals: keep.length < all.length ? keep : undefined,
+          external_id: ext || undefined,
+          org_id: org || undefined,
+          require_mfa: v.mfa || undefined,
+        },
+      };
+    }
+    case 'oidc':
+      if (!v.sub.trim()) return { error: 'The subject is needed. Ask the app owner which one the workload uses.' };
+      return { values: { oidc_sub: v.sub.trim(), oidc_aud: v.aud.trim() || 'sts.amazonaws.com', oidc_pin: true } };
+    case 'key-policy': {
+      const rm = picked(v.remove);
+      const caller = v.caller.trim();
+      const via = v.via.trim();
+      if (caller && !/^\d{12}$/.test(caller)) return { error: 'The caller account is 12 digits.' };
+      if (!rm.length && !caller && !via) return { error: 'Tick a principal to remove, or add a condition.' };
+      const add = { ...(caller ? { caller_account: caller } : {}), ...(via ? { via_service: via } : {}) };
+      return { values: { remove_principals: rm.length ? rm : undefined, add_conditions: Object.keys(add).length ? add : undefined } };
+    }
+    case 'grant': {
+      const t = v.text.trim();
+      if (!t) return { error: 'Enter the grantee or the grant id.' };
+      return { values: /^[0-9a-f]{64}$/.test(t) ? { grant_id: t, grantee_principal: undefined } : { grantee_principal: t, grant_id: undefined } };
+    }
+    case 'secret-policy': {
+      if (v.mode === 'delete') return { values: { mode: 'delete', remove_principals: undefined } };
+      const rm = picked(v.remove);
+      if (!rm.length) return { error: 'Tick at least one principal to remove, or delete the whole policy.' };
+      return { values: { mode: 'remove_principals', remove_principals: rm } };
+    }
+    case 'remove': {
+      const rm = picked(v.remove);
+      if (!rm.length) return { error: 'Tick at least one principal to remove.' };
+      return { values: { remove_principals: rm } };
+    }
+    case 'unshare': {
+      if (v.all) return { values: { remove_all_accounts: true, remove_principals: undefined } };
+      const rm = picked(v.remove);
+      if (!rm.length) return { error: 'Tick at least one account, or stop sharing with every account.' };
+      return { values: { remove_principals: rm, remove_all_accounts: undefined } };
+    }
+    case 'key-id':
+      if (!v.user.trim()) return { error: 'Enter the IAM user name.' };
+      if (!/^(AKIA|ASIA)[A-Z0-9]{12,}$/.test(v.key.trim())) return { error: 'An access key id starts with AKIA, for example AKIAIOSFODNN7EXAMPLE.' };
+      return { values: { user_name: v.user.trim(), access_key_id: v.key.trim() } };
+    case 'delivery':
+      if (v.how === 'show_once') return { values: { show_once: true, delivery_secret_arn: undefined } };
+      if (!/^arn:aws[\w-]*:secretsmanager:/.test(v.secret.trim())) return { error: 'Enter the ARN of a Secrets Manager secret.' };
+      return { values: { delivery_secret_arn: v.secret.trim(), show_once: undefined } };
+    case 'deny-actions': {
+      const list = v.text.split(/[\s,]+/).filter(Boolean);
+      const bad = list.find((a) => !ACTION_NAME.test(a));
+      if (!list.length) return { error: 'Enter at least one IAM action, e.g. iam:CreatePolicyVersion.' };
+      if (bad) return { error: `${bad} is not an action name like iam:CreatePolicyVersion.` };
+      return { values: { actions: list } };
+    }
+    case 'field': {
+      const t = v.value.trim();
+      if (!t) return { error: 'This value is needed.' };
+      if (c.type === 'number') {
+        const n = Number(t);
+        const f = FIELD[c.key] ?? {};
+        if (!Number.isInteger(n)) return { error: 'Enter a whole number.' };
+        if ((f.min !== undefined && n < f.min) || (f.max !== undefined && n > f.max)) return { error: `Enter a number from ${f.min} to ${f.max}.` };
+        return { values: { [c.key]: n } };
+      }
+      if ((c.key === 'target_arn' || c.key === 'policy_arn') && !ARN.test(t)) return { error: 'Enter a full ARN, starting with arn:aws:' };
+      return { values: { [c.key]: t } };
+    }
+    default:
+      return { values: {} };
+  }
+}
+
+function TrustForm({ plan, v, set }) {
+  const before = plan.beforeState ?? {};
+  const all = principalsOf(before.trust_policy);
+  const aws = all.filter((p) => p.kind === 'AWS' || p.kind === 'Anyone');
+  const fixed = all.filter((p) => p.kind !== 'AWS' && p.kind !== 'Anyone');
+  const onlyAnyone = aws.length === 1 && aws[0].value === '*';
   return (
     <div className="flex flex-col gap-3">
-      <div className="overflow-hidden rounded-[var(--radius-control)] border border-line">
-        <div className="hidden grid-cols-[7rem_9rem_minmax(0,1fr)] gap-3 border-b border-line bg-surface-2 px-3 py-1.5 text-[11px] font-medium tracking-[0.06em] text-ink-3 uppercase sm:grid">
-          <span>Service</span>
-          <span>Today</span>
-          <span>Keep</span>
-        </div>
-        {rows.map((r) => {
-          const key = `${r.statement}|${r.service}`;
-          const all = [...r.options, ...(state.extra[key] ?? [])];
-          return (
-            <div key={key} className="grid items-start gap-x-3 gap-y-1 border-b border-line px-3 py-2.5 last:border-b-0 sm:grid-cols-[7rem_9rem_minmax(0,1fr)]">
-              <span className="flex flex-col items-start gap-1">
-                <span className="text-[13px] font-semibold text-ink uppercase">{r.service === '*' ? 'Every service' : r.service}</span>
-                {r.used === false && (
-                  <span title={notUsed}>
-                    <Tag size="sm" tone="neutral">
-                      Not used
-                    </Tag>
-                  </span>
-                )}
-              </span>
-              <span className="flex flex-wrap gap-1">
-                {r.today.map((a) => (
-                  <code key={a} className={cn('rounded bg-surface-3 px-1.5 py-0.5 font-mono text-[11.5px]', a.includes('*') ? 'text-critical' : 'text-ink-2')}>
-                    {a}
-                  </code>
-                ))}
-              </span>
-              <div className="flex min-w-0 flex-col">
-                {all.length === 0 && <span className="px-1.5 py-1 text-[12px] text-ink-3">Nothing kept. Add the actions the app needs.</span>}
-                {all.map((a) => (
-                  <Check key={a} checked={Boolean(keep[`${r.statement}|${a}`])} onChange={(v) => set({ keep: { ...keep, [`${r.statement}|${a}`]: v } })}>
-                    <span className="font-mono">{a}</span>
-                    {usage?.used.has(a) && <span className="ml-1.5 text-[11px] font-medium text-low">used</span>}
-                    {!isRead(a) && <span className="ml-1.5 text-[11px] text-ink-3">changes data</span>}
-                  </Check>
-                ))}
-                <form
-                  className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] gap-1.5"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    add(r);
-                  }}
-                >
-                  <Input
-                    size="sm"
-                    className="font-mono text-[12px]"
-                    placeholder={r.service === '*' ? 's3:GetObject' : `${r.service}:ActionName`}
-                    value={adding[key] ?? ''}
-                    onChange={(e) => setAdding({ ...adding, [key]: e.target.value })}
-                    aria-label={`Add an action for ${r.service}`}
-                    list={`ni-sugg-${r.statement}-${r.service}`}
-                    autoComplete="off"
-                  />
-                  <datalist id={`ni-sugg-${r.statement}-${r.service}`}>
-                    {suggestions(r.service, usage)
-                      .filter((a) => !all.includes(a))
-                      .map((a) => (
-                        <option key={a} value={a} />
-                      ))}
-                  </datalist>
-                  <Button size="sm" type="submit" icon={Plus}>
-                    Add action
-                  </Button>
-                </form>
-              </div>
+      <fieldset>
+        <legend className="mb-1 text-[13px] font-semibold text-ink">Who may assume this role?</legend>
+        <p className="mb-1.5 text-[12px] text-ink-3">Ticked principals stay; untick the ones that should lose access.</p>
+        {aws.map((p) => (
+          <Check key={p.value} checked={Boolean(v.keep[p.value])} onChange={(on) => set({ keep: { ...v.keep, [p.value]: on } })}>
+            <span className="font-mono">{p.value === '*' ? '* (anyone)' : p.value}</span>
+            <PrincipalTags value={p.value} accountId={plan.accountId} />
+          </Check>
+        ))}
+        {fixed.map((p) => (
+          <p key={p.value} className="flex items-start gap-2 px-1.5 py-1 text-[12.5px] text-ink-2">
+            <span className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 break-all">
+              <span className="font-mono">{p.value}</span> <Tag size="sm">{p.kind}: always kept</Tag>
+            </span>
+          </p>
+        ))}
+        {!aws.length && !fixed.length && <p className="text-[12.5px] text-ink-3">AWS shows no principal today.</p>}
+        {onlyAnyone && <p className="mt-1 text-[12px] text-medium">Anyone may assume it today. Keep * ticked and add the AWS Organization ID below: unticking it leaves nobody.</p>}
+      </fieldset>
+      <fieldset className="flex flex-col gap-3 border-t border-line pt-3">
+        <legend className="text-[12.5px] font-semibold text-ink">More options</legend>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="ExternalId" htmlFor="ni-ext" hint="16 or more random characters, different from today's.">
+            <div className="flex gap-1.5">
+              <Input id="ni-ext" className="font-mono text-[12.5px]" value={v.external_id} onChange={(e) => set({ external_id: e.target.value })} />
+              <Button size="sm" variant="secondary" icon={Shuffle} onClick={() => set({ external_id: generateExternalId() })}>
+                Generate
+              </Button>
             </div>
-          );
-        })}
-      </div>
-      <Button size="sm" variant="ghost" icon={Braces} className="self-start" onClick={() => set({ json: JSON.stringify(generated, null, 2) })}>
-        Advanced: edit the JSON
-      </Button>
+          </Field>
+          <Field label="AWS Organization ID" htmlFor="ni-org">
+            <Input id="ni-org" placeholder="o-a1b2c3d4e5" value={v.org_id} onChange={(e) => set({ org_id: e.target.value })} />
+          </Field>
+        </div>
+        <Check checked={v.mfa} onChange={(mfa) => set({ mfa })}>
+          Require MFA to assume the role
+        </Check>
+      </fieldset>
     </div>
   );
 }
 
-/* ── Principals: who keeps access, or who loses it ─────────────────────── */
-
-function PrincipalPicker({ principals, mode, accountId, state, onChange }) {
-  const [draft, setDraft] = useState('');
-  const [error, setError] = useState('');
-  const list = [...principals, ...state.added.map((value) => ({ value, kind: 'AWS' }))];
-  const toggle = (value, on) => onChange({ ...state, chosen: { ...state.chosen, [value]: on } });
-  const addOne = () => {
-    const v = draft.trim();
-    if (!ARN.test(v) && !/^\d{12}$/.test(v)) return setError('Enter an ARN or a 12-digit account id.');
-    setError('');
-    setDraft('');
-    onChange({ ...state, added: [...state.added, v], chosen: { ...state.chosen, [v]: true } });
-  };
+function PrincipalChecks({ list, v, set, accountId, disabledOf, label }) {
   return (
-    <div className="flex flex-col gap-1">
-      {list.length === 0 && <p className="text-[12.5px] text-ink-3">AWS shows no principal today.</p>}
+    <fieldset>
+      <legend className="mb-1 text-[13px] font-semibold text-ink">{label}</legend>
       {list.map((p) => {
-        const own = accountId && accountOf(p.value) === accountId;
-        const outside = p.value === '*' || (!own && accountOf(p.value));
+        const off = disabledOf?.(p);
         return (
-          <Check key={p.value} checked={Boolean(state.chosen[p.value])} onChange={(v) => toggle(p.value, v)}>
-            <span className="font-mono">{p.value === '*' ? '* (anyone)' : p.value}</span>
-            <span className="ml-1.5 inline-flex gap-1 align-middle">
-              {p.kind !== 'AWS' && p.kind !== 'Anyone' && <Tag size="sm">{p.kind}</Tag>}
-              {own && <Tag size="sm" tone="low">your account</Tag>}
-              {outside && <Tag size="sm" tone={p.value === '*' ? 'critical' : 'medium'}>{p.value === '*' ? 'public' : 'another account'}</Tag>}
-            </span>
+          <Check key={p} checked={Boolean(v.remove[p]) && !off} disabled={off} onChange={(on) => set({ remove: { ...v.remove, [p]: on } })}>
+            <span className="font-mono">{p === '*' ? '* (anyone)' : p}</span>
+            <PrincipalTags value={p} accountId={accountId} />
+            {off && <span className="ml-1.5 text-[11.5px] text-ink-3">{off}</span>}
           </Check>
         );
       })}
-      <form
-        className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] gap-1.5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          addOne();
+      {!list.length && <p className="text-[12.5px] text-ink-3">AWS shows no principal to choose from.</p>}
+    </fieldset>
+  );
+}
+
+function GroupAForm({ c, plan, v, set, finding }) {
+  const before = plan.beforeState ?? {};
+  const awsPrincipals = (doc) => principalsOf(doc).filter((p) => p.kind === 'AWS' || p.kind === 'Anyone').map((p) => p.value);
+  switch (c.form) {
+    case 'trust':
+      return <TrustForm plan={plan} v={v} set={set} />;
+    case 'oidc':
+      return (
+        <fieldset className="grid gap-3 sm:grid-cols-2">
+          <legend className="mb-1 text-[13px] font-semibold text-ink">Which workload may use this role?</legend>
+          <Field label="Subject" htmlFor="ni-sub" hint="GitHub: repo:<org>/<repo>:ref:refs/heads/main · EKS: system:serviceaccount:<namespace>:<service-account>">
+            <Input id="ni-sub" className="font-mono text-[12.5px]" value={v.sub} onChange={(e) => set({ sub: e.target.value })} />
+          </Field>
+          <Field label="Audience" htmlFor="ni-aud" hint="Usually sts.amazonaws.com">
+            <Input id="ni-aud" className="font-mono text-[12.5px]" value={v.aud} onChange={(e) => set({ aud: e.target.value })} />
+          </Field>
+        </fieldset>
+      );
+    case 'key-policy': {
+      const root = `arn:aws:iam::${plan.accountId}:root`;
+      return (
+        <div className="flex flex-col gap-3">
+          <PrincipalChecks label="Remove principals (ticked ones lose access to the key)" list={awsPrincipals(before.policy)} v={v} set={set} accountId={plan.accountId} disabledOf={(p) => (p === root ? 'the account root keeps the key manageable' : '')} />
+          <fieldset className="grid gap-3 border-t border-line pt-3 sm:grid-cols-2">
+            <legend className="text-[12.5px] font-semibold text-ink">Add conditions</legend>
+            <Field label="Only callers from account" htmlFor="ni-caller" hint="12 digits">
+              <Input id="ni-caller" className="font-mono text-[12.5px]" value={v.caller} onChange={(e) => set({ caller: e.target.value })} />
+            </Field>
+            <Field label="Only through service" htmlFor="ni-via" hint="For example s3.ap-south-1.amazonaws.com">
+              <Input id="ni-via" className="font-mono text-[12.5px]" value={v.via} onChange={(e) => set({ via: e.target.value })} />
+            </Field>
+          </fieldset>
+        </div>
+      );
+    }
+    case 'grant':
+      return (
+        <div className="flex flex-col gap-2">
+          {arr(before.grants).length > 0 && (
+            <ul className="flex flex-col gap-1 text-[12.5px]">
+              {arr(before.grants).map((g) => (
+                <li key={g.id ?? g.grant_id}>
+                  <button type="button" className="text-left hover:underline" onClick={() => set({ text: String(g.id ?? g.grant_id) })}>
+                    <span className="font-mono">{g.grantee ?? g.grantee_principal}</span>
+                    <span className="block text-ink-3">{arr(g.operations).join(', ')}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Field label="Grantee (ARN, pattern, or 12-digit account ID) or grant ID" htmlFor="ni-grant">
+            <Input id="ni-grant" className="font-mono text-[12.5px]" value={v.text} onChange={(e) => set({ text: e.target.value })} />
+          </Field>
+        </div>
+      );
+    case 'secret-policy':
+      return (
+        <div className="flex flex-col gap-2">
+          <Radio name="ni-secret" checked={v.mode === 'remove_principals'} onChange={() => set({ mode: 'remove_principals' })} title="Remove these principals" />
+          {v.mode === 'remove_principals' && (
+            <div className="ml-6">
+              <PrincipalChecks label="Ticked ones lose access to the secret" list={awsPrincipals(before.policy)} v={v} set={set} accountId={plan.accountId} />
+            </div>
+          )}
+          <Radio name="ni-secret" checked={v.mode === 'delete'} onChange={() => set({ mode: 'delete' })} title="Delete the whole resource policy" text="Only identities of this account with their own IAM permissions keep access." />
+        </div>
+      );
+    case 'remove': {
+      const own = (p) => plan.accountId && accountOf(p) === plan.accountId;
+      return <PrincipalChecks label="Who loses access (ticked ones are removed)" list={awsPrincipals(before.policy).filter((p) => !own(p))} v={v} set={set} accountId={plan.accountId} />;
+    }
+    case 'unshare':
+      return (
+        <div className="flex flex-col gap-2">
+          {!v.all && <PrincipalChecks label="Stop sharing with (ticked accounts lose access)" list={arr(before.shares).map(String)} v={v} set={set} accountId={plan.accountId} />}
+          <Check checked={v.all} onChange={(all) => set({ all })}>
+            Stop sharing with every account
+          </Check>
+        </div>
+      );
+    case 'key-id':
+      return (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="IAM user name" htmlFor="ni-user">
+            <Input id="ni-user" className="font-mono text-[12.5px]" value={v.user} onChange={(e) => set({ user: e.target.value })} />
+          </Field>
+          <Field label="Access key ID" htmlFor="ni-key">
+            <Input id="ni-key" className="font-mono text-[12.5px]" placeholder="AKIA…" value={v.key} onChange={(e) => set({ key: e.target.value })} />
+          </Field>
+        </div>
+      );
+    case 'delivery':
+      return (
+        <div className="flex flex-col gap-2">
+          <Radio name="ni-delivery" checked={v.how === 'secret'} onChange={() => set({ how: 'secret' })} title="Store the new key in a Secrets Manager secret" text="The secret the app reads its key from." />
+          {v.how === 'secret' && <Input className="ml-6 font-mono text-[12.5px]" placeholder="arn:aws:secretsmanager:region:account:secret:name" value={v.secret} onChange={(e) => set({ secret: e.target.value })} aria-label="Secret ARN" />}
+          <Radio name="ni-delivery" checked={v.how === 'show_once'} onChange={() => set({ how: 'show_once' })} title="Show the new key once" text="After the fix you copy it into the app yourself; it is not stored." />
+        </div>
+      );
+    case 'deny-actions':
+      return (
+        <Field label="IAM actions to deny" htmlFor="ni-actions" hint="Comma or line separated, e.g. iam:CreatePolicyVersion, iam:AttachRolePolicy">
+          <Textarea id="ni-actions" rows={3} className="font-mono text-[12px]" value={v.text} onChange={(e) => set({ text: e.target.value })} />
+        </Field>
+      );
+    case 'field': {
+      const f = FIELD[c.key] ?? { label: c.key };
+      return (
+        <Field label={f.label} htmlFor={`ni-${c.key}`} hint={f.hint ?? (c.key === 'target_arn' && finding?.resource ? 'Filled in from the finding.' : undefined)}>
+          <Input id={`ni-${c.key}`} type={c.type === 'number' ? 'number' : 'text'} min={f.min} max={f.max} className="font-mono text-[12.5px]" placeholder={f.placeholder} value={v.value} onChange={(e) => set({ value: e.target.value })} />
+        </Field>
+      );
+    }
+    default:
+      return null;
+  }
+}
+
+/* ── Advanced: JSON of params, admins only (§5.0) ───────────────────────── */
+
+const SAMPLE = { 'a string': '', 'a number': 0, 'true or false': false, 'a list of strings': [], 'an object': {} };
+
+function AdvancedJson({ plan, c, userParams, formValues, finding, busy, onSend, onClose }) {
+  const [text, setText] = useState(() => {
+    const keys = c.form === 'field' ? { [c.key]: c.type === 'number' ? 0 : '' } : Object.fromEntries(Object.entries(PARAM_KEYS[plan.actionType] ?? {}).map(([k, t]) => [k, SAMPLE[t]]));
+    const start = mergeParams(userParams, formValues ?? {});
+    return JSON.stringify(Object.keys(start).length ? start : keys, null, 2);
+  });
+  const [ok, setOk] = useState(false);
+  const { params, errors, warnings } = useMemo(() => checkParamsJson(text, plan.actionType, finding?.resource || plan.targetArn), [text, plan.actionType, plan.targetArn, finding?.resource]);
+  const keys = Object.entries(PARAM_KEYS[plan.actionType] ?? {});
+  return (
+    <div className="flex flex-col gap-2 rounded-[var(--radius-control)] border border-line bg-surface-2 p-3">
+      <p className="text-[12.5px] text-ink-2">
+        <b className="font-semibold text-ink">Advanced: params JSON.</b> For unusual cases. The backend checks everything again, and nothing changes in AWS before approval.
+      </p>
+      {keys.length > 0 && (
+        <p className="text-[12px] text-ink-3">
+          Keys of {fixName(plan.actionType)}: {keys.map(([k, t]) => `${k} (${t})`).join(', ')}, and target_arn.
+        </p>
+      )}
+      <Textarea
+        rows={10}
+        className="font-mono text-[12px]"
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          setOk(false);
         }}
-      >
-        <Input
-          size="sm"
-          className="font-mono text-[12px]"
-          placeholder={`arn:aws:iam::${accountId || '123456789012'}:role/app`}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          aria-label={mode === 'keep' ? 'Add a principal to keep' : 'Add a principal to remove'}
-        />
-        <Button size="sm" type="submit" icon={Plus}>
-          Add
+        aria-label="params JSON"
+      />
+      {errors.map((e) => (
+        <p key={e} className="text-[12.5px] font-medium text-critical">
+          {e}
+        </p>
+      ))}
+      {!errors.length &&
+        warnings.map((w) => (
+          <p key={w} className="flex gap-1.5 text-[12.5px] text-medium">
+            <TriangleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+            {w}
+          </p>
+        ))}
+      {!errors.length && warnings.length > 0 && (
+        <Check checked={ok} onChange={setOk}>
+          I read the warnings and want to send it.
+        </Check>
+      )}
+      <span className="flex flex-wrap gap-2">
+        <Button size="sm" variant="primary" loading={busy} disabled={errors.length > 0 || (warnings.length > 0 && !ok)} onClick={() => onSend(params, { replace: true })}>
+          Send this JSON
         </Button>
-      </form>
-      {error && <p className="text-[12px] text-critical">{error}</p>}
+        <Button size="sm" variant="ghost" onClick={onClose}>
+          Back to the form
+        </Button>
+      </span>
     </div>
   );
 }
 
-/* ── The panel ─────────────────────────────────────────────────────────── */
-
-function initial(asks, plan) {
-  const before = plan.beforeState ?? {};
-  const v = {};
-  for (const a of asks) {
-    if (a.kind === 'policy') {
-      const usage = usageOf(plan);
-      v.policy = { keep: defaultKeep(policyRows(before.document, usage), usage), extra: {}, json: null };
-    } else if (a.kind === 'keep') {
-      const chosen = {};
-      for (const p of principalsOf(before.trust_policy)) chosen[p.value] = p.kind === 'AWS' && accountOf(p.value) === plan.accountId;
-      v.keep = { chosen, added: [], external_id: '', org_id: '', mfa: false };
-    } else if (a.kind === 'remove') {
-      const chosen = {};
-      for (const p of principalsOf(before.policy)) chosen[p.value] = p.value === '*';
-      for (const s of before.shares ?? []) chosen[String(s)] = false;
-      v.remove = { chosen, added: [], all: false };
-    } else if (a.kind === 'oidc') v.oidc = { sub: '', aud: 'sts.amazonaws.com' };
-    else if (a.kind === 'delivery') v.delivery = { how: 'show_once', secret: '' };
-    else if (a.kind === 'grant') v.grant = { id: '', grantee: '' };
-    else if (a.kind === 'name') v.name = '';
-    else if (a.kind === 'field') v[`field:${a.param}`] = '';
-  }
-  return v;
-}
-
-/** The form as `params`, or errors by ask kind. */
-function toParams(asks, v) {
-  const params = {};
-  const errors = {};
-  const picked = (s) => Object.entries(s.chosen).filter(([, on]) => on).map(([k]) => k);
-  for (const a of asks) {
-    if (a.kind === 'policy') {
-      if (v.policy.json !== null) {
-        try {
-          params.proposed_document = JSON.parse(v.policy.json);
-        } catch {
-          errors.policy = 'The JSON is not valid.';
-        }
-      } else params.proposed_document = null; // filled by the caller, which has the rows
-    } else if (a.kind === 'keep') {
-      const keep = picked(v.keep);
-      if (keep.length) params.keep_principals = keep;
-      if (v.keep.external_id.trim()) params.external_id = v.keep.external_id.trim();
-      if (v.keep.org_id.trim()) {
-        if (!/^o-[a-z0-9]{10,32}$/.test(v.keep.org_id.trim())) errors.keep = 'An Organization id looks like o-a1b2c3d4e5.';
-        else params.org_id = v.keep.org_id.trim();
-      }
-      if (v.keep.mfa) params.require_mfa = true;
-      if (!keep.length && !params.org_id && !errors.keep) errors.keep = 'Keep at least one principal, or name an Organization.';
-    } else if (a.kind === 'remove') {
-      if (v.remove.all) params.remove_all_accounts = true;
-      else {
-        const rm = picked(v.remove);
-        if (!rm.length) errors.remove = 'Tick at least one principal to remove.';
-        else params.remove_principals = rm;
-      }
-    } else if (a.kind === 'oidc') {
-      if (!v.oidc.sub.trim()) errors.oidc = 'The subject is needed. Ask the app owner which one the workload uses.';
-      else {
-        params.oidc_sub = v.oidc.sub.trim();
-        params.oidc_aud = v.oidc.aud.trim() || 'sts.amazonaws.com';
-        params.oidc_pin = true;
-      }
-    } else if (a.kind === 'delivery') {
-      if (v.delivery.how === 'show_once') params.show_once = true;
-      else if (!ARN.test(v.delivery.secret.trim())) errors.delivery = 'Enter the ARN of a Secrets Manager secret.';
-      else params.delivery_secret_arn = v.delivery.secret.trim();
-    } else if (a.kind === 'grant') {
-      if (v.grant.id) params.grant_id = v.grant.id;
-      else if (v.grant.grantee.trim()) params.grantee_principal = v.grant.grantee.trim();
-      else errors.grant = 'Choose a grant, or enter the grantee.';
-    } else if (a.kind === 'name') {
-      if (!v.name.trim()) errors.name = 'Enter a policy name.';
-      else params.new_policy_name = v.name.trim();
-    } else if (a.kind === 'field') {
-      const val = String(v[`field:${a.param}`] ?? '').trim();
-      if (!val) errors[`field:${a.param}`] = 'This value is needed.';
-      else if (a.param === 'actions') params.actions = val.split(/[\s,]+/).filter(Boolean);
-      else if (a.param === 'hop_limit') params.hop_limit = Number(val) || 2;
-      else params[a.param] = val;
-    }
-  }
-  return { params, errors };
+/**
+ * The "Resource ARN" box a 400 "send params.target_arn" asks for (§4),
+ * pre-filled with the finding's resource.
+ */
+export function TargetArnForm({ initial, busy, onSend }) {
+  const [value, setValue] = useState(initial || '');
+  const [error, setError] = useState('');
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!ARN.test(value.trim())) return setError('Enter a full ARN, starting with arn:aws:');
+        setError('');
+        onSend(value.trim());
+      }}
+    >
+      <Field label="Resource ARN" htmlFor="ni-target" hint="The plan could not tell which resource to change from the finding." error={error}>
+        <Input id="ni-target" className="font-mono text-[12.5px]" value={value} onChange={(e) => setValue(e.target.value)} />
+      </Field>
+      <Button type="submit" size="sm" variant="primary" loading={busy} className="self-start">
+        Continue
+      </Button>
+    </form>
+  );
 }
 
 /**
- * Step B of the flow: the plan is blocked by a pre-check. Shows why, what AWS
- * has today, and a picker for each value; Submit makes a new plan with the
- * values (the backend replaces this DRAFT).
+ * A POST /plans that made no plan (§4), other than the Resource ARN case:
+ * the message, and the one way on it offers.
  */
-export function NeedsInput({ plan, busy, onSubmit, onGuided }) {
-  const asks = useMemo(() => asksOf(plan), [plan]);
-  const [v, setV] = useState(() => initial(asks, plan));
-  const [errors, setErrors] = useState({});
-  const before = plan.beforeState ?? {};
-  const fixable = asks.filter((a) => a.kind !== 'none');
-  const noHistory = asks.some((a) => a.kind === 'policy') && /usage|used none/i.test(asks.find((a) => a.kind === 'policy').detail);
-  const usage = useMemo(() => usageOf(plan), [plan]);
+export function PlanError({ error, accountId, busy, onRetry, onGuided, canSetup = true }) {
+  const title = { setup: 'One-click is not set up for this', exists: 'A plan already exists', guided: 'No automatic fix for this rule', retry: 'AWS could not be read', 'wrong-fix': 'That fix does not apply here' }[error.kind] ?? 'The plan was not made';
+  return (
+    <div role="alert" className="flex flex-col gap-2 rounded-[var(--radius-control)] border border-critical/30 bg-critical-soft px-3 py-2.5 text-[12.5px] text-ink-2">
+      <p className="text-[13px] font-semibold text-ink">{title}</p>
+      <p className="break-words">{error.message}</p>
+      <span className="flex flex-wrap gap-2">
+        {error.kind === 'setup' && canSetup && accountId && (
+          <Button size="sm" variant="secondary" as={Link} to={`/remediation?tab=setup&account=${encodeURIComponent(accountId)}`}>
+            One-click setup
+          </Button>
+        )}
+        {error.kind === 'exists' && error.planId && (
+          <Button size="sm" variant="secondary" as={Link} to={`/remediation/plans/${encodeURIComponent(error.planId)}`}>
+            Open that plan
+          </Button>
+        )}
+        {error.kind === 'retry' && onRetry && (
+          <Button size="sm" variant="secondary" icon={RefreshCw} loading={busy} onClick={onRetry}>
+            Try again
+          </Button>
+        )}
+        {error.kind === 'guided' && onGuided && (
+          <Button size="sm" variant="secondary" icon={Hand} onClick={onGuided}>
+            Fix it with the guided steps
+          </Button>
+        )}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * A DRAFT plan (§5): the BLOCK check's name decides the screen. Group A shows
+ * the form for the value (or the guided policy editor), group B a button to
+ * switch to the fix that works, group C the reason only.
+ *   onSend(values, { replace })  a new plan with these values added to userParams
+ *   onSwitch(actionType)         cancel this plan, make one with the other fix
+ */
+export function NeedsInput({ plan, finding, userParams, admin, busy, onSend, onSwitch, onGuided, onCancel, onRetry }) {
+  const fixes = useMemo(() => [finding?.fix?.action_type, ...(finding?.other_fixes ?? []).map((o) => o.action_type)].filter(Boolean), [finding]);
+  const c = useMemo(() => classify(plan, fixes, userParams), [plan, fixes, userParams]);
+  const [v, setV] = useState(() => initialValues(c, plan, userParams, finding));
+  const [error, setError] = useState('');
+  const [json, setJson] = useState(false);
+  const set = (patch) => setV((cur) => ({ ...cur, ...patch }));
+  const detail = c.block?.detail || plan.statusReason;
+  const denied = /AccessDenied|not authorized/i.test(detail);
+  const isPolicy = c.group === 'A' && c.form === 'policy' && POLICY_FIXES.has(plan.actionType);
 
   const submit = () => {
-    const { params, errors: errs } = toParams(fixable, v);
-    if (params.proposed_document === null) {
-      const rows = policyRows(before.document, usage);
-      params.proposed_document = buildPolicy(before.document, rows, v.policy.keep, v.policy.extra);
-      if (!params.proposed_document.Statement.length) errs.policy = 'Keep at least one action: AWS does not accept an empty policy.';
-    }
-    setErrors(errs);
-    if (!Object.keys(errs).length) onSubmit(params);
+    const r = toValues(c, v, plan);
+    setError(r.error ?? '');
+    if (!r.error) onSend(r.values);
   };
+
+  let body;
+  if (c.group === 'B') {
+    body = (
+      <div className="flex flex-col gap-3">
+        <p className="text-[12.5px] text-ink-2">A different fix works for this finding. This plan is cancelled and a new one is made with that fix.</p>
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+          <Button variant="primary" icon={ArrowRightLeft} loading={busy} onClick={() => onSwitch(c.switchTo)}>
+            Use “{fixName(c.switchTo)}”
+          </Button>
+          <Button variant="ghost" icon={Hand} onClick={onGuided} disabled={busy}>
+            Do it by hand instead
+          </Button>
+        </div>
+      </div>
+    );
+  } else if (c.group === 'C' || c.group === 'none') {
+    const t = C_TEXT[c.kind] ?? C_TEXT.unknown;
+    body = (
+      <div className="flex flex-col gap-3">
+        <p className="text-[13px] font-semibold text-ink">{t.title}</p>
+        {t.text && <p className="text-[12.5px] text-ink-2">{t.text}</p>}
+        {c.kind === 'read' && denied && (
+          <p className="text-[12.5px] text-ink-2">
+            The remediation role is missing a read permission. Ask an admin to check{' '}
+            <Link className="font-medium text-brand hover:underline" to={`/remediation?tab=setup&account=${encodeURIComponent(plan.accountId)}`}>
+              One-click setup
+            </Link>
+            .
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+          {c.kind === 'read' && (
+            <Button variant="primary" icon={RefreshCw} loading={busy} onClick={onRetry}>
+              Try again
+            </Button>
+          )}
+          {['already', 'gone'].includes(c.kind) ? (
+            <Button variant="primary" icon={CircleSlash} onClick={onCancel} disabled={busy}>
+              Cancel the plan
+            </Button>
+          ) : (
+            <Button variant={c.kind === 'read' ? 'ghost' : 'primary'} icon={Hand} onClick={onGuided} disabled={busy}>
+              Do it by hand
+            </Button>
+          )}
+          {!['already', 'gone'].includes(c.kind) && (
+            <Button variant="ghost" icon={CircleSlash} onClick={onCancel} disabled={busy}>
+              Cancel the plan
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  } else if (isPolicy) {
+    body = <PolicyEditor plan={plan} c={c} finding={finding} userParams={userParams} admin={admin} busy={busy} onSend={onSend} onGuided={onGuided} />;
+  } else if (json) {
+    body = <AdvancedJson plan={plan} c={c} userParams={userParams} formValues={toValues(c, v, plan).values} finding={finding} busy={busy} onSend={onSend} onClose={() => setJson(false)} />;
+  } else {
+    body = (
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        {c.form === 'trust' && plan.beforeState?.trust_policy && <SectionLabel>Today's trust policy is read from AWS</SectionLabel>}
+        <GroupAForm c={c} plan={plan} v={v} set={set} finding={finding} />
+        {error && <p className="text-[12.5px] font-medium text-critical">{error}</p>}
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+          <Button type="submit" variant="primary" icon={Wand2} loading={busy}>
+            Make the fix plan
+          </Button>
+          {c.form === 'deny-actions' && c.switchTo && (
+            <Button variant="secondary" icon={ArrowRightLeft} disabled={busy} onClick={() => onSwitch(c.switchTo)}>
+              Switch to “{fixName(c.switchTo)}”
+            </Button>
+          )}
+          <Button variant="ghost" icon={Hand} onClick={onGuided} disabled={busy}>
+            Do it by hand instead
+          </Button>
+          {admin && (
+            <Button variant="ghost" size="sm" icon={Braces} className="ml-auto" onClick={() => setJson(true)}>
+              Advanced: JSON
+            </Button>
+          )}
+        </div>
+      </form>
+    );
+  }
 
   return (
     <Panel prominence="lead" className="border-medium/40">
       <PanelHeader
-        title="Needs your input"
+        title={c.group === 'A' ? 'Needs your input' : c.group === 'B' ? 'Another fix works' : 'The plan stopped'}
         icon={TriangleAlert}
-        subtitle={fixable.length ? 'The plan cannot run until you choose these values. Nothing has changed in AWS.' : 'A value cannot fix this. Use the guided steps instead.'}
+        subtitle="Nothing has changed in AWS."
       />
-      <div className="mt-4 flex flex-col gap-5">
-        {asks.map((a) => (
-          <section key={`${a.kind}:${a.param ?? a.check}`} className="flex flex-col gap-2">
-            <p className="flex gap-2 rounded-[var(--radius-control)] border border-medium/30 bg-medium-soft px-3 py-2 text-[12.5px] text-ink-2">
-              <TriangleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-medium" />
-              <span>
-                <b className="font-semibold text-ink">{a.check}: </b>
-                {a.kind === 'policy' && noHistory && !usage ? 'This role has no usage history, so we cannot tell which permissions it needs. Choose what to keep.' : a.detail}
-              </span>
-            </p>
-
-            {a.kind === 'policy' && (
-              <>
-                <p className="text-[12.5px] text-ink-3">
-                  Policy <b className="font-mono font-medium text-ink-2">{before.policy_ref || 'unnamed'}</b>
-                  {before.policy_kind ? ` (${before.policy_kind})` : ''}. Wildcards in red are what the finding is about.
-                </p>
-                <PolicyEditor doc={before.document} usage={usage} state={v.policy} onChange={(policy) => setV({ ...v, policy })} />
-                <p className="text-[12px] text-ink-3">
-                  {usage
-                    ? `Ticked: what AWS saw it use in the last ${usage.days} days. Resources and conditions stay as they are.`
-                    : 'Ask the app owner which actions the app really uses. Resources and conditions stay as they are.'}
-                </p>
-              </>
-            )}
-
-            {a.kind === 'keep' && (
-              <>
-                <SectionLabel>Who may assume the role (ticked ones stay)</SectionLabel>
-                <PrincipalPicker principals={principalsOf(before.trust_policy).filter((p) => p.kind === 'AWS' || p.kind === 'Anyone')} mode="keep" accountId={plan.accountId} state={v.keep} onChange={(keep) => setV({ ...v, keep })} />
-                <details className="text-[12.5px]">
-                  <summary className="cursor-pointer font-medium text-brand">More options: ExternalId, Organization, MFA</summary>
-                  <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                    <Field label="ExternalId (for a vendor)" htmlFor="ni-ext">
-                      <Input id="ni-ext" value={v.keep.external_id} onChange={(e) => setV({ ...v, keep: { ...v.keep, external_id: e.target.value } })} />
-                    </Field>
-                    <Field label="AWS Organization id" htmlFor="ni-org">
-                      <Input id="ni-org" placeholder="o-xxxxxxxxxx" value={v.keep.org_id} onChange={(e) => setV({ ...v, keep: { ...v.keep, org_id: e.target.value } })} />
-                    </Field>
-                  </div>
-                  <Check checked={v.keep.mfa} onChange={(mfa) => setV({ ...v, keep: { ...v.keep, mfa } })}>
-                    Require MFA to assume the role
-                  </Check>
-                </details>
-              </>
-            )}
-
-            {a.kind === 'remove' && (
-              <>
-                <SectionLabel>Who loses access (ticked ones are removed)</SectionLabel>
-                <PrincipalPicker
-                  principals={[...principalsOf(before.policy), ...(before.shares ?? []).map((s) => ({ value: String(s), kind: 'AWS' }))]}
-                  mode="remove"
-                  accountId={plan.accountId}
-                  state={v.remove}
-                  onChange={(remove) => setV({ ...v, remove })}
-                />
-                {/remove_all_accounts/.test(a.detail) && (
-                  <Check checked={v.remove.all} onChange={(all) => setV({ ...v, remove: { ...v.remove, all } })}>
-                    Stop sharing with every account
-                  </Check>
-                )}
-              </>
-            )}
-
-            {a.kind === 'oidc' && (
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Subject the workload uses" htmlFor="ni-sub" hint="For example repo:my-org/my-repo:ref:refs/heads/main or system:serviceaccount:default:my-sa">
-                  <Input id="ni-sub" className="font-mono text-[12.5px]" value={v.oidc.sub} onChange={(e) => setV({ ...v, oidc: { ...v.oidc, sub: e.target.value } })} />
-                </Field>
-                <Field label="Audience" htmlFor="ni-aud" hint="Usually sts.amazonaws.com">
-                  <Input id="ni-aud" className="font-mono text-[12.5px]" value={v.oidc.aud} onChange={(e) => setV({ ...v, oidc: { ...v.oidc, aud: e.target.value } })} />
-                </Field>
-              </div>
-            )}
-
-            {a.kind === 'delivery' && (
-              <div className="flex flex-col gap-1">
-                <label className="flex items-start gap-2 text-[12.5px]">
-                  <input type="radio" name="ni-delivery" className="mt-0.5 accent-[var(--t-brand)]" checked={v.delivery.how === 'show_once'} onChange={() => setV({ ...v, delivery: { ...v.delivery, how: 'show_once' } })} />
-                  <span>
-                    <b className="font-medium text-ink">Show me the new key once</b>
-                    <span className="block text-ink-3">You copy it into the app yourself; it is not stored.</span>
-                  </span>
-                </label>
-                <label className="flex items-start gap-2 text-[12.5px]">
-                  <input type="radio" name="ni-delivery" className="mt-0.5 accent-[var(--t-brand)]" checked={v.delivery.how === 'secret'} onChange={() => setV({ ...v, delivery: { ...v.delivery, how: 'secret' } })} />
-                  <span>
-                    <b className="font-medium text-ink">Put it in a Secrets Manager secret</b>
-                    <span className="block text-ink-3">The secret the app reads its key from.</span>
-                  </span>
-                </label>
-                {v.delivery.how === 'secret' && (
-                  <Input className="ml-6 font-mono text-[12.5px]" placeholder="arn:aws:secretsmanager:region:account:secret:name" value={v.delivery.secret} onChange={(e) => setV({ ...v, delivery: { ...v.delivery, secret: e.target.value } })} aria-label="Secret ARN" />
-                )}
-              </div>
-            )}
-
-            {a.kind === 'grant' && (
-              <div className="flex flex-col gap-1">
-                {(before.grants ?? []).map((g) => (
-                  <label key={g.id} className="flex items-start gap-2 rounded-md px-1.5 py-1 text-[12.5px] hover:bg-surface-2">
-                    <input type="radio" name="ni-grant" className="mt-0.5 accent-[var(--t-brand)]" checked={v.grant.id === g.id} onChange={() => setV({ ...v, grant: { id: g.id, grantee: '' } })} />
-                    <span className="min-w-0 break-all">
-                      <span className="font-mono">{g.grantee}</span>
-                      <span className="block text-ink-3">{(g.operations ?? []).join(', ')}</span>
-                    </span>
-                  </label>
-                ))}
-                <Field label="Or the grantee (ARN, pattern or account id)" htmlFor="ni-grantee">
-                  <Input id="ni-grantee" className="font-mono text-[12.5px]" value={v.grant.grantee} onChange={(e) => setV({ ...v, grant: { id: '', grantee: e.target.value } })} />
-                </Field>
-              </div>
-            )}
-
-            {a.kind === 'name' && (
-              <Field label="Name for the new policy" htmlFor="ni-name">
-                <Input id="ni-name" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
-              </Field>
-            )}
-
-            {a.kind === 'field' && (
-              <Field label={FIELD_LABEL[a.param] ?? a.param} htmlFor={`ni-${a.param}`}>
-                <Input id={`ni-${a.param}`} className="font-mono text-[12.5px]" value={v[`field:${a.param}`]} onChange={(e) => setV({ ...v, [`field:${a.param}`]: e.target.value })} />
-              </Field>
-            )}
-
-            {errors[a.kind === 'field' ? `field:${a.param}` : a.kind] && <p className="text-[12.5px] font-medium text-critical">{errors[a.kind === 'field' ? `field:${a.param}` : a.kind]}</p>}
-          </section>
-        ))}
-      </div>
-      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-        {fixable.length > 0 && (
-          <Button variant="primary" icon={Wand2} loading={busy} onClick={submit}>
-            Make the fix plan
-          </Button>
-        )}
-        <Button variant={fixable.length ? 'ghost' : 'primary'} icon={Hand} onClick={onGuided} disabled={busy}>
-          Do it by hand instead
-        </Button>
-      </div>
+      {detail && (
+        <p className="mt-4 flex gap-2 rounded-[var(--radius-control)] border border-medium/30 bg-medium-soft px-3 py-2 text-[12.5px] text-ink-2">
+          <TriangleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-medium" />
+          <span className="min-w-0 break-words">
+            {c.block?.name && <b className="font-semibold text-ink">{c.block.name}: </b>}
+            {detail}
+          </span>
+        </p>
+      )}
+      <div className="mt-4">{body}</div>
     </Panel>
   );
 }
