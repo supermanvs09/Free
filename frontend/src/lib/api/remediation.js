@@ -18,6 +18,7 @@ import { ApiError } from './http';
  *   GET  /actions, GET /accounts[/{id}], PUT /accounts/{id},
  *   POST /accounts/{id}/validate, GET /accounts/{id}/setup
  *   POST /batches/{id}/execute
+ *   GET  /features                     { one_click } (the server's One-click switch)
  *
  * Success is { data, ...extras }; errors { error: { code, message, field } }
  * (read by lib/api/http.js), so every failure arrives as an ApiError.
@@ -266,6 +267,24 @@ export async function updateRemediationAccount(accountId, changes) {
 
 export async function validateRemediationAccount(accountId) {
   return normalizeAccount(data(await client.post(`${BASE}/accounts/${enc(accountId)}/validate`, {}, { timeout: 60000 })));
+}
+
+/* ── Features switched on for this server ─────────────────────────────── */
+
+let features;
+/**
+ * GET /features: { oneClick } (REMEDIATION_ONE_CLICK_ENABLED on the backend),
+ * asked once per page load. A backend without the route, or an error: off.
+ */
+export function fetchFeatures() {
+  features ??= client.get(`${BASE}/features`).then(
+    (r) => ({ oneClick: data(r)?.one_click === true }),
+    () => {
+      features = undefined; // ask again next time
+      return { oneClick: false };
+    },
+  );
+  return features;
 }
 
 /* ── Batches (made through the API; the console starts their approved plans) ── */

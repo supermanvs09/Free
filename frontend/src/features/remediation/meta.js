@@ -37,10 +37,6 @@ export const riskMeta = (risk) => RISK[String(risk || '').toUpperCase()] ?? { la
 
 export const MODE_LABEL = { GUIDED: 'Guided', ONE_CLICK: 'One-click' };
 
-/* One-click: plans the backend applies in AWS, their approvals and the
-   per-account setup. false hides all of it (guided only). */
-export const ONE_CLICK_ENABLED = true;
-
 export const EXEC_STATUS = {
   QUEUED: { label: 'Queued', tone: 'info' },
   RUNNING: { label: 'Running', tone: 'brand' },
@@ -78,49 +74,6 @@ export const STATUS_FILTERS = [
 export function isCreator(plan, user) {
   const me = String(user?.email || user?.user || '').toLowerCase();
   return Boolean(me) && String(plan?.createdBy || '').toLowerCase() === me;
-}
-
-/**
- * The buttons a plan offers this person, in display order (§6). `can` is
- * useAccess().can. Engine plans only take approve, reject and cancel.
- *
- * Each item: { key, label, tone: primary|secondary|danger|ghost, needs?: comment|reason|note }
- */
-export function planActions(plan, { can, user, executeRun, stalled = false }) {
-  if (!plan) return [];
-  const s = plan.status;
-  const out = [];
-  const write = can('remediation.plan');
-  const approve = can('remediation.approve') && !isCreator(plan, user);
-  const guided = plan.mode === 'GUIDED';
-  const engine = plan.byEngine;
-  /* Guided only: an older One-click plan can still be read and cancelled,
-     but nothing that changes AWS is offered. */
-  if (!ONE_CLICK_ENABLED && !guided) {
-    return write && ['DRAFT', 'READY', 'WAITING_EXTERNAL', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED'].includes(s)
-      ? [{ key: 'cancel', label: s === 'PENDING_APPROVAL' ? 'Withdraw' : 'Cancel plan', tone: 'ghost' }]
-      : [];
-  }
-
-  if (s === 'PENDING_APPROVAL' && approve) {
-    out.push({ key: 'approve', label: 'Approve', tone: 'primary' });
-    out.push({ key: 'reject', label: 'Reject', tone: 'danger' });
-  }
-  if (!engine && write) {
-    if (guided && ['DRAFT', 'READY', 'WAITING_EXTERNAL'].includes(s)) out.push({ key: 'markDone', label: 'Mark as done', tone: 'primary' });
-    if (s === 'WAITING_EXTERNAL') out.push({ key: 'confirmExternal', label: 'Confirm ExternalId is set', tone: 'secondary' });
-    if (!guided && s === 'READY') out.push({ key: 'submit', label: 'Submit for approval', tone: 'primary' });
-    if (s === 'APPROVED' && (plan.statusReason || stalled) && can('remediation.execute')) {
-      out.push({ key: 'execute', label: plan.statusReason ? 'Retry the run' : 'Start the run', tone: 'primary' });
-    }
-    if (['EXECUTED', 'VERIFIED'].includes(s) && executeRun && can('remediation.execute')) {
-      out.push({ key: 'rollback', label: 'Roll back', tone: 'danger' });
-    }
-  }
-  if (write && ['DRAFT', 'READY', 'WAITING_EXTERNAL', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED'].includes(s)) {
-    out.push({ key: 'cancel', label: s === 'PENDING_APPROVAL' ? 'Withdraw' : 'Cancel plan', tone: 'ghost' });
-  }
-  return out;
 }
 
 /** Why a person sees no Approve button on a plan waiting for approval. */

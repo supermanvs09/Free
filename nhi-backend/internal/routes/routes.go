@@ -455,6 +455,9 @@ func registerRemediation(router *mux.Router, h *remediation.Handlers) {
 	if h.EmailSync != nil {
 		route(get, "/email-sync", h.EmailSync.Get)
 	}
+	if h.Features != nil {
+		route(get, "/features", h.Features.Get)
+	}
 	// settings
 	if h.ListAccounts != nil {
 		route(get, "/accounts", h.ListAccounts.List)

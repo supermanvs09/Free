@@ -21,7 +21,8 @@ import { SegmentedControl, Tabs } from '../../ui/Tabs';
 import { RefreshButton, TableToolbar } from '../../ui/TableTools';
 import { RecordBar, ResultCount } from '../../ui/WorkArea';
 import { TONE_BG, cn } from '../../ui/cn';
-import { MODE_LABEL, ONE_CLICK_ENABLED, fixName, isCreator, targetLabel } from './meta';
+import { MODE_LABEL, fixName, isCreator, targetLabel } from './meta';
+import { useOneClick } from './useOneClick';
 import { OneClickSetup } from './OneClickSetup';
 import { useAccess } from '../../app/useAccess';
 import { Tag } from '../../ui/Tag';
@@ -268,10 +269,10 @@ const ONE_CLICK_TABS = [
   { value: '', label: 'All' },
 ];
 
-function PlansTab({ params, set }) {
+function PlansTab({ params, set, oneClick }) {
   const navigate = useNavigate();
   const status = params.has('status') ? params.get('status') : 'READY';
-  const mode = ONE_CLICK_ENABLED && ['GUIDED', 'ONE_CLICK'].includes(params.get('mode')) ? params.get('mode') : ONE_CLICK_ENABLED ? '' : 'GUIDED';
+  const mode = oneClick && ['GUIDED', 'ONE_CLICK'].includes(params.get('mode')) ? params.get('mode') : oneClick ? '' : 'GUIDED';
   const page = Math.max(1, Number(params.get('page')) || 1);
   const pageSize = 20;
   const catalog = useQuery(() => fetchActions().catch(() => []), []);
@@ -285,7 +286,7 @@ function PlansTab({ params, set }) {
       cell: (p) => (
         <span className="flex flex-col items-start gap-1">
           <PlanStatusTag status={p.status} mode={p.mode} />
-          {ONE_CLICK_ENABLED && <span className="text-[11.5px] text-ink-3">{MODE_LABEL[p.mode] ?? p.mode}</span>}
+          {oneClick && <span className="text-[11.5px] text-ink-3">{MODE_LABEL[p.mode] ?? p.mode}</span>}
         </span>
       ),
     },
@@ -329,7 +330,7 @@ function PlansTab({ params, set }) {
           </TableToolbar>
         }
       >
-        {ONE_CLICK_ENABLED && (
+        {oneClick && (
           <SegmentedControl
             label="How the plan fixes"
             options={[
@@ -551,9 +552,13 @@ function ApprovalsTab() {
 export default function RemediationPage() {
   const [params, setParams] = useSearchParams();
   const { can } = useAccess();
-  const tabs = ONE_CLICK_ENABLED ? ['findings', 'plans', 'approvals', 'setup'] : ['findings', 'plans'];
+  const oneClickState = useOneClick();
+  const oneClickOn = oneClickState === true;
+  const tabs = oneClickOn ? ['findings', 'plans', 'approvals', 'setup'] : ['findings', 'plans'];
+  /* Until the switch is known, a link to a One-click tab waits instead of falling back to findings. */
+  const waiting = oneClickState === undefined && ['approvals', 'setup'].includes(params.get('tab'));
   const tab = tabs.includes(params.get('tab')) ? params.get('tab') : 'findings';
-  const approvals = useQuery((signal) => (ONE_CLICK_ENABLED ? fetchPlans({ status: 'PENDING_APPROVAL' }, { page: 1, pageSize: 1 }, signal) : Promise.resolve(null)), []);
+  const approvals = useQuery((signal) => (oneClickOn ? fetchPlans({ status: 'PENDING_APPROVAL' }, { page: 1, pageSize: 1 }, signal) : Promise.resolve(null)), [oneClickOn]);
   const set = (patch) => {
     const next = new URLSearchParams(params);
     for (const [k, v] of Object.entries(patch)) {
@@ -577,7 +582,7 @@ export default function RemediationPage() {
       <PageHeader
         title="Remediation"
         lede={
-          ONE_CLICK_ENABLED
+          oneClickOn
             ? 'Fix what Posture found: One-click makes the change in AWS for you after you review it, Guided gives you the exact steps. The next scan confirms each fix.'
             : 'Fix what Posture found, by hand in AWS with exact steps. Mark a plan done when you have made the change; the next scan confirms it. Nothing is changed in AWS from here.'
         }
@@ -586,7 +591,7 @@ export default function RemediationPage() {
             tabs={[
               { value: 'findings', label: 'Findings to fix', count: shown?.open },
               { value: 'plans', label: 'Plans' },
-              ...(ONE_CLICK_ENABLED
+              ...(oneClickOn
                 ? [
                     { value: 'approvals', label: 'Approvals', count: approvals.data?.total || undefined },
                     { value: 'setup', label: 'One-click setup' },
@@ -598,7 +603,7 @@ export default function RemediationPage() {
           />
         }
       />
-      {tab === 'approvals' || tab === 'setup' ? null : firstSummary.isError && !shown ? (
+      {waiting || tab === 'approvals' || tab === 'setup' ? null : firstSummary.isError && !shown ? (
         <ErrorState error={firstSummary.error} onRetry={firstSummary.refetch} />
       ) : (
         <Journey
@@ -607,13 +612,13 @@ export default function RemediationPage() {
           onPick={(stage) => setParams(stage ? { stage } : {}, { replace: true })}
         />
       )}
-      {tab === 'findings' && <FindingsTab params={params} set={set} summaryQuery={summaryQuery} />}
-      {tab === 'plans' && <PlansTab params={params} set={set} />}
+      {!waiting && tab === 'findings' && <FindingsTab params={params} set={set} summaryQuery={summaryQuery} />}
+      {tab === 'plans' && <PlansTab params={params} set={set} oneClick={oneClickOn} />}
       {tab === 'approvals' && <ApprovalsTab />}
       {tab === 'setup' && <OneClickSetup canEdit={can('remediation.settings')} openAccount={params.get('account') || ''} onOpenAccount={(id) => set({ account: id || null })} />}
       <p className="text-[12px] text-ink-3">
         Start from a finding: <b className="font-medium text-ink-2">Fix</b> shows what is wrong and how to fix it, by{' '}
-        {ONE_CLICK_ENABLED ? 'One-click or by the guided steps' : 'the guided steps'}. Findings also open from{' '}
+        {oneClickOn ? 'One-click or by the guided steps' : 'the guided steps'}. Findings also open from{' '}
         <Link to="/posture" className="font-medium text-brand hover:underline">
           Posture
         </Link>

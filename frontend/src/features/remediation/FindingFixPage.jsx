@@ -15,7 +15,7 @@ import { Tag } from '../../ui/Tag';
 import { useToast } from '../../ui/Toast';
 import { cn } from '../../ui/cn';
 import { FactRow, PlanStatusTag, RiskTag, SeverityTag, StepList } from './parts';
-import { ONE_CLICK_ENABLED } from './meta';
+import { useOneClick } from './useOneClick';
 import { FixSimilar } from './BulkFix';
 
 const OIDC_RULES = new Set(['STS-01', 'STS-04', 'EKS-04']);
@@ -152,6 +152,7 @@ export default function FindingFixPage() {
   const [copied, setCopied] = useState(false);
   const [modeChoice, setModeChoice] = useState(null);
   const [actionType, setActionType] = useState('');
+  const oneClickOn = useOneClick() === true;
 
   const d = fixQuery.data;
   const fix = d?.fix ?? null;
@@ -175,10 +176,10 @@ export default function FindingFixPage() {
   const guided = d.modes?.guided ?? {};
   const oneClick = d.modes?.one_click ?? {};
   const canWrite = can('remediation.plan');
-  const mode = modeChoice ?? (ONE_CLICK_ENABLED && oneClick.available ? 'ONE_CLICK' : 'GUIDED');
+  const mode = oneClickOn ? (modeChoice ?? (oneClick.available ? 'ONE_CLICK' : 'GUIDED')) : 'GUIDED';
   const pending = oneClick.pending_plan;
   /* The account is not set up for One-click: an admin can do it from here. */
-  const setupFix = !oneClick.available && fix && !fix.manual && /account|role|set up|enabled|allowed/i.test(oneClick.reason || '') && d.account_id;
+  const setupFix = oneClickOn && !oneClick.available && fix && !fix.manual && /account|role|set up|enabled|allowed/i.test(oneClick.reason || '') && d.account_id;
 
   const fixForMe = async () => {
     setBusy(true);
@@ -314,7 +315,7 @@ export default function FindingFixPage() {
               title="Fix it"
               subtitle={mode === 'ONE_CLICK' ? 'The platform makes the change in AWS for you, after you review it.' : 'You apply the steps in AWS, then mark the plan done.'}
             />
-            {ONE_CLICK_ENABLED && pending ? (
+            {pending ? (
               <div className="mt-4 flex flex-col gap-3">
                 <p className="text-[13px] text-ink-2">
                   A fix is already in progress{pending.by_engine ? ', made by automatic remediation' : pending.created_by ? `, made by ${pending.created_by}` : ''}.
@@ -337,7 +338,7 @@ export default function FindingFixPage() {
             ) : (
               <div className="mt-4 flex flex-col gap-3">
                 <div role="radiogroup" aria-label="How to fix" className="flex flex-col gap-2">
-                  {ONE_CLICK_ENABLED && (
+                  {oneClickOn && (
                     <ModeOption
                       icon={Wand2}
                       title="One-click: fix it for me"
@@ -399,7 +400,7 @@ export default function FindingFixPage() {
               </div>
             )}
           </Panel>
-          {ONE_CLICK_ENABLED && oneClick.available && canWrite && d.rule_id && <FixSimilar ruleId={d.rule_id} ruleName={d.rule_name} actionType={actionType} />}
+          {oneClickOn && oneClick.available && canWrite && d.rule_id && <FixSimilar ruleId={d.rule_id} ruleName={d.rule_name} actionType={actionType} />}
           {d.summary_text && (
             <Button variant="ghost" icon={ClipboardCopy} onClick={copyAll}>
               {copied ? 'Copied for a ticket' : 'Copy all, for a ticket'}
