@@ -188,7 +188,7 @@ button{font:inherit;color:inherit;background:none;border:0}
 #wr-t b{color:#fff;font-weight:400}
 #map{position:absolute;left:30px;top:270px;width:650px;height:360px}
 #net{position:absolute;left:0;top:0;width:718px;height:900px;overflow:visible}
-#net text{font:400 9.5px var(--mono);fill:#d4d6dc;letter-spacing:.04em}
+#net text{font:400 11.5px var(--mono);fill:#d4d6dc;letter-spacing:.04em}
 
 /* L9 */
 #L9{background:#fff}

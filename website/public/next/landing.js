@@ -383,10 +383,10 @@ let mkG, netG;
 async function buildMap() {
   MAP.land = await (await fetch('/next/land.json')).json();
   const x = mapC.getContext('2d'); x.font = '500 9px Geist Mono, monospace'; x.textAlign = 'center';
-  for (let i = 0; i < MAP.land.length; i += 2) { const lat = MAP.land[i] / 10, lon = MAP.land[i + 1] / 10; if (lat < -58) continue; const [px, py] = proj(lat, lon); const r = rnd(i); x.fillStyle = r < 0.1 ? 'rgba(150,170,210,.75)' : 'rgba(110,112,122,.55)'; x.fillText(r < 0.5 ? '1' : '0', (px - 752) * 2, (py - 270) * 2); }
-  mkG = MKS.map(([lat, lon, t, s], i) => { const [px, py] = proj(lat, lon); const g = sv('g', {}, net); const lx = px + s * 22, ly = py - 30 - (i % 2) * 8, w = t.length * 6.1 + 14;
+  for (let i = 0; i < MAP.land.length; i += 2) { const lat = MAP.land[i] / 10, lon = MAP.land[i + 1] / 10; if (lat < -58) continue; const [px, py] = proj(lat, lon); const r = rnd(i); x.fillStyle = r < 0.1 ? 'rgba(170,190,230,.9)' : 'rgba(138,140,152,.78)'; x.fillText(r < 0.5 ? '1' : '0', (px - 752) * 2, (py - 270) * 2); }
+  mkG = MKS.map(([lat, lon, t, s], i) => { const [px, py] = proj(lat, lon); const g = sv('g', {}, net); const lx = px + s * 22, ly = py - 30 - (i % 2) * 8, w = t.length * 7.4 + 14;
     sv('polyline', { points: `${px},${py} ${lx},${ly}`, stroke: '#6e7380', fill: 'none' }, g);
-    sv('rect', { x: s > 0 ? lx : lx - w, y: ly - 9, width: w, height: 17, fill: '#000', stroke: '#4a4c55' }, g);
+    sv('rect', { x: s > 0 ? lx : lx - w, y: ly - 10.5, width: w, height: 20, fill: '#000', stroke: '#4a4c55' }, g);
     const te = sv('text', { x: (s > 0 ? lx : lx - w) + 7, y: ly + 3.2 }, g); te.textContent = t.toUpperCase();
     sv('rect', { x: px - 9, y: py - 9, width: 18, height: 18, fill: 'rgba(27,111,217,.25)', stroke: '#4694f7' }, g);
     sv('rect', { x: px - 4, y: py - 4, width: 8, height: 8, fill: '#4694f7' }, g);
