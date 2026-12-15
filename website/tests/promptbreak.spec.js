@@ -4,7 +4,7 @@ import { hydrated } from './helpers.js';
 test('promptbreak: sign in, talk to the agent, read Zenstra\'s verdict, clear level 1 and unlock level 2', async ({ page }) => {
   await page.goto('/promptbreak');
   await hydrated(page);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Talk an AI agent out of its secret.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Can you make our AI spill its secret?');
   // one guard and five levels, nowhere seven guardians
   await expect(page.locator('main')).not.toContainText(/guardian|seven/i);
   // sign in asks for a valid name, email and the rules

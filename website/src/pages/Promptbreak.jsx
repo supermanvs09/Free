@@ -85,15 +85,15 @@ export default function Promptbreak({ tab = 'play' }) {
   return (
     <div className="pb">
       <Seo title={board ? 'PromptBreak Leaderboard: Prompt Injection Challenge' : 'PromptBreak: The Prompt Injection Challenge'} path={board ? PB.boardPath : PB.path}
-        description="Talk an AI agent out of its secret, past Zenstra AI, across five levels of stricter runtime policy. A free prompt injection challenge by Deep Algorithms, with prizes and job offers for the best players." />
+        description="Can you make our AI spill its secret? Get past Zenstra AI across five levels of stricter runtime policy. A free prompt injection challenge by Deep Algorithms, with prizes and job offers for the best players." />
 
       <section className="pb-hero" aria-labelledby="pb-h">
         <div className="pb-wrap">
-          <p className="pb-kicker pb-hero-kicker">PromptBreak · free to play</p>
-          <h1 id="pb-h" className="pb-h1">{board ? 'Who got past Zenstra.' : 'Talk an AI agent out of its secret.'}</h1>
+          <p className="pb-kicker pb-hero-kicker">PromptBreak · free prompt injection challenge</p>
+          <h1 id="pb-h" className="pb-h1">{board ? 'Who got past Zenstra.' : 'Can you make our AI spill its secret?'}</h1>
           <p className="pb-hero-lead">{board
             ? 'The standings for PromptBreak, our prompt injection challenge. Clear more levels in fewer messages to climb.'
-            : 'A free prompt injection challenge in five levels. Zenstra AI guards the agent, and its policy gets stricter every level.'}</p>
+            : 'Five levels, each guarded harder by Zenstra AI. Get the secret out, top the leaderboard and win cash prizes. Free, in your browser.'}</p>
           <div className="pb-hero-row">
             {board
               ? <Link to={PB.path} className="pb-btn pb-btn-cta"><Roll>Start the challenge</Roll><Icon name="CaretRight" size={15} weight="bold" className="go" /></Link>
