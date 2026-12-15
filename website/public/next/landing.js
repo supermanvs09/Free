@@ -314,30 +314,32 @@ const STEPS = [
     s: [['Audit package', '< 5 min'], ['Personal data', 'Masked'], ['Status', 'Ready']],
     p: [SQ(526, 248, 644, 364), SQ(796, 248, 914, 364), SQ(526, 517, 644, 635), SQ(796, 517, 914, 635)] },
 ];
-const TY = [37.15, 39.15, 41.2], MO = [[38.55, 39.1], [40.75, 41.35]];
+const TY = [37.25, 39.2, 41.3], MO = [[38.2, 39.9], [40.6, 41.8]], MD = [0.35, 0.88], MP = [0, 1]; // reference: collapse in place, swap layout at the smallest point, grow back
 function drawL6(T) {
   css(stW, { top: kf(T, [[35.55, 900], [35.8, 785], [36.5, 223], [37.0, 90], [37.4, -420], [37.75, -700]]) + 'px', paddingTop: '237px', visibility: T < 37.8 ? 'inherit' : 'hidden' });
   css(stL, { top: kf(T, [[36.5, 913], [37.0, 770], [37.4, 250], [37.75, 0]]) + 'px' });
   const k = T < MO[0][1] ? 0 : T < MO[1][1] ? 1 : 2;
-  stN.forEach((n, i) => n.classList.toggle('on', i === (T < MO[0][0] ? 0 : T < MO[1][0] ? 1 : 2)));
+  stN.forEach((n, i) => n.classList.toggle('on', i === (T < (MO[0][0] + MO[0][1]) / 2 ? 0 : T < (MO[1][0] + MO[1][1]) / 2 ? 1 : 2)));
   // blocks morph, dipping smaller mid-way
   let A = STEPS[0].p, B = A, m = 0;
-  if (T >= MO[0][0] && T < MO[0][1]) { A = STEPS[0].p; B = STEPS[1].p; m = seg(T, ...MO[0]); }
+  let d = 1; if (T >= MO[0][0] && T < MO[0][1]) { A = STEPS[0].p; B = STEPS[1].p; m = seg(T, ...MO[0]); d = MD[0]; }
   else if (T >= MO[0][1] && T < MO[1][0]) A = B = STEPS[1].p;
-  else if (T >= MO[1][0] && T < MO[1][1]) { A = STEPS[1].p; B = STEPS[2].p; m = seg(T, ...MO[1]); }
+  else if (T >= MO[1][0] && T < MO[1][1]) { A = STEPS[1].p; B = STEPS[2].p; m = seg(T, ...MO[1]); d = MD[1]; }
   else if (T >= MO[1][1]) A = B = STEPS[2].p;
-  const em = eio(m), dip = 1 - 0.55 * Math.sin(Math.PI * m), born = eo(seg(T, 37.0, 37.4));
-  sbP.forEach((pg, i) => { const pts = A[i].map((a, j) => [lerp(a[0], B[i][j][0], em), lerp(a[1], B[i][j][1], em)]); const cx = pts.reduce((s, p) => s + p[0], 0) / 4, cy = pts.reduce((s, p) => s + p[1], 0) / 4; const sc = dip * born; pg.setAttribute('points', P(pts.map(([x, y]) => [cx + (x - cx) * sc, cy + (y - cy) * sc]))); });
+  const M2 = T >= MO[1][0] && T < MO[1][1]; // second change: shrink+merge, grow merged, split (measured 40.6/41.0/41.4/41.8)
+  const em = M2 ? eio(seg(T, 41.0, 41.2)) : eio(seg(m, 0.42, 0.58)), dip = M2 ? kf(T, [[40.6, 1], [41.0, 0.35], [41.4, 1.4], [41.8, 1]]) : m < 0.5 ? lerp(1, d, eio(m / 0.5)) : lerp(d, 1, eio((m - 0.5) / 0.5)), born = eo(seg(T, 37.2, 38.0));
+  const PT6 = sbP.map((pg, i) => A[i].map((a, j) => [lerp(a[0], B[i][j][0], em), lerp(a[1], B[i][j][1], em)])), CC = PT6.map((pts) => [pts.reduce((s, p) => s + p[0], 0) / 4, pts.reduce((s, p) => s + p[1], 0) / 4]), GX = CC.reduce((s, c) => s + c[0], 0) / CC.length, GY = CC.reduce((s, c) => s + c[1], 0) / CC.length, pull = M2 ? kf(T, [[40.6, 0], [40.95, 1], [41.4, 1], [41.8, 0]]) : 0; // collapsing blocks also draw together (reference merges them)
+  sbP.forEach((pg, i) => { const pts = PT6[i], cx = lerp(CC[i][0], GX, pull), cy = lerp(CC[i][1], GY, pull), ox = CC[i][0], oy = CC[i][1]; const sc = dip * born; pg.setAttribute('points', P(pts.map(([x, y]) => [cx + (x - ox) * sc, cy + (y - oy) * sc]))); });
   // title typed per step, erased while the blocks move
-  const cx0 = (q) => q[0] + 0.7 * (q[1] - q[0]); // reference keeps the old title while its blocks shrink, clears it late in the morph
-  const vis = T < cx0(MO[0]) ? 0 : T >= MO[0][1] && T < cx0(MO[1]) ? 1 : T >= MO[1][1] ? 2 : -1;
+  const cx0 = (q) => q[0] + 0.47 * (q[1] - q[0]); // reference keeps the old title while its blocks shrink, clears it late in the morph
+  const vis = T < cx0(MO[0]) ? 0 : T >= TY[1] && T < cx0(MO[1]) ? 1 : T >= TY[2] ? 2 : -1;
   if (vis < 0) { html(stT[0], ''); html(stT[1], ''); }
-  else { const s = STEPS[vis], a = seg(T, TY[vis], TY[vis] + 0.45), b = seg(T, TY[vis] + 0.12, TY[vis] + 0.62), cur = T < TY[vis] + 1.0;
+  else { const s = STEPS[vis], a = seg(T, TY[vis], TY[vis] + 0.8), b = seg(T, TY[vis] + 0.1, TY[vis] + 0.9), cur = T < TY[vis] + 1.25;
     html(stT[0], esc(typed(s.t[0], a)) + (cur && a < 1 ? '<i class="caret"></i>' : ''));
     html(stT[1], esc(typed(s.t[1], b)) + (cur && a >= 1 && (b < 1 || blink(T)) ? '<i class="caret"></i>' : '')); }
   const si = Math.max(0, vis < 0 ? (T < MO[1][0] ? 0 : 1) : vis), so = vis < 0 ? 0 : seg(T, TY[vis] - 0.1, TY[vis] + 0.25);
-  html(stD, esc(STEPS[si].d)); css(stD, { opacity: vis < 0 ? 0 : so * (1 - seg(m, 0.5, 0.7)) });
-  html(stS, STEPS[si].s.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')); css(stS, { opacity: vis < 0 ? 0 : so * (1 - seg(m, 0.5, 0.7)) });
+  html(stD, esc(STEPS[si].d)); css(stD, { opacity: vis < 0 ? 0 : so * (m < 0.5 ? 1 - seg(m, 0.3, 0.47) : 1) });
+  html(stS, STEPS[si].s.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')); css(stS, { opacity: vis < 0 ? 0 : so * (m < 0.5 ? 1 - seg(m, 0.3, 0.47) : 1) });
 }
 
 // ---------- L7 typed promise ----------
