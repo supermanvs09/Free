@@ -50,6 +50,19 @@ export const MOVING_STATUSES = ['APPROVED', 'SCHEDULED', 'EXECUTING'];
 
 const arr = (v) => (Array.isArray(v) ? v : []);
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+/** A list answer: a bare array, or one { items, pagination } page. */
+const listOf = (v) => (Array.isArray(v) ? v : arr(v?.items));
+
+/** A whole list from a backend that answers a bare array or { items, pagination }
+    pages (25 per page by default): the first page says how many pages follow. */
+async function wholeList(path, signal) {
+  const get = async (page) => data(await client.get(`${BASE}${path}`, { params: page ? { page } : undefined, signal }));
+  const first = await get();
+  // ponytail: one request per page, capped at 200 pages (5,000 rows at 25 per page)
+  const pages = Math.min(200, Number(first?.pagination?.total_pages) || 1);
+  const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, i) => get(i + 2)));
+  return [first, ...rest].flatMap(listOf);
+}
 
 export function normalizePlan(p = {}) {
   return {
@@ -189,7 +202,7 @@ export async function rollbackPlan(planId) {
 /* ── History, catalog, accounts ────────────────────────────────────────── */
 
 export async function fetchPlanAudit(planId, signal) {
-  return arr(data(await client.get(`${BASE}/audit`, { params: { plan_id: planId, limit: 200 }, signal })));
+  return listOf(data(await client.get(`${BASE}/audit`, { params: { plan_id: planId, limit: 200 }, signal })));
 }
 
 let actionsCache = null;
@@ -197,9 +210,7 @@ let actionsCache = null;
     one screen's abort signal may cancel it for the others. */
 export async function fetchActions() {
   if (!actionsCache) {
-    actionsCache = client
-      .get(`${BASE}/actions`)
-      .then((r) => arr(data(r)))
+    actionsCache = wholeList('/actions')
       .catch((error) => {
         actionsCache = null;
         throw error;
@@ -236,7 +247,7 @@ export function oneClickProblem(account) {
 }
 
 export async function fetchRemediationAccounts(signal) {
-  return arr(data(await client.get(`${BASE}/accounts`, { signal }))).map(normalizeAccount);
+  return (await wholeList('/accounts', signal)).map(normalizeAccount);
 }
 
 export async function fetchRemediationAccount(accountId, signal) {
