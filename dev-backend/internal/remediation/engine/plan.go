@@ -93,6 +93,8 @@ func contains(ss []string, s string) bool {
 // oneClickEligible reports whether an action may run in this account, and why not.
 func (s *Service) oneClickEligible(acct *domain.Account, act *domain.Action, p provider.Provider, region string) (bool, string) {
 	switch {
+	case !s.cfg.Safety.OneClickEnabled:
+		return false, "One-click is turned off on this server (REMEDIATION_ONE_CLICK_ENABLED)"
 	case !act.OneClickSupported || p == nil || !p.Supports(act.ActionType):
 		return false, "this action is guided only"
 	case !acct.Enabled:

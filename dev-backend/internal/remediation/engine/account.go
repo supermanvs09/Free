@@ -77,8 +77,17 @@ func (s *Service) PutAccount(ctx context.Context, actor domain.Actor, accountID 
 	if err != nil {
 		return nil, err
 	}
+	// approval_policy and grace_days left out keep what is stored (like the External ID),
+	// so a save that only changes the role or the fixes does not reset them.
+	grace := req.GraceDays
+	if len(policy) == 0 {
+		policy = cur.ApprovalPolicy
+	}
+	if len(grace) == 0 {
+		grace = cur.GraceDays
+	}
 	a := &domain.Account{AccountID: accountID, Enabled: req.Enabled, RoleARN: req.RoleARN, ExternalID: cur.ExternalID,
-		AllowedActionTypes: req.AllowedActionTypes, EnabledRegions: req.EnabledRegions, ApprovalPolicy: policy, GraceDays: req.GraceDays}
+		AllowedActionTypes: req.AllowedActionTypes, EnabledRegions: req.EnabledRegions, ApprovalPolicy: policy, GraceDays: grace}
 	if req.ExternalID != nil {
 		a.ExternalID = *req.ExternalID
 	}

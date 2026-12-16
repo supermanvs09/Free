@@ -104,6 +104,7 @@ func setupSeverity(t *testing.T, severity string) (*engine.Service, *fakeAWS) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	cfg.Safety.OneClickEnabled = true
 	ctx := context.Background()
 	// The throwaway database of scripts/setup_remediation_test_db.sh (no TLS, any port).
 	pool, err := pgxpool.New(ctx, fmt.Sprintf("postgres://postgres:pw@localhost:%s/nhi?sslmode=disable", port))

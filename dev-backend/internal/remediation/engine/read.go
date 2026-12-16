@@ -36,6 +36,9 @@ func (s *Service) DashboardURL() string { return s.cfg.Dashboard.BaseURL }
 
 // OneClickAvailable says whether a One-click plan can be made for the action on this target
 // of the account and, when not, why. It uses the same checks as POST /plans; AWS is not called.
+// OneClickEnabled is the server's One-click switch (REMEDIATION_ONE_CLICK_ENABLED).
+func (s *Service) OneClickEnabled() bool { return s.cfg.Safety.OneClickEnabled }
+
 func (s *Service) OneClickAvailable(ctx context.Context, st *store.Store, accountID string, act *domain.Action, targetARN string) (bool, string) {
 	acct, err := AccountFor(ctx, st, accountID)
 	if err != nil {
