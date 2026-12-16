@@ -16,7 +16,7 @@
   --chip: rgb(255 255 255 / .06); --chip-2: rgb(255 255 255 / .11);
   --cta: #f1f2f4; --on-cta: #0b0d12;
   --ok: #5bd59a; --warn: #f2b864; --crit: #f2766b; --zen: #a3adff;
-  --pb-mint: #8fd8b4; --pb-mint-ink: #8fd8b4; --pb-on-mint: #0b0d12;
+  --pb-mint: #a3adff; --pb-mint-ink: #a3adff; --pb-on-mint: #0b0d12;
   /* liquid glass */
   --g-bg: linear-gradient(135deg, rgb(255 255 255 / .13), rgb(255 255 255 / .03) 42%), linear-gradient(180deg, rgb(44 44 48 / .5), rgb(26 26 29 / .5));
   --g-win: linear-gradient(135deg, rgb(255 255 255 / .1), rgb(255 255 255 / 0) 36%), linear-gradient(180deg, rgb(40 40 44 / .8), rgb(25 25 28 / .86));
@@ -39,7 +39,7 @@
   --chip: rgb(15 15 15 / .045); --chip-2: rgb(15 15 15 / .08);
   --cta: #0f0f0f; --on-cta: #ffffff;
   --ok: #157a45; --warn: #8a5300; --crit: #b42318; --zen: #4050c8;
-  --pb-mint: #86d3ac; --pb-mint-ink: #17683f;
+  --pb-mint: #8c97f5; --pb-mint-ink: #4050c8;
   --g-bg: linear-gradient(135deg, rgb(255 255 255 / .9), rgb(255 255 255 / .45) 46%), rgb(255 255 255 / .28);
   --g-win: linear-gradient(135deg, rgb(255 255 255 / .85), rgb(255 255 255 / .4) 40%), rgb(255 255 255 / .36);
   --g-pane: linear-gradient(135deg, rgb(255 255 255 / .95), rgb(255 255 255 / .6) 50%), rgb(255 255 255 / .4);
