@@ -15,38 +15,38 @@ import { cn } from '../../ui/cn';
 import { EXEC_STATUS, approvalBlockedReason, executeRunOf, isCreator, isStalled, targetLabel } from './meta';
 import { evidence, journey } from './oneClick';
 
-/** Plan → Review → (Approval) → Run → Verified and finding closed, with where this plan is.
-    compact: a vertical list without its own panel, for a side column. */
-export function Journey({ plan, compact = false }) {
+/** Plan → Review → (Approval) → Run → Verified → Finding closed, with where this plan is. */
+export function Journey({ plan }) {
   const { stages, at } = journey(plan);
   const stopped = at < 0;
-  const list = (
-    <ol className={compact ? 'flex flex-col gap-2' : 'flex flex-wrap items-center gap-y-2'} aria-label="Progress of the fix">
-      {stages.map((label, i) => {
-        const done = !stopped && i < at;
-        const now = !stopped && i === at;
-        return (
-          <li key={label} className="flex items-center" aria-current={now ? 'step' : undefined}>
-            {i > 0 && !compact && <span aria-hidden="true" className={cn('mx-2 h-px w-6 sm:w-10', done || now ? 'bg-brand' : 'bg-line')} />}
-            <span className="flex items-center gap-2">
-              <span
-                className={cn(
-                  'grid size-6 shrink-0 place-items-center rounded-full border text-[11px] font-bold',
-                  done && 'border-brand bg-brand text-white',
-                  now && 'border-brand bg-info-soft text-brand ring-3 ring-brand/15',
-                  !done && !now && 'border-line bg-surface text-ink-3',
-                )}
-              >
-                {done ? <Check aria-hidden="true" className="size-3.5" /> : i + 1}
+  return (
+    <Panel>
+      <ol className="flex flex-wrap items-center gap-y-2" aria-label="Progress of the fix">
+        {stages.map((label, i) => {
+          const done = !stopped && i < at;
+          const now = !stopped && i === at;
+          return (
+            <li key={label} className="flex items-center" aria-current={now ? 'step' : undefined}>
+              {i > 0 && <span aria-hidden="true" className={cn('mx-2 h-px w-6 sm:w-10', done || now ? 'bg-brand' : 'bg-line')} />}
+              <span className="flex items-center gap-2">
+                <span
+                  className={cn(
+                    'grid size-6 shrink-0 place-items-center rounded-full border text-[11px] font-bold',
+                    done && 'border-brand bg-brand text-white',
+                    now && 'border-brand bg-info-soft text-brand ring-3 ring-brand/15',
+                    !done && !now && 'border-line bg-surface text-ink-3',
+                  )}
+                >
+                  {done ? <Check aria-hidden="true" className="size-3.5" /> : i + 1}
+                </span>
+                <span className={cn('text-[12.5px] whitespace-nowrap', now ? 'font-semibold text-ink' : done ? 'text-ink-2' : 'text-ink-3')}>{label}</span>
               </span>
-              <span className={cn('text-[12.5px] whitespace-nowrap', now ? 'font-semibold text-ink' : done ? 'text-ink-2' : 'text-ink-3')}>{label}</span>
-            </span>
-          </li>
-        );
-      })}
-    </ol>
+            </li>
+          );
+        })}
+      </ol>
+    </Panel>
   );
-  return compact ? list : <Panel>{list}</Panel>;
 }
 
 const FACT_TONE = { low: 'text-low', medium: 'text-medium', neutral: 'text-ink-3' };
