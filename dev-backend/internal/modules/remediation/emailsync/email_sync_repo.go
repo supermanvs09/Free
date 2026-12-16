@@ -25,7 +25,7 @@ func toEvent(h store.HistoryEvent) SyncEvent {
 }
 
 // Get reads ispm_email_sync (the engine's cursor) and the finding history around it. Read only.
-func (r *EmailSyncRepository) Get(ctx context.Context, tenantID string, limit, offset int) (*EmailSyncStatus, error) {
+func (r *EmailSyncRepository) Get(ctx context.Context, tenantID string, limit int) (*EmailSyncStatus, error) {
 	st, err := r.core.Store(ctx, tenantID)
 	if err != nil {
 		return nil, err
@@ -56,13 +56,9 @@ func (r *EmailSyncRepository) Get(ctx context.Context, tenantID string, limit, o
 			}
 		}
 	}
-	pending, err := st.HistoryAfter(ctx, at, id, limit+1, offset)
+	pending, err := st.HistoryAfter(ctx, at, id, limit)
 	if err != nil {
 		return nil, err
-	}
-	hasMore := len(pending) > limit
-	if hasMore {
-		pending = pending[:limit]
 	}
 	for _, h := range pending {
 		out.Pending = append(out.Pending, toEvent(h))
@@ -70,11 +66,5 @@ func (r *EmailSyncRepository) Get(ctx context.Context, tenantID string, limit, o
 	if out.PendingCount, err = st.CountHistoryAfter(ctx, at, id); err != nil {
 		return nil, err
 	}
-	next := (*int)(nil)
-	if hasMore {
-		v := offset + limit
-		next = &v
-	}
-	out.PendingPagination = &EmailSyncPagination{Limit: limit, Offset: offset, HasMore: hasMore, NextOffset: next}
 	return out, nil
 }

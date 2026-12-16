@@ -30,7 +30,7 @@ func NewScanChangesHandler(service *identitygraph.ScanChangesService) *ScanChang
 }
 
 var (
-	scanListAllowed    = map[string]struct{}{"limit": {}, "offset": {}}
+	scanListAllowed    = map[string]struct{}{"limit": {}}
 	scanChangesAllowed = map[string]struct{}{"change_type": {}, "entity_type": {}, "page": {}, "limit": {}}
 )
 
@@ -55,16 +55,7 @@ func (h *ScanChangesHandler) List(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	offset := 0
-	if raw := strings.TrimSpace(r.URL.Query().Get("offset")); raw != "" {
-		n, err := strconv.Atoi(raw)
-		if err != nil || n < 0 || n > 100000 {
-			httpx.SendJSONResponse(w, http.StatusBadRequest, httpx.APIResponse{Success: false, Message: "offset must be between 0 and 100000", Error: "INVALID_OFFSET"})
-			return
-		}
-		offset = n
-	}
-	result, err := h.service.ListScans(r.Context(), claims.UserID, claims.TenantID, claims.DBName, limit, offset)
+	result, err := h.service.ListScans(r.Context(), claims.UserID, claims.TenantID, claims.DBName, limit)
 	if err != nil {
 		httpx.SendServerError(w, r, err, "Failed to list scans", "SCANS_LOAD_FAILED")
 		return

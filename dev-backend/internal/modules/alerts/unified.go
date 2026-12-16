@@ -2,7 +2,6 @@ package alerts
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"log/slog"
 	"net/url"
@@ -56,9 +55,8 @@ type InboxSummary struct {
 }
 
 type Inbox struct {
-	Summary    InboxSummary    `json:"summary"`
-	Alerts     []Alert         `json:"alerts"`
-	Pagination AlertPagination `json:"pagination"`
+	Summary InboxSummary `json:"summary"`
+	Alerts  []Alert      `json:"alerts"`
 }
 
 // GenomeLister is the genome anomaly list (anomalylist.Service).
@@ -186,51 +184,40 @@ func (h *Handler) inbox(ctx context.Context, ds *scope.DataScope, userID, tenant
 			worst int
 		}
 		byID := map[string]*agg{}
-		/* Read up to genomeLimit open anomaly groups. The Genome endpoint now
-		   pages by identity, with groups nested under each identity. */
+		/* One read of up to genomeLimit open anomalies. The list service
+		   rebuilds the monitored fleet and queries the event store once per
+		   call, so ten pages of 100 cost ten fleet builds; one page of 1000
+		   costs one. */
 		ok := true
-		pageLimit := 100
-		maxPages := (genomeLimit + pageLimit - 1) / pageLimit
-		groupsRead := 0
-		for page := 1; page <= maxPages && groupsRead < genomeLimit; page++ {
-			res, _, err := h.genome.List(ctx, userID, tenantID, dbName, anomalylist.Params{
-				State: "open", Page: page, Limit: pageLimit,
-			})
-			if err != nil {
-				slog.Default().Info("alerts: genome anomalies unavailable", "err", err)
-				ok = false
-				break
-			}
-			if page == 1 && res.PageCount < maxPages {
-				maxPages = res.PageCount
-			}
-			for _, identity := range res.Items {
-				id := identity.Identity.SourceType + "|" + identity.Identity.IdentityName
+		// Its own budget: when the event store is slow, the inbox answers
+		// with posture and exposure instead of waiting for it.
+		gctx, gcancel := context.WithTimeout(ctx, genomeBudget)
+		res, err := genomeOpen(gctx, h.genome, userID, tenantID, dbName)
+		gcancel()
+		if err != nil {
+			slog.Default().Info("alerts: genome anomalies unavailable", "err", err)
+			ok = false
+			res = &anomalylist.Response{}
+		}
+		{
+			for _, it := range res.Items {
+				id := it.AccountID + "|" + it.Identity.SourceType + "|" + it.Identity.IdentityName
 				g := byID[id]
 				if g == nil {
-					name := identity.Identity.DisplayName
+					name := it.Identity.DisplayName
 					if name == "" {
-						name = identity.Identity.IdentityName
+						name = it.Identity.IdentityName
 					}
-					g = &agg{kinds: map[string]int{}, a: Alert{Key: SourceGenome + ":" + id, Source: SourceGenome, Subject: name, SubjectType: identity.Identity.SourceType,
-						Facts: map[string]string{"source_type": identity.Identity.SourceType, "identity_name": identity.Identity.IdentityName}}}
+					g = &agg{kinds: map[string]int{}, a: Alert{Key: SourceGenome + ":" + id, Source: SourceGenome, Subject: name, SubjectType: it.Identity.SourceType, AccountID: it.AccountID, Facts: map[string]string{"source_type": it.Identity.SourceType, "identity_name": it.Identity.IdentityName}}}
 					byID[id] = g
 				}
-				for _, dimension := range identity.Dimensions {
+				for _, dimension := range it.Dimensions {
 					for _, group := range dimension.Groups {
-						if groupsRead >= genomeLimit {
-							break
-						}
-						groupsRead++
-						count := int(group.Count)
-						if count < 1 {
-							count = 1
-						}
-						g.a.Count += count
+						g.a.Count++
 						g.kinds[dimension.Dimension]++
 						if group.LatestDetectedAt.After(g.a.DetectedAt) {
 							g.a.DetectedAt = group.LatestDetectedAt
-							g.a.Facts["latest"] = dimension.Dimension + ": " + observedValueLabel(group.ObservedValue)
+							g.a.Facts["latest"] = dimension.Dimension
 						}
 						sev := "medium"
 						if group.Severity != nil {
@@ -241,17 +228,9 @@ func (h *Handler) inbox(ctx context.Context, ds *scope.DataScope, userID, tenant
 							g.a.Facts["worst_dimension"] = dimension.Dimension
 						}
 					}
-					if groupsRead >= genomeLimit {
-						break
-					}
-				}
-				if groupsRead >= genomeLimit {
-					break
 				}
 			}
-			if page >= res.PageCount {
-				break
-			}
+
 		}
 		out.Summary.Available[SourceGenome] = ok
 		for _, g := range byID {
@@ -310,12 +289,27 @@ func (h *Handler) inbox(ctx context.Context, ds *scope.DataScope, userID, tenant
 	return out, nil
 }
 
-func observedValueLabel(value json.RawMessage) string {
-	var text string
-	if json.Unmarshal(value, &text) == nil {
-		return text
+// genomeOpen reads every page of open anomalies, up to genomeLimit
+// identities: the list serves at most 100 a page (asking for 1000 returned
+// 100, so the badge missed the rest). Pages after the first reuse the list's
+// grouped read.
+func genomeOpen(ctx context.Context, g GenomeLister, userID, tenantID, dbName string) (*anomalylist.Response, error) {
+	out := &anomalylist.Response{}
+	// The last 24 h ending at the next whole minute, as the console's genome
+	// page asks: every page, and that page, share one grouped read.
+	to := time.Now().UTC().Truncate(time.Minute).Add(time.Minute)
+	from := to.Add(-24 * time.Hour)
+	for page := 1; len(out.Items) < genomeLimit; page++ {
+		res, _, err := g.List(ctx, userID, tenantID, dbName, anomalylist.Params{State: "open", Page: page, Limit: 100, From: &from, To: &to})
+		if err != nil {
+			return nil, err
+		}
+		out.Items = append(out.Items, res.Items...)
+		if page >= res.PageCount || len(res.Items) == 0 {
+			break
+		}
 	}
-	return strings.TrimSpace(string(value))
+	return out, nil
 }
 
 func plural(n int, one, many string) string {

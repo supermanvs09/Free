@@ -11,7 +11,7 @@ import (
 )
 
 var (
-	trendsQueryAllowed = map[string]struct{}{"account_ids": {}, "regions": {}, "limit": {}, "offset": {}, "aggregate": {}}
+	trendsQueryAllowed = map[string]struct{}{"account_ids": {}, "regions": {}, "limit": {}, "aggregate": {}}
 	trendAccountRE     = regexp.MustCompile(`^\d{12}$`)
 	trendRegionRE      = regexp.MustCompile(`^(global|[a-z]{2}(-[a-z]+)+-\d{1,2})$`)
 )
@@ -65,14 +65,6 @@ func (h *DashboardTrendsHandler) Get(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		query.Limit = n
-	}
-	if raw := q.Get("offset"); raw != "" {
-		n, err := strconv.Atoi(raw)
-		if err != nil || n < 0 || n > 100000 {
-			bad("offset must be between 0 and 100000")
-			return
-		}
-		query.Offset = n
 	}
 	if raw := q.Get("aggregate"); raw != "" {
 		v, err := strconv.ParseBool(raw)

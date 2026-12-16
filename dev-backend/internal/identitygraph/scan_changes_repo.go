@@ -156,16 +156,16 @@ func (r *ScanChangesRepository) Scan(ctx context.Context, sc *scope.DataScope, s
 
 // ListScans returns the newest visible completed scans with their in-scope
 // change counts.
-func (r *ScanChangesRepository) ListScans(ctx context.Context, sc *scope.DataScope, limit, offset int) ([]ScanListItem, error) {
+func (r *ScanChangesRepository) ListScans(ctx context.Context, sc *scope.DataScope, limit int) ([]ScanListItem, error) {
 	if err := requireScope(sc); err != nil {
 		return nil, err
 	}
 	q := fmt.Sprintf(`SELECT x.scan_id, x.status, x.account_id, x.started_at, x.completed_at, x.previous_scan_id, x.previous_at,
 		       (SELECT count(*) FROM %[1]s c
 		         WHERE c.scan_id = x.scan_id AND %[3]s)
-		FROM (%[2]s%[4]s LIMIT $3 OFFSET $4) AS x (scan_id, status, account_id, started_at, completed_at, previous_scan_id, previous_at)
+		FROM (%[2]s%[4]s LIMIT $3) AS x (scan_id, status, account_id, started_at, completed_at, previous_scan_id, previous_at)
 		ORDER BY x.completed_at DESC`, sc.Table("scan_changes"), scanSelect(sc), changeScopeFor("x.account_id"), scanOrder)
-	rows, err := sc.DB.QueryContext(ctx, q, pq.Array(sc.AccountIDs), pq.Array(sc.Regions), limit, offset)
+	rows, err := sc.DB.QueryContext(ctx, q, pq.Array(sc.AccountIDs), pq.Array(sc.Regions), limit)
 	if err != nil {
 		if IsMissingRelation(err) {
 			return []ScanListItem{}, nil

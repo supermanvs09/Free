@@ -140,11 +140,6 @@ func (e *Engine) Navigate(ctx context.Context, ds *Scope, arn string, opts NavOp
 		opts.Direction = "both"
 	}
 
-	// A node outside the user's selection does not exist for them.
-	if !ds.View.AllowsNode(arn) {
-		return nil, ErrCredentialNotFound
-	}
-
 	graph := e.assumeGraph(ctx, ds, false)
 	cred, credErr := e.repo.LoadCredentialByARN(ctx, ds, arn)
 	role := graph.Roles[arn]
@@ -200,9 +195,6 @@ func (e *Engine) Navigate(ctx context.Context, ds *Scope, arn string, opts NavOp
 		out := &NavOutward{Assumes: []NavEdge{}, Escalation: []NavEdge{}}
 
 		for _, ed := range graph.From[arn] {
-			if !ds.View.AllowsNode(ed.To) {
-				continue
-			}
 			out.Assumes = append(out.Assumes, NavEdge{
 				Type: "CAN_ASSUME", Peer: peerOf(ed.To), Basis: ed.Basis, Evidence: ed.Evidence,
 				Conditions: ed.Conditions, Limitations: ed.Flags,
@@ -217,17 +209,6 @@ func (e *Engine) Navigate(ctx context.Context, ds *Scope, arn string, opts NavOp
 			return nil, fmt.Errorf("load permissions: %w", err)
 		}
 		grants := GroupByResource(ApplyDenies(perms))
-		if ds.View != nil {
-			// Cut before grouping and paging, so totals and pages count only what
-			// the user may see.
-			kept := grants[:0:0]
-			for _, g := range grants {
-				if ds.View.AllowsNode(g.ResourceARN) {
-					kept = append(kept, g)
-				}
-			}
-			grants = kept
-		}
 		out.Access, out.Escalation = buildNavAccess(arn, grants, opts)
 		view.Outward = out
 	}
@@ -235,9 +216,6 @@ func (e *Engine) Navigate(ctx context.Context, ds *Scope, arn string, opts NavOp
 	if opts.Direction == "in" || opts.Direction == "both" {
 		in := &NavInward{AssumedBy: []NavEdge{}, TrustPrincipals: []InboundPrincipal{}, RunsAs: []NavEdge{}}
 		for _, ed := range graph.To[arn] {
-			if !ds.View.AllowsNode(ed.From) {
-				continue
-			}
 			in.AssumedBy = append(in.AssumedBy, NavEdge{
 				Type: "CAN_ASSUME", Peer: peerOf(ed.From), Basis: ed.Basis, Evidence: ed.Evidence,
 				Conditions: ed.Conditions, Limitations: ed.Flags,
@@ -247,15 +225,10 @@ func (e *Engine) Navigate(ctx context.Context, ds *Scope, arn string, opts NavOp
 		}
 		sort.SliceStable(in.AssumedBy, func(i, j int) bool { return in.AssumedBy[i].Peer.ARN < in.AssumedBy[j].Peer.ARN })
 		if inb, ok := graph.Inbound(arn, 1); ok {
-			if scoped, ok := ds.View.scopeInbound(inb); ok {
-				in.TrustPrincipals = scoped.Principals
-			}
+			in.TrustPrincipals = inb.Principals
 		}
 		if bound, err := e.repo.LoadIdentityCredentials(ctx, ds, arn); err == nil {
 			for _, b := range bound {
-				if !ds.View.AllowsNode(b.IdentityARN) {
-					continue
-				}
 				in.RunsAs = append(in.RunsAs, NavEdge{
 					Type: "RUNS_AS", Peer: NavNode{ARN: b.IdentityARN, Name: nameFromARN(b.IdentityARN), Kind: "workload", Account: arnAccount(b.IdentityARN)},
 					Binding: b.BindingType, Basis: b.BindingSource, Evidence: EvidenceConfigured,
@@ -368,25 +341,6 @@ func buildNavAccess(arn string, grants []ResourceGrant, opts NavOptions) (NavAcc
 	return access, escalation
 }
 
-// wildcardCovers reports whether a path target that stands for "every resource"
-// (`*`, or `*:s3` for every S3 resource) includes the concrete resource `to`.
-// Wildcard grants are stored as one target, so without this a role with s3:* on
-// everything would show no path to a specific bucket.
-func wildcardCovers(target, to string) bool {
-	if to == "" || isAllResourcesTarget(to) || !isAllResourcesTarget(target) {
-		return false
-	}
-	// Becoming a role or user is not "access to a resource": assume chains are
-	// their own paths, and a wildcard grant must not read as reaching an identity.
-	if strings.Contains(to, ":role/") || strings.Contains(to, ":user/") {
-		return false
-	}
-	if target == AllResourcesARN {
-		return true
-	}
-	return serviceOfTarget(target) == serviceOfTarget(to)
-}
-
 // PathsBetween returns every explained path from one identity to a target (a
 // role it can assume or a resource it can reach), strongest evidence first.
 func (e *Engine) PathsBetween(ctx context.Context, ds *Scope, from, to string) ([]BlastRadiusPath, error) {
@@ -396,7 +350,7 @@ func (e *Engine) PathsBetween(ctx context.Context, ds *Scope, from, to string) (
 	}
 	out := []BlastRadiusPath{}
 	for _, p := range res.Paths {
-		if p.TargetARN == to || wildcardCovers(p.TargetARN, to) {
+		if p.TargetARN == to {
 			out = append(out, p)
 		}
 	}

@@ -169,7 +169,7 @@ func (d *doc) summary() {
 	}
 	failSub := ""
 	if rep.ScoredCount > 0 {
-		failSub = pct(rep.FailingCount, rep.ScoredCount) + " of scored"
+		failSub = pct(rep.FailingCount, rep.ScoredCount) + " of scored" + plusUnscored(rep)
 	}
 	d.figures([]figure{
 		{"Average score", avg, avgSub},
@@ -280,6 +280,9 @@ func keyPoints(rep *PostureReport) []string {
 	}
 	if rep.ScoredCount > 0 {
 		out = append(out, fmt.Sprintf("%s of %s scored identities (%s) fail at least one check.", num(rep.FailingCount), num(rep.ScoredCount), pct(rep.FailingCount, rep.ScoredCount)))
+	}
+	if s := unscoredLine(rep); s != "" {
+		out = append(out, s)
 	}
 	switch {
 	case rep.NewChecks > 0 && rep.OldChecks > 0:

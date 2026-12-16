@@ -12,13 +12,8 @@ import (
 //
 // It is read only from the environment (and .env), like Remediation:
 //
-//	NHI_CORRELATION_ENABLED           default true; false = no correlation routes, no worker, other keys ignored
-//	NHI_CORRELATION_POLL_INTERVAL     default 5s (1s to 1h); how often the run and build queues of every tenant are checked
-//
-// The access graph needs Neo4j, configured in Neo4jConfig (neo4j.go); without
-// NHI_NEO4J_URI the graph is off and expand answers from PostgreSQL. The graph is
-// built when the frontend calls POST /correlation/refresh after a scan; nothing in
-// the backend rebuilds it on a timer.
+//	NHI_CORRELATION_ENABLED        default true; false = no correlation routes, no worker, other keys ignored
+//	NHI_CORRELATION_POLL_INTERVAL  default 5s (1s to 1h); how often the run queue of every tenant is checked
 type CorrelationConfig struct {
 	Enabled      bool
 	PollInterval time.Duration

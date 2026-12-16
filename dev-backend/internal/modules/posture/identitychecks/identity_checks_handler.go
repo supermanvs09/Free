@@ -29,11 +29,7 @@ func (h *IdentityChecksHandler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := r.URL.Query()
-	if !common.StrictQuery(w, q, common.Allow("status", "pillar", "page", "page_size")) {
-		return
-	}
-	page, size, ok := common.ParseNumberedPage(w, q)
-	if !ok {
+	if !common.StrictQuery(w, q, common.Allow("status", "pillar")) {
 		return
 	}
 	f := IdentityChecksFilter{Status: ChecksAll}
@@ -61,18 +57,5 @@ func (h *IdentityChecksHandler) Get(w http.ResponseWriter, r *http.Request) {
 		common.Fail(w, r, "load identity checks", err)
 		return
 	}
-	items, _ := env.Data.([]IdentityCheck)
-	total := len(items)
-	start := (page - 1) * size
-	if start > total {
-		start = total
-	}
-	end := start + size
-	if end > total {
-		end = total
-	}
-	env.Data = items[start:end]
-	pages := (total + size - 1) / size
-	env.Page = &common.Page{Limit: size, Number: page, Total: total, TotalPages: pages}
 	common.Respond(w, env, true)
 }

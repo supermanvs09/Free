@@ -5,7 +5,6 @@ var identitiesListAllowed = map[string]struct{}{
 	"identity_type": {}, "functional_class": {}, "environment": {},
 	"status": {}, "owner": {}, "vpc_id": {},
 	"is_publicly_accessible": {}, "min_idle_days": {}, "shadow": {},
-	"light":   {},
 	"sort_by": {}, "sort_order": {},
 }
 

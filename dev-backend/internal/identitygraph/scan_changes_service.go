@@ -22,25 +22,16 @@ func NewScanChangesService(repo *ScanChangesRepository, resolver *scope.Resolver
 }
 
 // ListScans returns the newest completed scans the caller can see.
-func (s *ScanChangesService) ListScans(ctx context.Context, userID, tenantID, dbName string, limit, offset int) (*ScanListResponse, error) {
+func (s *ScanChangesService) ListScans(ctx context.Context, userID, tenantID, dbName string, limit int) (*ScanListResponse, error) {
 	resolved, err := s.resolver.Resolve(ctx, userID, tenantID, dbName)
 	if err != nil {
 		return nil, err
 	}
-	scans, err := s.repo.ListScans(ctx, resolved, limit+1, offset)
+	scans, err := s.repo.ListScans(ctx, resolved, limit)
 	if err != nil {
 		return nil, err
 	}
-	hasMore := len(scans) > limit
-	if hasMore {
-		scans = scans[:limit]
-	}
-	page := ListOffsetPagination{Limit: limit, Offset: offset, HasMore: hasMore}
-	if hasMore {
-		next := offset + limit
-		page.NextOffset = &next
-	}
-	return &ScanListResponse{Scans: scans, Pagination: page}, nil
+	return &ScanListResponse{Scans: scans}, nil
 }
 
 // Changes returns a scan, its summary and one page of its changes. Filters

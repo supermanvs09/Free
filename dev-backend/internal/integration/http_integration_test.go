@@ -79,7 +79,7 @@ func httpStack(t *testing.T, withClickHouse bool) http.Handler {
 
 	r := mux.NewRouter()
 	api := r.PathPrefix("/api/v1").Subrouter()
-	api.HandleFunc("/dashboard/overview", dashboard.NewDashboardOverviewHandler(dashboard.NewDashboardOverviewService(dashboard.NewDashboardOverviewRepository(), nil, resolver)).Get)
+	api.HandleFunc("/dashboard/overview", dashboard.NewDashboardOverviewHandler(dashboard.NewDashboardOverviewService(dashboard.NewDashboardOverviewRepository(), nil, resolver, activity)).Get)
 	api.HandleFunc("/identities", identities.NewIdentitiesListHandler(identities.NewIdentitiesListService(identities.NewIdentitiesListRepository(), nil, resolver, activity)).List)
 	api.HandleFunc("/identities/{id}/events", identityevents.NewIdentityEventsHandler(identityevents.NewIdentityEventsService(identityevents.NewIdentityEventsRepository(), resolver, activity)).Get)
 	api.HandleFunc("/identities/{id}", identities.NewIdentityDetailHandler(identities.NewIdentityDetailService(identitygraph.NewIdentityDetailRepository(), nil, resolver, activity)).Get)
@@ -142,9 +142,8 @@ func runHTTPChecks(t *testing.T, h http.Handler, wantAvailable bool) {
 	}
 
 	dash := dataMap(t, get(t, h, "/api/v1/dashboard/overview", 200))
-	// The dashboard's activity flag comes from nhi_dashboard_facts, not from
-	// this test's ClickHouse connection, so only its presence is checked.
-	requireKeys(t, "dashboard", dash, "kpis", "charts", "activity_data_available", "facts_computed_at")
+	requireKeys(t, "dashboard", dash, "kpis", "charts", "activity_data_available")
+	flag("dashboard", dash)
 	var kpis map[string]json.RawMessage
 	_ = json.Unmarshal(dash["kpis"], &kpis)
 	requireKeys(t, "kpis", kpis, "total_identities", "total_credentials", "orphaned_credentials", "stale_identities",

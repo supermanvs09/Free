@@ -131,13 +131,7 @@ func (e *Engine) navigateWorkload(ctx context.Context, ds *Scope, w *Workload, o
 	}
 	out := &NavOutward{Assumes: []NavEdge{}, Escalation: []NavEdge{}, RunsAs: []NavEdge{},
 		Access: NavAccess{Groups: []ServiceGroup{}, Limit: opts.Limit, Offset: opts.Offset}}
-	if !ds.View.AllowsNode(w.ARN) {
-		return nil, ErrCredentialNotFound
-	}
 	for _, b := range bound {
-		if !ds.View.AllowsNode(b.CredentialARN) {
-			continue // a role outside the selection is cut at the boundary
-		}
 		peer := NavNode{ARN: b.CredentialARN, Name: nameFromARN(b.CredentialARN), Kind: navKind(b.CredentialARN), Account: arnAccount(b.CredentialARN)}
 		if r := graph.Roles[b.CredentialARN]; r != nil {
 			peer.Name = r.Name

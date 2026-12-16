@@ -133,14 +133,7 @@ type ScanListItem struct {
 }
 
 type ScanListResponse struct {
-	Scans      []ScanListItem       `json:"scans"`
-	Pagination ListOffsetPagination `json:"pagination"`
-}
-type ListOffsetPagination struct {
-	Limit      int  `json:"limit"`
-	Offset     int  `json:"offset"`
-	HasMore    bool `json:"has_more"`
-	NextOffset *int `json:"next_offset"`
+	Scans []ScanListItem `json:"scans"`
 }
 
 // EntityChangesResponse is tab=changes of an identity or a credential:

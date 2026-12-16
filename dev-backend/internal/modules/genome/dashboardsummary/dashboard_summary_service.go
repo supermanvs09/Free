@@ -95,20 +95,17 @@ func (s *DashboardSummaryService) GetSummary(
 }
 
 func buildDashboardSummaryCacheKey(s *DashboardSummaryService, sc *scope.DataScope, p DashboardSummaryParams) string {
-	windowStamps := func(w summarycommon.TimeWindow) (int64, int64) {
-		fStamp, tStamp := w.From.UTC().UnixNano(), w.To.UTC().UnixNano()
-		diff := time.Since(w.To.UTC())
+	bucket := func(t time.Time) int64 {
+		now := time.Now().UTC()
+		diff := now.Sub(t.UTC())
 		if diff < 0 {
 			diff = -diff
 		}
 		if diff < 2*time.Minute {
-			fStamp = w.From.UTC().Truncate(30 * time.Second).UnixNano()
-			tStamp = w.To.UTC().Truncate(30 * time.Second).UnixNano()
+			return t.UTC().Truncate(30 * time.Second).UnixNano()
 		}
-		return fStamp, tStamp
+		return t.UTC().UnixNano()
 	}
-	chartsFrom, chartsTo := windowStamps(p.Charts)
-	cardsFrom, cardsTo := windowStamps(p.Cards)
 	accts := append([]string(nil), sc.AccountIDs...)
 	sort.Strings(accts)
 	regs := append([]string(nil), sc.Regions...)
@@ -126,10 +123,10 @@ func buildDashboardSummaryCacheKey(s *DashboardSummaryService, sc *scope.DataSco
 		strings.Join(accts, ","),
 		strings.Join(regs, ","),
 		chTbl,
-		chartsFrom,
-		chartsTo,
-		cardsFrom,
-		cardsTo,
+		bucket(p.Charts.From),
+		bucket(p.Charts.To),
+		bucket(p.Cards.From),
+		bucket(p.Cards.To),
 		strings.ToUpper(strings.TrimSpace(p.SourceType)),
 		strings.TrimSpace(p.AccountID),
 		strings.ToLower(strings.TrimSpace(p.Region)),

@@ -25,18 +25,6 @@ type Scope struct {
 	Schema     string
 	AccountIDs []string
 	Regions    []string
-
-	// View is the signed-in user's saved selection of accounts and regions. The
-	// loaders and caches above stay whole-tenant, so they are shared; the engine
-	// trims what a request returns with it. nil means no trimming (see View).
-	View *View
-}
-
-// WithView returns a copy of the scope that answers only for the given selection.
-func (s *Scope) WithView(v *View) *Scope {
-	cp := *s
-	cp.View = v
-	return &cp
 }
 
 // QuoteIdent quotes a SQL identifier. Schema names come from the caller's JWT

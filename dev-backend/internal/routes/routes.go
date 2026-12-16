@@ -6,7 +6,6 @@ import (
 	"nhi-backend-api/internal/modules/alerts"
 	"nhi-backend-api/internal/modules/correlation"
 	"nhi-backend-api/internal/modules/humanidentities"
-	"nhi-backend-api/internal/modules/humanidentitygraph"
 	"nhi-backend-api/internal/modules/identitysubjects"
 	"nhi-backend-api/internal/modules/reports"
 	"nhi-backend-api/internal/platform/datasource"
@@ -60,9 +59,6 @@ type HandlerContainer struct {
 	NewAPICredentialDetailHandler *credentials.CredentialDetailHandler
 	// CorrelationHandler serves blast radius (the correlation engine).
 	CorrelationHandler *correlation.Handler
-	// HumanIdentityGraphHandler serves the human-identity correlation graph
-	// (the 36-rule engine, Neo4j-backed), isolated from CorrelationHandler.
-	HumanIdentityGraphHandler *humanidentitygraph.Handler
 
 	// HumanIdentities serves /human-identities (the people, as opposed to the NHIs).
 	HumanIdentities *humanidentities.Module
@@ -243,7 +239,6 @@ func registerProtected(router *mux.Router, h HandlerContainer, versioned bool) {
 		router.HandleFunc("/credentials/{id}", h.NewAPICredentialDetailHandler.Get).Methods(http.MethodGet)
 	}
 	registerCorrelation(router, h.CorrelationHandler)
-	registerHumanIdentityGraph(router, h.HumanIdentityGraphHandler)
 	if h.Reports != nil {
 		h.Reports.Register(router)
 	}
@@ -460,9 +455,6 @@ func registerRemediation(router *mux.Router, h *remediation.Handlers) {
 	if h.EmailSync != nil {
 		route(get, "/email-sync", h.EmailSync.Get)
 	}
-	if h.Features != nil {
-		route(get, "/features", h.Features.Get)
-	}
 	// settings
 	if h.ListAccounts != nil {
 		route(get, "/accounts", h.ListAccounts.List)
@@ -494,15 +486,15 @@ func registerRemediation(router *mux.Router, h *remediation.Handlers) {
 const GenomeBasePath = "/genome"
 
 // GenomeHandlers are the NHI Genome endpoints: the fleet summary and, per
-// identity, its behavioural genome, activity and timeline. The full Genome
-// handler also serves the fleet identity list and anomaly endpoints.
+// identity, its behavioural genome, activity and timeline. Identities are
+// listed from the discovery inventory, not here.
 type GenomeHandlers struct {
 	DashboardSummary *dashboardsummary.DashboardSummaryHandler
 	IdentityActivity *identityactivity.IdentityActivityHandler
 	IdentityGenome   *identitygenome.IdentityGenomeHandler
 	IdentityTimeline *identitytimeline.IdentityTimelineHandler
 	IdentitySummary  *identitysummary.IdentitySummaryHandler
-	// Full serves the additional Genome routes (activity, identities, baseline, anomalies).
+	// Full is the rest of the contract (anomalies, baseline, peers, drift, containment...).
 	Full *GenomeFull
 }
 

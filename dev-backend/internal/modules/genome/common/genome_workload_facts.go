@@ -456,9 +456,14 @@ func buildWorkloadFactKeyExpr(
 		*args = append(*args, ch.Named("ecs_keys", ecsKeys))
 		return `workload_key`
 	case len(ecsKeys) == 0 && len(nonECSKeys) > 0:
+		// Production mapping contract: a non-ECS baseline matches
+		// baselines.identity_name against ch.identity_name OR ch.workload_key
+		// ONLY. The matched row's family ARN column (instance_arn /
+		// instance_profile_arn / identity_name) is read FROM that row — rows
+		// are never matched BY those ARN columns.
 		*whereParts = append(*whereParts,
 			`source_type IN {non_ecs_types:Array(String)}`,
-			`(identity_name IN {non_ecs_keys:Array(String)} OR workload_key IN {non_ecs_keys:Array(String)} OR instance_arn IN {non_ecs_keys:Array(String)} OR instance_profile_arn IN {non_ecs_keys:Array(String)})`,
+			`(identity_name IN {non_ecs_keys:Array(String)} OR workload_key IN {non_ecs_keys:Array(String)})`,
 		)
 		*args = append(*args,
 			ch.Named("non_ecs_types", nonECSTypes),
@@ -466,13 +471,15 @@ func buildWorkloadFactKeyExpr(
 		)
 		return `multiIf(
 			workload_key IN {non_ecs_keys:Array(String)}, workload_key,
-			identity_name IN {non_ecs_keys:Array(String)}, identity_name,
-			instance_profile_arn IN {non_ecs_keys:Array(String)}, instance_profile_arn,
-			instance_arn
+			identity_name
 		)`
 	default:
+		// ECS: baselines.identity_name = ch.workload_key exactly.
+		// Non-ECS: baselines.identity_name = ch.identity_name OR
+		// ch.workload_key only (ARN columns are read from the matched row,
+		// never used as match keys).
 		*whereParts = append(*whereParts,
-			`((source_type = 'ECS' AND workload_key IN {ecs_keys:Array(String)}) OR (source_type IN {non_ecs_types:Array(String)} AND (identity_name IN {non_ecs_keys:Array(String)} OR workload_key IN {non_ecs_keys:Array(String)} OR instance_arn IN {non_ecs_keys:Array(String)} OR instance_profile_arn IN {non_ecs_keys:Array(String)})))`,
+			`((source_type = 'ECS' AND workload_key IN {ecs_keys:Array(String)}) OR (source_type IN {non_ecs_types:Array(String)} AND (identity_name IN {non_ecs_keys:Array(String)} OR workload_key IN {non_ecs_keys:Array(String)})))`,
 		)
 		*args = append(*args,
 			ch.Named("ecs_keys", ecsKeys),
@@ -484,9 +491,7 @@ func buildWorkloadFactKeyExpr(
 			workload_key,
 			multiIf(
 				workload_key IN {non_ecs_keys:Array(String)}, workload_key,
-				identity_name IN {non_ecs_keys:Array(String)}, identity_name,
-				instance_profile_arn IN {non_ecs_keys:Array(String)}, instance_profile_arn,
-				instance_arn
+				identity_name
 			)
 		)`
 	}

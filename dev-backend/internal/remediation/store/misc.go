@@ -20,7 +20,7 @@ func (s *Store) Audit(ctx context.Context, planID, execID, batchID, event, actor
 		s.TenantID, planID, execID, batchID, event, actor, marshal(details, "{}"))
 }
 
-func (s *Store) ListAudit(ctx context.Context, planID string, limit int, offsets ...int) ([]domain.AuditEvent, error) {
+func (s *Store) ListAudit(ctx context.Context, planID string, limit int) ([]domain.AuditEvent, error) {
 	if limit <= 0 || limit > 1000 {
 		limit = 200
 	}
@@ -31,11 +31,7 @@ func (s *Store) ListAudit(ctx context.Context, planID string, limit int, offsets
 		q += " AND plan_id = $2::uuid"
 		args = append(args, planID)
 	}
-	offset := 0
-	if len(offsets) > 0 && offsets[0] > 0 {
-		offset = offsets[0]
-	}
-	q += fmt.Sprintf(" ORDER BY id DESC LIMIT %d OFFSET %d", limit, offset)
+	q += fmt.Sprintf(" ORDER BY id DESC LIMIT %d", limit)
 	return s.queryAudit(ctx, q, args...)
 }
 
@@ -589,18 +585,14 @@ func scanHistory(rows pgx.Rows) ([]HistoryEvent, error) {
 }
 
 // HistoryAfter reads engine finding-history rows after the cursor (oldest first).
-func (s *Store) HistoryAfter(ctx context.Context, at *time.Time, id string, limit int, offsets ...int) ([]HistoryEvent, error) {
+func (s *Store) HistoryAfter(ctx context.Context, at *time.Time, id string, limit int) ([]HistoryEvent, error) {
 	q := s.historyFrom()
 	args := []any{s.TenantID}
 	if at != nil {
 		q += " AND (h.created_at, h.id::text) > ($2, $3)"
 		args = append(args, *at, id)
 	}
-	offset := 0
-	if len(offsets) > 0 && offsets[0] > 0 {
-		offset = offsets[0]
-	}
-	q += fmt.Sprintf(" ORDER BY h.created_at, h.id::text LIMIT %d OFFSET %d", limit, offset)
+	q += fmt.Sprintf(" ORDER BY h.created_at, h.id::text LIMIT %d", limit)
 	rows, err := s.pool.Query(ctx, q, args...)
 	if err != nil {
 		return nil, err

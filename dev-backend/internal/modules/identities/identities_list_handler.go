@@ -149,13 +149,6 @@ func (h *IdentitiesListHandler) List(w http.ResponseWriter, r *http.Request) {
 	}
 	filter.Shadow = shadow != nil && *shadow
 
-	light, err := httpx.ParseOptionalBool(q, "light")
-	if err != nil {
-		httpx.SendJSONResponse(w, http.StatusBadRequest, httpx.APIResponse{Success: false, Message: "light must be true or false", Error: "INVALID_REQUEST"})
-		return
-	}
-	filter.Light = light != nil && *light
-
 	result, err := h.service.GetIdentities(r.Context(), claims.UserID, claims.TenantID, claims.DBName, filter)
 	if err != nil {
 		httpx.SendServerError(w, r, err, "Failed to retrieve identities", "IDENTITIES_LOAD_FAILED")

@@ -106,30 +106,6 @@
     {
       "key": "identity_name",
       "value": ""
-    },
-    {
-      "key": "account_id",
-      "value": "",
-      "type": "string",
-      "description": "Optional 12-digit AWS account ID for human-identity graph filtering."
-    },
-    {
-      "key": "plan_id",
-      "value": "",
-      "type": "string",
-      "description": "Optional remediation plan UUID for filtering the audit log."
-    },
-    {
-      "key": "identity_arn",
-      "value": "",
-      "type": "string",
-      "description": "Source identity ARN for correlation path queries."
-    },
-    {
-      "key": "resource_arn",
-      "value": "",
-      "type": "string",
-      "description": "Target resource ARN for correlation path queries."
     }
   ],
   "item": [
@@ -505,7 +481,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/v1/filters?page=1&page_size=25",
+              "raw": "{{base_url}}/api/v1/filters",
               "host": [
                 "{{base_url}}"
               ],
@@ -513,23 +489,9 @@
                 "api",
                 "v1",
                 "filters"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "default 1",
-                  "disabled": false
-                },
-                {
-                  "key": "page_size",
-                  "value": "25",
-                  "description": "default 25, max 100; each option group paged",
-                  "disabled": false
-                }
               ]
             },
-            "description": "Paginated independently per filter group; response data.pagination contains each group total and page count."
+            "description": "No query params."
           }
         },
         {
@@ -649,7 +611,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/v1/scans?limit=20&offset=0",
+              "raw": "{{base_url}}/api/v1/scans",
               "host": [
                 "{{base_url}}"
               ],
@@ -662,18 +624,12 @@
                 {
                   "key": "limit",
                   "value": "20",
-                  "description": "default 20, max 50",
-                  "disabled": false
-                },
-                {
-                  "key": "offset",
-                  "value": "0",
-                  "description": "default 0",
-                  "disabled": false
+                  "description": "max 50",
+                  "disabled": true
                 }
               ]
             },
-            "description": "Newest completed scans with change counts. pagination.has_more and next_offset indicate continuation."
+            "description": "Newest finished scans (COMPLETED and PARTIAL; status says which) with change counts."
           }
         },
         {
@@ -2795,7 +2751,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/v1/credential-exposure/allowlist?limit=100&offset=0",
+              "raw": "{{base_url}}/api/v1/credential-exposure/allowlist",
               "host": [
                 "{{base_url}}"
               ],
@@ -2811,22 +2767,10 @@
                   "value": "{{client_id}}",
                   "description": "optional, <=200",
                   "disabled": true
-                },
-                {
-                  "key": "limit",
-                  "value": "100",
-                  "description": "default 100, max 500",
-                  "disabled": false
-                },
-                {
-                  "key": "offset",
-                  "value": "0",
-                  "description": "default 0",
-                  "disabled": false
                 }
               ]
             },
-            "description": "Response includes count, limit and offset."
+            "description": ""
           }
         },
         {
@@ -3017,7 +2961,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/v1/integrations/aws?page=1&page_size=25",
+              "raw": "{{base_url}}/api/v1/integrations/aws",
               "host": [
                 "{{base_url}}"
               ],
@@ -3026,23 +2970,9 @@
                 "v1",
                 "integrations",
                 "aws"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "default 1",
-                  "disabled": false
-                },
-                {
-                  "key": "page_size",
-                  "value": "25",
-                  "description": "default 25, max 100; applies to accounts",
-                  "disabled": false
-                }
               ]
             },
-            "description": "Response includes accounts_pagination."
+            "description": "Setup values, connected accounts, has_connected_account, exposure_enabled, can_manage."
           }
         },
         {
@@ -3481,7 +3411,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/v1/ispm/identities/{{posture_identity_id}}/checks?status=all&page=1&page_size=25",
+              "raw": "{{base_url}}/api/v1/ispm/identities/{{posture_identity_id}}/checks?status=all",
               "host": [
                 "{{base_url}}"
               ],
@@ -3497,30 +3427,17 @@
                 {
                   "key": "status",
                   "value": "all",
-                  "description": "failed | passed | covered | all",
+                  "description": "failed | passed | all",
                   "disabled": false
                 },
                 {
                   "key": "pillar",
                   "value": "",
-                  "description": "optional",
+                  "description": "",
                   "disabled": true
-                },
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "default 1",
-                  "disabled": false
-                },
-                {
-                  "key": "page_size",
-                  "value": "25",
-                  "description": "default 25, max 100",
-                  "disabled": false
                 }
               ]
-            },
-            "description": "Response page metadata is in page; status/pillar filters remain active."
+            }
           }
         },
         {
@@ -3558,7 +3475,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/v1/ispm/identities/{{posture_identity_id}}/credentials?page=1&page_size=25",
+              "raw": "{{base_url}}/api/v1/ispm/identities/{{posture_identity_id}}/credentials",
               "host": [
                 "{{base_url}}"
               ],
@@ -3569,23 +3486,8 @@
                 "identities",
                 "{{posture_identity_id}}",
                 "credentials"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "default 1",
-                  "disabled": false
-                },
-                {
-                  "key": "page_size",
-                  "value": "25",
-                  "description": "default 25, max 100",
-                  "disabled": false
-                }
               ]
-            },
-            "description": "Response page metadata is in page."
+            }
           }
         },
         {
@@ -3594,7 +3496,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/v1/ispm/identities/{{posture_identity_id}}/role-use?page=1&page_size=25",
+              "raw": "{{base_url}}/api/v1/ispm/identities/{{posture_identity_id}}/role-use",
               "host": [
                 "{{base_url}}"
               ],
@@ -3605,23 +3507,8 @@
                 "identities",
                 "{{posture_identity_id}}",
                 "role-use"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "default 1",
-                  "disabled": false
-                },
-                {
-                  "key": "page_size",
-                  "value": "25",
-                  "description": "default 25, max 100",
-                  "disabled": false
-                }
               ]
-            },
-            "description": "Pagination metadata is returned independently for assumed_by and assumes."
+            }
           }
         },
         {
@@ -4041,7 +3928,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/v1/dashboard/trends?limit=20&offset=0&aggregate=true",
+              "raw": "{{base_url}}/api/v1/dashboard/trends",
               "host": [
                 "{{base_url}}"
               ],
@@ -4061,30 +3948,24 @@
                 {
                   "key": "regions",
                   "value": "ap-south-1",
-                  "description": "comma-separated regions",
+                  "description": "comma-separated",
                   "disabled": true
                 },
                 {
                   "key": "limit",
                   "value": "20",
-                  "description": "1-100, default 20",
-                  "disabled": false
-                },
-                {
-                  "key": "offset",
-                  "value": "0",
-                  "description": "default 0",
-                  "disabled": false
+                  "description": "1-200",
+                  "disabled": true
                 },
                 {
                   "key": "aggregate",
                   "value": "true",
                   "description": "true | false",
-                  "disabled": false
+                  "disabled": true
                 }
               ]
             },
-            "description": "Totals per scan hour (aggregate=true) or per scan. pagination includes has_more and next_offset."
+            "description": "Totals per scan hour (aggregate=true) or per scan (aggregate=false)."
           }
         }
       ]
@@ -4670,598 +4551,6 @@
             },
             "description": ""
           }
-        }
-      ]
-    },
-    {
-      "name": "Pagination updates",
-      "description": "Endpoints with pagination added or extended.",
-      "item": [
-        {
-          "name": "Users - list",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/api/v1/users?page=1&page_size=25",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "{{base_url}}",
-                "api",
-                "v1",
-                "users"
-              ],
-              "query": [
-                {
-                  "key": "q",
-                  "value": "",
-                  "description": "optional search",
-                  "disabled": true
-                },
-                {
-                  "key": "role",
-                  "value": "",
-                  "description": "optional",
-                  "disabled": true
-                },
-                {
-                  "key": "status",
-                  "value": "",
-                  "description": "optional",
-                  "disabled": true
-                },
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "default 1",
-                  "disabled": false
-                },
-                {
-                  "key": "page_size",
-                  "value": "25",
-                  "description": "default 25, max 100",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Response data.pagination includes total and total_pages."
-          },
-          "response": []
-        },
-        {
-          "name": "Human identity graph - humans",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/api/v1/human-identity-graph/humans?page=1&page_size=25",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "{{base_url}}",
-                "api",
-                "v1",
-                "human-identity-graph",
-                "humans"
-              ],
-              "query": [
-                {
-                  "key": "account_id",
-                  "value": "{{account_id}}",
-                  "description": "optional comma-separated account IDs",
-                  "disabled": true
-                },
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "default 1",
-                  "disabled": false
-                },
-                {
-                  "key": "page_size",
-                  "value": "25",
-                  "description": "default 25, max 100",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Response meta includes total, page, page_size and total_pages."
-          },
-          "response": []
-        },
-        {
-          "name": "Alerts - inbox",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/api/v1/alerts?page=1&page_size=25",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "{{base_url}}",
-                "api",
-                "v1",
-                "alerts"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "default 1",
-                  "disabled": false
-                },
-                {
-                  "key": "page_size",
-                  "value": "25",
-                  "description": "default 25, max 100",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Response data.pagination describes the alerts page."
-          },
-          "response": []
-        },
-        {
-          "name": "Alerts - summary",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/api/v1/alerts/summary?page=1&page_size=25",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "{{base_url}}",
-                "api",
-                "v1",
-                "alerts",
-                "summary"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "default 1",
-                  "disabled": false
-                },
-                {
-                  "key": "page_size",
-                  "value": "25",
-                  "description": "default 25, max 100",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Summary item list is paged; response includes pagination."
-          },
-          "response": []
-        },
-        {
-          "name": "Correlation - paths",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/api/v1/correlation/paths?from={{identity_arn}}&to={{resource_arn}}&limit=100&offset=0",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "{{base_url}}",
-                "api",
-                "v1",
-                "correlation",
-                "paths"
-              ],
-              "query": [
-                {
-                  "key": "from",
-                  "value": "{{identity_arn}}",
-                  "description": "optional source ARN",
-                  "disabled": false
-                },
-                {
-                  "key": "to",
-                  "value": "{{resource_arn}}",
-                  "description": "required target",
-                  "disabled": false
-                },
-                {
-                  "key": "limit",
-                  "value": "100",
-                  "description": "default 100, max 500",
-                  "disabled": false
-                },
-                {
-                  "key": "offset",
-                  "value": "0",
-                  "description": "default 0",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Response data.pagination includes total, has_more and next_offset."
-          },
-          "response": []
-        },
-        {
-          "name": "Correlation - builds",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/api/v1/correlation/builds?limit=20&offset=0",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "{{base_url}}",
-                "api",
-                "v1",
-                "correlation",
-                "builds"
-              ],
-              "query": [
-                {
-                  "key": "status",
-                  "value": "",
-                  "description": "optional pending | running | completed | failed",
-                  "disabled": true
-                },
-                {
-                  "key": "limit",
-                  "value": "20",
-                  "description": "default 20",
-                  "disabled": false
-                },
-                {
-                  "key": "offset",
-                  "value": "0",
-                  "description": "default 0",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Response data.pagination includes total, has_more and next_offset."
-          },
-          "response": []
-        },
-        {
-          "name": "Correlation - runs",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/api/v1/correlation/runs?limit=50&offset=0",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "{{base_url}}",
-                "api",
-                "v1",
-                "correlation",
-                "runs"
-              ],
-              "query": [
-                {
-                  "key": "status",
-                  "value": "",
-                  "description": "optional pending | running | completed | failed",
-                  "disabled": true
-                },
-                {
-                  "key": "limit",
-                  "value": "50",
-                  "description": "default 50",
-                  "disabled": false
-                },
-                {
-                  "key": "offset",
-                  "value": "0",
-                  "description": "default 0",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Response data.pagination includes total, has_more and next_offset."
-          },
-          "response": []
-        },
-        {
-          "name": "Remediation - accounts",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/api/v1/remediation/accounts?page=1&page_size=25",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "{{base_url}}",
-                "api",
-                "v1",
-                "remediation",
-                "accounts"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "default 1",
-                  "disabled": false
-                },
-                {
-                  "key": "page_size",
-                  "value": "25",
-                  "description": "default 25, max 100",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Response data contains items and pagination."
-          },
-          "response": []
-        },
-        {
-          "name": "Remediation - integrations",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/api/v1/remediation/integrations?page=1&page_size=25",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "{{base_url}}",
-                "api",
-                "v1",
-                "remediation",
-                "integrations"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "default 1",
-                  "disabled": false
-                },
-                {
-                  "key": "page_size",
-                  "value": "25",
-                  "description": "default 25, max 100",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Response data contains items and pagination."
-          },
-          "response": []
-        },
-        {
-          "name": "Remediation - actions",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/api/v1/remediation/actions?page=1&page_size=25",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "{{base_url}}",
-                "api",
-                "v1",
-                "remediation",
-                "actions"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "default 1",
-                  "disabled": false
-                },
-                {
-                  "key": "page_size",
-                  "value": "25",
-                  "description": "default 25, max 100",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Response data contains items and pagination."
-          },
-          "response": []
-        },
-        {
-          "name": "Remediation - audit",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/api/v1/remediation/audit?limit=200&offset=0",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "{{base_url}}",
-                "api",
-                "v1",
-                "remediation",
-                "audit"
-              ],
-              "query": [
-                {
-                  "key": "plan_id",
-                  "value": "{{plan_id}}",
-                  "description": "optional UUID",
-                  "disabled": true
-                },
-                {
-                  "key": "limit",
-                  "value": "200",
-                  "description": "default 200, max 1000",
-                  "disabled": false
-                },
-                {
-                  "key": "offset",
-                  "value": "0",
-                  "description": "default 0",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Response data contains items and pagination with has_more and next_offset."
-          },
-          "response": []
-        },
-        {
-          "name": "Remediation - email sync",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/api/v1/remediation/email-sync?limit=20&offset=0",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "{{base_url}}",
-                "api",
-                "v1",
-                "remediation",
-                "email-sync"
-              ],
-              "query": [
-                {
-                  "key": "limit",
-                  "value": "20",
-                  "description": "default 20, max 200",
-                  "disabled": false
-                },
-                {
-                  "key": "offset",
-                  "value": "0",
-                  "description": "default 0",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Pending events are paged; response includes pending_pagination."
-          },
-          "response": []
-        },
-        {
-          "name": "Credential exposure - repositories",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/api/v1/credential-exposure/repositories?page=1&page_size=25",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "{{base_url}}",
-                "api",
-                "v1",
-                "credential-exposure",
-                "repositories"
-              ],
-              "query": [
-                {
-                  "key": "client_id",
-                  "value": "{{client_id}}",
-                  "description": "optional",
-                  "disabled": true
-                },
-                {
-                  "key": "platform",
-                  "value": "github",
-                  "description": "optional",
-                  "disabled": true
-                },
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "default 1",
-                  "disabled": false
-                },
-                {
-                  "key": "page_size",
-                  "value": "25",
-                  "description": "default 25, max 100",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Response includes pagination."
-          },
-          "response": []
-        },
-        {
-          "name": "Credential exposure - branches",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/api/v1/credential-exposure/branches?page=1&page_size=25",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "{{base_url}}",
-                "api",
-                "v1",
-                "credential-exposure",
-                "branches"
-              ],
-              "query": [
-                {
-                  "key": "client_id",
-                  "value": "{{client_id}}",
-                  "description": "required",
-                  "disabled": true
-                },
-                {
-                  "key": "repository",
-                  "value": "{{repository}}",
-                  "description": "required",
-                  "disabled": true
-                },
-                {
-                  "key": "platform",
-                  "value": "github",
-                  "description": "optional",
-                  "disabled": true
-                },
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "default 1",
-                  "disabled": false
-                },
-                {
-                  "key": "page_size",
-                  "value": "25",
-                  "description": "default 25, max 100",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "Branch arrays are paged; response includes pagination."
-          },
-          "response": []
         }
       ]
     }

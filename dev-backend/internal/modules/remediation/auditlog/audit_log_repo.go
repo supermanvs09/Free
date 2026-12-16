@@ -16,12 +16,12 @@ func NewAuditLogRepository(core *engine.Service) *AuditLogRepository {
 }
 
 // List reads remediation_audit_log, newest first.
-func (r *AuditLogRepository) List(ctx context.Context, tenantID, planID string, limit, offset int) ([]domain.AuditEvent, error) {
+func (r *AuditLogRepository) List(ctx context.Context, tenantID, planID string, limit int) ([]domain.AuditEvent, error) {
 	st, err := r.core.Store(ctx, tenantID)
 	if err != nil {
 		return nil, err
 	}
-	evs, err := st.ListAudit(ctx, planID, limit, offset)
+	evs, err := st.ListAudit(ctx, planID, limit)
 	if evs == nil && err == nil {
 		evs = []domain.AuditEvent{}
 	}

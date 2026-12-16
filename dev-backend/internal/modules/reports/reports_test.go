@@ -79,7 +79,7 @@ func TestCSV(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(recs) != 3 || recs[0][0] != "Identity" || recs[1][0] != "'=web-1" || recs[1][6] != "Critical" {
+	if len(recs) != 3 || recs[0][0] != "Identity" || recs[1][0] != "'=web-1" || recs[1][7] != "Critical" {
 		t.Fatalf("unexpected csv: %v", recs)
 	}
 	o := sample()

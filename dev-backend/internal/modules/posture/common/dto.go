@@ -40,9 +40,6 @@ type Envelope struct {
 type Page struct {
 	NextCursor *string `json:"next_cursor"`
 	Limit      int     `json:"limit"`
-	Number     int     `json:"number,omitempty"`
-	Total      int     `json:"total,omitempty"`
-	TotalPages int     `json:"total_pages,omitempty"`
 }
 
 // Meta describes the scan the answer was computed from. DataAvailable is

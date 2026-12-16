@@ -70,9 +70,9 @@ func scanUser(s interface{ Scan(...any) error }) (*User, error) {
 }
 
 // List returns the workspace's accounts, newest first, optionally filtered.
-func (r *Repository) List(ctx context.Context, tenantID, search, role, status string, limit, offset int) ([]User, int, error) {
+func (r *Repository) List(ctx context.Context, tenantID, search, role, status string) ([]User, error) {
 	if r.db == nil {
-		return nil, 0, errors.New("user repository is not initialized")
+		return nil, errors.New("user repository is not initialized")
 	}
 	conds := []string{"tenant_id = $1::uuid"}
 	args := []any{tenantID}
@@ -88,27 +88,21 @@ func (r *Repository) List(ctx context.Context, tenantID, search, role, status st
 		args = append(args, status)
 		conds = append(conds, fmt.Sprintf("lower(COALESCE(status,'active')) = lower($%d)", len(args)))
 	}
-	where := strings.Join(conds, " AND ")
-	var total int
-	if err := r.db.QueryRowContext(ctx, `SELECT count(*) FROM `+r.table()+` WHERE `+where, args...).Scan(&total); err != nil {
-		return nil, 0, fmt.Errorf("count users: %w", err)
-	}
-	args = append(args, limit, offset)
 	rows, err := r.db.QueryContext(ctx, `SELECT `+columns+` FROM `+r.table()+
-		` WHERE `+where+fmt.Sprintf(` ORDER BY created_at DESC NULLS LAST, id DESC LIMIT $%d OFFSET $%d`, len(args)-1, len(args)), args...)
+		` WHERE `+strings.Join(conds, " AND ")+` ORDER BY created_at DESC NULLS LAST, id DESC LIMIT 500`, args...)
 	if err != nil {
-		return nil, 0, fmt.Errorf("list users: %w", err)
+		return nil, fmt.Errorf("list users: %w", err)
 	}
 	defer rows.Close()
 	out := []User{}
 	for rows.Next() {
 		u, err := scanUser(rows)
 		if err != nil {
-			return nil, 0, fmt.Errorf("read user: %w", err)
+			return nil, fmt.Errorf("read user: %w", err)
 		}
 		out = append(out, *u)
 	}
-	return out, total, rows.Err()
+	return out, rows.Err()
 }
 
 // Get reads one account of this tenant.

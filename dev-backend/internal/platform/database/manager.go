@@ -11,7 +11,6 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"sync"
 	"time"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
@@ -35,56 +34,12 @@ func NewManager(cfg *config.Config) (*Manager, error) {
 	if err := config.ValidateSchemaName(cfg.Database.Schema); err != nil {
 		return nil, fmt.Errorf("global schema name: %w", err)
 	}
-	// Idle connections are kept up to the pool's size: opening one to a remote
-	// database costs a TCP + TLS + login handshake, and the dashboard asks for
-	// a dozen at once. With fewer kept idle, every burst reopened the difference.
-	pool, err := openPool(cfg.Database, poolMaxConns, poolMaxConns)
+	pool, err := openPool(cfg.Database, 30, 15)
 	if err != nil {
 		return nil, fmt.Errorf("connect database: %w", err)
 	}
-	// Open a few connections now, in the background, so the first page load
-	// does not pay for their handshakes. Failure is harmless: they are then
-	// opened on demand, as before.
-	go warmPool(pool, poolWarmConns)
+	watchPool(pool, 30*time.Second)
 	return &Manager{pool: pool, cfg: cfg.Database}, nil
-}
-
-const (
-	poolMaxConns  = 30
-	poolWarmConns = 6
-	// poolIdleTime is how long an unused connection is kept. It was 5 minutes,
-	// which closed the whole pool between two visits to the dashboard.
-	poolIdleTime = 30 * time.Minute
-)
-
-// warmPool opens n connections at once and hands them back to the pool idle.
-func warmPool(db *sql.DB, n int) {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	var (
-		wg    sync.WaitGroup
-		mu    sync.Mutex
-		conns = make([]*sql.Conn, 0, n)
-	)
-	for i := 0; i < n; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			c, err := db.Conn(ctx)
-			if err != nil {
-				return
-			}
-			mu.Lock()
-			conns = append(conns, c)
-			mu.Unlock()
-		}()
-	}
-	wg.Wait()
-	// All are held until here so that n distinct connections were opened;
-	// closing a *sql.Conn returns it to the pool as an idle connection.
-	for _, c := range conns {
-		_ = c.Close()
-	}
 }
 
 // Global returns the shared pool, used for authentication/registry queries.
@@ -154,7 +109,7 @@ func openPool(cfg config.DatabaseConfig, maxOpen, maxIdle int) (*sql.DB, error) 
 	db.SetMaxOpenConns(maxOpen)
 	db.SetMaxIdleConns(maxIdle)
 	db.SetConnMaxLifetime(30 * time.Minute)
-	db.SetConnMaxIdleTime(poolIdleTime)
+	db.SetConnMaxIdleTime(5 * time.Minute)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	if err := db.PingContext(ctx); err != nil {

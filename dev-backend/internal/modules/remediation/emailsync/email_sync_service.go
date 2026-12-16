@@ -16,9 +16,9 @@ func NewEmailSyncService(r *EmailSyncRepository) *EmailSyncService {
 }
 
 // Get returns the status of the e-mail sync; limit is how many pending events to list.
-func (s *EmailSyncService) Get(ctx context.Context, c common.Caller, limit, offset int) (*EmailSyncStatus, error) {
+func (s *EmailSyncService) Get(ctx context.Context, c common.Caller, limit int) (*EmailSyncStatus, error) {
 	if err := common.Require(c, domain.PermRead); err != nil {
 		return nil, err
 	}
-	return s.repo.Get(ctx, c.TenantID, common.ClampLimit(limit, defaultLimit, maxLimit), offset)
+	return s.repo.Get(ctx, c.TenantID, common.ClampLimit(limit, defaultLimit, maxLimit))
 }

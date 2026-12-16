@@ -39,6 +39,8 @@ type PostureOptions struct {
 	IncludeSev  bool     // severity column
 	Accounts    []string // account IDs to cover; empty = every account
 	Population  bool     // also load every scored identity, passing ones too (Excel)
+	PeriodDays  int      // the reporting period compared with the one before it; 0 = 30
+	PreparedFor string   // the client organisation named on the report
 }
 
 // PostureReport is everything one report shows.
@@ -50,6 +52,7 @@ type PostureReport struct {
 	Change30d       *float64 // change in the average score over 30 days, as on the Posture page; nil when not tracked
 	FleetScore      bool     // the score figures are the engine's, from the dashboard cache
 	FailingCount    int      // identities with at least one failing check in the report
+	Unscored        int      // resources with open findings but no posture score (mostly IAM roles)
 	NewChecks       int      // failing checks that started failing in the last 7 days
 	OldChecks       int      // failing checks failing for more than 30 days
 	CheckCount      int      // failing checks in the report
@@ -62,6 +65,24 @@ type PostureReport struct {
 	Identities      []ReportIdentity
 	Population      []ReportIdentity // every scored identity, worst first; only with Options.Population
 	AccountsCovered int
+
+	// Document control, shown on the cover and in every page footer.
+	ReportID    string     // stable reference for this report, e.g. ISPM-20261124-0912-7F3A
+	PreparedFor string     // the organisation (tenant) the report is about
+	GeneratedBy string     // who asked for it
+	DataAsOf    *time.Time // when the posture data was last computed
+	Trend       []TrendPoint
+	Sample      bool // built from sample data: every page says so
+
+	SLA        SLAPolicy   // remediation targets used for overdue and SLA figures
+	History    *History    // this period against the one before; nil when the findings table is missing
+	Exceptions []Exception // findings the client accepted or suppressed
+}
+
+// TrendPoint is the average score on one day.
+type TrendPoint struct {
+	Day   time.Time
+	Score float64
 }
 
 // BandCount is how many scored identities sit in one score band.
@@ -101,6 +122,9 @@ type CheckGroup struct {
 	Items    []GroupItem
 	Accounts []AccountCount // where the identities failing it are, most first
 	Since    *time.Time     // when the longest-failing identity started failing it
+	Risk     string         // why it matters
+	Controls []string       // framework controls it maps to (NIST-AC-6, CIS-1.15, SOC2-CC6.1 ...)
+	Points   float64        // score points it takes off, summed over the identities failing it
 }
 
 // AccountCount is how many identities failing a check sit in one account.
@@ -128,6 +152,16 @@ type ReportIdentity struct {
 	Score     *float64
 	Band      string
 	Checks    []ReportCheck
+	Reach     *Reach   // what the identity can get to, from blast radius
+	State     string   // lifecycle from discovery: Running, Stopped, Terminated, Deleted, ...; "" when unknown
+	Roles     []string // IAM roles bound to it in discovery, "name (binding)"
+}
+
+// Reach is an identity's blast radius: what an attacker holding it could use.
+type Reach struct {
+	Resources    int  // resources it can reach
+	CrossAccount int  // paths into other accounts
+	Secrets      bool // can read secrets
 }
 
 // Worst is the identity's most severe failing check severity, "" when none.
@@ -164,6 +198,11 @@ type ReportCheck struct {
 	Fix          string // how to fix it on this identity
 	RuleFix      string // the check's own fix, the same on every identity
 	FailingSince *time.Time
+	Risk         string   // why it matters
+	Controls     []string // framework controls it maps to
+	Points       float64  // score points it takes off this identity
+	Owner        string   // who the finding is assigned to in the console
+	Wrong        string   // what is wrong on this identity: the finding's description (the finding page's "What is wrong")
 }
 
 // Bands in report order, worst first; the Posture page's bands.
@@ -175,7 +214,8 @@ func LoadPosture(ctx context.Context, s *scope.DataScope, o PostureOptions) (*Po
 	if s == nil || s.DB == nil {
 		return nil, fmt.Errorf("posture report: no data scope")
 	}
-	rep := &PostureReport{GeneratedAt: time.Now().UTC(), Options: o, BySeverity: map[string]int{}}
+	rep := &PostureReport{GeneratedAt: time.Now().UTC(), Options: o, BySeverity: map[string]int{}, PreparedFor: strings.TrimSpace(o.PreparedFor)}
+	rep.SLA = loadSLA(ctx, s)
 
 	classWhere := accountWhere(o.Accounts)
 	switch o.Class {
@@ -219,6 +259,14 @@ func LoadPosture(ctx context.Context, s *scope.DataScope, o PostureOptions) (*Po
 		guideJoin = fmt.Sprintf(" LEFT JOIN %s g ON g.rule_id = c.rule_id", s.Table("remediation_guides"))
 		guideCol = "NULLIF(g.description, '')"
 	}
+	// Blast radius per identity, when the correlation engine has run.
+	reachJoin, reachCol := "", "NULL::int, NULL::int, NULL::int"
+	var br sql.NullString
+	if err := s.DB.QueryRowContext(ctx, `SELECT to_regclass($1)::text`, s.Table("nhi_blast_radius")).Scan(&br); err == nil && br.Valid {
+		reachJoin = fmt.Sprintf(` LEFT JOIN LATERAL (SELECT b.total_resources, b.cross_account_paths, b.secrets_access_found FROM %s b
+			WHERE b.source_arn = p.identity_arn ORDER BY b.computed_at DESC NULLS LAST LIMIT 1) br ON true`, s.Table("nhi_blast_radius"))
+		reachCol = "br.total_resources, br.cross_account_paths, br.secrets_access_found"
+	}
 	q := fmt.Sprintf(`SELECT p.identity_id::text, COALESCE(p.identity_name, ''), COALESCE(p.identity_arn, ''), COALESCE(p.identity_type, ''),
 			%[5]s = 'HI', COALESCE(p.account_id, ''), COALESCE(p.account_name, ''), p.score, COALESCE(p.band, ''),
 			c.rule_id, lower(COALESCE(c.severity, '')), COALESCE(c.pillar_code, ''), COALESCE(c.detail, ''), c.failing_since,
@@ -226,7 +274,10 @@ func LoadPosture(ctx context.Context, s *scope.DataScope, o PostureOptions) (*Po
 			COALESCE(NULLIF(w.rule_name, ''), NULLIF(w.check_title, ''), NULLIF(f.title, ''), c.rule_id),
 			COALESCE(NULLIF(w.description, ''), NULLIF(f.description, ''), ''),
 			COALESCE(NULLIF(f.remediation, ''), %[6]s, NULLIF(w.fix_label, ''), ''),
-			COALESCE(%[6]s, NULLIF(w.fix_label, ''), '')
+			COALESCE(%[6]s, NULLIF(w.fix_label, ''), ''),
+			COALESCE(c.points_lost, 0), COALESCE(f.risk_explanation, ''), COALESCE(f.compliance_tags, '{}'::text[]), COALESCE(f.assigned_to, ''),
+			COALESCE(NULLIF(f.description, ''), NULLIF(w.description, ''), ''),
+			%[7]s
 		FROM %[1]s p
 		JOIN %[2]s c ON c.tenant_id = p.tenant_id AND c.identity_id = p.identity_id
 		LEFT JOIN %[3]s w ON w.rule_id = c.rule_id
@@ -234,18 +285,18 @@ func LoadPosture(ctx context.Context, s *scope.DataScope, o PostureOptions) (*Po
 		   identity and rule: that is where the finding page's title, risk
 		   and "how to fix" text live. */
 		LEFT JOIN LATERAL (
-			SELECT f.title, f.description, f.remediation FROM %[4]s f
+			SELECT f.title, f.description, f.remediation, f.risk_explanation, f.compliance_tags, f.assigned_to FROM %[4]s f
 			WHERE f.tenant_id = c.tenant_id
 			  AND (f.finding_id = c.finding_id OR (c.finding_id IS NULL AND f.identity_id::text = c.identity_id::text AND f.rule_id = c.rule_id))
 			ORDER BY (f.finding_id = c.finding_id) DESC NULLS LAST, f.last_seen DESC NULLS LAST
-			LIMIT 1) f ON true`+guideJoin+`
+			LIMIT 1) f ON true`+guideJoin+reachJoin+`
 		WHERE p.tenant_id = $1 AND upper(c.status) IN ('FAIL', 'FAILED')
 		  AND lower(COALESCE(c.severity, '')) = ANY($2::text[])`+classWhere+`
 		ORDER BY p.score ASC NULLS LAST, p.identity_name, p.identity_id,
 			CASE lower(COALESCE(c.severity, '')) WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,
 			COALESCE(c.points_lost, 0) DESC, c.rule_id`,
 		s.Table(common.TIdentityPosture), s.Table(common.TIdentityChecks), s.Table(common.TRuleWeights), s.Table(common.TFindings),
-		common.ClassExpr("p.identity_class"), guideCol)
+		common.ClassExpr("p.identity_class"), guideCol, reachCol)
 	rows, err := s.DB.QueryContext(ctx, q, s.TenantID, pq.Array(sev))
 	if err != nil {
 		if common.IsUndefinedTable(err) {
@@ -263,9 +314,16 @@ func LoadPosture(ctx context.Context, s *scope.DataScope, o PostureOptions) (*Po
 		var score sql.NullFloat64
 		var ck ReportCheck
 		var since sql.NullTime
+		var controls pq.StringArray
+		var reachRes, reachX, reachSec sql.NullInt64
 		if err := rows.Scan(&id, &ri.Name, &ri.ARN, &ri.Type, &ri.Human, &ri.AccountID, &ri.Account, &score, &ri.Band,
-			&ck.RuleID, &ck.Severity, &ck.Area, &ck.Found, &since, &ck.Title, &ck.Check, &ck.About, &ck.Fix, &ck.RuleFix); err != nil {
+			&ck.RuleID, &ck.Severity, &ck.Area, &ck.Found, &since, &ck.Title, &ck.Check, &ck.About, &ck.Fix, &ck.RuleFix,
+			&ck.Points, &ck.Risk, &controls, &ck.Owner, &ck.Wrong, &reachRes, &reachX, &reachSec); err != nil {
 			return nil, fmt.Errorf("scan posture report row: %w", err)
+		}
+		ck.Controls = []string(controls)
+		if reachRes.Valid {
+			ri.Reach = &Reach{Resources: int(reachRes.Int64), CrossAccount: int(reachX.Int64), Secrets: reachSec.Int64 > 0}
 		}
 		if since.Valid {
 			t := since.Time
@@ -289,12 +347,31 @@ func LoadPosture(ctx context.Context, s *scope.DataScope, o PostureOptions) (*Po
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	rep.FailingCount = len(rep.Identities)
+	if err := loadOpenFindings(ctx, s, rep, sev, guideJoin, guideCol); err != nil {
+		return nil, err
+	}
+	for _, id := range rep.Identities {
+		if id.Score != nil {
+			rep.FailingCount++
+		} else {
+			rep.Unscored++
+		}
+	}
 	summarise(rep)
+	days := o.PeriodDays
+	if days <= 0 {
+		days = 30
+	}
+	if err := loadHistory(ctx, s, rep, days); err != nil {
+		return nil, err
+	}
 	if o.Population {
 		if err := loadPopulation(ctx, s, rep, classWhere); err != nil {
 			return nil, err
 		}
+	}
+	if err := loadDiscovery(ctx, s, rep); err != nil {
+		return nil, err
 	}
 	return rep, nil
 }
@@ -360,6 +437,11 @@ func summarise(rep *PostureReport) {
 			if g.About == "" {
 				g.About = c.About
 			}
+			if g.Risk == "" {
+				g.Risk = c.Risk
+			}
+			g.Controls = mergeControls(g.Controls, c.Controls)
+			g.Points += c.Points
 			if strings.TrimSpace(c.Fix) != "" {
 				fixes[key][c.Fix]++
 			}
@@ -442,6 +524,20 @@ func applyCache(ctx context.Context, s *scope.DataScope, rep *PostureReport, ide
 	snap, err := repo.Snapshot(ctx, s, cacheClass[rep.Options.Class], 30)
 	if err != nil {
 		return fmt.Errorf("posture report fleet score: %w", err)
+	}
+	// The daily score the Posture page draws, and when it was computed. A
+	// report on chosen accounts has no per-day series of its own.
+	if len(rep.Options.Accounts) == 0 {
+		pts, asOf, err := repo.DailyTrend(ctx, s, cacheClass[rep.Options.Class], 90)
+		if err != nil {
+			return fmt.Errorf("posture report trend: %w", err)
+		}
+		for _, p := range pts {
+			if day, err := time.Parse("2006-01-02", p.At); err == nil {
+				rep.Trend = append(rep.Trend, TrendPoint{Day: day, Score: p.Score})
+			}
+		}
+		rep.DataAsOf = asOf
 	}
 	if snap == nil {
 		if rep.AverageScore != nil {

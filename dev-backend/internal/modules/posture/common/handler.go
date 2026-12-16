@@ -236,26 +236,6 @@ func ParseLimit(w http.ResponseWriter, q url.Values) (int, bool) {
 	return n, true
 }
 
-// ParseNumberedPage reads ?page=&page_size= for bounded list tabs.
-func ParseNumberedPage(w http.ResponseWriter, q url.Values) (int, int, bool) {
-	page, size := 1, 25
-	for name, target := range map[string]*int{"page": &page, "page_size": &size} {
-		if raw := strings.TrimSpace(q.Get(name)); raw != "" {
-			n, err := strconv.Atoi(raw)
-			max := 100000
-			if name == "page_size" {
-				max = 100
-			}
-			if err != nil || n < 1 || n > max {
-				Invalid(w, name, name+" is out of range")
-				return 0, 0, false
-			}
-			*target = n
-		}
-	}
-	return page, size, true
-}
-
 func ParseCursor(w http.ResponseWriter, q url.Values) (string, bool) {
 	c := strings.TrimSpace(q.Get("cursor"))
 	if len(c) > 1024 {

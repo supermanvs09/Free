@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/lib/pq"
@@ -174,6 +175,58 @@ func MappedBaselines(
 	out := make([]MappedBaselineIdentity, len(cached))
 	copy(out, cached)
 	return out, nil
+}
+
+// stickyMappedStore remembers every successfully mapped identity per scope.
+// It is in-memory only (no new tables or columns): a transient ClickHouse
+// degradation — a progressive-pass timeout or a partial facts load — used to
+// drop mapped identities from the identities list between refreshes
+// (50 -> 10 -> 50). With the union, previously mapped identities stay while
+// their baseline still exists, and reloads only ever ADD newly mapped
+// identities. Entries are pruned when the baseline disappears from
+// `baselines`; the store resets on process rebuilds and self-heals as
+// ClickHouse recovers.
+var (
+	stickyMappedMu sync.Mutex
+	stickyMapped   = map[string]map[string]MappedBaselineIdentity{}
+)
+
+// mergeStickyMapped unions the fresh mapping with the sticky store: fresh
+// entries win, sticky entries missing from this load are re-appended, and
+// entries whose baseline no longer exists are pruned.
+func mergeStickyMapped(cacheKey string, baselines []BaselineSummaryRow, fresh []MappedBaselineIdentity) []MappedBaselineIdentity {
+	current := make(map[string]struct{}, len(baselines))
+	for _, b := range baselines {
+		current[b.AccountID+":"+b.Key.SourceType+":"+b.Key.IdentityName] = struct{}{}
+	}
+	stickyMappedMu.Lock()
+	defer stickyMappedMu.Unlock()
+	st, ok := stickyMapped[cacheKey]
+	if !ok {
+		st = make(map[string]MappedBaselineIdentity, len(fresh))
+		stickyMapped[cacheKey] = st
+	}
+	for id := range st {
+		if _, alive := current[id]; !alive {
+			delete(st, id)
+		}
+	}
+	freshIDs := make(map[string]struct{}, len(fresh))
+	for _, m := range fresh {
+		freshIDs[m.ID] = struct{}{}
+		st[m.ID] = m
+	}
+	if len(st) == len(freshIDs) {
+		return fresh
+	}
+	out := make([]MappedBaselineIdentity, 0, len(st))
+	out = append(out, fresh...)
+	for id, m := range st {
+		if _, inFresh := freshIDs[id]; !inFresh {
+			out = append(out, m)
+		}
+	}
+	return out
 }
 
 // ResolveMappedIdentity finds one identity in a MappedBaselines slice by
@@ -502,6 +555,11 @@ func loadMappedBaselinesInternal(
 		})
 	}
 
+	// Sticky union: never drop an identity whose baseline still exists just
+	// because this load could not map it (ClickHouse timeout / partial
+	// progressive pass) — reloads only add newly mapped identities.
+	out = mergeStickyMapped(buildMappedBaselinesCacheKey(resolved, events), baselines, out)
+
 	// Step 4B: If any non-ECS/non-EC2 identity mapped via inventory ARN/Name
 	// had LastSeen=nil because ClickHouse events use matchedInv.ARN or matchedInv.Name
 	// rather than baselines.identity_name, backfill LastSeen in 1 batched call so
@@ -607,26 +665,24 @@ func candidateARNsForNonECS(b BaselineSummaryRow, fact GenomeWorkloadFact, hasFa
 
 	switch b.Key.SourceType {
 	case "IAM":
+		// Production contract: the matched row's instance_profile_arn maps
+		// to identities.arn; the baseline's own ARN-shaped identity_name is
+		// kept as a static fallback (never a ClickHouse "latest" name).
 		if hasFact {
 			addExact(fact.InstanceProfileARN)
-			addExact(fact.InstanceARN)
-			addExact(fact.EventIdentityName)
-			addExact(fact.RoleARN)
 		}
 		addExact(b.Key.IdentityName)
 	case "EC2":
-		// Strict EC2 rule: match ClickHouse instance_arn with PostgreSQL identities.arn ONLY.
+		// Production contract: the matched row's instance_arn maps to
+		// identities.arn.
 		if hasFact {
 			addExact(fact.InstanceARN)
 		}
 	default:
-		// Strict rule for all other workload families (LAMBDA, GLUE, STEP_FUNCTIONS, etc.):
-		// match ClickHouse identity_name with PostgreSQL identities.arn ONLY.
+		// Production contract: every other family maps from the matched
+		// row's identity_name column (the ARN) only.
 		if hasFact {
 			addExact(fact.EventIdentityName)
-			for _, n := range fact.IdentityNames {
-				addExact(n)
-			}
 		}
 	}
 	return out

@@ -58,7 +58,7 @@ func (r *DashboardTrendsRepository) Accounts(ctx context.Context, sc *scope.Data
 // scan; each account contributes the totals of its latest scan up to that
 // hour, so a scan cycle that reaches the accounts one after another does not
 // read as a dip while the others are still waiting.
-func (r *DashboardTrendsRepository) Trends(ctx context.Context, sc *scope.DataScope, accounts []string, limit, offset int, aggregate bool) ([]DashboardTrendPoint, error) {
+func (r *DashboardTrendsRepository) Trends(ctx context.Context, sc *scope.DataScope, accounts []string, limit int, aggregate bool) ([]DashboardTrendPoint, error) {
 	if len(accounts) == 0 {
 		return []DashboardTrendPoint{}, nil
 	}
@@ -73,7 +73,7 @@ WITH s AS (
   WHERE upper(status) = 'COMPLETED' AND scan_end IS NOT NULL AND account_id = ANY($1::text[])
 ), latest AS (
   SELECT DISTINCT ON (account_id, bucket) account_id, bucket, ids, creds FROM s ORDER BY account_id, bucket, scan_end DESC
-), buckets AS (SELECT DISTINCT bucket FROM latest ORDER BY bucket DESC LIMIT $2 OFFSET $3)
+), buckets AS (SELECT DISTINCT bucket FROM latest ORDER BY bucket DESC LIMIT $2)
 SELECT b.bucket, '' AS scan_id, '' AS account_id, SUM(x.ids)::int, SUM(x.creds)::int, COUNT(*)::int
 FROM buckets b
 CROSS JOIN LATERAL (
@@ -86,10 +86,10 @@ SELECT scan_date, scan_id, account_id, ids, creds, 1 FROM (
   SELECT scan_end AS scan_date, scan_id::text AS scan_id, account_id, COALESCE(total_identities, 0) AS ids, COALESCE(total_credentials, 0) AS creds
   FROM %s
   WHERE upper(status) = 'COMPLETED' AND scan_end IS NOT NULL AND account_id = ANY($1::text[])
-  ORDER BY scan_end DESC, id DESC LIMIT $2 OFFSET $3
+  ORDER BY scan_end DESC, id DESC LIMIT $2
 ) t ORDER BY scan_date ASC`, scans)
 	}
-	rows, err := sc.DB.QueryContext(ctx, q, pq.Array(accounts), limit, offset)
+	rows, err := sc.DB.QueryContext(ctx, q, pq.Array(accounts), limit)
 	if err != nil {
 		if identitygraph.IsMissingRelation(err) {
 			return []DashboardTrendPoint{}, nil // no scans yet

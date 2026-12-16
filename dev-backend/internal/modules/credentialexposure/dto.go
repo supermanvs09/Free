@@ -141,9 +141,6 @@ type AllowlistEntry struct {
 
 type AllowlistListResponse struct {
 	Entries []AllowlistEntry `json:"entries"`
-	Count   int              `json:"count"`
-	Limit   int              `json:"limit"`
-	Offset  int              `json:"offset"`
 }
 
 type AllowlistRequest struct {

@@ -656,12 +656,15 @@ func (r *PGRepo) SaveBlastRadius(ctx context.Context, ds *Scope, result *BlastRa
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
 		RETURNING id::text`, ds.Table("nhi_blast_radius"))
 
-	// The row is inserted already expired: readers skip it until
-	// SaveBlastRadiusPaths has stored the paths and, in the same transaction,
-	// made it live and removed the previous result. A failure between the two
-	// steps therefore leaves the old answer in place, never a summary without paths.
+	// Replace any previous result for this source (paths cascade via FK).
+	if _, err := ds.DB.ExecContext(ctx,
+		fmt.Sprintf(`DELETE FROM %s WHERE source_arn = $1`, ds.Table("nhi_blast_radius")),
+		result.SourceARN); err != nil {
+		return "", fmt.Errorf("delete previous blast radius: %w", err)
+	}
+
 	var id string
-	expiresAt := time.Now().Add(-time.Second)
+	expiresAt := time.Now().Add(24 * time.Hour) // cache for 24h
 	err := ds.DB.QueryRowContext(ctx, query,
 		result.SourceARN, result.SourceName, result.SourceType,
 		result.TotalPaths, result.TotalResources,
@@ -709,17 +712,6 @@ func (r *PGRepo) SaveBlastRadiusPaths(ctx context.Context, ds *Scope, blastRadiu
 		if err != nil {
 			return fmt.Errorf("insert path: %w", err)
 		}
-	}
-	// Make the new result live (24h cache) and drop every older one for the source.
-	live := fmt.Sprintf(`UPDATE %s SET expires_at = $2 WHERE id::text = $1`, ds.Table("nhi_blast_radius"))
-	if _, err := tx.ExecContext(ctx, live, blastRadiusID, time.Now().Add(24*time.Hour)); err != nil {
-		return fmt.Errorf("activate blast radius: %w", err)
-	}
-	prune := fmt.Sprintf(`DELETE FROM %[1]s
-		WHERE id::text <> $1
-		  AND source_arn = (SELECT source_arn FROM %[1]s WHERE id::text = $1)`, ds.Table("nhi_blast_radius"))
-	if _, err := tx.ExecContext(ctx, prune, blastRadiusID); err != nil {
-		return fmt.Errorf("replace previous blast radius: %w", err)
 	}
 	return tx.Commit()
 }
@@ -885,8 +877,6 @@ func (r *PGRepo) LoadCompositionRules(ctx context.Context, ds *Scope) ([]Composi
 
 // ── Path types ────────────────────────────────────────────────────────────────
 
-// LoadPathTypes returns every path type, inactive ones included (IsActive says
-// which): the rule book needs the switched-off ones to switch them off.
 func (r *PGRepo) LoadPathTypes(ctx context.Context, ds *Scope) ([]PathType, error) {
 	if ds == nil || ds.DB == nil {
 		return nil, errors.New("nil scope")
@@ -895,6 +885,7 @@ func (r *PGRepo) LoadPathTypes(ctx context.Context, ds *Scope) ([]PathType, erro
 		SELECT id::text, path_id, path_name, min_hops, max_hops, confidence_formula,
 		       limitations, security_significance, phase, description, is_active
 		FROM %s
+		WHERE is_active = true
 		ORDER BY path_id`, ds.Table("correlation_path_types"))
 
 	rows, err := ds.DB.QueryContext(ctx, query)

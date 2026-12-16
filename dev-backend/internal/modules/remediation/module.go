@@ -16,7 +16,6 @@ import (
 	"nhi-backend-api/internal/modules/remediation/executebatch"
 	"nhi-backend-api/internal/modules/remediation/executeplan"
 	"nhi-backend-api/internal/modules/remediation/executioncredential"
-	"nhi-backend-api/internal/modules/remediation/features"
 	"nhi-backend-api/internal/modules/remediation/findingfix"
 	"nhi-backend-api/internal/modules/remediation/findinglist"
 	"nhi-backend-api/internal/modules/remediation/findingplans"
@@ -69,7 +68,6 @@ type Handlers struct {
 	AuditLog    *auditlog.AuditLogHandler
 	ListActions *listactions.ListActionsHandler
 	EmailSync   *emailsync.EmailSyncHandler
-	Features    *features.Handler
 	// settings
 	ListAccounts      *listaccounts.ListAccountsHandler
 	GetAccount        *getaccount.GetAccountHandler
@@ -109,7 +107,6 @@ func NewHandlers(core *engine.Service) *Handlers {
 		AuditLog:    auditlog.NewAuditLogHandler(auditlog.NewAuditLogService(auditlog.NewAuditLogRepository(core))),
 		ListActions: listactions.NewListActionsHandler(listactions.NewListActionsService(listactions.NewListActionsRepository(core))),
 		EmailSync:   emailsync.NewEmailSyncHandler(emailsync.NewEmailSyncService(emailsync.NewEmailSyncRepository(core))),
-		Features:    features.NewHandler(core),
 
 		ListAccounts:      listaccounts.NewListAccountsHandler(listaccounts.NewListAccountsService(listaccounts.NewListAccountsRepository(core))),
 		GetAccount:        getaccount.NewGetAccountHandler(getaccount.NewGetAccountService(getaccount.NewGetAccountRepository(core))),

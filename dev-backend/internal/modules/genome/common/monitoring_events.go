@@ -712,17 +712,19 @@ var sharedFleetVolumeCache = NewSWRCache[[]IdentityVolumePoint](
 )
 
 func buildFleetVolumeCacheKey(e *MonitoringEvents, tbl string, f FleetVolumeFilter, from, to time.Time) string {
-	fStamp, tStamp := from.UTC().UnixNano(), to.UTC().UnixNano()
-	diff := time.Since(to.UTC())
-	if diff < 0 {
-		diff = -diff
-	}
-	if diff < 2*time.Minute {
-		fStamp = from.UTC().Truncate(30 * time.Second).UnixNano()
-		tStamp = to.UTC().Truncate(30 * time.Second).UnixNano()
+	bucket := func(t time.Time) int64 {
+		now := time.Now().UTC()
+		diff := now.Sub(t.UTC())
+		if diff < 0 {
+			diff = -diff
+		}
+		if diff < 2*time.Minute {
+			return t.UTC().Truncate(30 * time.Second).UnixNano()
+		}
+		return t.UTC().UnixNano()
 	}
 	h := sha256.New()
-	fmt.Fprintf(h, "fleet_vol|%p|%s|%d|%d|%s|%s|%s|", e, tbl, fStamp, tStamp, f.SourceType, f.AccountID, f.Region)
+	fmt.Fprintf(h, "fleet_vol|%p|%s|%d|%d|%s|%s|%s|", e, tbl, bucket(from), bucket(to), f.SourceType, f.AccountID, f.Region)
 	for _, a := range cleanSortedStrings(f.Accounts) {
 		h.Write([]byte(a))
 		h.Write([]byte{1})

@@ -10,39 +10,20 @@ import (
 	"nhi-backend-api/internal/modules/correlation/engine"
 	"nhi-backend-api/internal/platform/clickhouse"
 	"nhi-backend-api/internal/platform/config"
-	"nhi-backend-api/internal/platform/neo4jdb"
 )
 
 // New builds the feature: the HTTP handler and the poller that drains every
-// tenant's run and build queues. The caller registers the handler's routes and
-// starts the poller (go poller.Run(ctx)); nothing else in the backend needs to
-// know the engine exists.
+// tenant's run queue. The caller registers the handler's routes and starts the
+// poller (go poller.Run(ctx)); nothing else in the backend needs to know the
+// engine exists.
 //
 // ch may be nil (ClickHouse not configured): the engine then runs without
 // observed-activity evidence, exactly as it does when ClickHouse is down.
-//
-// Neo4j (graph) is optional: when set, POST /correlation/refresh (called by the
-// frontend after a scan) queues one build of the whole tenant's access graph, and
-// the expand and impact endpoints read it from Neo4j; when nil, those endpoints
-// answer from PostgreSQL (the live view). Nothing rebuilds the graph by itself: a
-// build is started by that call, or by a read that finds no graph at all.
-//
-// resolver finds each user's saved accounts and regions; every read shows only
-// those. nil (tests only) shows the whole tenant.
-func New(db *sql.DB, globalSchema string, ch *clickhouse.Client, cfg config.CorrelationConfig, graph *neo4jdb.Client, resolver ScopeResolver) (*Handler, *engine.Poller) {
+func New(db *sql.DB, globalSchema string, ch *clickhouse.Client, cfg config.CorrelationConfig) (*Handler, *engine.Poller) {
 	eng := engine.NewEngine(engine.NewPGRepo(cloudTrail(ch)))
-
-	// A nil client makes the access graph disable itself, so the engine falls back to PG.
-	if graph != nil {
-		eng.SetFactGraph(engine.NewFactGraph(graph))
-	}
-
 	runs := engine.NewRunStore(db)
-	builds := engine.NewBuildStore(db)
-	handler := NewHandler(NewService(db, eng, runs, builds, resolver))
-	tenants := tenantSchemas(db, globalSchema)
-	poller := engine.NewPoller(db, runs, eng, tenants, cfg.PollInterval).
-		WithBuilds(builds).
+	handler := NewHandler(NewService(db, eng, runs))
+	poller := engine.NewPoller(db, runs, eng, tenantSchemas(db, globalSchema), cfg.PollInterval).
 		WithTenantContext(clickhouse.WithTenant).
 		WithCachePurge(func(ctx context.Context, schema string) (int64, error) {
 			return engine.PurgeExpiredCache(ctx, db, schema)

@@ -4,13 +4,7 @@ import (
 	"net/http"
 
 	"nhi-backend-api/internal/modules/remediation/common"
-	"nhi-backend-api/internal/remediation/domain"
 )
-
-type actionsPage struct {
-	Items      []domain.Action       `json:"items"`
-	Pagination common.ListPagination `json:"pagination"`
-}
 
 type ListActionsHandler struct {
 	service *ListActionsService
@@ -26,12 +20,7 @@ func (h *ListActionsHandler) List(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	q := r.URL.Query()
-	if !common.StrictQuery(w, q, common.Allow("page", "page_size")) {
-		return
-	}
-	page, size, ok := common.ParsePage(w, q)
-	if !ok {
+	if !common.StrictQuery(w, r.URL.Query(), common.Allow()) {
 		return
 	}
 	acts, err := h.service.List(r.Context(), c)
@@ -39,6 +28,5 @@ func (h *ListActionsHandler) List(w http.ResponseWriter, r *http.Request) {
 		common.Fail(w, r, "list actions", err)
 		return
 	}
-	items, meta := common.Paginate(acts, page, size)
-	common.Respond(w, http.StatusOK, actionsPage{Items: items, Pagination: meta})
+	common.Respond(w, http.StatusOK, acts)
 }

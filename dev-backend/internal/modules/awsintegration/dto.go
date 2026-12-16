@@ -113,18 +113,10 @@ type AWSIntegrationResponse struct {
 	AwaitingApproval bool `json:"awaiting_approval"`
 	// CanManage is true for roles allowed to connect accounts (admin). Setup
 	// is null for everyone else.
-	CanManage          bool                  `json:"can_manage"`
-	Workspace          AWSWorkspace          `json:"workspace"`
-	Setup              *AWSSetupValues       `json:"setup"`
-	Accounts           []AWSConnectedAccount `json:"accounts"`
-	AccountsPagination *AWSListPagination    `json:"accounts_pagination,omitempty"`
-}
-
-type AWSListPagination struct {
-	Page       int `json:"page"`
-	PageSize   int `json:"page_size"`
-	Total      int `json:"total"`
-	TotalPages int `json:"total_pages"`
+	CanManage bool                  `json:"can_manage"`
+	Workspace AWSWorkspace          `json:"workspace"`
+	Setup     *AWSSetupValues       `json:"setup"`
+	Accounts  []AWSConnectedAccount `json:"accounts"`
 }
 
 type ExposurePlatforms struct {

@@ -13,10 +13,11 @@ type DashboardOverviewService struct {
 	repo     *DashboardOverviewRepository
 	changes  *identitygraph.ScanChangesRepository
 	resolver *scope.Resolver
+	activity *identitygraph.ActivityService
 }
 
-func NewDashboardOverviewService(repo *DashboardOverviewRepository, changes *identitygraph.ScanChangesRepository, resolver *scope.Resolver) *DashboardOverviewService {
-	return &DashboardOverviewService{repo: repo, changes: changes, resolver: resolver}
+func NewDashboardOverviewService(repo *DashboardOverviewRepository, changes *identitygraph.ScanChangesRepository, resolver *scope.Resolver, activity *identitygraph.ActivityService) *DashboardOverviewService {
+	return &DashboardOverviewService{repo: repo, changes: changes, resolver: resolver, activity: activity}
 }
 
 func (s *DashboardOverviewService) GetOverview(ctx context.Context, userID, tenantID, dbName string) (*DashboardOverviewResponse, error) {
@@ -24,7 +25,7 @@ func (s *DashboardOverviewService) GetOverview(ctx context.Context, userID, tena
 	if err != nil {
 		return nil, err
 	}
-	result, err := s.repo.GetOverview(ctx, resolved)
+	result, err := s.repo.GetOverview(ctx, resolved, s.activity.ForRequest(ctx, resolved))
 	if err != nil {
 		return nil, fmt.Errorf("get tenant-scoped dashboard: %w", err)
 	}

@@ -54,45 +54,6 @@ func Respond(w http.ResponseWriter, status int, v any) {
 	WriteJSON(w, status, Envelope{Data: v})
 }
 
-type ListPagination struct {
-	Page       int `json:"page"`
-	PageSize   int `json:"page_size"`
-	Total      int `json:"total"`
-	TotalPages int `json:"total_pages"`
-}
-
-func ParsePage(w http.ResponseWriter, q url.Values) (int, int, bool) {
-	page, size := 1, 25
-	for name, target := range map[string]*int{"page": &page, "page_size": &size} {
-		if raw := strings.TrimSpace(q.Get(name)); raw != "" {
-			n, err := strconv.Atoi(raw)
-			max := 100000
-			if name == "page_size" {
-				max = 100
-			}
-			if err != nil || n < 1 || n > max {
-				Invalid(w, name, name+" is out of range")
-				return 0, 0, false
-			}
-			*target = n
-		}
-	}
-	return page, size, true
-}
-
-func Paginate[T any](items []T, page, size int) ([]T, ListPagination) {
-	total := len(items)
-	start := (page - 1) * size
-	if start > total {
-		start = total
-	}
-	end := start + size
-	if end > total {
-		end = total
-	}
-	return items[start:end], ListPagination{Page: page, PageSize: size, Total: total, TotalPages: (total + size - 1) / size}
-}
-
 func writeError(w http.ResponseWriter, status int, code, message, field string) {
 	WriteJSON(w, status, ErrorEnvelope{Error: ErrorBody{Code: code, Message: message, Field: field}})
 }

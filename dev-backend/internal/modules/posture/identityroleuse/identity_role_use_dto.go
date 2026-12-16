@@ -7,18 +7,9 @@ import (
 // GET /identities/{id}/role-use — the Role use tab.
 
 type IdentityRoleUse struct {
-	Assumable           bool              `json:"assumable"`
-	AssumedBy           []RoleUseItem     `json:"assumed_by"`
-	Assumes             []RoleUseItem     `json:"assumes"`
-	AssumedByPagination RoleUsePagination `json:"assumed_by_pagination"`
-	AssumesPagination   RoleUsePagination `json:"assumes_pagination"`
-}
-
-type RoleUsePagination struct {
-	Page       int `json:"page"`
-	PageSize   int `json:"page_size"`
-	Total      int `json:"total"`
-	TotalPages int `json:"total_pages"`
+	Assumable bool          `json:"assumable"`
+	AssumedBy []RoleUseItem `json:"assumed_by"`
+	Assumes   []RoleUseItem `json:"assumes"`
 }
 
 type RoleUseItem struct {

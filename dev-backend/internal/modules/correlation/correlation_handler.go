@@ -8,7 +8,6 @@ import (
 	"math"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -169,228 +168,6 @@ func (h *Handler) Graph(w http.ResponseWriter, r *http.Request) {
 	respond(w, http.StatusOK, resp)
 }
 
-// nodeIDRe accepts what names a node of the access graph: an ARN, a wildcard
-// target, an inline policy ("inline:<arn>#<name>") or an entry point
-// ("principal:service:lambda.amazonaws.com").
-var nodeIDRe = regexp.MustCompile(`^[\x21-\x7e]+$`)
-
-const maxNodeIDLen = 2048
-
-// nodeParam reads the ARN of a node of the access graph.
-func nodeParam(w http.ResponseWriter, q url.Values, name string) (string, bool) {
-	v := strings.TrimSpace(q.Get(name))
-	if v == "" {
-		invalid(w, name, name+" is required")
-		return "", false
-	}
-	if len(v) > maxNodeIDLen || !nodeIDRe.MatchString(v) {
-		invalid(w, name, name+" must be the ARN of a node")
-		return "", false
-	}
-	return v, true
-}
-
-// Expand: GET /correlation/graph/expand?arn=&direction=out|in|both&service=&limit=&offset=
-// One step around any node of the access graph (identity, role, resource, secret,
-// key, policy, entry point ...): the click-to-expand view. Answered from Neo4j, or
-// at once from PostgreSQL when the graph is not built yet (source says which).
-func (h *Handler) Expand(w http.ResponseWriter, r *http.Request) {
-	c, ok := begin(w, r)
-	if !ok {
-		return
-	}
-	q := r.URL.Query()
-	if !strictQuery(w, q, "arn", "direction", "service", "limit", "offset") {
-		return
-	}
-	arn, ok := nodeParam(w, q, "arn")
-	if !ok {
-		return
-	}
-	opts := engine.ExpandOptions{Direction: q.Get("direction")}
-	switch opts.Direction {
-	case "", "both", "out", "in":
-	default:
-		invalid(w, "direction", "direction must be out, in or both")
-		return
-	}
-	if v := strings.ToLower(strings.TrimSpace(q.Get("service"))); v != "" {
-		if !serviceRe.MatchString(v) {
-			invalid(w, "service", "service must be an AWS service name such as s3")
-			return
-		}
-		opts.Service = v
-	}
-	var good bool
-	if opts.Limit, good = intParam(w, q, "limit", 1, 200); !good {
-		return
-	}
-	if opts.Offset, good = intParam(w, q, "offset", 0, math.MaxInt32); !good {
-		return
-	}
-	resp, err := h.svc.Expand(r.Context(), c, arn, opts)
-	if err != nil {
-		fail(w, r, "expand the graph", err)
-		return
-	}
-	respond(w, http.StatusOK, resp)
-}
-
-// Impact: GET /correlation/graph/impact?arn=&depth=&max_nodes=
-// What is affected if the node is compromised: the identities it can become
-// through role chains and what they can access.
-func (h *Handler) Impact(w http.ResponseWriter, r *http.Request) {
-	c, ok := begin(w, r)
-	if !ok {
-		return
-	}
-	q := r.URL.Query()
-	if !strictQuery(w, q, "arn", "depth", "max_nodes") {
-		return
-	}
-	arn, ok := nodeParam(w, q, "arn")
-	if !ok {
-		return
-	}
-	depth, good := intParam(w, q, "depth", 1, maxDepth)
-	if !good {
-		return
-	}
-	maxNodes, good := intParam(w, q, "max_nodes", 1, 1000)
-	if !good {
-		return
-	}
-	resp, err := h.svc.Impact(r.Context(), c, arn, depth, maxNodes)
-	if err != nil {
-		fail(w, r, "compute the impact", err)
-		return
-	}
-	respond(w, http.StatusOK, resp)
-}
-
-// Policy: GET /correlation/graph/policy?arn=<policy node id>
-// What a policy node stands for: every statement and the raw document, as collected.
-// The id is the policy's ARN, or "inline:<identity arn>#<policy name>" for an inline
-// policy, exactly as the node is named in /graph/expand answers.
-func (h *Handler) Policy(w http.ResponseWriter, r *http.Request) {
-	c, ok := begin(w, r)
-	if !ok {
-		return
-	}
-	q := r.URL.Query()
-	if !strictQuery(w, q, "arn") {
-		return
-	}
-	arn, ok := nodeParam(w, q, "arn")
-	if !ok {
-		return
-	}
-	if !engine.IsPolicyNode(arn) {
-		invalid(w, "arn", "arn must name a policy: its ARN, or inline:<identity arn>#<policy name>")
-		return
-	}
-	resp, err := h.svc.Policy(r.Context(), c, arn)
-	if err != nil {
-		fail(w, r, "load the policy", err)
-		return
-	}
-	respond(w, http.StatusOK, resp)
-}
-
-// Refresh: POST /correlation/refresh[?wait=true] {"scan_id": "..."} (the body is optional).
-// Queues one build of the whole tenant's access graph; the frontend calls it
-// after a scan finishes. The build runs in the background: 202 with the queued
-// build, whose progress GET /correlation/builds?id= reports. With wait=true it
-// waits up to waitBudget for the build to end and answers 200 with the finished
-// build (completed or failed); a build that is still running then is answered
-// 202 as without wait.
-func (h *Handler) Refresh(w http.ResponseWriter, r *http.Request) {
-	c, ok := begin(w, r)
-	if !ok {
-		return
-	}
-	q := r.URL.Query()
-	if !strictQuery(w, q, "wait") {
-		return
-	}
-	wait, ok := boolParam(w, q, "wait")
-	if !ok {
-		return
-	}
-	var body RefreshRequest
-	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&body); err != nil && !errors.Is(err, io.EOF) {
-		invalid(w, "body", "the body is not valid JSON for this request: "+err.Error())
-		return
-	}
-	body.ScanID = strings.TrimSpace(body.ScanID)
-	if len(body.ScanID) > 100 {
-		invalid(w, "scan_id", "scan_id is too long")
-		return
-	}
-	build, err := h.svc.Refresh(r.Context(), c, body.ScanID)
-	if err != nil {
-		fail(w, r, "queue the build", err)
-		return
-	}
-	if wait {
-		if done := h.svc.WaitForBuild(r.Context(), c, build); done != nil {
-			respond(w, http.StatusOK, BuildQueued{Build: done})
-			return
-		}
-	}
-	respond(w, http.StatusAccepted, BuildQueued{Build: build})
-}
-
-// Builds: GET /correlation/builds?id=<uuid>, or ?status=pending|running|completed|failed&limit=N.
-func (h *Handler) Builds(w http.ResponseWriter, r *http.Request) {
-	c, ok := begin(w, r)
-	if !ok {
-		return
-	}
-	q := r.URL.Query()
-	if !strictQuery(w, q, "id", "status", "limit", "offset") {
-		return
-	}
-	if id := strings.TrimSpace(q.Get("id")); id != "" {
-		if q.Get("status") != "" || q.Get("limit") != "" || q.Get("offset") != "" {
-			invalid(w, "id", "id cannot be combined with status or pagination")
-			return
-		}
-		if !uuidRe.MatchString(id) {
-			invalid(w, "id", "id must be a UUID")
-			return
-		}
-		b, err := h.svc.Build(r.Context(), c, strings.ToLower(id))
-		if err != nil {
-			fail(w, r, "load the build", err)
-			return
-		}
-		respond(w, http.StatusOK, b)
-		return
-	}
-	status := strings.TrimSpace(q.Get("status"))
-	if status != "" && !runStatuses[status] {
-		invalid(w, "status", "status must be pending, running, completed or failed")
-		return
-	}
-	limit, ok := intParam(w, q, "limit", 1, maxRunsLimit)
-	if !ok {
-		return
-	}
-	offset, ok := intParam(w, q, "offset", 0, 100000)
-	if !ok {
-		return
-	}
-	list, err := h.svc.Builds(r.Context(), c, status, limit, offset)
-	if err != nil {
-		fail(w, r, "list the builds", err)
-		return
-	}
-	respond(w, http.StatusOK, list)
-}
-
 // ── Paths ─────────────────────────────────────────────────────────────────────
 
 // Paths: GET /correlation/paths?from=<arn>&to=<arn|*|*:svc>, or ?to=<arn> alone
@@ -401,7 +178,7 @@ func (h *Handler) Paths(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := r.URL.Query()
-	if !strictQuery(w, q, "from", "to", "limit", "offset") {
+	if !strictQuery(w, q, "from", "to") {
 		return
 	}
 	from, to := q.Get("from"), q.Get("to")
@@ -428,32 +205,6 @@ func (h *Handler) Paths(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		fail(w, r, "load the paths", err)
 		return
-	}
-	limit := 100
-	if strings.TrimSpace(q.Get("limit")) != "" {
-		var good bool
-		limit, good = intParam(w, q, "limit", 1, 500)
-		if !good {
-			return
-		}
-	}
-	offset, good := intParam(w, q, "offset", 0, 100000)
-	if !good {
-		return
-	}
-	start := offset
-	if start > len(resp.Paths) {
-		start = len(resp.Paths)
-	}
-	end := start + limit
-	if end > len(resp.Paths) {
-		end = len(resp.Paths)
-	}
-	resp.Paths = resp.Paths[start:end]
-	resp.Pagination = CorrelationPagination{Limit: limit, Offset: offset, Total: resp.Total, HasMore: offset+len(resp.Paths) < resp.Total}
-	if resp.Pagination.HasMore {
-		next := offset + len(resp.Paths)
-		resp.Pagination.NextOffset = &next
 	}
 	respond(w, http.StatusOK, resp)
 }
@@ -503,12 +254,12 @@ func (h *Handler) Runs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := r.URL.Query()
-	if !strictQuery(w, q, "id", "status", "limit", "offset") {
+	if !strictQuery(w, q, "id", "status", "limit") {
 		return
 	}
 	if id := strings.TrimSpace(q.Get("id")); id != "" {
-		if q.Get("status") != "" || q.Get("limit") != "" || q.Get("offset") != "" {
-			invalid(w, "id", "id cannot be combined with status or pagination")
+		if q.Get("status") != "" || q.Get("limit") != "" {
+			invalid(w, "id", "id cannot be combined with status or limit")
 			return
 		}
 		if !uuidRe.MatchString(id) {
@@ -532,11 +283,7 @@ func (h *Handler) Runs(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	offset, ok := intParam(w, q, "offset", 0, 100000)
-	if !ok {
-		return
-	}
-	list, err := h.svc.Runs(r.Context(), c, status, limit, offset)
+	list, err := h.svc.Runs(r.Context(), c, status, limit)
 	if err != nil {
 		fail(w, r, "list the runs", err)
 		return
@@ -572,7 +319,7 @@ func begin(w http.ResponseWriter, r *http.Request) (caller, bool) {
 		writeError(w, http.StatusTooManyRequests, codeRateLimited, "rate limit exceeded: 20 requests per second per tenant", "")
 		return caller{}, false
 	}
-	return caller{TenantID: claims.TenantID, DBName: claims.DBName, UserID: claims.UserID}, true
+	return caller{TenantID: claims.TenantID, DBName: claims.DBName}, true
 }
 
 // strictQuery refuses unknown or repeated query parameters.
@@ -670,21 +417,6 @@ func fail(w http.ResponseWriter, r *http.Request, what string, err error) {
 		writeError(w, http.StatusNotFound, codeNotFound, "identity not found in this tenant", "")
 	case errors.Is(err, engine.ErrRunNotFound):
 		writeError(w, http.StatusNotFound, codeNotFound, "run not found", "")
-	case errors.Is(err, errGraphStoreOff):
-		writeError(w, http.StatusServiceUnavailable, "graph_store_unavailable",
-			"the access graph store (Neo4j) is not configured", "")
-	case errors.Is(err, errGraphUnavailable):
-		w.Header().Set("Retry-After", "15")
-		writeError(w, http.StatusServiceUnavailable, "graph_store_unavailable",
-			"the access graph store (Neo4j) is not reachable right now; the live view is still available", "")
-	case errors.Is(err, errGraphBuilding):
-		w.Header().Set("Retry-After", "15")
-		writeError(w, http.StatusServiceUnavailable, "graph_building",
-			"the access graph is being built; ask again shortly", "")
-	case errors.Is(err, engine.ErrPolicyNotFound):
-		writeError(w, http.StatusNotFound, codeNotFound, "policy not found in this tenant", "")
-	case errors.Is(err, engine.ErrBuildNotFound):
-		writeError(w, http.StatusNotFound, codeNotFound, "build not found", "")
 	case errors.Is(err, errTimeout):
 		writeError(w, http.StatusGatewayTimeout, codeTimeout,
 			"the computation took too long; queue a run with POST /correlation/runs and poll GET /correlation/runs?id=", "")

@@ -5,12 +5,10 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"log"
 	"time"
 
 	"nhi-backend-api/internal/modules/correlation/engine"
 	"nhi-backend-api/internal/platform/clickhouse"
-	"nhi-backend-api/internal/platform/scope"
 )
 
 // computeBudget bounds one synchronous computation. The server's WriteTimeout
@@ -22,47 +20,24 @@ var computeBudget = 25 * time.Second
 type caller struct {
 	TenantID string
 	DBName   string // the tenant's schema
-	UserID   string // who asks: their saved accounts and regions decide what they see
-}
-
-// ScopeResolver finds a user's saved account and region selection (Settings).
-// *scope.Resolver is the production one; a test passes a stub.
-type ScopeResolver interface {
-	Resolve(ctx context.Context, userID, tenantID, dbName string) (*scope.DataScope, error)
 }
 
 // Service composes the engine's calls into the six endpoints. It holds no
 // per-tenant state: every call names the tenant schema.
 type Service struct {
-	db       *sql.DB
-	engine   *engine.Engine
-	runs     *engine.RunStore
-	builds   *engine.BuildStore
-	resolver ScopeResolver
+	db     *sql.DB
+	engine *engine.Engine
+	runs   *engine.RunStore
 }
 
-// NewService builds the service. resolver may be nil only in tests: every
-// request then sees the whole tenant.
-func NewService(db *sql.DB, eng *engine.Engine, runs *engine.RunStore, builds *engine.BuildStore, resolver ScopeResolver) *Service {
-	return &Service{db: db, engine: eng, runs: runs, builds: builds, resolver: resolver}
+func NewService(db *sql.DB, eng *engine.Engine, runs *engine.RunStore) *Service {
+	return &Service{db: db, engine: eng, runs: runs}
 }
 
-// scope is what this caller may see. The graph, its caches and the stored blast
-// radius cover the whole tenant (so cross-account paths are complete and the
-// caches are right for any user); the caller's saved accounts and regions are
-// carried as a View that trims each answer. An empty selection shows nothing,
-// like the other pages.
-func (s *Service) scope(ctx context.Context, c caller) (*engine.Scope, *engine.View, error) {
-	whole := engine.BuildScope(s.db, c.DBName, nil, nil)
-	if s.resolver == nil {
-		return whole, nil, nil
-	}
-	ds, err := s.resolver.Resolve(ctx, c.UserID, c.TenantID, c.DBName)
-	if err != nil {
-		return nil, nil, fmt.Errorf("resolve the account and region selection: %w", err)
-	}
-	view := engine.NewView(ds.AccountIDs, ds.Regions)
-	return whole.WithView(view), view, nil
+// scope is the whole tenant: every account and region (nil means no filter), so
+// cross-account paths are complete and the per-ARN cache is right for any user.
+func (s *Service) scope(c caller) *engine.Scope {
+	return engine.BuildScope(s.db, c.DBName, nil, nil)
 }
 
 // ctx attaches the tenant so a per-tenant ClickHouse client reads its database.
@@ -111,8 +86,7 @@ func (s *Service) Catalog(ctx context.Context, c caller, sections map[string]boo
 	if err := s.ensureProvisioned(ctx, c); err != nil {
 		return nil, err
 	}
-	// The catalogue is the rulebook, the same for everyone: no account data to trim.
-	ds := engine.BuildScope(s.db, c.DBName, nil, nil)
+	ds := s.scope(c)
 	out := map[string]any{}
 	if sections[sectionRules] {
 		rules, err := s.engine.LoadCorrelationDefinitions(ctx, ds, category)
@@ -156,12 +130,8 @@ func (s *Service) BlastRadius(ctx context.Context, c caller, arn string, refresh
 	if err := s.ensureProvisioned(cctx, c); err != nil {
 		return nil, nil, err
 	}
-	ds, _, err := s.scope(cctx, c)
-	if err != nil {
-		return nil, nil, err
-	}
 	res, err := withBudget(cctx, func(bctx context.Context) (*engine.BlastRadiusResult, error) {
-		return s.engine.ComputeBlastRadiusOpts(bctx, ds, arn, refresh)
+		return s.engine.ComputeBlastRadiusOpts(bctx, s.scope(c), arn, refresh)
 	})
 	if errors.Is(err, errTimeout) {
 		run, qerr := s.runs.Enqueue(ctx, c.DBName, arn, true)
@@ -181,19 +151,16 @@ func (s *Service) BlastRadius(ctx context.Context, c caller, arn string, refresh
 
 // ── Graph ─────────────────────────────────────────────────────────────────────
 
-// Graph returns one step around the identity, computed live from PostgreSQL.
-// depth > 0 also answers who can assume it, following chains up to depth hops;
-// it is left out for an identity that is not a role with a trust policy.
+// Graph returns one step around the identity. depth > 0 also answers who can
+// assume it, following chains up to depth hops; it is left out for an identity
+// that is not a role with a trust policy.
 func (s *Service) Graph(ctx context.Context, c caller, arn string, opts engine.NavOptions, depth int) (*GraphResponse, error) {
 	cctx := s.ctx(ctx, c)
 	if err := s.ensureProvisioned(cctx, c); err != nil {
 		return nil, err
 	}
-	ds, _, err := s.scope(cctx, c)
-	if err != nil {
-		return nil, err
-	}
 	return withBudget(cctx, func(bctx context.Context) (*GraphResponse, error) {
+		ds := s.scope(c)
 		view, err := s.engine.Navigate(bctx, ds, arn, opts)
 		if err != nil {
 			return nil, err
@@ -208,234 +175,6 @@ func (s *Service) Graph(ctx context.Context, c caller, arn string, opts engine.N
 	})
 }
 
-// ── Access graph (Neo4j) ──────────────────────────────────────────────────────
-
-// Expand returns one step around any node of the tenant's access graph (an
-// identity, role, resource, secret, key, policy ...): the click-to-expand view.
-// It is answered from Neo4j in one indexed query. When the graph is not built
-// yet, Neo4j is down, or the node is newer than the graph, it is answered at
-// once from PostgreSQL instead (source "live"), and a build is queued when the
-// graph is missing. It never waits for a build.
-func (s *Service) Expand(ctx context.Context, c caller, arn string, opts engine.ExpandOptions) (*engine.ExpandResult, error) {
-	cctx := s.ctx(ctx, c)
-	if err := s.ensureProvisioned(cctx, c); err != nil {
-		return nil, err
-	}
-	ds, view, err := s.scope(cctx, c)
-	if err != nil {
-		return nil, err
-	}
-	if view != nil && !view.AllowsNode(arn) {
-		return nil, engine.ErrCredentialNotFound // outside the user's accounts and regions: not found
-	}
-	fg := s.engine.FactGraph()
-	graphMissing := false
-	if fg.Enabled() {
-		rctx, cancel := context.WithTimeout(ctx, 8*time.Second)
-		res, err := fg.Expand(rctx, c.DBName, arn, opts, view)
-		cancel()
-		switch {
-		case err == nil && res.Found:
-			res.Building = s.buildActive(ctx, c.DBName)
-			return res, nil
-		case err == nil:
-			// the graph exists but does not know this node yet (found after the last build)
-		case errors.Is(err, engine.ErrNoGraph):
-			graphMissing = true
-		case errors.Is(err, engine.ErrGraphDown):
-			// Neo4j is unreachable: answer from PostgreSQL, quietly (the engine logs the outage once).
-		default:
-			log.Printf("WARNING: correlation: access graph read for %s failed, serving the live view: %v", c.DBName, err)
-		}
-	}
-	nav, err := withBudget(cctx, func(bctx context.Context) (*engine.NavView, error) {
-		return s.engine.Navigate(bctx, ds, arn, engine.NavOptions{
-			Direction: opts.Direction, Service: opts.Service, Limit: opts.Limit, Offset: opts.Offset})
-	})
-	if errors.Is(err, engine.ErrCredentialNotFound) && engine.IsPlainResource(arn) {
-		// A bucket, key, policy or "all of S3" has no live neighbourhood: say so with an
-		// empty answer (the graph store, when built, knows who can reach it).
-		node := engine.NodeOf(arn)
-		if graphMissing {
-			s.queueBuild(c.DBName, "missing", c.TenantID)
-		}
-		return &engine.ExpandResult{Node: &node, Nodes: []engine.FGNode{}, Edges: []engine.FGEdge{}, Groups: []engine.AccessGroup{},
-			Source: "live", Found: true, Building: fg.Enabled() && s.buildActive(ctx, c.DBName)}, nil
-	}
-	if err != nil {
-		return nil, err // an unknown identity must not queue a build for a tenant that has nothing to draw
-	}
-	if graphMissing {
-		s.queueBuild(c.DBName, "missing", c.TenantID)
-	}
-	out := engine.ExpandFromNav(nav, opts)
-	out.Building = fg.Enabled() && s.buildActive(ctx, c.DBName)
-	return out, nil
-}
-
-// Impact answers "if this node is compromised, what is affected" from the access
-// graph. It needs the graph: with none built yet it queues a build and answers
-// errGraphBuilding, so the client can show "building" and ask again.
-func (s *Service) Impact(ctx context.Context, c caller, arn string, depth, maxNodes int) (*engine.ImpactResult, error) {
-	fg := s.engine.FactGraph()
-	if !fg.Enabled() {
-		return nil, errGraphStoreOff
-	}
-	cctx := s.ctx(ctx, c)
-	if err := s.ensureProvisioned(cctx, c); err != nil {
-		return nil, err
-	}
-	_, view, err := s.scope(cctx, c)
-	if err != nil {
-		return nil, err
-	}
-	if view != nil && !view.AllowsNode(arn) {
-		return nil, engine.ErrCredentialNotFound // outside the user's accounts and regions: not found
-	}
-	rctx, cancel := context.WithTimeout(ctx, 15*time.Second)
-	defer cancel()
-	res, err := fg.Impact(rctx, c.DBName, arn, depth, maxNodes, view)
-	switch {
-	case errors.Is(err, engine.ErrNoGraph):
-		s.queueBuild(c.DBName, "missing", c.TenantID)
-		return nil, errGraphBuilding
-	case errors.Is(err, engine.ErrGraphDown):
-		return nil, errGraphUnavailable
-	case err != nil:
-		return nil, fmt.Errorf("read impact: %w", err)
-	case res == nil:
-		return nil, engine.ErrCredentialNotFound
-	}
-	return res, nil
-}
-
-// Policy returns one identity policy for a policy node of the access graph: its
-// statements and the document exactly as collected. It reads PostgreSQL, not Neo4j
-// (the graph keeps only a summary of a policy), so it answers whether or not the
-// graph store is configured or built.
-func (s *Service) Policy(ctx context.Context, c caller, node string) (*engine.PolicyView, error) {
-	if err := s.ensureProvisioned(s.ctx(ctx, c), c); err != nil {
-		return nil, err
-	}
-	ds, _, err := s.scope(ctx, c)
-	if err != nil {
-		return nil, err
-	}
-	rctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	return s.engine.PolicyView(rctx, ds, node)
-}
-
-// Refresh queues one build of the tenant's access graph. It is what a finished
-// scan calls. A build that is already waiting is reused.
-func (s *Service) Refresh(ctx context.Context, c caller, scanID string) (*engine.Build, error) {
-	if !s.engine.FactGraphEnabled() {
-		return nil, errGraphStoreOff
-	}
-	if err := s.ensureProvisioned(s.ctx(ctx, c), c); err != nil {
-		return nil, err
-	}
-	return s.builds.Enqueue(ctx, c.DBName, "scan", scanID, c.TenantID)
-}
-
-// waitBudget is how long POST /refresh?wait=true holds the request for the build
-// to end. The server's WriteTimeout is 30 s, so it stays under computeBudget. A
-// variable only so a test can shorten it.
-var (
-	waitBudget = computeBudget
-	waitTick   = 500 * time.Millisecond
-)
-
-// WaitForBuild watches a queued build until it ends or waitBudget runs out. It
-// returns the finished build (completed or failed), or nil when the build is still
-// pending or running, the caller went away, or the status could not be read; the
-// build itself is not affected either way.
-func (s *Service) WaitForBuild(ctx context.Context, c caller, b *engine.Build) *engine.Build {
-	if b == nil {
-		return nil
-	}
-	ctx, cancel := context.WithTimeout(ctx, waitBudget)
-	defer cancel()
-	ticker := time.NewTicker(waitTick)
-	defer ticker.Stop()
-	for {
-		cur, err := s.builds.Get(ctx, c.DBName, b.ID)
-		if err != nil {
-			return nil
-		}
-		if cur.Status == "completed" || cur.Status == "failed" {
-			return cur
-		}
-		select {
-		case <-ctx.Done():
-			return nil
-		case <-ticker.C:
-		}
-	}
-}
-
-func (s *Service) Build(ctx context.Context, c caller, id string) (*engine.Build, error) {
-	return s.builds.Get(ctx, c.DBName, id)
-}
-
-func (s *Service) Builds(ctx context.Context, c caller, status string, limit int, offsets ...int) (*BuildsList, error) {
-	if limit <= 0 {
-		limit = 20
-	}
-	offset := 0
-	if len(offsets) > 0 {
-		offset = offsets[0]
-	}
-	list, err := s.builds.List(ctx, c.DBName, status, limit+1, offset)
-	if err != nil {
-		return nil, err
-	}
-	total, err := s.builds.Count(ctx, c.DBName, status)
-	if err != nil {
-		return nil, err
-	}
-	hasMore := len(list) > limit
-	if hasMore {
-		list = list[:limit]
-	}
-	meta := CorrelationPagination{Limit: limit, Offset: offset, Total: total, HasMore: hasMore}
-	if hasMore {
-		n := offset + limit
-		meta.NextOffset = &n
-	}
-	return &BuildsList{Total: total, Builds: list, Pagination: meta}, nil
-}
-
-// buildActive reports whether a build is queued or running (best-effort).
-func (s *Service) buildActive(ctx context.Context, schema string) bool {
-	rctx, cancel := context.WithTimeout(ctx, 2*time.Second)
-	defer cancel()
-	active, err := s.builds.Active(rctx, schema)
-	return err == nil && active
-}
-
-// queueBuild queues a build in the background when none is queued or running and
-// the last one did not fail a moment ago. It is best-effort and never blocks or
-// fails the request that noticed the graph is missing.
-func (s *Service) queueBuild(schema, reason, by string) {
-	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
-		if active, err := s.builds.Active(ctx, schema); err != nil || active {
-			return
-		}
-		if last, err := s.builds.List(ctx, schema, "failed", 1); err == nil && len(last) == 1 &&
-			last[0].FinishedAt != nil && time.Since(*last[0].FinishedAt) < 30*time.Minute {
-			return
-		}
-		if _, err := s.builds.Enqueue(ctx, schema, reason, "", by); err != nil {
-			log.Printf("WARNING: correlation: queue access graph build for %s: %v", schema, err)
-			return
-		}
-		log.Printf("correlation: access graph build queued for %s (%s)", schema, reason)
-	}()
-}
-
 // ── Paths ─────────────────────────────────────────────────────────────────────
 
 // Paths lists explained paths from one identity to a target. Without from it
@@ -445,11 +184,8 @@ func (s *Service) Paths(ctx context.Context, c caller, from, to string) (*PathsR
 	if err := s.ensureProvisioned(cctx, c); err != nil {
 		return nil, err
 	}
-	ds, _, err := s.scope(cctx, c)
-	if err != nil {
-		return nil, err
-	}
 	return withBudget(cctx, func(bctx context.Context) (*PathsResponse, error) {
+		ds := s.scope(c)
 		resp := &PathsResponse{To: to}
 		var paths []engine.BlastRadiusPath
 		var err error
@@ -479,32 +215,12 @@ func (s *Service) Run(ctx context.Context, c caller, id string) (*engine.Run, er
 	return s.runs.Get(ctx, c.DBName, id)
 }
 
-func (s *Service) Runs(ctx context.Context, c caller, status string, limit int, offsets ...int) (*RunsList, error) {
-	if limit <= 0 {
-		limit = 50
-	}
-	offset := 0
-	if len(offsets) > 0 {
-		offset = offsets[0]
-	}
-	runs, err := s.runs.List(ctx, c.DBName, status, limit+1, offset)
+func (s *Service) Runs(ctx context.Context, c caller, status string, limit int) (*RunsList, error) {
+	runs, err := s.runs.List(ctx, c.DBName, status, limit)
 	if err != nil {
 		return nil, err
 	}
-	total, err := s.runs.Count(ctx, c.DBName, status)
-	if err != nil {
-		return nil, err
-	}
-	hasMore := len(runs) > limit
-	if hasMore {
-		runs = runs[:limit]
-	}
-	meta := CorrelationPagination{Limit: limit, Offset: offset, Total: total, HasMore: hasMore}
-	if hasMore {
-		n := offset + limit
-		meta.NextOffset = &n
-	}
-	return &RunsList{Total: total, Runs: runs, Pagination: meta}, nil
+	return &RunsList{Total: len(runs), Runs: runs}, nil
 }
 
 // nonNil makes a nil slice an empty one, so JSON carries [] and never null.

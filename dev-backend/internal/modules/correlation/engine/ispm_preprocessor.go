@@ -21,20 +21,13 @@ const accessEdgesTable = "correlation_access_edges"
 // The function runs an upsert (ON CONFLICT DO UPDATE) so repeated calls merge
 // actions rather than creating duplicates. It is safe to call multiple times.
 //
-// When sourceARN is non-empty, only that credential's permissions are read and
-// its edges are (re)computed. Phase 1 of the blast-radius computation reads
-// correlation_access_edges only for the source credential's ARN, so scoping the
-// pre-processor to one credential turns an O(all identities) full-table scan
-// (the cause of poller timeouts on large schemas) into an O(1) lookup. Pass an
-// empty sourceARN to rebuild every credential's edges.
-//
 // Call this before ComputeBlastRadius (which reads correlation_access_edges in Phase 1).
-func (r *PGRepo) ComputeISPMEdges(ctx context.Context, ds *Scope, sourceARN string) (int, error) {
+func (r *PGRepo) ComputeISPMEdges(ctx context.Context, ds *Scope) (int, error) {
 	if ds == nil || ds.DB == nil {
 		return 0, fmt.Errorf("nil scope")
 	}
 
-	// Step 1: Read effective_permissions rows for the source credential.
+	// Step 1: Read all effective_permissions rows
 	epQuery := fmt.Sprintf(`
 		SELECT c.arn, ep.permissions, c.attached_policies, c.inline_policies
 		FROM %s ep
@@ -43,10 +36,9 @@ func (r *PGRepo) ComputeISPMEdges(ctx context.Context, ds *Scope, sourceARN stri
 		  AND jsonb_typeof(ep.permissions) IN ('object', 'array')
 		  AND c.deleted_at IS NULL
 		  AND (cardinality($1::text[]) = 0 OR c.account_id = ANY($1::text[]))
-		  AND ($2::text = '' OR c.arn = $2)
 	`, ds.Table("effective_permissions"), ds.Table("credentials"))
 
-	rows, err := ds.DB.QueryContext(ctx, epQuery, pq.Array(ds.AccountIDs), sourceARN)
+	rows, err := ds.DB.QueryContext(ctx, epQuery, pq.Array(ds.AccountIDs))
 	if err != nil {
 		if isMissingTable(err) {
 			return 0, nil // effective_permissions not yet created
@@ -61,13 +53,6 @@ func (r *PGRepo) ComputeISPMEdges(ctx context.Context, ds *Scope, sourceARN stri
 		target string
 	}
 	edgeActions := make(map[edgeKey][]string)
-	// processed is every credential whose edges this call recomputes. Edges of
-	// these credentials that are no longer granted are deleted below, so a
-	// revoked permission (or a new explicit Deny) stops showing as access.
-	processed := map[string]bool{}
-	if sourceARN != "" {
-		processed[sourceARN] = true // no permissions row at all means no edges
-	}
 
 	for rows.Next() {
 		var credentialARN string
@@ -76,7 +61,6 @@ func (r *PGRepo) ComputeISPMEdges(ctx context.Context, ds *Scope, sourceARN stri
 		if err := rows.Scan(&credentialARN, &permissionsJSON, &attachedJSON, &inlineJSON); err != nil {
 			continue
 		}
-		processed[credentialARN] = true
 
 		// Same resolution as the engine: policy documents first, the collector's
 		// flattened elements as the fallback. Explicit Deny wins; a Resource "*"
@@ -97,43 +81,16 @@ func (r *PGRepo) ComputeISPMEdges(ctx context.Context, ds *Scope, sourceARN stri
 		return 0, fmt.Errorf("iterate effective_permissions: %w", err)
 	}
 
-	if len(edgeActions) == 0 && len(processed) == 0 {
+	if len(edgeActions) == 0 {
 		return 0, nil // nothing to compute
 	}
 
-	// Step 3: Upsert into correlation_access_edges, and delete what is gone.
+	// Step 3: Upsert into correlation_access_edges (merge actions on conflict)
 	tx, err := ds.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return 0, fmt.Errorf("begin tx: %w", err)
 	}
 	defer tx.Rollback()
-
-	// Delete stale edges first: (source, target) pairs of the processed
-	// credentials that are not in the freshly computed set.
-	sources := make([]string, 0, len(processed))
-	for s := range processed {
-		sources = append(sources, s)
-	}
-	keepSrc := make([]string, 0, len(edgeActions))
-	keepTgt := make([]string, 0, len(edgeActions))
-	for k, acts := range edgeActions {
-		if len(dedupeActions(acts)) > 0 {
-			keepSrc = append(keepSrc, k.source)
-			keepTgt = append(keepTgt, k.target)
-		}
-	}
-	if _, err := tx.ExecContext(ctx, fmt.Sprintf(`
-		DELETE FROM %[1]s t
-		WHERE t.source_arn = ANY($1::text[])
-		  AND NOT EXISTS (
-		      SELECT 1 FROM unnest($2::text[], $3::text[]) AS k(s, tg)
-		      WHERE k.s = t.source_arn AND k.tg = t.target_arn)`, ds.Table(accessEdgesTable)),
-		pq.Array(sources), pq.Array(keepSrc), pq.Array(keepTgt)); err != nil {
-		if isMissingTable(err) {
-			return 0, nil // correlation_access_edges not yet created
-		}
-		return 0, fmt.Errorf("delete stale access edges: %w", err)
-	}
 
 	upsertSQL := fmt.Sprintf(`
 		INSERT INTO %s (source_arn, target_arn, actions, evidence_type, edge_type, observed_count)

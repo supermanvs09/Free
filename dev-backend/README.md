@@ -108,7 +108,7 @@ is not fully set up), every API answers **503 `TENANT_NOT_PROVISIONED`**.
 | Method | Path | What it does |
 |---|---|---|
 | GET | `/auth/key` | The public key passwords are encrypted to (`internal/platform/fieldcrypt`). Every password field - login, `/me/password`, `/users` - must be sealed (`v1.…`); plain text is refused with 400. |
-| POST | `/login` | Email + sealed password → access token (1 h) in the body, refresh token (idle 3 days) only as the `nhi_refresh` cookie (HttpOnly, Secure, SameSite=Strict, Path=/api); starts a session. 429 `RATE_LIMITED` after 60 tries a minute per address or 5 per account; 403 `ACCOUNT_DISABLED` for a disabled account with the right password. |
+| POST | `/login` | Email + sealed password → access token (15 min) in the body, refresh token (idle 1 h) only as the `nhi_refresh` cookie (HttpOnly, Secure, SameSite=Strict, Path=/api); starts a session. 429 `RATE_LIMITED` after 60 tries a minute per address or 5 per account; 403 `ACCOUNT_DISABLED` for a disabled account with the right password. |
 | POST | `/refresh` | Swaps the refresh cookie (or a `refresh_token` body, for non-browser clients) for a new pair (single use; reusing an old one ends every session of the user). Refused once the session is 12 hours old. |
 | POST | `/logout` | Ends the session and clears the cookie; its access token stops working everywhere at once. |
 | GET | `/me` | The signed-in user: email, role, tenant. |
@@ -121,7 +121,7 @@ Every response carries HSTS, a `default-src 'none'` CSP, `nosniff`, `DENY` frami
 |---|---|---|
 | GET | `/settings` | The accounts and regions this user has selected (or the tenant default). |
 | PUT | `/settings` | Saves the selection (`selected_account_ids`, `selected_regions`). |
-| GET | `/filters` | Inventory filter options and counts. `page` (default 1) and `page_size` (default 25, max 100) paginate each option group; response includes per-group totals. |
+| GET | `/filters` | Every value the inventory filters offer (accounts, regions, types, owners ...), with counts. |
 
 ### Dashboard
 
@@ -129,13 +129,13 @@ Scan changes, the Changes tabs and `recent_changes` also carry the reference con
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/dashboard/overview` | KPIs and charts for the selected scope, plus `recent_changes`: what the latest discovery scan changed (null before the first scan). The KPIs, `identities_by_type` / `_functional_class` / `_account` / `_region`, `credential_types`, `stale_vs_active` and `event_volume` are read from `nhi_dashboard_facts`, which the collector computes per account and region after each scan (latest row per account/region; the `all` rollup row is used only for `event_volume`); `facts_computed_at` says when (the oldest row), `activity_data_available` is true when every selected row had CloudTrail. `kpis.active_credentials` / `stale_credentials` are the credentials used / unused in 90 days. Also `kpis.trust_edges` / `cross_account_trust_edges` (active `trust_edges` in the selected accounts), `charts.trust_edges_by_type`, `charts.event_volume` (CloudTrail events per UTC day, last 30 days, selected accounts, zero-filled; empty when no account has CloudTrail data; regions do not apply because IAM calls are recorded in us-east-1) and `charts.credential_utilization` (credentials by AWS's own last-used date: `used_7d`, `used_30d`, `used_90d`, `idle_90d`, `never_used`). No ClickHouse query runs for this endpoint; see [docs/dashboard-facts.md](docs/dashboard-facts.md). |
+| GET | `/dashboard/overview` | KPIs and charts for the selected scope, plus `recent_changes`: what the latest discovery scan changed (null before the first scan). Includes `kpis.active_credentials` (total minus stale), `kpis.trust_edges` / `cross_account_trust_edges` (active `trust_edges` in the selected accounts), `charts.trust_edges_by_type`, `charts.event_volume` (CloudTrail events per UTC day, last 30 days, selected accounts, zero-filled; empty when CloudTrail cannot be read; regions do not apply because IAM calls are recorded in us-east-1) and `charts.credential_utilization` (credentials by last use - CloudTrail or AWS's own last-used date, whichever is later: `used_7d`, `used_30d`, `used_90d`, `idle_90d`, `never_used`). |
 
 ### Dashboard trends
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/dashboard/trends` | Identity and credential totals across completed scans; `account_ids` and `regions` override the saved selection; `limit` 1-100 (default 20), `offset` (default 0), and `aggregate=true` (default) gives one point per scan hour. |
+| GET | `/dashboard/trends` | Identity and credential totals across completed scans (`nhi_scans_aws.total_identities/total_credentials`), oldest first, for the trend chart. `account_ids` and `regions` (comma-separated) override the saved selection (a region keeps accounts that read it); `limit` 1-200 (default 20); `aggregate=true` (default) gives one point per scan hour with each account's latest totals summed (`accounts` says how many), `aggregate=false` one point per scan with `scan_id` and `account_id`. |
 
 ### Scan change tracking
 
@@ -147,7 +147,7 @@ discovery scanner writes `nhi_scans_aws` (one row per run) and `scan_changes`
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/scans` | Newest completed scans with their change counts (`limit`, default 20, max 50; `offset`, default 0). |
+| GET | `/scans` | Newest completed scans with their change counts (`limit`, default 20, max 50). |
 | GET | `/scans/{scan_id}/changes` | One scan (`scan_id` or `latest`): its summary (totals by change type and entity type) and a page of its changes. Filters `change_type` (CREATED / DELETED / MODIFIED), `entity_type` (identity / credential / permission / binding / trust_edge), `page`, `limit` (max 100). 404 `SCAN_NOT_FOUND`. COMPLETED and PARTIAL scans are listed (`status`). |
 | GET | `/identities/{id}?tab=changes` | Every change recorded for one identity, newest first (max 50), with the CloudTrail call behind each creation or deletion (`cloudtrail_evidence`). |
 | GET | `/credentials/{id}?tab=changes` | The same for one credential. |
@@ -192,7 +192,7 @@ Reads for every signed-in user; changes for admins.
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/integrations/aws` | Setup values and connected account status. `page` (default 1) and `page_size` (default 25, max 100) paginate `accounts`; response includes `accounts_pagination`. |
+| GET | `/integrations/aws` | Setup values for this tenant (admins only), every connected account, `has_connected_account`, `exposure_enabled`, `can_manage`. The console shows only the setup until `has_connected_account` is true. |
 | POST | `/integrations/aws/verify` | Runs the three connection checks for `{role_arn, regions}` and saves the account; the first full pass connects it and queues its first sync. |
 | PUT | `/integrations/aws/accounts/{account_id}/regions` | Changes the regions a sync may read. |
 | PUT | `/integrations/aws/accounts/{account_id}/exposure` | Switches exposed-credential scanning of GitHub / CodeCommit on or off (each is checked first). |
@@ -210,9 +210,9 @@ Reads for every signed-in user; changes for admins.
 | GET | `/credential-exposure/findings/flagged` (alias `/ml-flagged`) | **Likely false alarms**: the models think they are not real secrets. |
 | GET | `/credential-exposure/findings/summary` | Counts by risk and repositories affected for one list (main unless `?ml_flagged=true`), plus `lists: {main, review, repeated, noise, ml_flagged}` - the five counts add up to every finding that is not marked safe - `by_platform`, the `platforms` this workspace has tables for, and `deep_findings` / `deep_available`. |
 | GET | `/credential-exposure/deep-findings` | **Found in history**: what deep scans found (`secscan_deep_findings_<platform>`), one row per branch (`finding_id` ends in `@<branch>`, `deep: true`), not sorted into the five lists. Filters `client_id`, `platform`, `repository`, `branch` (`main` also matches `refs/heads/main`), `limit`, `offset`. A secret still in the code is also in a list: two views, not duplicates. |
-| GET | `/credential-exposure/repositories` | Scanner repositories and branch/scan counts. `page` (default 1) and `page_size` (default 25, max 100); response includes `pagination`. |
-| GET | `/credential-exposure/branches` | `client_id`, `repository`, optional `platform`: branch details and dropdown options. `page` (default 1) and `page_size` (default 25, max 100) paginate the branch arrays; `default` and `all` options remain available. |
-| GET | `/credential-exposure/allowlist` | Findings marked safe; optional `client_id`, `limit` (default 100, max 500) and `offset` (default 0). Response includes count, limit and offset. |
+| GET | `/credential-exposure/repositories` | Every repository the scanner has recorded (from its per-branch ledger, findings and deep-scan rows), with `default_branch`, `branches[]` (last scanned commit and time, findings, deep findings, latest deep scan) and counts. A repository without findings is listed too. |
+| GET | `/credential-exposure/branches` | `?client_id&repository[&platform]`: the deep-scan branch dropdown, the scanner guide's shape (`default_branch`, `branches`, `complete`, `warning`, `options: [{value, label, kind}]`) plus `details`. Read from the scanner's tables, not the code platform: a branch appears once the scanner has scanned it. The default branch's name is learnt from its findings (`complete: false` + a `warning` until then). |
+| GET | `/credential-exposure/allowlist` | Findings marked safe (the Accepted list). |
 | POST | `/credential-exposure/allowlist` | Marks a finding as safe, with a reason. |
 | DELETE | `/credential-exposure/allowlist` | Restores a finding to the live list. |
 | POST | `/credential-exposure/decisions` | Records an analyst verdict on a finding (real secret / false positive); `deep: true` for a deep-scan finding (else 404). The signed-in user is recorded as `decided_by` (a value in the body is ignored); the allowlist records `dismissed_by` the same way. |
@@ -249,10 +249,10 @@ posture worker for the whole tenant.
 | GET | `/ispm/identities/facets` | Counts for every filter of that list. |
 | GET | `/ispm/identities/{id}` | One identity's posture header: score, band, grade, badges. |
 | GET | `/ispm/identities/{id}/posture` | Why the score is what it is: security areas, failed checks, what each fix is worth, peer group. |
-| GET | `/ispm/identities/{id}/checks` | Checks that apply, failed and passed (`status`, `pillar`); `page` (default 1) and `page_size` (default 25, max 100). |
+| GET | `/ispm/identities/{id}/checks` | Every check that applies, failed and passed (`status`, `pillar`). |
 | GET | `/ispm/identities/{id}/history` | Score over time and what moved it. |
-| GET | `/ispm/identities/{id}/credentials` | Its credentials and their posture; `page` (default 1) and `page_size` (default 25, max 100). |
-| GET | `/ispm/identities/{id}/role-use` | Roles it assumed and who assumed it; `page` and `page_size` paginate `assumed_by` and `assumes` independently. |
+| GET | `/ispm/identities/{id}/credentials` | Its credentials and their posture. Details come from the scanner's `credentials` and/or `dummy_credentials` (posture sample data), whichever the schema has; every field that applies to the kind (role: privilege; key: usage) is always present, null when unknown. |
+| GET | `/ispm/identities/{id}/role-use` | Roles it assumed and who assumed it. |
 | GET | `/ispm/identities/{id}/activity` | Its recent calls: from the posture worker's `ispm_identity_events` table when the tenant schema has it, else CloudTrail in ClickHouse. |
 | GET | `/ispm/identities/{id}/alerts` | Its findings, open or closed. |
 | GET | `/ispm/identities/{id}/graph` | Its access graph as posture sees it. |
@@ -342,8 +342,8 @@ Login starts a session: the access token carries its id (`jti`) and every
 request checks that the session still exists and has not ended. Refresh tokens
 are single-use and stay in the same session; reusing an old one ends every
 session of that user (a token from a session that was logged out is just
-refused). A session lives at most `jwt.session_max_hours` (default: 12 hours,
-or the refresh lifetime if that is longer) however often it is refreshed. Logout ends the session, so its access
+refused). A session lives at most `jwt.session_max_hours` (default 720, 30
+days) however often it is refreshed. Logout ends the session, so its access
 token stops working at once - on every API above, since they share the
 middleware. The role is re-read from `nhi_users` on every request, so a role
 change applies at once.
@@ -503,7 +503,7 @@ Behaviour worth knowing:
 - If ClickHouse is disabled or a query fails the section is returned empty with
   `data_available: false` (HTTP 200), like the Activity tab.
 - Every ClickHouse query has a 10 s ceiling. The driver's read timeout is
-  `NHI_CLICKHOUSE_TIMEOUT_SECONDS` (default 5); set it to 10 to allow the full 10 s.
+  `NHI_CLICKHOUSE_TIMEOUT_SECONDS` (default 15).
 - 404 for an identity outside the user's account/region selection, and for a
   `detail` `event_id` that does not belong to this identity and tenant.
 

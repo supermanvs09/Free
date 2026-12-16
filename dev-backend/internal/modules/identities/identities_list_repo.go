@@ -167,28 +167,6 @@ func (r *IdentitiesListRepository) GetIdentitiesList(ctx context.Context, resolv
 		limitSQL = fmt.Sprintf("LIMIT %s OFFSET %s", addArg(pageSize), addArg((page-1)*pageSize))
 	}
 
-	// The light form leaves out created_by and permission utilisation, so the
-	// permission grants (the allowed entries of every bound credential, a large
-	// JSON per identity) are not read. It is not used when the request needs
-	// those fields: the shadow filter reads created_by, and sorting by
-	// permission_utilization_pct reads the utilisation.
-	light := f.Light && !f.Shadow && sortKey != "permission_utilization_pct"
-	permGrantSQL := fmt.Sprintf(`SELECT ic.identity_id::text AS identity_id,
-			       COALESCE(SUM(ep.granted_count), 0)::bigint AS granted,
-			       -- the allowed entries themselves, so utilisation counts only
-			       -- calls an entry covers (the identity record's rule)
-			       COALESCE(jsonb_agg(ep.permissions) FILTER (WHERE ep.permissions IS NOT NULL), '[]'::jsonb) AS perms
-			FROM %[1]s.identity_credentials ic
-			JOIN %[1]s.credentials c ON c.id::text = ic.credential_id::text AND c.deleted_at IS NULL
-			JOIN %[1]s.effective_permissions ep
-			  ON ep.credential_id::text = ic.credential_id::text
-			WHERE c.account_id = ANY($1::text[]) AND c.region = ANY($2::text[])
-			GROUP BY ic.identity_id`, resolved.QSchema())
-	if light {
-		// No rows: the LEFT JOIN below then reads granted = 0 and perms = '[]'.
-		permGrantSQL = `SELECT NULL::text AS identity_id, 0::bigint AS granted, '[]'::jsonb AS perms WHERE false`
-	}
-
 	query := fmt.Sprintf(`
 		WITH bound AS (
 			SELECT ic.identity_id::text AS identity_id,
@@ -199,7 +177,17 @@ func (r *IdentitiesListRepository) GetIdentitiesList(ctx context.Context, resolv
 			GROUP BY ic.identity_id
 		),
 		perm_grant AS (
-			%[7]s
+			SELECT ic.identity_id::text AS identity_id,
+			       COALESCE(SUM(ep.granted_count), 0)::bigint AS granted,
+			       -- the allowed entries themselves, so utilisation counts only
+			       -- calls an entry covers (the identity record's rule)
+			       COALESCE(jsonb_agg(ep.permissions) FILTER (WHERE ep.permissions IS NOT NULL), '[]'::jsonb) AS perms
+			FROM %[1]s.identity_credentials ic
+			JOIN %[1]s.credentials c ON c.id::text = ic.credential_id::text AND c.deleted_at IS NULL
+			JOIN %[1]s.effective_permissions ep
+			  ON ep.credential_id::text = ic.credential_id::text
+			WHERE c.account_id = ANY($1::text[]) AND c.region = ANY($2::text[])
+			GROUP BY ic.identity_id
 		),
 		bound_keys AS (
 			SELECT ic.identity_id::text AS identity_id,
@@ -257,7 +245,7 @@ func (r *IdentitiesListRepository) GetIdentitiesList(ctx context.Context, resolv
 		FROM scoped
 		ORDER BY %[3]s %[4]s NULLS LAST, id
 		%[5]s`,
-		resolved.QSchema(), strings.Join(where, " AND "), sqlSortCol, sqlSortDir, limitSQL, effectiveOwnerSQL, permGrantSQL)
+		resolved.QSchema(), strings.Join(where, " AND "), sqlSortCol, sqlSortDir, limitSQL, effectiveOwnerSQL)
 
 	rows, err := tenantDB.QueryContext(ctx, query, args...)
 	if err != nil {
@@ -343,11 +331,7 @@ func (r *IdentitiesListRepository) GetIdentitiesList(ctx context.Context, resolv
 		return nil, fmt.Errorf("iterate identities list: %w", err)
 	}
 
-	if light {
-		attachIdentityLastSeen(ctx, list, src, time.Now())
-	} else {
-		attachIdentityActivity(ctx, list, src, time.Now())
-	}
+	attachIdentityActivity(ctx, list, src, time.Now())
 
 	total := sqlTotal
 	if inGo {
@@ -423,26 +407,6 @@ func attachIdentityActivity(ctx context.Context, rows []identityListRow, src ide
 			item.CreatedBy = &v
 		}
 		item.PermissionUtilizationPct = identitygraph.RoundPctInt(identitygraph.UsedGrantedCount(used, rows[i].credKey, rows[i].allowed), int(rows[i].granted))
-	}
-}
-
-// attachIdentityLastSeen is the light form of attachIdentityActivity: it fills
-// last_activity_at and idle_days only, with one bulk call. created_by and
-// permission_utilization_pct stay null. The values it does fill are the same
-// ones attachIdentityActivity computes.
-func attachIdentityLastSeen(ctx context.Context, rows []identityListRow, src identitygraph.ActivitySource, now time.Time) {
-	if len(rows) == 0 || !src.Available() {
-		return
-	}
-	var allKeys []string
-	for _, row := range rows {
-		allKeys = append(allKeys, row.keys...)
-	}
-	seen := src.LastSeen(ctx, allKeys)
-	for i := range rows {
-		item := &rows[i].item
-		item.LastActivityAt = identitygraph.LatestOf(seen, rows[i].keys)
-		item.IdleDays = identitygraph.WholeDaysSince(item.LastActivityAt, now)
 	}
 }
 

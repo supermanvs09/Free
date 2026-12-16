@@ -74,7 +74,6 @@ import (
 	"nhi-backend-api/internal/platform/logging"
 	"nhi-backend-api/internal/platform/mailer"
 	"nhi-backend-api/internal/platform/middleware"
-	"nhi-backend-api/internal/platform/neo4jdb"
 	"nhi-backend-api/internal/platform/payloadcrypt"
 	"nhi-backend-api/internal/platform/scope"
 	"nhi-backend-api/internal/routes"
@@ -204,18 +203,6 @@ func main() {
 	userRepo := auth.NewUserRepository(db)
 	resolver := scope.NewResolver(db)
 
-	// One Neo4j database serves every graph feature (docs/neo4j-shared.md). It is
-	// optional, and nothing connects until a feature uses it.
-	graphDB, err := neo4jdb.New(config.Neo4j())
-	if err != nil {
-		slog.Warn("neo4j configuration is unusable, graph storage disabled", "err", err)
-	}
-	defer func() {
-		if err := graphDB.Close(context.Background()); err != nil {
-			slog.Warn("close neo4j", "err", err)
-		}
-	}()
-
 	// Correlation: blast radius, access graph, paths, rule catalogue and the
 	// run queue (NHI_CORRELATION_ENABLED, default on). Its poller starts with
 	// the server; CloudTrail evidence is optional.
@@ -225,38 +212,9 @@ func main() {
 	}
 	var corrApp *correlationApp
 	if corrCfg.Enabled {
-		corrApp = newCorrelation(db, chClient, corrCfg, graphDB, resolver)
+		corrApp = newCorrelation(db, chClient, corrCfg)
 	} else {
 		slog.Info("correlation disabled (NHI_CORRELATION_ENABLED=false)")
-	}
-
-	// One Neo4j database serves every graph feature (docs/neo4j-shared.md). It is
-	// optional, and nothing connects until a feature uses it.
-	graphDB, err = neo4jdb.New(config.Neo4j())
-	if err != nil {
-		slog.Warn("neo4j configuration is unusable, graph storage disabled", "err", err)
-	}
-	defer func() {
-		if err := graphDB.Close(context.Background()); err != nil {
-			slog.Warn("close neo4j", "err", err)
-		}
-	}()
-
-	// Human identity graph: the 36-rule correlation engine ported from the
-	// standalone aws-human-identity-correlation-engine-full project, writing
-	// a human-identity-to-AWS-access graph into Neo4j (NHI_HIGRAPH_ENABLED,
-	// default off — separate infra and feature flag from the correlation
-	// engine above).
-	higraphCfg, err := config.HumanIdentityGraph()
-	if err != nil {
-		fatal("load human identity graph configuration", err)
-	}
-	higraphHandler, err := newHumanIdentityGraph(db, higraphCfg, graphDB)
-	if err != nil {
-		fatal("start human identity graph", err)
-	}
-	if !higraphCfg.Enabled {
-		slog.Info("human identity graph disabled (NHI_HIGRAPH_ENABLED=false)")
 	}
 
 	authService := auth.NewAuthService(userRepo, cfg.JWT)
@@ -280,7 +238,7 @@ func main() {
 	// Scan change tracking (the scanner's nhi_scans_aws + scan_changes).
 	scanChangesRepo := identitygraph.NewScanChangesRepository()
 	scanChangesHandler := scanchanges.NewScanChangesHandler(identitygraph.NewScanChangesService(scanChangesRepo, resolver))
-	dashboardHandler := dashboard.NewDashboardOverviewHandler(dashboard.NewDashboardOverviewService(dashboard.NewDashboardOverviewRepository(), scanChangesRepo, resolver))
+	dashboardHandler := dashboard.NewDashboardOverviewHandler(dashboard.NewDashboardOverviewService(dashboard.NewDashboardOverviewRepository(), scanChangesRepo, resolver, activityService))
 	identitiesHandler := identities.NewIdentitiesListHandler(identities.NewIdentitiesListService(identities.NewIdentitiesListRepository(), scanChangesRepo, resolver, activityService))
 	identityDetailHandler := identities.NewIdentityDetailHandler(identities.NewIdentityDetailService(identitygraph.NewIdentityDetailRepository(), scanChangesRepo, resolver, activityService))
 	identityEventsHandler := identityevents.NewIdentityEventsHandler(identityevents.NewIdentityEventsService(identityevents.NewIdentityEventsRepository(), resolver, activityService))
@@ -322,7 +280,9 @@ func main() {
 		IdentitySummary:  identitysummary.NewIdentitySummaryHandler(identitysummary.NewIdentitySummaryService(genomeIdentities, identitysummary.NewIdentitySummaryRepository(), monitoringEvents)),
 		Full:             routes.NewGenomeFull(resolver, genomeAlertEvents),
 	}
-	// Resolve the Genome identity page key to the event keys used by its alerts.
+	// One identity's anomalies (its genome page's tab) come from the genome
+	// anomaly list: the page key resolves to the keys its alerts are recorded
+	// under exactly as its summary and timeline resolve it.
 	genomeHandlers.Full.ResolveAnomalyKeys(func(ctx context.Context, userID, tenantID, dbName, sourceType, identityName string) ([]genomefullcommon.MonitoringKey, bool, error) {
 		res, err := genomeIdentities.Resolve(ctx, userID, tenantID, dbName, sourceType, identityName)
 		if errors.Is(err, summarycommon.ErrIdentityNotFound) {
@@ -462,9 +422,8 @@ func main() {
 		NewAPICredentialsHandler:       credentialsHandler,
 		NewAPICredentialDetailHandler:  credentialDetailHandler,
 		CorrelationHandler:             corrApp.handlers(),
-		HumanIdentityGraphHandler:      higraphHandler,
 		HumanIdentities:                humanidentities.New(resolver, activityService),
-		Reports:                        reports.New(resolver),
+		Reports:                        reports.New(resolver, db.DB, globalSchema),
 		AlertsHandler: alerts.NewHandler(resolver, ceFindingsRepo,
 			anomalylist.NewService(genomefullcommon.NewMonitoredIdentityLookup(resolver), anomalylist.NewRepository(), genomeAlertEvents)),
 		IdentitySubjects:              identitysubjects.NewHandler(resolver),

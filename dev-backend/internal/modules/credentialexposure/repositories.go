@@ -46,15 +46,7 @@ type Repository struct {
 }
 
 type RepositoriesResponse struct {
-	Repositories []Repository   `json:"repositories"`
-	Pagination   ListPagination `json:"pagination"`
-}
-
-type ListPagination struct {
-	Page       int `json:"page"`
-	PageSize   int `json:"page_size"`
-	Total      int `json:"total"`
-	TotalPages int `json:"total_pages"`
+	Repositories []Repository `json:"repositories"`
 }
 
 // BranchOption is one entry of the deep-scan branch dropdown; Value is sent
@@ -75,7 +67,6 @@ type BranchesResponse struct {
 	Warning       *string        `json:"warning"`
 	Options       []BranchOption `json:"options"`
 	Details       []BranchInfo   `json:"details"`
-	Pagination    ListPagination `json:"pagination"`
 }
 
 // splitRepoKey reads a ledger / deep-scan repo_key: "<repo>" or

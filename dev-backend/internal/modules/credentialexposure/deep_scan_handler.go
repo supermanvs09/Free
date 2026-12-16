@@ -3,7 +3,6 @@ package credentialexposure
 import (
 	"errors"
 	"net/http"
-	"strconv"
 	"strings"
 
 	"nhi-backend-api/internal/platform/middleware"
@@ -13,8 +12,8 @@ var (
 	deepScanStatusAllowed = map[string]struct{}{
 		"client_id": {}, "repository": {}, "platform": {}, "branch": {},
 	}
-	repositoriesAllowed = map[string]struct{}{"client_id": {}, "platform": {}, "page": {}, "page_size": {}}
-	branchesAllowed     = map[string]struct{}{"client_id": {}, "repository": {}, "platform": {}, "page": {}, "page_size": {}}
+	repositoriesAllowed = map[string]struct{}{"client_id": {}, "platform": {}}
+	branchesAllowed     = map[string]struct{}{"client_id": {}, "repository": {}, "platform": {}}
 )
 
 type DeepScanHandler struct{ service *DeepScanService }
@@ -151,20 +150,7 @@ func (h *DeepScanHandler) Repositories(w http.ResponseWriter, r *http.Request) {
 		writeDeepScanError(w, r, err, "INVALID_QUERY", "Unable to load repositories")
 		return
 	}
-	page, size, valid := readListPage(w, q)
-	if !valid {
-		return
-	}
-	total := len(repos)
-	start := (page - 1) * size
-	if start > total {
-		start = total
-	}
-	end := start + size
-	if end > total {
-		end = total
-	}
-	writeJSON(w, http.StatusOK, RepositoriesResponse{Repositories: repos[start:end], Pagination: listPagination(page, size, total)})
+	writeJSON(w, http.StatusOK, RepositoriesResponse{Repositories: repos})
 }
 
 // Branches is GET /credential-exposure/branches: one repository's branches
@@ -197,56 +183,5 @@ func (h *DeepScanHandler) Branches(w http.ResponseWriter, r *http.Request) {
 		writeDeepScanError(w, r, err, "INVALID_REPOSITORY", "Unable to load branches")
 		return
 	}
-	page, size, valid := readListPage(w, q)
-	if !valid {
-		return
-	}
-	total := len(out.Branches)
-	start := (page - 1) * size
-	if start > total {
-		start = total
-	}
-	end := start + size
-	if end > total {
-		end = total
-	}
-	allBranches, allDetails := out.Branches, out.Details
-	out.Branches = append([]string{}, allBranches[start:end]...)
-	out.Details = append([]BranchInfo{}, allDetails[start:end]...)
-	options := []BranchOption{{Value: "default", Label: "Default branch", Kind: "default"}}
-	if out.DefaultBranch != nil {
-		options[0].Label += " (" + *out.DefaultBranch + ")"
-	}
-	if total > 0 {
-		options = append(options, BranchOption{Value: "all", Label: "All branches", Kind: "all"})
-		for _, name := range out.Branches {
-			options = append(options, BranchOption{Value: []string{name}, Label: name, Kind: "branch"})
-		}
-	}
-	out.Options = options
-	out.Pagination = listPagination(page, size, total)
 	writeJSON(w, http.StatusOK, out)
-}
-
-func readListPage(w http.ResponseWriter, q interface{ Get(string) string }) (int, int, bool) {
-	page, size := 1, 25
-	for name, target := range map[string]*int{"page": &page, "page_size": &size} {
-		if raw := strings.TrimSpace(q.Get(name)); raw != "" {
-			n, err := strconv.Atoi(raw)
-			max := 100000
-			if name == "page_size" {
-				max = 100
-			}
-			if err != nil || n < 1 || n > max {
-				writeAPIError(w, http.StatusBadRequest, name+" is out of range", "INVALID_QUERY")
-				return 0, 0, false
-			}
-			*target = n
-		}
-	}
-	return page, size, true
-}
-func listPagination(page, size, total int) ListPagination {
-	pages := (total + size - 1) / size
-	return ListPagination{Page: page, PageSize: size, Total: total, TotalPages: pages}
 }

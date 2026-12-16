@@ -4,8 +4,6 @@ import (
 	"errors"
 	"net/http"
 	"regexp"
-	"strconv"
-	"strings"
 	"time"
 
 	"github.com/gorilla/mux"
@@ -44,6 +42,10 @@ const exposureLimit = 200
 // pages of 100).
 const genomeLimit = 1000
 
+// genomeBudget caps the genome read of one inbox, well inside the console's
+// 30 s request timeout.
+const genomeBudget = 15 * time.Second
+
 var identityIDRe = regexp.MustCompile(`^[A-Za-z0-9:/_.@+=,-]{1,512}$`)
 
 func fail(w http.ResponseWriter, status int, msg, code string) {
@@ -79,38 +81,12 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	if ds == nil {
 		return
 	}
-	page, size := 1, 25
-	for name, target := range map[string]*int{"page": &page, "page_size": &size} {
-		if raw := strings.TrimSpace(r.URL.Query().Get(name)); raw != "" {
-			n, e := strconv.Atoi(raw)
-			max := 100000
-			if name == "page_size" {
-				max = 100
-			}
-			if e != nil || n < 1 || n > max {
-				fail(w, http.StatusBadRequest, name+" is out of range", "INVALID_PAGINATION")
-				return
-			}
-			*target = n
-		}
-	}
 	c := middleware.GetClaims(r)
 	out, err := h.cachedInbox(r.Context(), ds, c.UserID, c.TenantID, c.DBName, authz.Can(authz.NormalizeRole(c.Role), authz.CapExposure))
 	if err != nil {
 		httpx.SendServerError(w, r, err, "Alerts could not be loaded", "ALERTS_FAILED")
 		return
 	}
-	total := len(out.Alerts)
-	start := (page - 1) * size
-	if start > total {
-		start = total
-	}
-	end := start + size
-	if end > total {
-		end = total
-	}
-	out.Alerts = out.Alerts[start:end]
-	out.Pagination = AlertPagination{Page: page, PageSize: size, Total: total, TotalPages: (total + size - 1) / size}
 	httpx.SendJSONResponse(w, http.StatusOK, httpx.APIResponse{Success: true, Message: "ok", Data: out})
 }
 
@@ -121,21 +97,6 @@ func (h *Handler) Summary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	c := middleware.GetClaims(r)
-	page, size := 1, 25
-	for name, target := range map[string]*int{"page": &page, "page_size": &size} {
-		if raw := strings.TrimSpace(r.URL.Query().Get(name)); raw != "" {
-			n, e := strconv.Atoi(raw)
-			max := 100000
-			if name == "page_size" {
-				max = 100
-			}
-			if e != nil || n < 1 || n > max {
-				fail(w, http.StatusBadRequest, name+" is out of range", "INVALID_PAGINATION")
-				return
-			}
-			*target = n
-		}
-	}
 	out, err := h.cachedInbox(r.Context(), ds, c.UserID, c.TenantID, c.DBName, authz.Can(authz.NormalizeRole(c.Role), authz.CapExposure))
 	if err != nil {
 		httpx.SendServerError(w, r, err, "Alerts could not be loaded", "ALERTS_FAILED")
@@ -147,21 +108,10 @@ func (h *Handler) Summary(w http.ResponseWriter, r *http.Request) {
 	for _, a := range out.Alerts {
 		items = append(items, summaryItem{Key: a.Key, Source: a.Source, DetectedAt: a.DetectedAt, Acked: a.Facts["ack_at"] != ""})
 	}
-	total := len(items)
-	start := (page - 1) * size
-	if start > total {
-		start = total
-	}
-	end := start + size
-	if end > total {
-		end = total
-	}
-	items = items[start:end]
 	httpx.SendJSONResponse(w, http.StatusOK, httpx.APIResponse{Success: true, Message: "ok", Data: struct {
 		InboxSummary
-		Items      []summaryItem   `json:"items"`
-		Pagination AlertPagination `json:"pagination"`
-	}{out.Summary, items, AlertPagination{Page: page, PageSize: size, Total: total, TotalPages: (total + size - 1) / size}}})
+		Items []summaryItem `json:"items"`
+	}{out.Summary, items}})
 }
 
 type summaryItem struct {

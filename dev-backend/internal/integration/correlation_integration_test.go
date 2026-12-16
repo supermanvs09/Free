@@ -73,7 +73,7 @@ func TestCorrelationAPI(t *testing.T) {
 	reset()
 	t.Cleanup(reset)
 
-	handler, poller := correlation.New(db, "nhi_global", nil, config.CorrelationConfig{Enabled: true, PollInterval: 100 * time.Millisecond}, nil, nil)
+	handler, poller := correlation.New(db, "nhi_global", nil, config.CorrelationConfig{Enabled: true, PollInterval: 100 * time.Millisecond})
 
 	// The same six routes as routes.registerCorrelation, with the claims the auth
 	// middleware would set taken from a test header.

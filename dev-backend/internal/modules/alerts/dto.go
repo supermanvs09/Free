@@ -70,18 +70,9 @@ type Summary struct {
 }
 
 type ListResponse struct {
-	Summary              Summary         `json:"summary"`
-	ScoreDrops           []ScoreDrop     `json:"score_drops"`
-	Exposures            []Exposure      `json:"exposures"`
-	ScoreDropsPagination AlertPagination `json:"score_drops_pagination"`
-	ExposuresPagination  AlertPagination `json:"exposures_pagination"`
-}
-
-type AlertPagination struct {
-	Page       int `json:"page"`
-	PageSize   int `json:"page_size"`
-	Total      int `json:"total"`
-	TotalPages int `json:"total_pages"`
+	Summary    Summary     `json:"summary"`
+	ScoreDrops []ScoreDrop `json:"score_drops"`
+	Exposures  []Exposure  `json:"exposures"`
 }
 
 type ScorePoint struct {

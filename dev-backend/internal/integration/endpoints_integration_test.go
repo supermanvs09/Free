@@ -40,7 +40,7 @@ type stack struct {
 
 func buildStack(resolver *scope.Resolver, activity *identitygraph.ActivityService) stack {
 	return stack{
-		dashboard:  dashboard.NewDashboardOverviewService(dashboard.NewDashboardOverviewRepository(), nil, resolver),
+		dashboard:  dashboard.NewDashboardOverviewService(dashboard.NewDashboardOverviewRepository(), nil, resolver, activity),
 		identities: identities.NewIdentitiesListService(identities.NewIdentitiesListRepository(), nil, resolver, activity),
 		identity:   identities.NewIdentityDetailService(identitygraph.NewIdentityDetailRepository(), nil, resolver, activity),
 		creds:      credentials.NewCredentialsService(credentials.NewCredentialsRepository(), nil, resolver, activity),
@@ -109,9 +109,9 @@ func exercise(t *testing.T, s stack, userID, tenantID, dbName string, wantAvaila
 		t.Fatalf("dashboard: %v", err)
 	}
 	mustJSON(t, "dashboard", dash)
-	// The dashboard's activity flag comes from nhi_dashboard_facts (what the
-	// collector saw), not from this test's ClickHouse connection.
-	t.Logf("dashboard: activity_data_available=%v facts_computed_at=%v", dash.ActivityDataAvailable, dash.FactsComputedAt)
+	if dash.ActivityDataAvailable != wantAvailable {
+		t.Fatalf("dashboard activity_data_available = %v, want %v", dash.ActivityDataAvailable, wantAvailable)
+	}
 	t.Logf("dashboard: identities=%d credentials=%d stale_i=%d stale_c=%d shadow=%d util=%.1f orphaned=%d",
 		dash.KPIs.TotalIdentities, dash.KPIs.TotalCredentials, dash.KPIs.StaleIdentities, dash.KPIs.StaleCredentials,
 		dash.KPIs.ShadowIdentities, dash.KPIs.PermissionUtilizationPct, dash.KPIs.OrphanedCredentials)

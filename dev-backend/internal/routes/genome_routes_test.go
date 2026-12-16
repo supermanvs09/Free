@@ -42,17 +42,17 @@ func TestGenomeRoutesMatchSubResourcesFirst(t *testing.T) {
 
 	arn := "ecs:ap-south-2:cluster:service:family:task"
 	for path, want := range map[string]string{
-		"/genome/dashboard/summary":                   "/genome/dashboard/summary",
-		"/genome/dashboard/activity":                  "/genome/dashboard/activity",
-		"/genome/identities":                          "/genome/identities",
-		"/genome/identities/ECS/" + arn + "/baseline": "/genome/identities/{source_type}/{identity_name:.+}/baseline",
-		"/genome/identities/ECS/" + arn + "/activity": "/genome/identities/{source_type}/{identity_name:.+}/activity",
-		"/genome/identities/ECS/" + arn + "/genome":   "/genome/identities/{source_type}/{identity_name:.+}/genome",
-		"/genome/identities/ECS/" + arn + "/timeline": "/genome/identities/{source_type}/{identity_name:.+}/timeline",
-		"/genome/identities/ECS/" + arn:               "/genome/identities/{source_type}/{identity_name:.+}",
-		"/genome/anomalies":                           "/genome/anomalies",
-		"/genome/anomalies/42":                        "/genome/anomalies/{alert_id}",
-		"/genome/anomalies/42/evidence":               "/genome/anomalies/{alert_id}/evidence",
+		"/genome/dashboard/summary":                    "/genome/dashboard/summary",
+		"/genome/dashboard/activity":                   "/genome/dashboard/activity",
+		"/genome/identities":                           "/genome/identities",
+		"/genome/identities/ECS/" + arn + "/baseline":  "/genome/identities/{source_type}/{identity_name:.+}/baseline",
+		"/genome/identities/ECS/" + arn + "/activity":  "/genome/identities/{source_type}/{identity_name:.+}/activity",
+		"/genome/identities/ECS/" + arn + "/genome":    "/genome/identities/{source_type}/{identity_name:.+}/genome",
+		"/genome/identities/ECS/" + arn + "/timeline":  "/genome/identities/{source_type}/{identity_name:.+}/timeline",
+		"/genome/identities/ECS/" + arn:                "/genome/identities/{source_type}/{identity_name:.+}",
+		"/genome/anomalies":                            "/genome/anomalies",
+		"/genome/anomalies/42":                         "/genome/anomalies/{alert_id}",
+		"/genome/anomalies/42/evidence":                "/genome/anomalies/{alert_id}/evidence",
 	} {
 		var m mux.RouteMatch
 		if !r.Match(httptest.NewRequest(http.MethodGet, path, nil), &m) {

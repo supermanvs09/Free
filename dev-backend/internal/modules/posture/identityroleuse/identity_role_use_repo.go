@@ -15,6 +15,9 @@ func NewIdentityRoleUseRepository() *IdentityRoleUseRepository {
 	return &IdentityRoleUseRepository{}
 }
 
+// roleUseLimit bounds each direction of the Role use tab.
+const roleUseLimit = 500
+
 // Get implements GET /identities/{id}/role-use from ispm_role_use. The table
 // stays empty until the scanner provides CloudTrail AssumeRole events, so the
 // second return value ("data available") is false while the tenant has no
@@ -45,7 +48,8 @@ func (r *IdentityRoleUseRepository) Get(ctx context.Context, s *scope.DataScope,
 			COALESCE(sessions, 0), first_assumed_at, last_assumed_at
 		FROM %s
 		WHERE tenant_id = $1 AND identity_id = $2
-		ORDER BY sessions DESC NULLS LAST, counterpart_name`, s.Table(common.TRoleUse))
+		ORDER BY sessions DESC NULLS LAST, counterpart_name
+		LIMIT %d`, s.Table(common.TRoleUse), roleUseLimit*2)
 	rows, err := s.DB.QueryContext(ctx, q, s.TenantID, id)
 	if err != nil {
 		return nil, false, fmt.Errorf("query role use: %w", err)

@@ -18,8 +18,6 @@ import (
 //	REMEDIATION_ENABLED          default true; false = no remediation routes, no worker, other keys ignored
 //	REMEDIATOR_AUTO_MIGRATE      default true; create remediation_* tables in a tenant schema on first use
 //	REMEDIATOR_DRY_RUN_ONLY      default false; true = executions are simulated, nothing is written to AWS
-//	REMEDIATION_ONE_CLICK_ENABLED default false; true = the dashboard's One-click (the platform makes the fix in AWS);
-//	                             false = every new plan is Guided and the console hides One-click
 //	EXECUTION_POLL_INTERVAL      3s     EXECUTION_CONCURRENCY 4   EXECUTION_LEASE 10m
 //	PLAN_APPROVAL_TTL            72h    RECONCILE_INTERVAL 2m
 //	KEY_MIN_IDLE_DAYS            7      USAGE_WINDOW_DAYS 90      KEY_CUTOVER_WAIT 72h
@@ -74,9 +72,6 @@ type RemediationDashboardConfig struct{ BaseURL string }
 
 type RemediationSafetyConfig struct {
 	DryRunOnly bool // never write to AWS (Execute is simulated); useful in staging
-	// OneClickEnabled turns the dashboard's One-click on (REMEDIATION_ONE_CLICK_ENABLED). Off, no new
-	// One-click plan is made (plans already made keep their flow) and GET /features says so.
-	OneClickEnabled bool
 }
 
 // RemediationIntegrationsConfig holds the Jira / e-mail defaults read from the
@@ -145,7 +140,7 @@ func Remediation() (RemediationConfig, error) {
 			PlatformRoleARN: e.str("AWS_PLATFORM_ROLE_ARN", ""),
 		},
 		Dashboard: RemediationDashboardConfig{BaseURL: e.str("DASHBOARD_BASE_URL", "http://localhost:3000")},
-		Safety:    RemediationSafetyConfig{DryRunOnly: e.bool("REMEDIATOR_DRY_RUN_ONLY", false), OneClickEnabled: e.bool("REMEDIATION_ONE_CLICK_ENABLED", false)},
+		Safety:    RemediationSafetyConfig{DryRunOnly: e.bool("REMEDIATOR_DRY_RUN_ONLY", false)},
 		Integrations: RemediationIntegrationsConfig{
 			Jira: RemediationJiraEnv{
 				Enabled: e.bool("JIRA_ENABLED", false), BaseURL: e.str("JIRA_BASE_URL", ""), Email: e.str("JIRA_EMAIL", ""),

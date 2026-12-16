@@ -27,14 +27,6 @@ type IdentityListFilter struct {
 	// dashboard's rule: no owner tag and no creator known from CloudTrail
 	// (without CloudTrail, no owner tag alone).
 	Shadow bool
-	// Light asks for the cheap form of the list: last_activity_at and idle_days
-	// only. created_by and permission_utilization_pct are then left null and the
-	// permission grants are not read, which is most of the cost of a list
-	// sorted by last activity. For callers that show just who was active last
-	// (the dashboard's latest-activity panel). It is ignored when the request
-	// needs the skipped fields: shadow (needs created_by) or
-	// sort_by=permission_utilization_pct.
-	Light bool
 
 	SortBy    string
 	SortOrder string

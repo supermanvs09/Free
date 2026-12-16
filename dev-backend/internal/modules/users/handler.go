@@ -35,7 +35,7 @@ const (
 	maxPasswordLen = 72 // bcrypt ignores anything past this
 )
 
-var listParams = map[string]struct{}{"q": {}, "role": {}, "status": {}, "page": {}, "page_size": {}}
+var listParams = map[string]struct{}{"q": {}, "role": {}, "status": {}}
 
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	claims := middleware.GetClaims(r)
@@ -47,31 +47,14 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := r.URL.Query()
-	page, size := 1, 25
-	if raw := q.Get("page"); raw != "" {
-		n, e := strconv.Atoi(raw)
-		if e != nil || n < 1 || n > 100000 {
-			httpx.SendJSONResponse(w, http.StatusBadRequest, httpx.APIResponse{Success: false, Message: "page must be between 1 and 100000", Error: "INVALID_PAGE"})
-			return
-		}
-		page = n
-	}
-	if raw := q.Get("page_size"); raw != "" {
-		n, e := strconv.Atoi(raw)
-		if e != nil || n < 1 || n > 100 {
-			httpx.SendJSONResponse(w, http.StatusBadRequest, httpx.APIResponse{Success: false, Message: "page_size must be between 1 and 100", Error: "INVALID_PAGE_SIZE"})
-			return
-		}
-		size = n
-	}
-	list, total, err := h.repo.List(r.Context(), claims.TenantID, trim(q.Get("q"), 120), trim(q.Get("role"), 40), trim(q.Get("status"), 20), size, (page-1)*size)
+	list, err := h.repo.List(r.Context(), claims.TenantID, trim(q.Get("q"), 120), trim(q.Get("role"), 40), trim(q.Get("status"), 20))
 	if err != nil {
 		httpx.SendServerError(w, r, err, "Failed to list users", "USERS_LIST_FAILED")
 		return
 	}
 	httpx.SendJSONResponse(w, http.StatusOK, httpx.APIResponse{
 		Success: true, Message: "Users retrieved successfully",
-		Data: map[string]any{"users": list, "roles": roleOptions(), "pagination": map[string]int{"page": page, "page_size": size, "total": total, "total_pages": (total + size - 1) / size}},
+		Data: map[string]any{"users": list, "roles": roleOptions()},
 	})
 }
 

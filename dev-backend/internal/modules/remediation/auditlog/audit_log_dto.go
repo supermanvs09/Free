@@ -9,7 +9,6 @@ package auditlog
 type AuditQuery struct {
 	PlanID string
 	Limit  int // default 200, maximum 1000
-	Offset int
 }
 
 const (

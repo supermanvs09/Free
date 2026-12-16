@@ -101,43 +101,9 @@ func TestHandlersRefuseBadRequests(t *testing.T) {
 		{"runs bad status", h.Runs, "GET", "/correlation/runs?status=weird", "", "status"},
 		{"runs limit 0", h.Runs, "GET", "/correlation/runs?limit=0", "", "limit"},
 		{"runs limit 201", h.Runs, "GET", "/correlation/runs?limit=201", "", "limit"},
-
-		{"expand without arn", h.Expand, "GET", "/correlation/graph/expand", "", "arn"},
-		{"expand arn with a space", h.Expand, "GET", "/correlation/graph/expand?arn=a%20b", "", "arn"},
-		{"expand arn too long", h.Expand, "GET", "/correlation/graph/expand?arn=" + strings.Repeat("a", maxNodeIDLen+1), "", "arn"},
-		{"expand unknown parameter", h.Expand, "GET", "/correlation/graph/expand?arn=" + arnDev + "&depth=2", "", "depth"},
-		{"expand bad direction", h.Expand, "GET", "/correlation/graph/expand?arn=" + arnDev + "&direction=up", "", "direction"},
-		{"expand bad service", h.Expand, "GET", "/correlation/graph/expand?arn=" + arnDev + "&service=S3!x", "", "service"},
-		{"expand limit 0", h.Expand, "GET", "/correlation/graph/expand?arn=" + arnDev + "&limit=0", "", "limit"},
-		{"expand limit 201", h.Expand, "GET", "/correlation/graph/expand?arn=" + arnDev + "&limit=201", "", "limit"},
-		{"expand negative offset", h.Expand, "GET", "/correlation/graph/expand?arn=" + arnDev + "&offset=-1", "", "offset"},
-
-		{"impact without arn", h.Impact, "GET", "/correlation/graph/impact", "", "arn"},
-		{"impact depth 9", h.Impact, "GET", "/correlation/graph/impact?arn=" + arnDev + "&depth=9", "", "depth"},
-		{"impact max_nodes 0", h.Impact, "GET", "/correlation/graph/impact?arn=" + arnDev + "&max_nodes=0", "", "max_nodes"},
-		{"impact max_nodes 1001", h.Impact, "GET", "/correlation/graph/impact?arn=" + arnDev + "&max_nodes=1001", "", "max_nodes"},
-		{"impact unknown parameter", h.Impact, "GET", "/correlation/graph/impact?arn=" + arnDev + "&service=s3", "", "service"},
-
-		{"policy without arn", h.Policy, "GET", "/correlation/graph/policy", "", "arn"},
-		{"policy arn with a space", h.Policy, "GET", "/correlation/graph/policy?arn=a%20b", "", "arn"},
-		{"policy arn too long", h.Policy, "GET", "/correlation/graph/policy?arn=" + strings.Repeat("a", maxNodeIDLen+1), "", "arn"},
-		{"policy unknown parameter", h.Policy, "GET", "/correlation/graph/policy?arn=arn:aws:iam::aws:policy/P&depth=2", "", "depth"},
-		{"policy id that is not a policy", h.Policy, "GET", "/correlation/graph/policy?arn=principal:public", "", "arn"},
-		{"policy id of a group node", h.Policy, "GET", "/correlation/graph/policy?arn=*", "", "arn"},
-
-		{"refresh with a query parameter", h.Refresh, "POST", "/correlation/refresh?scan_id=x", "", "scan_id"},
-		{"refresh with broken JSON", h.Refresh, "POST", "/correlation/refresh", "{", "body"},
-		{"refresh with an unknown field", h.Refresh, "POST", "/correlation/refresh", `{"account":"1"}`, "body"},
-		{"refresh with a long scan id", h.Refresh, "POST", "/correlation/refresh", `{"scan_id":"` + strings.Repeat("s", 101) + `"}`, "scan_id"},
-
-		{"builds bad id", h.Builds, "GET", "/correlation/builds?id=nope", "", "id"},
-		{"builds id with status", h.Builds, "GET", "/correlation/builds?id=" + uuid + "&status=failed", "", "id"},
-		{"builds bad status", h.Builds, "GET", "/correlation/builds?status=weird", "", "status"},
-		{"builds limit 0", h.Builds, "GET", "/correlation/builds?limit=0", "", "limit"},
 	}
-	for i, c := range cases {
-		// One tenant per case: the per-tenant rate limit (a burst of 50) is not what is under test.
-		code, e, raw := serve(c.fn, request(c.method, c.url, c.body, fmt.Sprintf("acme%d", i)))
+	for _, c := range cases {
+		code, e, raw := serve(c.fn, request(c.method, c.url, c.body, "acme"))
 		if code != http.StatusBadRequest || e.Error.Code != codeInvalid || e.Error.Field != c.field {
 			t.Errorf("%s: got %d %s, want 400 %s on field %q", c.name, code, raw, codeInvalid, c.field)
 		}

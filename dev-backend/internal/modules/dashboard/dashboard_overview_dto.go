@@ -14,13 +14,13 @@ import (
 type DashboardOverviewResponse struct {
 	KPIs   DashboardKPIs   `json:"kpis"`
 	Charts DashboardCharts `json:"charts"`
-	// ActivityDataAvailable is true when the collector had CloudTrail data for
-	// every selected account and region (nhi_dashboard_facts.cloudtrail_available);
-	// false otherwise, including before the first facts are written.
+	// ActivityDataAvailable is false when CloudTrail data could not be read;
+	// stale counts then fall back to creation dates only.
 	ActivityDataAvailable bool `json:"activity_data_available"`
-	// FactsComputedAt is when the collector computed the oldest of the
-	// nhi_dashboard_facts rows behind the KPIs; null when there are none.
-	FactsComputedAt *time.Time `json:"facts_computed_at"`
+	// ActivityPending: the CloudTrail reads overran the wait and the figures
+	// that need them fell back to creation dates; they finish in the
+	// background, so a reload shortly after has them.
+	ActivityPending bool `json:"activity_pending"`
 	// RecentChanges is what the latest discovery scan changed, within the
 	// caller's scope; null before the first scan.
 	RecentChanges *identitygraph.RecentChanges `json:"recent_changes"`
@@ -60,11 +60,10 @@ type DashboardCharts struct {
 	// TrustEdgesByType: active trust edges per edge_type, largest first.
 	TrustEdgesByType []EdgeTypeCount `json:"trust_edges_by_type"`
 	// EventVolume: CloudTrail events per UTC day over the last 30 days in the
-	// selected accounts, from the accounts' "all" facts rows (empty when no
-	// account has CloudTrail data).
+	// selected accounts (empty when CloudTrail cannot be read).
 	EventVolume []GrowthPoint `json:"event_volume"`
-	// CredentialUtilization: credentials by AWS's last-used date, in the fixed
-	// bucket order used_7d, used_30d, used_90d, idle_90d, never_used.
+	// CredentialUtilization: credentials by last use, in the fixed bucket
+	// order used_7d, used_30d, used_90d, idle_90d, never_used.
 	CredentialUtilization []BucketCount `json:"credential_utilization"`
 }
 
@@ -117,12 +116,5 @@ type DashboardTrendPoint struct {
 }
 
 type DashboardTrendsResponse struct {
-	Trends     []DashboardTrendPoint `json:"trends"`
-	Pagination TrendPagination       `json:"pagination"`
-}
-type TrendPagination struct {
-	Limit      int  `json:"limit"`
-	Offset     int  `json:"offset"`
-	HasMore    bool `json:"has_more"`
-	NextOffset *int `json:"next_offset"`
+	Trends []DashboardTrendPoint `json:"trends"`
 }

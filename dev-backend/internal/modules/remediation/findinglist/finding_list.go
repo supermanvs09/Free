@@ -19,7 +19,7 @@ type Handler struct{ core *engine.Service }
 
 func NewHandler(core *engine.Service) *Handler { return &Handler{core: core} }
 
-var allowed = common.Allow("status", "severity", "q", "stage", "identity_class", "rule_id", "account_id", "limit", "offset")
+var allowed = common.Allow("status", "severity", "q", "stage", "identity_class", "limit", "offset")
 
 var stages = map[string]bool{"": true, "todo": true, "in_progress": true, "waiting_scan": true}
 var statuses = map[string]bool{"": true, "OPEN": true, "RESOLVED": true, "ALL": true}
@@ -75,7 +75,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := h.list(r.Context(), c, store.FindingListFilter{
 		Status: status, Severity: strings.TrimSpace(q.Get("severity")), Search: strings.TrimSpace(q.Get("q")),
-		Stage: stage, Class: class, RuleID: strings.TrimSpace(q.Get("rule_id")), AccountID: strings.TrimSpace(q.Get("account_id")), Limit: limit, Offset: max(0, offset),
+		Stage: stage, Class: class, Limit: limit, Offset: max(0, offset),
 	})
 	if err != nil {
 		common.Fail(w, r, "list findings to fix", err)

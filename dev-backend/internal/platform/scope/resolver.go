@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"nhi-backend-api/internal/platform/datasource"
 	"strings"
-	"sync"
 
 	"github.com/lib/pq"
 
@@ -110,22 +109,21 @@ func (r *Resolver) Resolve(ctx context.Context, userID, tenantID, dbName string)
 	}
 	if settings.exists {
 		s.HasUserSettings = true
-		s.AccountIDs, s.Regions, err = both(
-			func() ([]string, error) {
-				return r.existingAccounts(ctx, tenantDB, dbName, tenantID, settings.accountIDs)
-			},
-			func() ([]string, error) {
-				return r.existingRegions(ctx, tenantDB, dbName, tenantID, settings.regions)
-			},
-		)
+		validAccounts, err := r.existingAccounts(ctx, tenantDB, dbName, tenantID, settings.accountIDs)
 		if err != nil {
 			return nil, err
 		}
+		validRegions, err := r.existingRegions(ctx, tenantDB, dbName, tenantID, settings.regions)
+		if err != nil {
+			return nil, err
+		}
+		s.AccountIDs, s.Regions = validAccounts, validRegions
 	} else {
-		s.AccountIDs, s.Regions, err = both(
-			func() ([]string, error) { return r.defaultAccounts(ctx, tenantDB, dbName, tenantID) },
-			func() ([]string, error) { return r.defaultRegions(ctx, tenantDB, dbName, tenantID) },
-		)
+		s.AccountIDs, err = r.defaultAccounts(ctx, tenantDB, dbName, tenantID)
+		if err != nil {
+			return nil, err
+		}
+		s.Regions, err = r.defaultRegions(ctx, tenantDB, dbName, tenantID)
 		if err != nil {
 			return nil, err
 		}
@@ -133,37 +131,6 @@ func (r *Resolver) Resolve(ctx context.Context, userID, tenantID, dbName string)
 
 	s.AccountIDs = narrowAccounts(ctx, s.AccountIDs)
 	return s, nil
-}
-
-// both runs two independent lookups at the same time and returns their results.
-// The accounts and the regions of a scope do not depend on each other, and with
-// the database a network hop away the two queries then cost one round trip
-// instead of two. If both fail the first one's error is returned, as when they
-// ran one after the other. A panic in either becomes an error: it would
-// otherwise bypass net/http's per-request recovery and stop the process.
-func both(a, b func() ([]string, error)) (ra, rb []string, err error) {
-	var wg sync.WaitGroup
-	var errA, errB error
-	run := func(f func() ([]string, error), out *[]string, e *error) {
-		defer wg.Done()
-		defer func() {
-			if rec := recover(); rec != nil {
-				*e = fmt.Errorf("scope lookup panic: %v", rec)
-			}
-		}()
-		*out, *e = f()
-	}
-	wg.Add(2)
-	go run(a, &ra, &errA)
-	go run(b, &rb, &errB)
-	wg.Wait()
-	if errA != nil {
-		return nil, nil, errA
-	}
-	if errB != nil {
-		return nil, nil, errB
-	}
-	return ra, rb, nil
 }
 
 // ResolveTenant resolves only the tenant's pool and schema. The ISPM posture

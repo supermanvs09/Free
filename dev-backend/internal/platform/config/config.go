@@ -113,10 +113,13 @@ func (d DatabaseConfig) GetConnectionString() string {
 		User:   url.UserPassword(d.User, d.Password),
 		Host:   net.JoinHostPort(d.Host, strconv.Itoa(port)),
 		Path:   "/" + d.DBName(),
-		// statement_timeout (a Postgres runtime parameter, sent by pgx at
-		// connect) stops a runaway query from holding a connection forever;
-		// it is below the HTTP write timeout so the client still gets an answer.
-		RawQuery: url.Values{"sslmode": []string{sslmode}, "statement_timeout": []string{"25000"}}.Encode(),
+				// statement_timeout (a Postgres runtime parameter, sent by pgx at
+		// connect) stops a runaway query from holding a connection forever.
+		// Raised from 25 s to 600 s: genome queries over large alert windows
+		// need minutes, not seconds (25 s STORE_TIMEOUT removed). Still a
+		// backstop — delete the parameter entirely for no limit at all.
+		RawQuery: url.Values{"sslmode": []string{sslmode}, "statement_timeout": []string{"600000"}}.Encode(),
+
 	}
 	return u.String()
 }
@@ -310,7 +313,10 @@ func (c *Config) applyDefaults() {
 		c.ClickHouse.DatabaseSuffix = DefaultClickHouseSuffix
 	}
 	if c.ClickHouse.TimeoutSeconds == 0 {
-		c.ClickHouse.TimeoutSeconds = 5
+		// 15, not 5: an identity lookup (last seen, creators) scans the
+		// account's events, and on a large tenant one scan takes several
+		// seconds when other dashboard reads run alongside it.
+		c.ClickHouse.TimeoutSeconds = 15
 	}
 }
 

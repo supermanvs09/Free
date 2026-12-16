@@ -20,16 +20,8 @@ type EmailSyncStatus struct {
 	// there is no cursor or the id is not a finding-history id.
 	LastEvent *SyncEvent `json:"last_event"`
 	// PendingCount is how many finding events come after the cursor; Pending lists the oldest ones.
-	PendingCount      int                  `json:"pending_count"`
-	Pending           []SyncEvent          `json:"pending"`
-	PendingPagination *EmailSyncPagination `json:"pending_pagination,omitempty"`
-}
-
-type EmailSyncPagination struct {
-	Limit      int  `json:"limit"`
-	Offset     int  `json:"offset"`
-	HasMore    bool `json:"has_more"`
-	NextOffset *int `json:"next_offset,omitempty"`
+	PendingCount int         `json:"pending_count"`
+	Pending      []SyncEvent `json:"pending"`
 }
 
 // SyncEvent is one row of ispm_finding_history with its finding.

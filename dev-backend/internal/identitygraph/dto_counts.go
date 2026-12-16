@@ -1,21 +1,13 @@
 package identitygraph
 
 type FilterResponse struct {
-	Accounts          []AccountFilter             `json:"accounts"`
-	Regions           []RegionFilter              `json:"regions"`
-	IdentityTypes     []TypeCountFilter           `json:"identity_types"`
-	FunctionalClasses []ClassCountFilter          `json:"functional_classes"`
-	CredentialTypes   []TypeCountFilter           `json:"credential_types"`
-	Environments      []EnvironmentCountFilter    `json:"environments"`
-	Statuses          []StatusCountFilter         `json:"statuses"`
-	Pagination        map[string]FilterPagination `json:"pagination,omitempty"`
-}
-
-type FilterPagination struct {
-	Page       int `json:"page"`
-	PageSize   int `json:"page_size"`
-	Total      int `json:"total"`
-	TotalPages int `json:"total_pages"`
+	Accounts          []AccountFilter          `json:"accounts"`
+	Regions           []RegionFilter           `json:"regions"`
+	IdentityTypes     []TypeCountFilter        `json:"identity_types"`
+	FunctionalClasses []ClassCountFilter       `json:"functional_classes"`
+	CredentialTypes   []TypeCountFilter        `json:"credential_types"`
+	Environments      []EnvironmentCountFilter `json:"environments"`
+	Statuses          []StatusCountFilter      `json:"statuses"`
 }
 
 type AccountFilter struct {

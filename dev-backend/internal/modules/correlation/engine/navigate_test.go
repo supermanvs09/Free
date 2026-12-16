@@ -203,20 +203,9 @@ func TestPathsBetween(t *testing.T) {
 	if got := paths[0]; got.EvidenceRank < paths[len(paths)-1].EvidenceRank {
 		t.Errorf("paths are ordered strongest evidence first: %d before %d", got.EvidenceRank, paths[len(paths)-1].EvidenceRank)
 	}
-	none, err := e.PathsBetween(testCtx(), &Scope{}, arnUser, "arn:aws:iam::111111111111:role/Nowhere")
+	none, err := e.PathsBetween(testCtx(), &Scope{}, arnUser, "arn:aws:s3:::nothing")
 	if err != nil || none == nil || len(none) != 0 {
 		t.Errorf("no path is an empty list, not an error: %v %v", none, err)
-	}
-	// AdminRole holds a grant on every resource (`*`): that reaches a concrete bucket
-	// too, flagged as a wildcard grant (it used to answer "no path").
-	bucket, err := e.PathsBetween(testCtx(), &Scope{}, arnUser, "arn:aws:s3:::nothing")
-	if err != nil || len(bucket) == 0 {
-		t.Fatalf("a wildcard grant reaches a specific bucket: %v %v", bucket, err)
-	}
-	for _, p := range bucket {
-		if p.TargetARN != AllResourcesARN || !containsString(p.Limitations, "wildcard_resource_grant") {
-			t.Errorf("a wildcard path is flagged: %+v", p)
-		}
 	}
 	if _, err := e.PathsBetween(testCtx(), &Scope{}, "arn:aws:iam::111111111111:role/Nope", arnAdmin); !errors.Is(err, ErrCredentialNotFound) {
 		t.Errorf("unknown source: %v", err)

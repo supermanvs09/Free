@@ -23,11 +23,6 @@ type Engine struct {
 	gdata   map[string]*graphDataEntry
 
 	readOnly bool // compute and return only; write nothing anywhere
-
-	// The tenant access graph in Neo4j (see factgraph_types.go), built after a
-	// scan and read by the expand and impact endpoints. Optional: nil or
-	// disabled means every graph answer comes from PostgreSQL.
-	fg *FactGraph
 }
 
 // SetReadOnly makes the engine compute without writing: no derived-edge rebuild,
@@ -79,11 +74,7 @@ func (e *Engine) assumeGraph(ctx context.Context, ds *Scope, refresh bool) *Assu
 // WhoCanAssume answers the inward question: which principals can assume this
 // role, and which roles can reach it through chains of up to depth hops.
 func (e *Engine) WhoCanAssume(ctx context.Context, ds *Scope, roleARN string, depth int) (*InboundResult, bool) {
-	in, ok := e.assumeGraph(ctx, ds, false).Inbound(roleARN, depth)
-	if !ok {
-		return nil, false
-	}
-	return ds.View.scopeInbound(in)
+	return e.assumeGraph(ctx, ds, false).Inbound(roleARN, depth)
 }
 
 func NewEngine(repo Repo) *Engine {
@@ -143,12 +134,6 @@ func (e *Engine) ReverseAccess(ctx context.Context, ds *Scope, resourceARN strin
 			IsReverseAccess:      true,
 		})
 	}
-	if ds.View != nil {
-		if !ds.View.AllowsNode(resourceARN) {
-			return []BlastRadiusPath{}, nil
-		}
-		paths = ds.View.FilterPaths(paths)
-	}
 	return paths, nil
 }
 
@@ -162,20 +147,9 @@ func (e *Engine) LoadCompositionRules(ctx context.Context, ds *Scope) ([]Composi
 	return e.repo.LoadCompositionRules(ctx, ds)
 }
 
-// LoadPathTypes loads the active path type definitions from PG (the catalogue
-// lists what is switched on; the rule book sees the switched-off ones too).
+// LoadPathTypes loads path type definitions from PG.
 func (e *Engine) LoadPathTypes(ctx context.Context, ds *Scope) ([]PathType, error) {
-	all, err := e.repo.LoadPathTypes(ctx, ds)
-	if err != nil {
-		return nil, err
-	}
-	out := make([]PathType, 0, len(all))
-	for _, pt := range all {
-		if pt.IsActive {
-			out = append(out, pt)
-		}
-	}
-	return out, nil
+	return e.repo.LoadPathTypes(ctx, ds)
 }
 
 // cacheNotBefore is the oldest stored result the engine will still serve. The
@@ -192,21 +166,7 @@ func (e *Engine) ComputeBlastRadius(ctx context.Context, ds *Scope, credentialAR
 
 // ComputeBlastRadiusOpts runs the traversal for a credential ARN. With refresh
 // set the cache is bypassed and the result recomputed.
-//
-// The computation, its cache and the stored result always cover the whole
-// tenant, so they are right for every user. When the scope carries a View, the
-// answer is then cut to that user's accounts and regions (paths that leave the
-// selection are dropped, the summary is derived again) without touching the
-// stored original.
 func (e *Engine) ComputeBlastRadiusOpts(ctx context.Context, ds *Scope, credentialARN string, refresh bool) (*BlastRadiusResult, error) {
-	res, err := e.computeBlastRadiusFull(ctx, ds, credentialARN, refresh)
-	if err != nil || ds.View == nil {
-		return res, err
-	}
-	return e.scopeBlastRadius(e.ruleBook(ctx, ds), ds.View, res)
-}
-
-func (e *Engine) computeBlastRadiusFull(ctx context.Context, ds *Scope, credentialARN string, refresh bool) (*BlastRadiusResult, error) {
 	rb := e.ruleBook(ctx, ds)
 
 	if !refresh {
@@ -240,11 +200,9 @@ func (e *Engine) computeBlastRadiusFull(ctx context.Context, ds *Scope, credenti
 	}
 
 	// correlation_access_edges is derived (no collector writes it): refresh it
-	// from effective_permissions before Phase 1 reads it. Scoped to this
-	// credential only — Phase 1 reads edges for the source ARN, and a full
-	// rebuild on every run is what caused poller timeouts on large schemas.
+	// from effective_permissions before Phase 1 reads it.
 	if pgRepo, ok := e.repo.(*PGRepo); ok && !e.readOnly {
-		if _, err := pgRepo.ComputeISPMEdges(ctx, ds, credentialARN); err != nil {
+		if _, err := pgRepo.ComputeISPMEdges(ctx, ds); err != nil {
 			log.Printf("WARNING: %s pre-processor: %v", accessEdgesTable, err)
 		}
 	}

@@ -6,7 +6,6 @@ import (
 	"io"
 	"net/http"
 	"regexp"
-	"strconv"
 	"strings"
 
 	"github.com/gorilla/mux"
@@ -45,23 +44,8 @@ func (h *AWSIntegrationHandler) Get(w http.ResponseWriter, r *http.Request) {
 		httpx.SendJSONResponse(w, http.StatusUnauthorized, httpx.APIResponse{Success: false, Message: "Unauthorized", Error: "UNAUTHORIZED"})
 		return
 	}
-	if httpx.RejectUnknownQuery(w, r, map[string]struct{}{"page": {}, "page_size": {}}) {
+	if httpx.RejectUnknownQuery(w, r, httpx.NoQueryAllowed) {
 		return
-	}
-	page, pageSize := 1, 25
-	for name, target := range map[string]*int{"page": &page, "page_size": &pageSize} {
-		if raw := strings.TrimSpace(r.URL.Query().Get(name)); raw != "" {
-			n, err := strconv.Atoi(raw)
-			max := 100000
-			if name == "page_size" {
-				max = 100
-			}
-			if err != nil || n < 1 || n > max {
-				httpx.SendJSONResponse(w, http.StatusBadRequest, httpx.APIResponse{Success: false, Message: name + " is out of range", Error: "INVALID_PAGINATION"})
-				return
-			}
-			*target = n
-		}
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	result, err := h.service.Get(r.Context(), AWSCaller{TenantID: claims.TenantID, Schema: claims.DBName, Actor: claims.UserID}, canManageAWS(claims.Role))
@@ -72,18 +56,6 @@ func (h *AWSIntegrationHandler) Get(w http.ResponseWriter, r *http.Request) {
 	if !canManageAWS(claims.Role) {
 		hideOtherPeople(result, claims.UserID)
 	}
-	total := len(result.Accounts)
-	start := (page - 1) * pageSize
-	if start > total {
-		start = total
-	}
-	end := start + pageSize
-	if end > total {
-		end = total
-	}
-	result.Accounts = result.Accounts[start:end]
-	totalPages := (total + pageSize - 1) / pageSize
-	result.AccountsPagination = &AWSListPagination{Page: page, PageSize: pageSize, Total: total, TotalPages: totalPages}
 	httpx.SendJSONResponse(w, http.StatusOK, httpx.APIResponse{Success: true, Message: "AWS connection retrieved", Data: result})
 }
 

@@ -23,5 +23,5 @@ func (s *AuditLogService) List(ctx context.Context, c common.Caller, q AuditQuer
 	if q.PlanID != "" && !common.UUIDRegex.MatchString(q.PlanID) {
 		return nil, &common.ParamError{Field: "plan_id", Message: "plan_id must be a UUID"}
 	}
-	return s.repo.List(ctx, c.TenantID, strings.ToLower(q.PlanID), common.ClampLimit(q.Limit, defaultLimit, maxLimit), max(0, q.Offset))
+	return s.repo.List(ctx, c.TenantID, strings.ToLower(q.PlanID), common.ClampLimit(q.Limit, defaultLimit, maxLimit))
 }

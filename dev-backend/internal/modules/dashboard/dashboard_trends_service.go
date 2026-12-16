@@ -19,7 +19,7 @@ func NewDashboardTrendsService(repo *DashboardTrendsRepository, resolver *scope.
 // default accounts), as for every other dashboard API.
 type TrendsQuery struct {
 	AccountIDs, Regions []string
-	Limit, Offset       int
+	Limit               int
 	Aggregate           bool
 }
 
@@ -32,18 +32,9 @@ func (s *DashboardTrendsService) Get(ctx context.Context, userID, tenantID, dbNa
 	if err != nil {
 		return nil, err
 	}
-	points, err := s.repo.Trends(ctx, resolved, accounts, q.Limit+1, q.Offset, q.Aggregate)
+	points, err := s.repo.Trends(ctx, resolved, accounts, q.Limit, q.Aggregate)
 	if err != nil {
 		return nil, err
 	}
-	hasMore := len(points) > q.Limit
-	if hasMore {
-		points = points[:q.Limit]
-	}
-	page := TrendPagination{Limit: q.Limit, Offset: q.Offset, HasMore: hasMore}
-	if hasMore {
-		next := q.Offset + q.Limit
-		page.NextOffset = &next
-	}
-	return &DashboardTrendsResponse{Trends: points, Pagination: page}, nil
+	return &DashboardTrendsResponse{Trends: points}, nil
 }

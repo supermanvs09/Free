@@ -78,17 +78,13 @@ func (s *RunStore) Get(ctx context.Context, schema, id string) (*Run, error) {
 	return r, err
 }
 
-func (s *RunStore) List(ctx context.Context, schema, status string, limit int, offsets ...int) ([]Run, error) {
+func (s *RunStore) List(ctx context.Context, schema, status string, limit int) ([]Run, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
-	offset := 0
-	if len(offsets) > 0 && offsets[0] > 0 {
-		offset = offsets[0]
-	}
 	rows, err := s.db.QueryContext(ctx, fmt.Sprintf(
-		`SELECT %s FROM %s WHERE ($1 = '' OR status = $1) ORDER BY requested_at DESC LIMIT $2 OFFSET $3`,
-		runCols, runsTable(schema)), status, limit, offset)
+		`SELECT %s FROM %s WHERE ($1 = '' OR status = $1) ORDER BY requested_at DESC LIMIT $2`,
+		runCols, runsTable(schema)), status, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -102,12 +98,6 @@ func (s *RunStore) List(ctx context.Context, schema, status string, limit int, o
 		out = append(out, *r)
 	}
 	return out, rows.Err()
-}
-
-func (s *RunStore) Count(ctx context.Context, schema, status string) (int, error) {
-	var n int
-	err := s.db.QueryRowContext(ctx, fmt.Sprintf(`SELECT count(*) FROM %s WHERE ($1 = '' OR status = $1)`, runsTable(schema)), status).Scan(&n)
-	return n, err
 }
 
 // claim atomically takes the oldest pending run (SKIP LOCKED lets several

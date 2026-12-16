@@ -61,6 +61,7 @@ func (c *ttlCache[V]) set(k string, v V) {
 type seenEntry struct {
 	t     time.Time
 	found bool
+	from  time.Time // when !found: no events from here on (zero: none ever)
 }
 
 // ActivityService hands out per-request ActivitySources backed by ClickHouse.
@@ -71,10 +72,13 @@ type ActivityService struct {
 	lookup   *IdentityLookupRepository
 	seen     *ttlCache[seenEntry]
 	creators *ttlCache[string]
-	// used holds the distinct actions seen per key, per usage window (see
-	// usedWindowBucket). An empty list is a real answer: "nothing used".
-	used     *ttlCache[[]eventstore.UsedAction]
+	used     *ttlCache[[]eventstore.UsedAction] // per key and hour-truncated window start
 	accounts *ttlCache[[]string]
+	// scans holds one slot per tenant: one request at a time scans for
+	// missing last-seen times, so a concurrent request with the same keys
+	// (dashboard overview and identities list load together) reads them from
+	// the cache instead of scanning the events table a second time.
+	scans sync.Map // tenantID -> chan struct{}
 	// monitored, when set, answers the Activity tabs of monitored workload
 	// identities from the NHI Genome event store (see monitored_activity.go).
 	monitored MonitoredActivity
@@ -161,21 +165,39 @@ func (r *RequestActivity) scopeFor(ctx context.Context) (eventstore.Scope, bool)
 }
 
 func (r *RequestActivity) LastSeen(ctx context.Context, keys []string) map[string]time.Time {
+	return r.LastSeenSince(ctx, keys, time.Time{})
+}
+
+// LastSeenSince is LastSeen limited to events at or after since (zero: all
+// history); a key absent from the result had no events in that window. The
+// cache is shared across windows: a found time is the key's newest event, so
+// it answers any window, and "nothing since X" answers any window starting at
+// or after X. A full-history read after a windowed one (identities list after
+// the dashboard) therefore only scans the part before the window.
+func (r *RequestActivity) LastSeenSince(ctx context.Context, keys []string, since time.Time) map[string]time.Time {
 	out := map[string]time.Time{}
 	keys = dedupeKeys(keys)
 	if len(keys) == 0 || !r.Available() {
 		return out
 	}
-	var miss []string
-	for _, k := range keys {
-		if e, ok := r.svc.seen.get(r.tenantID + "|" + k); ok {
-			if e.found {
-				out[k] = e.t
-			}
-			continue
-		}
-		miss = append(miss, k)
+	since = since.Truncate(time.Hour) // a stable window, so the next request hits the cache
+	cached := func() ([]string, time.Time) {
+		return fromSeenCache(func(k string) (seenEntry, bool) { return r.svc.seen.get(r.tenantID + "|" + k) }, keys, since, out)
 	}
+	if miss, _ := cached(); len(miss) == 0 {
+		return out
+	}
+	// ponytail: one scan per tenant at a time; scans are CPU-bound on the same
+	// table, so running them side by side only splits the CPU between them.
+	slot, _ := r.svc.scans.LoadOrStore(r.tenantID, make(chan struct{}, 1))
+	select {
+	case slot.(chan struct{}) <- struct{}{}:
+		defer func() { <-slot.(chan struct{}) }()
+	case <-ctx.Done():
+		r.fail("last seen", ctx.Err())
+		return out
+	}
+	miss, searched := cached() // the request we waited for may have filled them
 	if len(miss) == 0 {
 		return out
 	}
@@ -183,6 +205,7 @@ func (r *RequestActivity) LastSeen(ctx context.Context, keys []string) map[strin
 	if !ok {
 		return out
 	}
+	sc.Start, sc.End = since, searched
 	found, err := r.svc.Ch.LastSeenByKeys(ctx, miss, sc)
 	if err != nil {
 		r.fail("last seen", err)
@@ -190,12 +213,41 @@ func (r *RequestActivity) LastSeen(ctx context.Context, keys []string) map[strin
 	}
 	for _, k := range miss {
 		t, ok := found[k]
-		r.svc.seen.set(r.tenantID+"|"+k, seenEntry{t: t, found: ok})
+		r.svc.seen.set(r.tenantID+"|"+k, seenEntry{t: t, found: ok, from: since})
 		if ok {
 			out[k] = t
 		}
 	}
 	return out
+}
+
+// fromSeenCache fills out with the cached answers for the window starting at
+// since and returns the keys it cannot answer, plus how far back all of those
+// were already searched (zero: at least one never was).
+func fromSeenCache(get func(string) (seenEntry, bool), keys []string, since time.Time, out map[string]time.Time) (miss []string, searched time.Time) {
+	allSearched := true
+	for _, k := range keys {
+		e, ok := get(k)
+		if ok && e.found {
+			if !e.t.Before(since) {
+				out[k] = e.t
+			}
+			continue
+		}
+		if ok && !e.from.After(since) {
+			continue // already known: nothing since e.from
+		}
+		miss = append(miss, k)
+		if !ok {
+			allSearched = false
+		} else if e.from.After(searched) {
+			searched = e.from
+		}
+	}
+	if !allSearched {
+		searched = time.Time{}
+	}
+	return miss, searched
 }
 
 func (r *RequestActivity) Creators(ctx context.Context, arns []string) map[string]string {
@@ -235,68 +287,60 @@ func (r *RequestActivity) Creators(ctx context.Context, arns []string) map[strin
 	return out
 }
 
+// UsedActionSets is cached per key like last-seen, and scans in the tenant's
+// scan slot: the dashboard, identities list and detail pages all ask for it,
+// and each read is a scan of the usage window.
 func (r *RequestActivity) UsedActionSets(ctx context.Context, keys []string, since time.Time) map[string][]eventstore.UsedAction {
 	keys = dedupeKeys(keys)
 	if len(keys) == 0 || !r.Available() {
 		return nil
 	}
+	since = since.Truncate(time.Hour) // a stable window, so the next request hits the cache
+	out := map[string][]eventstore.UsedAction{}
+	cacheKey := func(k string) string { return r.tenantID + "|" + since.Format(time.RFC3339) + "|" + k }
+	cached := func() (miss []string) {
+		for _, k := range keys {
+			if v, ok := r.svc.used.get(cacheKey(k)); ok {
+				if len(v) > 0 {
+					out[k] = v
+				}
+				continue
+			}
+			miss = append(miss, k)
+		}
+		return miss
+	}
+	if len(cached()) == 0 {
+		return out
+	}
+	slot, _ := r.svc.scans.LoadOrStore(r.tenantID, make(chan struct{}, 1))
+	select {
+	case slot.(chan struct{}) <- struct{}{}:
+		defer func() { <-slot.(chan struct{}) }()
+	case <-ctx.Done():
+		r.fail("used actions", ctx.Err())
+		return nil
+	}
+	miss := cached() // the request we waited for may have filled them
+	if len(miss) == 0 {
+		return out
+	}
 	accounts := r.TenantAccounts(ctx)
 	if len(accounts) == 0 {
 		return nil
 	}
-	if r.svc.used == nil {
-		out, err := r.svc.Ch.UsedActionsByKeys(ctx, keys, accounts, since)
-		if err != nil {
-			r.fail("used actions", err)
-			return nil
-		}
-		return out
-	}
-
-	// The actions a key used depend only on the key, the tenant's accounts and
-	// the window, so each key is cached on its own, like LastSeen. The map is
-	// built fresh for every call (callers add their own entries to it); the
-	// action slices inside are shared and must be treated as read-only.
-	bucket := usedWindowBucket(since)
-	out := map[string][]eventstore.UsedAction{}
-	var miss []string
-	for _, k := range keys {
-		if v, ok := r.svc.used.get(r.tenantID + "|" + bucket + "|" + k); ok {
-			if len(v) > 0 {
-				out[k] = v
-			}
-			continue
-		}
-		miss = append(miss, k)
-	}
-	if len(miss) == 0 {
-		return out
-	}
 	found, err := r.svc.Ch.UsedActionsByKeys(ctx, miss, accounts, since)
 	if err != nil {
-		// Nothing is cached on failure, so the next request asks again.
 		r.fail("used actions", err)
 		return nil
 	}
 	for _, k := range miss {
-		r.svc.used.set(r.tenantID+"|"+bucket+"|"+k, found[k])
-		if v := found[k]; len(v) > 0 {
-			out[k] = v
+		r.svc.used.set(cacheKey(k), found[k])
+		if len(found[k]) > 0 {
+			out[k] = found[k]
 		}
 	}
 	return out
-}
-
-// usedWindowBucket names the usage window for the cache key. Callers pass
-// "now minus 90 days", which moves every second, so the window is keyed by its
-// UTC day: an entry (kept 5 minutes) is at most a day's drift from the exact
-// window, and a new day starts a new set of entries. A zero time means "no
-// lower bound" and has its own bucket.
-func usedWindowBucket(since time.Time) string {
-	if since.IsZero() {
-		return "all"
-	}
-	return since.UTC().Format("2006-01-02")
 }
 
 func (r *RequestActivity) UsedPermissions(ctx context.Context, keys []string, since time.Time) []eventstore.UsedPermission {
