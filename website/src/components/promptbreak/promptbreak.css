@@ -105,15 +105,41 @@
 .pbh { padding: clamp(56px, 7vw, 104px) 0 clamp(40px, 5vw, 72px); }
 .pbh-mark { margin: 0; font: 650 clamp(64px, 15.2vw, 212px)/.86 var(--sans); letter-spacing: -.06em; color: var(--ink); white-space: nowrap; }
 .pbh-brk { position: relative; display: inline-block; color: var(--pb-mint); }
-.pbh-brk > span:first-child { display: block; clip-path: polygon(0 0, 100% 0, 100% 40%, 0 64%); }
-.pbh-brk > span:last-child { position: absolute; inset: 0; clip-path: polygon(0 64%, 100% 40%, 100% 100%, 0 100%); translate: .035em .045em; animation: pbh-slip 1s .35s cubic-bezier(.16, 1, .3, 1) both; }
-@keyframes pbh-slip { from { translate: 0 0; } }
+.pbh-brk > span:first-child { display: block; }
+.pbh-mark.broken .pbh-brk > span:first-child { clip-path: polygon(0 0, 100% 0, 100% 40%, 0 64%); }
+.pbh-brk > span:last-child { visibility: hidden; position: absolute; inset: 0; clip-path: polygon(0 64%, 100% 40%, 100% 100%, 0 100%); transition: translate .9s cubic-bezier(.16, 1, .3, 1) .25s; }
+.pbh-mark.broken .pbh-brk > span:last-child { visibility: visible; translate: .035em .045em; }
 .pbh-row { display: grid; gap: 28px; align-items: end; margin-top: clamp(32px, 4vw, 56px); padding-top: clamp(24px, 3vw, 36px); border-top: 1px solid var(--line); }
 @media (min-width: 900px) { .pbh-row { grid-template-columns: minmax(0, 1fr) auto; gap: 48px; } }
 .pbh-q { margin: 0; font: 500 clamp(30px, 3.4vw, 46px)/1.08 var(--serif); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
 .pbh-lead { margin: 14px 0 0; max-width: 620px; font-size: clamp(16px, 1.3vw, 18.5px); font-weight: 500; line-height: 1.5; color: var(--ink-3); text-wrap: pretty; }
 .pbh-row .pb-btn { justify-self: start; }
-@media (prefers-reduced-motion: reduce) { .pbh-brk > span:last-child { animation: none; } }
+.pbh-row > div .pb-btn { margin-top: 28px; }
+@media (min-width: 900px) { .pbh-row { align-items: center; } }
+
+/* the hero lock */
+.pbl { display: grid; justify-items: center; gap: 10px; width: 300px; max-width: 100%; justify-self: center; }
+.pbl-btn { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 24px; -webkit-tap-highlight-color: transparent; }
+.pbl-btn:focus-visible { outline: 2px solid var(--pb-mint-ink); outline-offset: 6px; }
+.pbl svg { display: block; width: clamp(200px, 22vw, 280px); height: auto; overflow: visible; }
+.pbl-shackle { fill: none; stroke: var(--ink-3); stroke-width: 24; stroke-linecap: round; transition: translate .7s cubic-bezier(.34, 1.4, .5, 1), stroke .4s; }
+.pbl.open .pbl-shackle { translate: 0 -38px; stroke: var(--pb-mint); }
+.pbl-body { fill: var(--frame-2); stroke: var(--line); stroke-width: 2; }
+.pbl-win { fill: var(--bg); stroke: var(--line); }
+.pbl-shear { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 4 5; opacity: .6; }
+.pbl-pin rect { transition: translate .45s cubic-bezier(.34, 1.5, .5, 1), fill .3s; }
+.pbl-pin .drv { fill: var(--ink-3); } .pbl-pin .key { fill: color-mix(in oklab, var(--ink) 30%, var(--bg)); }
+.pbl-pin.set rect { translate: 0 -6px; }
+.pbl-pin.set .key { fill: var(--pb-mint); }
+.pbl-pin.next .drv { animation: pbl-jig 1.6s ease-in-out infinite; }
+@keyframes pbl-jig { 0%, 70%, 100% { translate: 0 0; } 78% { translate: 0 -3px; } 86% { translate: 0 0; } 92% { translate: 0 -2px; } }
+.pbl-hole { fill: var(--bg); }
+.pbl.open .pbl-hole { fill: var(--pb-mint); transition: fill .4s .3s; }
+.pbl-btn:hover .pbl-body { stroke: color-mix(in oklab, var(--pb-mint) 50%, var(--line)); }
+.pbl-say { margin: 0; min-height: 3em; text-wrap: balance; font-size: 15px; color: var(--ink-3); text-align: center; }
+.pbl-say b { color: var(--ink); font-weight: 600; }
+.pbl-say a { color: var(--pb-mint-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .pbh-brk > span:last-child, .pbl-shackle, .pbl-pin rect { transition: none; } .pbl-pin.next .drv { animation: none; } }
 
 /* ---------- tabs ---------- */
 .pb-tabs { position: relative; z-index: 2; padding: 12px 0; scroll-margin-top: var(--hdr, 72px); } /* in the page flow: a floating switch sat over headings and cards */
