@@ -17,7 +17,6 @@ import { cn } from '../../ui/cn';
 import { FactRow, PlanStatusTag, RiskTag, SeverityTag, StepList } from './parts';
 import { useOneClick } from './useOneClick';
 import { FixSimilar } from './BulkFix';
-import { Journey } from './OneClickPlan';
 import { PlanError, TargetArnForm } from './NeedsInput';
 import { mergeParams, planErrorOf } from './oneClick';
 import { loadUserParams, saveUserParams } from './userParams';
@@ -397,7 +396,6 @@ export default function FindingFixPage() {
                       : `A fix is already in progress${resume.byEngine ? ', made by automatic remediation' : resume.createdBy ? `, made by ${resume.createdBy}` : ''}.`}
                 </p>
                 <PlanStatusTag status={resume.status} mode="ONE_CLICK" />
-                <Journey plan={resume} compact />
                 <Button variant="primary" iconRight={ArrowRight} as={Link} to={`/remediation/plans/${encodeURIComponent(resume.id)}`}>
                   Open the fix
                 </Button>

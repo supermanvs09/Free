@@ -15,7 +15,7 @@ import { cn } from '../../ui/cn';
 import { EXEC_STATUS, approvalBlockedReason, executeRunOf, isCreator, isStalled, targetLabel } from './meta';
 import { evidence, journey } from './oneClick';
 
-/** Plan → Review → (Approval) → Run → Verified → Finding closed, with where this plan is. */
+/** Plan → Review → (Approval) → Run → Verified and finding closed, with where this plan is. */
 export function Journey({ plan }) {
   const { stages, at } = journey(plan);
   const stopped = at < 0;
