@@ -63,6 +63,39 @@ const POLICIES = [
     name: 'NHIPlatformRemediatorImds',
     doc: { Version: '2012-10-17', Statement: [{ Sid: 'ISPMRemediationImds', Effect: 'Allow', Action: ['ec2:DescribeInstances', 'ec2:ModifyInstanceMetadataOptions'], Resource: '*' }] },
   },
+  {
+    /* The rest of the template: its reads, the sharing/exposure fixes, the undo of inline-policy
+       fixes and quarantine, and its two Deny limits. Account '*' = this role's own account. */
+    name: 'NHIPlatformRemediatorExposure',
+    doc: {
+      Version: '2012-10-17',
+      Statement: [
+        {
+          Sid: 'ReadForPlanning',
+          Effect: 'Allow',
+          Action: [
+            'iam:Get*', 'iam:List*', 'iam:Generate*', 'kms:Describe*', 'kms:Get*', 'kms:List*', 'secretsmanager:Describe*', 'secretsmanager:List*',
+            'access-analyzer:ValidatePolicy', 's3:GetBucketLocation', 's3:GetBucketPublicAccessBlock', 's3:GetBucketPolicy', 's3:GetBucketWebsite',
+            'ec2:DescribeImageAttribute', 'ec2:DescribeSnapshotAttribute', 'rds:DescribeDBSnapshotAttributes', 'rds:DescribeDBClusterSnapshotAttributes',
+            'sqs:GetQueueUrl', 'sqs:GetQueueAttributes', 'sns:GetTopicAttributes',
+          ],
+          Resource: '*',
+        },
+        {
+          Sid: 'R6PublicAndCrossAccountExposure',
+          Effect: 'Allow',
+          Action: [
+            's3:PutBucketPublicAccessBlock', 's3:PutBucketPolicy', 's3:DeleteBucketPolicy', 'sqs:SetQueueAttributes', 'sns:SetTopicAttributes',
+            'ec2:ModifyImageAttribute', 'ec2:ModifySnapshotAttribute', 'rds:ModifyDBSnapshotAttribute', 'rds:ModifyDBClusterSnapshotAttribute',
+          ],
+          Resource: '*',
+        },
+        { Sid: 'R8RoleQuarantineAndEscalation', Effect: 'Allow', Action: ['iam:DeleteRolePolicy'], Resource: '*' },
+        { Sid: 'NeverTouchAwsManagedRoles', Effect: 'Deny', Action: ['iam:*'], Resource: ['arn:aws:iam::*:role/aws-service-role/*', 'arn:aws:iam::*:role/aws-reserved/*'] },
+        { Sid: 'NeverTouchThisRole', Effect: 'Deny', Action: ['iam:*'], Resource: `arn:aws:iam::*:role/${ROLE_NAME}` },
+      ],
+    },
+  },
 ];
 const json = (doc) => JSON.stringify(doc, null, 2);
 
@@ -300,7 +333,7 @@ function SetupDrawer({ accountId, account, regions, catalog, platformAccountId, 
                 <CodeCopy value={json(trust)} label="Copy trust policy" />
               </li>
               <li>
-                Attach {POLICIES.map((p) => p.name).join(' and ')}, name the role {ROLE_NAME}, then Create role.
+                Attach all {POLICIES.length} ({POLICIES.map((p) => p.name).join(', ')}), name the role {ROLE_NAME}, then Create role.
               </li>
             </ol>
           </details>

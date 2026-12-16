@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
@@ -34,12 +35,45 @@ func NewManager(cfg *config.Config) (*Manager, error) {
 	if err := config.ValidateSchemaName(cfg.Database.Schema); err != nil {
 		return nil, fmt.Errorf("global schema name: %w", err)
 	}
-	pool, err := openPool(cfg.Database, 30, 15)
+	// Idle connections are kept up to the pool's size: opening one to RDS costs a
+	// TCP + TLS + login handshake, and a page asks for a dozen at once.
+	pool, err := openPool(cfg.Database, poolMaxConns, poolMaxConns)
 	if err != nil {
 		return nil, fmt.Errorf("connect database: %w", err)
 	}
 	watchPool(pool, 30*time.Second)
+	// A few connections opened now, so the first page load skips their
+	// handshakes. Failure is harmless: they open on demand as before.
+	go warmPool(pool, poolWarmConns)
 	return &Manager{pool: pool, cfg: cfg.Database}, nil
+}
+
+const (
+	poolMaxConns  = 30
+	poolWarmConns = 6
+	// 5 minutes closed the whole pool between two visits to the dashboard.
+	poolIdleTime = 30 * time.Minute
+)
+
+// warmPool opens n distinct connections and hands them back to the pool idle.
+func warmPool(db *sql.DB, n int) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	conns := make([]*sql.Conn, n)
+	var wg sync.WaitGroup
+	for i := range conns {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			conns[i], _ = db.Conn(ctx)
+		}()
+	}
+	wg.Wait()
+	for _, c := range conns {
+		if c != nil {
+			_ = c.Close() // back to the pool, idle
+		}
+	}
 }
 
 // Global returns the shared pool, used for authentication/registry queries.
@@ -109,7 +143,7 @@ func openPool(cfg config.DatabaseConfig, maxOpen, maxIdle int) (*sql.DB, error) 
 	db.SetMaxOpenConns(maxOpen)
 	db.SetMaxIdleConns(maxIdle)
 	db.SetConnMaxLifetime(30 * time.Minute)
-	db.SetConnMaxIdleTime(5 * time.Minute)
+	db.SetConnMaxIdleTime(poolIdleTime)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	if err := db.PingContext(ctx); err != nil {
