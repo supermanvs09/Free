@@ -47,11 +47,11 @@ import {
 const WINDOWS = [
   { value: '24h', label: '24h' },
   { value: '7d', label: '7d' },
-  { value: '14d', label: '14d' },
   { value: '30d', label: '30d' },
 ];
-const WINDOW_WORDS = { '24h': '24 hours', '7d': '7 days', '14d': '14 days', '30d': '30 days' };
-const DEFAULT_WINDOW = '14d';
+const WINDOW_WORDS = { '24h': '24 hours', '7d': '7 days', '30d': '30 days' };
+/* The genome API's own default window; an identity opens on it. */
+const DEFAULT_WINDOW = '24h';
 
 const TIMELINE_PAGE = 50;
 const RECENT_PAGE = 25;
@@ -324,49 +324,6 @@ function GenomeIdentity({ sourceType, identityName }) {
         }
         tabs={<Tabs size="sm" tabs={tabs} value={tab} onChange={setTab} />}
       />
-
-      {/* An open departure is the reason anyone opened this record, so it is
-          stated above the tabs rather than hidden inside one of them. */}
-      {openAnomalies.length > 0 && tab !== 'anomalies' && (
-        <Panel prominence="lead" className="animate-rise border-critical/30">
-          <PanelHeader
-            prominence="lead"
-            title={`${formatNumber(openCount)} open ${openCount === 1 ? 'departure' : 'departures'} from baseline`}
-            subtitle="This identity behaved outside its own baseline."
-            actions={
-              <Button variant="secondary" size="sm" onClick={() => setTab('anomalies')}>
-                Read the evidence
-              </Button>
-            }
-          />
-          <ul className="mt-3 flex flex-col gap-2">
-            {openAnomalies.slice(0, 4).map((item) => {
-              const { dimension, reason } = parseAnomaly(item);
-              return (
-                <li
-                  key={`${item.occurred_at}-${item.description}`}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[var(--radius-control)] border border-line bg-surface-2 px-3 py-2"
-                >
-                  {dimension && (
-                    <Tag tone="high" size="sm" dot>
-                      {dimensionLabel(dimension)}
-                    </Tag>
-                  )}
-                  <span className="min-w-0 flex-1 text-[12.5px] text-ink">{reason || item.title}</span>
-                  <span className="shrink-0 text-[11.5px] text-ink-3" title={formatDateTime(item.occurred_at)}>
-                    {formatRelative(item.occurred_at)}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          {openAnomalies.length > 4 && (
-            <p className="mt-2 text-[11.5px] text-ink-3">
-              And {formatNumber(openAnomalies.length - 4)} more under Anomalies.
-            </p>
-          )}
-        </Panel>
-      )}
 
       {tab === 'genome' && (
         <GenomeTab sourceType={sourceType} identityName={identityName} window={window} summary={summary.data} timeline={timeline.items} />

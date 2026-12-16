@@ -14,7 +14,7 @@ const STATES = [
   { value: 'all', label: 'All' },
 ];
 
-const WINDOW_WORDS = { '24h': '24 hours', '7d': '7 days', '14d': '14 days', '30d': '30 days' };
+const WINDOW_WORDS = { '24h': '24 hours', '7d': '7 days', '30d': '30 days' };
 
 /** Groups a page of the tab shows unless the reader picks another size. */
 export const GROUP_PAGE_SIZE = 25;

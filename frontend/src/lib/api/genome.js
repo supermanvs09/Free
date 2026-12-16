@@ -36,7 +36,7 @@ const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
 
 /** Detection windows the console offers, as durations. */
-export const WINDOW_MS = { '24h': DAY, '7d': 7 * DAY, '14d': 14 * DAY, '30d': 30 * DAY };
+export const WINDOW_MS = { '24h': DAY, '7d': 7 * DAY, '30d': 30 * DAY };
 
 /**
  * `from`/`to` for a window ending now. `to` is rounded up to the next minute
