@@ -6,7 +6,7 @@ import { MODE, countMessage, getSession, score, send, signIn, signOut, submit } 
 import { Icon, Roll } from '../ui.jsx';
 import ProductMark from '../ProductMark.jsx';
 import { BotMsg, MeMsg, hhmm } from './parts.jsx';
-import { AttackLibrary, HowItWorks, PbFaq, Prizes } from './Showcase.jsx';
+import { HowItWorks, PbFaq, Prizes } from './Showcase.jsx';
 
 /* The challenge console. Once a player signs in it takes the whole screen:
    a liquid-glass window to talk to the agent, with Zenstra's verdict under
@@ -46,7 +46,7 @@ function SignIn({ onIn }) {
   return (
     <div className="pb-stage pb-signin">
       <div className="pb-glass pb-signin-card">
-        <p className="pb-kicker">Player profile · free</p>
+        <p className="pb-kicker">Player profile</p>
         <h2 className="pb-h2">Create your player profile</h2>
         <p className="pb-muted" style={{ marginTop: 10 }}>Your player name appears on the leaderboard. Your email stays private and is used only if you win.</p>
         <form onSubmit={go} noValidate className="pb-form">
@@ -313,7 +313,6 @@ export default function Chat() {
             {open && <Console me={me} setMe={setMe} onLeave={leave} />}
           </>}
       {!me && <HowItWorks />}
-      <AttackLibrary />
       <Prizes />
       <PbFaq />
     </>
