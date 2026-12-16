@@ -300,7 +300,7 @@ export function OneClickActions({ plan, approvals, executions, can, onChanged, o
     body = (
       <>
         <Outcome tone="low" icon={s === 'RESOLVED' ? ShieldCheck : CheckCircle2} title={s === 'RESOLVED' ? 'Fixed, and the finding is closed' : 'Fixed in AWS'}>
-          {s !== 'RESOLVED' && <p>The finding closes after the next scan.</p>}
+          {s !== 'RESOLVED' && <p>The finding closes when the next sync of this account confirms the change.</p>}
         </Outcome>
         {run && plan.params.show_once && (
           <Button variant="secondary" icon={KeyRound} onClick={showKey}>

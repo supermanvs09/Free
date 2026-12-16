@@ -669,7 +669,9 @@ export function groupErrors(messages) {
 /** The stages a One-click plan goes through, and the index it is at (-1: stopped). */
 export function journey(plan) {
   const approval = (plan?.requiredApprovals ?? 0) > 0;
-  /* The last stage is one step: verifying the change is what closes the finding. */
+  /* The last stage is done only when the account's next sync finds the issue
+     gone and closes the finding (RESOLVED). VERIFIED is the re-read of AWS
+     right after the run: the change is there, the sync has not confirmed it. */
   const stages = ['Plan', 'Review', ...(approval ? ['Approval'] : []), 'Run in AWS', 'Verified and finding closed'];
   const run = stages.length - 2;
   const at = {
@@ -680,9 +682,9 @@ export function journey(plan) {
     APPROVED: run,
     SCHEDULED: run,
     EXECUTING: run,
-    EXECUTED: run + 1, // changed in AWS, being verified
-    VERIFIED: stages.length, // every stage done
-    RESOLVED: stages.length,
+    EXECUTED: run + 1, // changed in AWS, waiting for the sync
+    VERIFIED: run + 1, // checked in AWS, waiting for the sync
+    RESOLVED: stages.length, // the sync closed the finding: every stage done
   }[plan?.status];
   return { stages, at: at ?? -1 };
 }

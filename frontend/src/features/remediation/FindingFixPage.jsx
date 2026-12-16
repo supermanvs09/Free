@@ -389,10 +389,10 @@ export default function FindingFixPage() {
             {resume ? (
               <div className="mt-4 flex flex-col gap-3">
                 <p className="text-[13px] text-ink-2">
-                  {['VERIFIED', 'RESOLVED'].includes(resume.status)
-                    ? 'Fixed with One-click and verified.'
-                    : resume.status === 'EXECUTED'
-                      ? 'Changed in AWS with One-click; it is being verified.'
+                  {resume.status === 'RESOLVED'
+                    ? 'Fixed with One-click. The account sync confirmed it and closed the finding.'
+                    : ['EXECUTED', 'VERIFIED'].includes(resume.status)
+                      ? 'Changed in AWS with One-click. The finding closes when the next sync of this account confirms it.'
                       : `A fix is already in progress${resume.byEngine ? ', made by automatic remediation' : resume.createdBy ? `, made by ${resume.createdBy}` : ''}.`}
                 </p>
                 <PlanStatusTag status={resume.status} mode="ONE_CLICK" />

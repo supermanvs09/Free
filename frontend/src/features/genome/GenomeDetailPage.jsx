@@ -797,35 +797,46 @@ function LoadOlder({ timeline }) {
 
 /* ── Activity ─────────────────────────────────────────────────────────────── */
 
-/* "2026-12-07" as "Dec 7" (UTC). */
-function bucketLabel(bucket) {
-  const date = new Date(`${bucket}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return bucket;
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+/* A bucket key as its axis label: "2026-12-07" as "Dec 7" (a UTC day),
+   "2026-12-07T14:00:00Z" as the reader's clock time of that hour. */
+function bucketLabel(key) {
+  const date = new Date(key.length === 10 ? `${key}T00:00:00Z` : key);
+  if (Number.isNaN(date.getTime())) return key;
+  return key.length === 10
+    ? date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' })
+    : date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 }
 
-/* The genome activity API buckets call volume by UTC day only (it answers
-   400 "bucket must be day" to anything else), so every window, 24 hours
-   included, is drawn per day. */
+/* The genome activity API buckets call volume per UTC hour for windows up to
+   24 hours and per UTC day otherwise, so 24h is drawn per hour. */
 function ActivityTab({ sourceType, identityName, window }) {
+  const hourly = WINDOW_MS[window] <= 86400000;
   const pager = useCursorPager(`${sourceType}:${identityName}:${window}`);
   const activity = useQuery(
     (signal) =>
-      fetchGenomeActivity(sourceType, identityName, { window, bucket: 'day', recentLimit: RECENT_PAGE, recentCursor: pager.cursor ?? undefined }, signal),
+      fetchGenomeActivity(
+        sourceType,
+        identityName,
+        { window, bucket: hourly ? 'hour' : 'day', recentLimit: RECENT_PAGE, recentCursor: pager.cursor ?? undefined },
+        signal,
+      ),
     [sourceType, identityName, window, pager.cursor],
   );
 
   /* Buckets with no calls are absent from the response. When the store was
-     read (total_calls is a number) an absent day is a measured zero, so the
+     read (total_calls is a number) an absent bucket is a measured zero, so the
      series is filled; otherwise only what was returned is drawn. */
   const volume = useMemo(() => {
     const points = activity.data?.volume ?? [];
+    const step = hourly ? 3600000 : 86400000;
+    /* "2026-12-07" for a day, "2026-12-07T14:00:00Z" for an hour. */
+    const keyAt = (ms) => (hourly ? `${new Date(ms).toISOString().slice(0, 13)}:00:00Z` : new Date(ms).toISOString().slice(0, 10));
     const keyOf = (bucket) => {
-      const date = new Date(`${String(bucket).slice(0, 10)}T00:00:00Z`);
-      return Number.isNaN(date.getTime()) ? String(bucket) : date.toISOString().slice(0, 10);
+      const raw = String(bucket);
+      const ms = Date.parse(hourly ? raw : `${raw.slice(0, 10)}T00:00:00Z`);
+      return Number.isNaN(ms) ? raw : keyAt(Math.floor(ms / step) * step);
     };
     const counts = new Map(points.map((point) => [keyOf(point.bucket), Number(point.calls) || 0]));
-    const step = 86400000;
     const span = WINDOW_MS[window];
     const end = new Date(activity.data?.generatedAt ?? '').getTime();
     if (activity.data?.totalCalls === null || activity.data?.totalCalls === undefined || !span || !Number.isFinite(end)) {
@@ -833,11 +844,11 @@ function ActivityTab({ sourceType, identityName, window }) {
     }
     const out = [];
     for (let at = Math.floor((end - span) / step) * step; at <= end; at += step) {
-      const key = new Date(at).toISOString().slice(0, 10);
+      const key = keyAt(at);
       out.push({ label: bucketLabel(key), calls: counts.get(key) ?? 0 });
     }
     return out;
-  }, [activity.data, window]);
+  }, [activity.data, window, hourly]);
 
   if (activity.isError && !activity.data) {
     return (
@@ -856,7 +867,7 @@ function ActivityTab({ sourceType, identityName, window }) {
         <PanelHeader
           prominence="quiet"
           title={`Call volume, last ${span}`}
-          subtitle="Calls per UTC day."
+          subtitle={hourly ? 'Calls per hour.' : 'Calls per UTC day.'}
           actions={
             activity.data && (
               <span className="text-[12px] text-ink-3">

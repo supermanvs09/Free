@@ -229,9 +229,10 @@ export default function PlanPage() {
     return () => clearInterval(id);
   }, [plan?.status, plan?.batchId]);
 
-  /* While waiting for the scan, look again every 90 seconds: it changes only after a scan. */
+  /* While waiting for the account sync to close the finding, look again every
+     90 seconds: it changes only after a sync. */
   useEffect(() => {
-    if (plan?.status !== 'MANUALLY_DONE') return undefined;
+    if (!['MANUALLY_DONE', 'EXECUTED', 'VERIFIED'].includes(plan?.status)) return undefined;
     const id = setInterval(() => document.visibilityState === 'visible' && setRevision((n) => n + 1), 90000);
     return () => clearInterval(id);
   }, [plan?.status]);
