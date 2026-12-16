@@ -361,8 +361,13 @@ func (h *policyEdit) plan(ctx context.Context, c *Clients, in provider.PlanInput
 		pc.warn("usage baseline", "no usage data: check by hand that the new document keeps what the workload needs")
 	}
 	if len(after.Statements) == 0 {
-		pc.warn("empty policy", "the new document has no statements: the role loses all permissions from this policy")
+		// AWS rejects a policy without statements (MalformedPolicyDocument) at execute time,
+		// so stop here. This happens when the role used none of the permissions.
+		pc.block("not empty", "the new document has no statements and AWS does not accept an empty policy"+
+			" (the role used none of these permissions); send proposed_document with the permissions to keep,"+
+			" or remove the policy by hand")
 	}
+
 	diff := policydoc.Diff(ref.Doc, after)
 	if len(diff) == 0 {
 		pc.block("change needed", "the new document equals the current one: nothing to change")
