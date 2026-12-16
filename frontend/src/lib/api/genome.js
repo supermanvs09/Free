@@ -496,6 +496,24 @@ export function anomalyGroupRows(items) {
   return rows;
 }
 
+/**
+ * One entry per departure type (dimension) of an anomaly answer: how many
+ * groups it has in all (the service's total_groups, not just this page) and
+ * its rows on this page. Several identity items of one answer add up.
+ */
+export function anomalyDimensions(items) {
+  const by = new Map();
+  for (const item of items ?? []) {
+    for (const dim of item.dimensions ?? []) {
+      const entry = by.get(dim.dimension) ?? { dimension: dim.dimension, total: 0 };
+      entry.total += Number(dim.total_groups) || (dim.groups ?? []).length;
+      by.set(dim.dimension, entry);
+    }
+  }
+  const rows = anomalyGroupRows(items);
+  return [...by.values()].map((entry) => ({ ...entry, rows: rows.filter((row) => row.dimension === entry.dimension) }));
+}
+
 export async function fetchAnomaly(id, signal) {
   return dataOf(await client.get(`${BASE}/anomalies/${encodeURIComponent(id)}`, { signal }));
 }
