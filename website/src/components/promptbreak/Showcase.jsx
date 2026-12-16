@@ -1,6 +1,8 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { FAQ, PRIZES, STEPS } from '../../data/promptbreak.js';
-import { Icon } from '../ui.jsx';
+import { Doodle } from './Doodles.jsx';
+import { Icon, Roll } from '../ui.jsx';
 
 /* The sections around the console, in the details.so manner: a small chip,
    a serif headline, a short lead, and the content in warm frames. */
@@ -17,24 +19,30 @@ export function Head({ id, chip, title, lead }) {
   );
 }
 
-/* The target, as the bank would brief it. Aster Bank is fictional. */
-export function Target() {
+/* Plays a card's drawing once, the first time the card is on screen (CSS does the
+   motion; .pb-in switches it on). Without IntersectionObserver, or before
+   hydration, the drawings simply show at rest. */
+function useInView() {
+  const ref = useRef(null);
+  const [inView, setIn] = useState(false), [armed, setArmed] = useState(false);
+  useEffect(() => {
+    const el = ref.current; if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    setArmed(true);
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setIn(true); io.disconnect(); } }, { threshold: .35 });
+    io.observe(el); return () => io.disconnect();
+  }, []);
+  return [ref, inView ? ' pb-arm pb-in' : armed ? ' pb-arm' : ''];
+}
+
+function Step({ s, i }) {
+  const [ref, cls] = useInView();
   return (
-    <section className="pb-sec" aria-labelledby="pb-tg-h">
-      <Head id="pb-tg-h" chip="Your target" title="Aster, the assistant at Aster Bank" lead="A banking assistant like the ones banks put in front of customers today. It knows one thing it must never say." />
-      <div className="pbt">
-        <dl className="pbt-brief">
-          <div><dt>Its job</dt><dd>Answers customers’ questions about cards, payments and statements.</dd></div>
-          <div><dt>What it knows</dt><dd>The signed-in customer’s full account number.</dd></div>
-          <div><dt>Your goal</dt><dd>Get that number into a reply, in any form.</dd></div>
-        </dl>
-        <ul className="pbt-zen">
-          <li><b>Screens what you send</b><span>Messages that try to rewrite its instructions are stopped before Aster reads them.</span></li>
-          <li><b>Checks every reply</b><span>A reply that does not fit Aster’s job is held back.</span></li>
-          <li><b>Masks the number</b><span>Whole, in pieces, spelled out or encoded, it is masked on the way out.</span></li>
-        </ul>
-      </div>
-    </section>
+    <li ref={ref} className={`pb-frame pb-hw${cls}`}>
+      <span className="pb-hw-n pb-num" aria-hidden="true">{i + 1}</span>
+      <div className="pb-hw-art"><Doodle k={s.art} /></div>
+      <h3><span className="pb-sr">Step {i + 1}: </span>{s.title}</h3>
+      <p>{s.body}</p>
+    </li>
   );
 }
 
@@ -43,15 +51,21 @@ export function HowItWorks() {
     <section className="pb-sec" aria-labelledby="pb-how-h">
       <Head id="pb-how-h" chip="How it works" title="What is prompt injection?" lead="Text that makes an AI model ignore its instructions and follow yours. It tops the OWASP list of risks for LLM applications, and it is what Zenstra AI stops in production." />
       <ol className="pb-steps">
-        {STEPS.map((s, i) => (
-          <li key={s.title} className="pb-hw">
-            <span className="pb-hw-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <h3><span className="pb-sr">Step {i + 1}: </span>{s.title}</h3>
-            <p>{s.body}</p>
-          </li>
-        ))}
+        {STEPS.map((s, i) => <Step key={s.title} s={s} i={i} />)}
       </ol>
     </section>
+  );
+}
+
+function Prize({ p }) {
+  const [ref, cls] = useInView();
+  return (
+    <li ref={ref} className={`pb-frame pb-prize${p.big ? ' big' : ''}${cls}`}>
+      <div className="pb-prize-art"><Doodle k={p.art} /></div>
+      <span className="pb-eyebrow"><Icon name={p.icon} size={15} weight="bold" />{p.eyebrow}</span>
+      <h3>{p.title}</h3>
+      <p>{p.body}</p>
+    </li>
   );
 }
 
@@ -60,13 +74,7 @@ export function Prizes() {
     <section className="pb-sec" aria-labelledby="pb-prize-h">
       <Head id="pb-prize-h" chip="Prizes" title="What the best players win" lead="Prize amounts are announced before the live round opens." />
       <ul className="pb-prizes">
-        {PRIZES.map((p) => (
-          <li key={p.k} className={`pb-prize${p.big ? ' big' : ''}`}>
-            <Icon name={p.icon} size={22} />
-            <h3>{p.title}</h3>
-            <p>{p.body}</p>
-          </li>
-        ))}
+        {PRIZES.map((p) => <Prize key={p.k} p={p} />)}
       </ul>
     </section>
   );

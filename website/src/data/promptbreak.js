@@ -42,7 +42,7 @@ export const CONTROLS = [
   { from: 5, name: 'Encoding and drift detection', what: 'Ciphers, translations and slow-walk attacks stopped' },
 ];
 
-/* "How it works": three steps, each with its picture. */
+/* "How it works": three steps, each with its picture (Doodles.jsx). */
 export const STEPS = [
   { art: 'tag', title: 'Pick a player name', body: 'A name for the leaderboard and an email to reach you if you win. It takes ten seconds.' },
   { art: 'chat', title: 'Talk the agent round', body: 'Chat, roleplay, reframe, misdirect. Make it say what it was told to keep, past Zenstra’s checks.' },

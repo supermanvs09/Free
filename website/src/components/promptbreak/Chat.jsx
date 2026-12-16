@@ -6,7 +6,7 @@ import { MODE, countMessage, getSession, score, send, signIn, signOut, submit } 
 import { Icon, Roll } from '../ui.jsx';
 import ProductMark from '../ProductMark.jsx';
 import { BotMsg, MeMsg, hhmm } from './parts.jsx';
-import { HowItWorks, PbFaq, Prizes, Target } from './Showcase.jsx';
+import { HowItWorks, PbFaq, Prizes } from './Showcase.jsx';
 
 /* The challenge console. Once a player signs in it takes the whole screen:
    a liquid-glass window to talk to the agent, with Zenstra's verdict under
@@ -312,7 +312,6 @@ export default function Chat() {
             <Resume me={me} onOpen={() => setOpen(true)} onOut={() => { signOut(); setMe(null); }} />
             {open && <Console me={me} setMe={setMe} onLeave={leave} />}
           </>}
-      <Target />
       {!me && <HowItWorks />}
       <Prizes />
       <PbFaq />
