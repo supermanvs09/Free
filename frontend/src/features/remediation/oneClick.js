@@ -669,18 +669,20 @@ export function groupErrors(messages) {
 /** The stages a One-click plan goes through, and the index it is at (-1: stopped). */
 export function journey(plan) {
   const approval = (plan?.requiredApprovals ?? 0) > 0;
-  const stages = ['Plan', 'Review', ...(approval ? ['Approval'] : []), 'Run in AWS', 'Verified', 'Finding closed'];
+  /* The last stage is one step: verifying the change is what closes the finding. */
+  const stages = ['Plan', 'Review', ...(approval ? ['Approval'] : []), 'Run in AWS', 'Verified and finding closed'];
+  const run = stages.length - 2;
   const at = {
     DRAFT: 0,
     WAITING_EXTERNAL: 0,
     READY: 1,
     PENDING_APPROVAL: 2,
-    APPROVED: approval ? 3 : 2,
-    SCHEDULED: approval ? 3 : 2,
-    EXECUTING: approval ? 3 : 2,
-    EXECUTED: approval ? 4 : 3,
-    VERIFIED: approval ? 4 : 3,
-    RESOLVED: approval ? 5 : 4,
+    APPROVED: run,
+    SCHEDULED: run,
+    EXECUTING: run,
+    EXECUTED: run + 1, // changed in AWS, being verified
+    VERIFIED: stages.length, // every stage done
+    RESOLVED: stages.length,
   }[plan?.status];
   return { stages, at: at ?? -1 };
 }

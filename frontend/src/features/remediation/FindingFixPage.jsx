@@ -17,6 +17,7 @@ import { cn } from '../../ui/cn';
 import { FactRow, PlanStatusTag, RiskTag, SeverityTag, StepList } from './parts';
 import { useOneClick } from './useOneClick';
 import { FixSimilar } from './BulkFix';
+import { Journey } from './OneClickPlan';
 import { PlanError, TargetArnForm } from './NeedsInput';
 import { mergeParams, planErrorOf } from './oneClick';
 import { loadUserParams, saveUserParams } from './userParams';
@@ -142,6 +143,9 @@ function ModeOption({ icon: Icon, title, text, selected, disabled, reason, badge
   );
 }
 
+/** One-click plan statuses the finding page resumes: every step from Plan to Verified. */
+const RESUME_STATUSES = ['DRAFT', 'WAITING_EXTERNAL', 'READY', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'EXECUTING', 'EXECUTED', 'VERIFIED', 'RESOLVED'];
+
 export default function FindingFixPage() {
   const { findingId } = useParams();
   const navigate = useNavigate();
@@ -170,9 +174,16 @@ export default function FindingFixPage() {
     [plansQuery.data],
   );
   const donePlan = useMemo(() => (plansQuery.data ?? []).find((p) => p.mode === 'GUIDED' && p.status === 'MANUALLY_DONE'), [plansQuery.data]);
+  /* The finding's newest One-click plan, when it is still going or has run: reopening the
+     finding shows where that fix is instead of offering a new one. A newer failed, cancelled,
+     rolled back or replaced plan means the finding can be fixed again. */
+  const lastOneClick = useMemo(
+    () => (plansQuery.data ?? []).filter((p) => p.mode === 'ONE_CLICK').sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')))[0],
+    [plansQuery.data],
+  );
 
   if (fixQuery.isError && !d) return <ErrorState error={fixQuery.error} onRetry={fixQuery.refetch} />;
-  if (!d) {
+  if (!d || plansQuery.data === undefined) {
     return (
       <Panel>
         <DetailSkeleton rows={8} />
@@ -185,6 +196,9 @@ export default function FindingFixPage() {
   const canWrite = can('remediation.plan');
   const mode = oneClickOn && !noOneClick ? (modeChoice ?? (oneClick.available ? 'ONE_CLICK' : 'GUIDED')) : 'GUIDED';
   const pending = oneClick.pending_plan;
+  const resume =
+    (pending && ((plansQuery.data ?? []).find((p) => p.id === pending.plan_id) ?? { id: pending.plan_id, status: pending.status, requiredApprovals: oneClick.approval_required ? 1 : 0, createdBy: pending.created_by, byEngine: pending.by_engine })) ||
+    (lastOneClick && RESUME_STATUSES.includes(lastOneClick.status) ? lastOneClick : null);
   /* The account is not set up for One-click: an admin can do it from here. */
   const setupFix = oneClickOn && !oneClick.available && fix && !fix.manual && /account|role|set up|enabled|allowed/i.test(oneClick.reason || '') && d.account_id;
 
@@ -373,13 +387,18 @@ export default function FindingFixPage() {
               title="Fix it"
               subtitle={mode === 'ONE_CLICK' ? 'The platform makes the change in AWS for you, after you review it.' : 'You apply the steps in AWS, then mark the plan done.'}
             />
-            {pending ? (
+            {resume ? (
               <div className="mt-4 flex flex-col gap-3">
                 <p className="text-[13px] text-ink-2">
-                  A fix is already in progress{pending.by_engine ? ', made by automatic remediation' : pending.created_by ? `, made by ${pending.created_by}` : ''}.
+                  {['VERIFIED', 'RESOLVED'].includes(resume.status)
+                    ? 'Fixed with One-click and verified.'
+                    : resume.status === 'EXECUTED'
+                      ? 'Changed in AWS with One-click; it is being verified.'
+                      : `A fix is already in progress${resume.byEngine ? ', made by automatic remediation' : resume.createdBy ? `, made by ${resume.createdBy}` : ''}.`}
                 </p>
-                <PlanStatusTag status={pending.status} mode="ONE_CLICK" />
-                <Button variant="primary" iconRight={ArrowRight} as={Link} to={`/remediation/plans/${encodeURIComponent(pending.plan_id)}`}>
+                <PlanStatusTag status={resume.status} mode="ONE_CLICK" />
+                <Journey plan={resume} compact />
+                <Button variant="primary" iconRight={ArrowRight} as={Link} to={`/remediation/plans/${encodeURIComponent(resume.id)}`}>
                   Open the fix
                 </Button>
               </div>

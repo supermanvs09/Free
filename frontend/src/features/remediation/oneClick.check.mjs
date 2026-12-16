@@ -135,8 +135,12 @@ assert.equal(none.Statement.length, 1); // the emptied Allow statement is droppe
 const added = buildPolicy(doc, rows, { '0|s3:PutObjectAcl': true }, { '0|s3': ['s3:PutObjectAcl'] });
 assert.equal(added.Statement[0].Action, 's3:PutObjectAcl');
 
-assert.deepEqual(journey({ status: 'PENDING_APPROVAL', requiredApprovals: 1 }), { stages: ['Plan', 'Review', 'Approval', 'Run in AWS', 'Verified', 'Finding closed'], at: 2 });
-assert.equal(journey({ status: 'VERIFIED', requiredApprovals: 0 }).at, 3);
+assert.deepEqual(journey({ status: 'PENDING_APPROVAL', requiredApprovals: 1 }), { stages: ['Plan', 'Review', 'Approval', 'Run in AWS', 'Verified and finding closed'], at: 2 });
+assert.equal(journey({ status: 'EXECUTING', requiredApprovals: 1 }).at, 3);
+assert.equal(journey({ status: 'EXECUTED', requiredApprovals: 1 }).at, 4); // being verified: the 5th step is current
+assert.equal(journey({ status: 'VERIFIED', requiredApprovals: 1 }).at, 5); // all 5 done, no 6th
+assert.equal(journey({ status: 'EXECUTING', requiredApprovals: 0 }).at, 2);
+assert.equal(journey({ status: 'RESOLVED', requiredApprovals: 0 }).at, 4);
 assert.equal(journey({ status: 'FAILED' }).at, -1);
 // Access Advisor: s3 used per action, ec2 not used at all
 const usage = usageOf({
