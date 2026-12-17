@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Download, KeyRound, RotateCcw, ShieldCheck, Wrench } from 'lucide-react';
-import { fetchEvents, fetchFinding, fetchFindings, setReview } from '../../lib/api/assessment';
+import { addAllowRule, fetchEvents, fetchFinding, fetchFindings, setReview } from '../../lib/api/assessment';
 import { useQuery } from '../../lib/hooks';
 import { Button } from '../../ui/Button';
 import { Textarea, SearchInput } from '../../ui/Field';
@@ -400,19 +400,23 @@ function Disposition({ f }) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [always, setAlways] = useState(false);
   const act = async (status) => {
     setBusy(true);
     try {
       /* Expected = the service's "benign": set aside, out of the verdict. */
       await setReview(caseId, f.id, status === 'expected' ? 'benign' : 'open', note);
+      /* Also from now on: the same rule for the same identity, any IP. */
+      if (status === 'expected' && always) await addAllowRule(caseId, { rule_id: f.rule_id ?? '', actor: f.actor ?? '', ip: '', note });
       notify({
         variant: 'success',
-        title: status === 'expected' ? 'Marked as expected' : 'Finding reopened',
+        title: status === 'expected' ? (always ? 'Marked as expected and added to the allow-list' : 'Marked as expected') : 'Finding reopened',
         description: 'Run the analysis again so the verdict counts this decision.',
         action: rerun ? { label: 'Re-run analysis', onSelect: rerun } : undefined,
       });
       setOpen(false);
       setNote('');
+      setAlways(false);
       refresh();
     } catch (err) {
       notify({ variant: 'error', title: 'Could not save', description: err?.message });
@@ -442,6 +446,14 @@ function Disposition({ f }) {
             Why is this expected?
           </label>
           <Textarea id="disp-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Confirmed with the owner: vendor access window, closed on 4 Dec." />
+          {f.rule_id && (
+            <label className="flex items-start gap-2 text-[12.5px] text-ink-2">
+              <input type="checkbox" className="mt-0.5" checked={always} onChange={(e) => setAlways(e.target.checked)} />
+              <span>
+                Also ignore this rule for <span className="font-mono text-ink">{short(f.actor) || 'this identity'}</span> in future analyses (adds an allow-list rule)
+              </span>
+            </label>
+          )}
           <div className="flex justify-end gap-2">
             <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
               Cancel

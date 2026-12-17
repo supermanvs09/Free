@@ -37,6 +37,8 @@ export const fetchEventValues = (id, field, params = {}, signal) => {
   return get(`${C(id)}/event-values`, clean({ ...rest, field }), signal);
 };
 export const fetchEvent = (id, eid, signal) => get(`${C(id)}/events/${enc(eid)}`, {}, signal);
+/* Accounts seen or named ({id, name, events}) and the allow-list rules. */
+export const fetchCaseSettings = (id, signal) => get(`${C(id)}/settings`, {}, signal);
 export const fetchFiles = (id, params = {}, signal) => get(`${C(id)}/files`, clean(params), signal);
 
 const SVC = import.meta.env.VITE_ASSESSMENT_URL || '/assessment-api';
@@ -72,6 +74,12 @@ export const fetchIngestStatus = async (id, signal) => (await svc.get(`${S(id)}/
 
 /* The service's review statuses. "Expected" on the page is benign: set aside. */
 export const setReview = async (id, fid, status, note) => (await svc.put(`${S(id)}/findings/${enc(fid)}/review`, { status, note })).data;
+
+/* Account names: the full declared list replaces the case's. */
+export const saveAccounts = async (id, accounts) => (await svc.put(`${S(id)}/accounts`, { accounts })).data;
+/* Allow-list rule: an empty field matches any value. */
+export const addAllowRule = async (id, rule) => (await svc.post(`${S(id)}/allowlist`, rule)).data;
+export const removeAllowRule = async (id, ruleId) => (await svc.delete(`${S(id)}/allowlist/${enc(ruleId)}`)).data;
 
 /**
  * Sends the files in batches (one request per ~200 MB or 100 files), each

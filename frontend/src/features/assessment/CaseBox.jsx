@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronsUpDown, Plus, Trash2 } from 'lucide-react';
+import { Check, ChevronsUpDown, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { createCase, deleteCase } from '../../lib/api/assessment';
 import { Button } from '../../ui/Button';
 import { Field, Input } from '../../ui/Field';
@@ -8,6 +8,7 @@ import { Modal } from '../../ui/Overlay';
 import { useToast } from '../../ui/Toast';
 import { cn } from '../../ui/cn';
 import { VERDICT, n } from './caseKit';
+import { CaseSettings } from './CaseSettings';
 
 /*
  * The case is the page's title. Clicking it lists the other cases, and the
@@ -28,6 +29,7 @@ const NoDot = dotIcon('bg-ink-3/40');
 export function CaseSwitcher({ cases, current, onSelect, onCreated, onDeleted }) {
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [settings, setSettings] = useState(false);
   const c = cases.find((x) => x.id === current);
   const v = c?.verdict ? VERDICT[c.verdict] : null;
   const VIcon = v?.icon;
@@ -40,6 +42,7 @@ export function CaseSwitcher({ cases, current, onSelect, onCreated, onDeleted })
       onSelect: () => x.id !== current && onSelect(x.id),
     })),
     { key: '_new', label: 'New case', icon: Plus, onSelect: () => setCreating(true) },
+    c && { key: '_settings', label: 'Accounts and allow-list', icon: SlidersHorizontal, onSelect: () => setSettings(true) },
     c && { key: '_delete', label: 'Delete this case', icon: Trash2, tone: 'critical', onSelect: () => setDeleting(true) },
   ];
   return (
@@ -64,6 +67,7 @@ export function CaseSwitcher({ cases, current, onSelect, onCreated, onDeleted })
         <span className="rounded-full border border-line px-2.5 py-0.5 text-[12px] font-medium text-ink-3">{c?.files ? 'Waiting for analysis' : 'No logs yet'}</span>
       )}
       <NewCase open={creating} onClose={() => setCreating(false)} onCreated={onCreated} />
+      {c && <CaseSettings open={settings} onClose={() => setSettings(false)} caseName={c.name} />}
       {c && <DeleteCase open={deleting} c={c} onClose={() => setDeleting(false)} onDeleted={onDeleted} />}
     </div>
   );

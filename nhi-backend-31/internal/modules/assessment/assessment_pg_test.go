@@ -78,6 +78,7 @@ func seed(t *testing.T, admin *sql.DB) {
 		($1, 2, 1, 'logs/111111111111_CloudTrail_us-east-1_1.json.gz', 4000, 'bb', 'cloudtrail_trail', 'parsed', NULL, 6, 6, 0, '111111111111', 'us-east-1', '2026-12-01T10:00:00Z', '2026-12-03T09:59:00Z', '2026-12-04T07:01:00Z'),
 		($1, 3, 1, 'logs/111111111111_CloudTrail-Digest_us-east-1_1.json.gz', 900, 'cc', 'cloudtrail_digest', 'parsed', NULL, 0, 0, 0, '111111111111', 'us-east-1', NULL, NULL, '2026-12-04T07:01:00Z'),
 		($1, 4, 1, 'logs/readme.txt', 10, 'dd', 'unknown', 'skipped', 'Not a log file', 0, 0, 0, NULL, NULL, NULL, NULL, '2026-12-04T07:01:00Z')`, caseA)
+	exec(`INSERT INTO tenant_a.awsca_allowlist (case_id, rule_id, actor, ip, note, created) VALUES ($1, 'r-deny', '', '10.0.0.1', 'Scanner', '2026-12-04T09:00:00Z')`, caseA)
 	exec(`INSERT INTO tenant_a.awsca_digests (case_id, file_id, account, region) VALUES ($1, 3, '111111111111', 'us-east-1')`, caseA)
 	type ev struct {
 		id, at, actor, name, src, ip, errCode, category, key, session string
@@ -384,6 +385,17 @@ func TestAssessmentReads(t *testing.T) {
 	ids := list(out["data"])
 	if len(ids) != 3 || ids[0].(map[string]any)["actor"] != "111111111111:role/attacker" || ids[2].(map[string]any)["origin"] != "111111111111:user/bob" {
 		t.Errorf("identities %v", ids)
+	}
+
+	// Settings: accounts seen (named from our_accounts) and the allow-list.
+	settings := hs.get(tenantA, A+"/settings")
+	accts := list(settings["accounts"])
+	if len(accts) != 1 || accts[0].(map[string]any)["id"] != "111111111111" || accts[0].(map[string]any)["name"] != "Prod" {
+		t.Errorf("settings accounts %v", accts)
+	}
+	al := list(settings["allowlist"])
+	if len(al) != 1 || al[0].(map[string]any)["ip"] != "10.0.0.1" || al[0].(map[string]any)["actor"] != "" {
+		t.Errorf("settings allowlist %v", al)
 	}
 }
 

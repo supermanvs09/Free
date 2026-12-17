@@ -74,6 +74,7 @@ func (h *Handler) Register(r *mux.Router) {
 	s.HandleFunc("/cases", h.CreateCase).Methods(http.MethodPost)
 	s.HandleFunc("/cases/{cid}", h.DeleteCase).Methods(http.MethodDelete)
 	s.HandleFunc("/cases/{cid}/summary", h.Summary).Methods(http.MethodGet)
+	s.HandleFunc("/cases/{cid}/settings", h.Settings).Methods(http.MethodGet)
 	s.HandleFunc("/cases/{cid}/analysis", h.Analysis).Methods(http.MethodGet)
 	s.HandleFunc("/cases/{cid}/findings", h.Findings).Methods(http.MethodGet)
 	s.HandleFunc("/cases/{cid}/findings/{fid:[0-9]+}", h.Finding).Methods(http.MethodGet)

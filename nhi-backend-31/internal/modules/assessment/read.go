@@ -1267,3 +1267,62 @@ func fmtNum(v any) string {
 func likeEscape(s string) string {
 	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
 }
+
+/* ── Case settings: account names and the allow-list ──────────────────── */
+
+// Settings lists the accounts seen in the logs plus the ones the analyst
+// declared (with their names), and the allow-list ("ignore this" rules).
+// Changes go to the assessment service (PUT accounts, POST/DELETE allowlist).
+func (h *Handler) Settings(w http.ResponseWriter, r *http.Request) {
+	schema, cid, ok := h.caseOf(w, r)
+	if !ok {
+		return
+	}
+	ctx := r.Context()
+	s, err := h.summary(ctx, schema, cid)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	names := h.accountNames(ctx, schema, cid)
+	accounts := []map[string]any{}
+	seen := map[string]bool{}
+	for _, a := range s.Accounts {
+		seen[a.V] = true
+		accounts = append(accounts, map[string]any{"id": a.V, "name": names[a.V], "events": a.N})
+	}
+	declared := make([]string, 0, len(names))
+	for id := range names {
+		if !seen[id] {
+			declared = append(declared, id)
+		}
+	}
+	sort.Strings(declared)
+	for _, id := range declared {
+		accounts = append(accounts, map[string]any{"id": id, "name": names[id], "events": 0})
+	}
+	allow := []map[string]any{}
+	err = h.read(ctx, cid, func(tx *sql.Tx) error {
+		rows, err := tx.QueryContext(ctx, `SELECT id, COALESCE(rule_id, ''), COALESCE(actor, ''), COALESCE(ip, ''), COALESCE(note, ''), created
+			FROM `+t(schema, "awsca_allowlist")+` WHERE case_id = $1 ORDER BY id`, cid)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var id int64
+			var rule, actor, ip, note string
+			var created sql.NullString
+			if err := rows.Scan(&id, &rule, &actor, &ip, &note, &created); err != nil {
+				return err
+			}
+			allow = append(allow, map[string]any{"id": strconv.FormatInt(id, 10), "rule_id": rule, "actor": actor, "ip": ip, "note": note, "created": strPtr(created)})
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	send(w, http.StatusOK, "Settings", "", map[string]any{"accounts": accounts, "allowlist": allow})
+}
