@@ -1,31 +1,40 @@
-import { useEffect, useRef } from 'react';
-import { Fingerprint, Files, Gauge, Keyboard, ScrollText, ShieldAlert } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '../../ui/cn';
 import { Kbd, Popover, PopoverContent, PopoverTrigger } from './kit';
 
 /*
- * The case's sections as a sticky segmented bar. It follows the WAI-ARIA tabs
- * pattern: one tab stop, arrow keys move between tabs, Home and End jump to
- * the ends, and 1-5 open a section from anywhere on the page.
+ * The case's sections as plain underlined tabs, the way AWS, Defender and
+ * Datadog lay out a record page. WAI-ARIA tabs pattern: one tab stop, arrow
+ * keys move between tabs, Home and End jump to the ends, 1-5 open a section
+ * from anywhere. Below 640px the strip becomes a native select, which every
+ * screen reader and phone already knows how to use.
  */
 export const SECTIONS = [
-  { value: 'overview', label: 'Overview', icon: Gauge },
-  { value: 'findings', label: 'Findings', icon: ShieldAlert },
-  { value: 'identities', label: 'Identities', icon: Fingerprint },
-  { value: 'events', label: 'Events', icon: ScrollText },
-  { value: 'files', label: 'Files', icon: Files },
+  { value: 'overview', label: 'Overview' },
+  { value: 'findings', label: 'Findings' },
+  { value: 'identities', label: 'Identities' },
+  { value: 'events', label: 'Events' },
+  { value: 'files', label: 'Files' },
 ];
 export const tabId = (v) => `case-tab-${v}`;
 export const PANEL_ID = 'case-panel';
 
-const typing = () => /input|textarea|select/i.test(document.activeElement?.tagName ?? '') || document.activeElement?.isContentEditable;
+export const typing = () => /input|textarea|select/i.test(document.activeElement?.tagName ?? '') || document.activeElement?.isContentEditable;
+export const modalOpen = () => Boolean(document.querySelector('[role="dialog"][aria-modal="true"]'));
 
-export function CaseTabs({ value, onChange, counts, alert }) {
+export function CaseTabs({ value, onChange, counts, critical }) {
   const refs = useRef({});
-  /* 1-5 jump to a section when nothing is being typed. */
+  const [help, setHelp] = useState(false);
+  /* 1-5 open a section; ? lists the shortcuts. */
   useEffect(() => {
     const on = (e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || typing() || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || typing() || modalOpen()) return;
+      if (e.key === '?') {
+        e.preventDefault();
+        setHelp((h) => !h);
+        return;
+      }
       const i = Number(e.key) - 1;
       if (i >= 0 && i < SECTIONS.length) {
         e.preventDefault();
@@ -45,15 +54,16 @@ export function CaseTabs({ value, onChange, counts, alert }) {
     onChange(v);
     refs.current[v]?.focus();
   };
+  const known = SECTIONS.some((x) => x.value === value);
+  const label = (t) => (counts[t.value] != null ? `${t.label} (${counts[t.value]})` : t.label);
 
   return (
-    <div className="flex items-center gap-2">
-      <div role="tablist" aria-label="Case sections" className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto rounded-lg bg-surface-2 p-1 [scrollbar-width:none] sm:flex-none">
+    <div className="flex items-end gap-4">
+      <div role="tablist" aria-label="Case sections" className="hidden min-w-0 flex-1 gap-6 sm:flex">
         {SECTIONS.map((t, i) => {
           const on = value === t.value;
-          const Icon = t.icon;
           const count = counts[t.value];
-          const hot = alert && t.value === 'findings';
+          const hot = critical > 0 && t.value === 'findings';
           return (
             <button
               key={t.value}
@@ -63,48 +73,64 @@ export function CaseTabs({ value, onChange, counts, alert }) {
               role="tab"
               aria-selected={on}
               aria-controls={PANEL_ID}
-              tabIndex={on || (!SECTIONS.some((x) => x.value === value) && i === 0) ? 0 : -1}
+              tabIndex={on || (!known && i === 0) ? 0 : -1}
               aria-keyshortcuts={String(i + 1)}
               onClick={() => onChange(t.value)}
               onKeyDown={(e) => move(e, i)}
               className={cn(
-                'group relative flex h-8 shrink-0 items-center gap-2 rounded-md px-3 text-[12.5px] font-medium transition-all focus-visible:z-10',
-                on ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--t-line)]' : 'text-ink-3 hover:bg-surface/60 hover:text-ink',
+                'relative -mb-px flex h-10 shrink-0 items-center gap-1 border-b-2 text-[13px] whitespace-nowrap outline-offset-[-2px]',
+                on ? 'border-ink font-medium text-ink' : 'border-transparent text-ink-3 hover:border-line-strong hover:text-ink',
               )}
             >
-              <Icon aria-hidden="true" className={cn('size-3.5', on ? (hot ? 'text-sev-critical' : 'text-ink') : 'text-ink-3 group-hover:text-ink-2')} />
               {t.label}
               {count != null && (
-                <span className={cn('rounded-[5px] px-1.5 text-[11px] leading-[18px] tabular-nums', hot ? 'bg-sev-critical text-white' : on ? 'bg-surface-2 text-ink-2' : 'text-ink-3')}>
-                  {count}
-                  {hot && <span className="sr-only"> open, includes critical</span>}
+                <span className={cn('tabular-nums', hot ? 'text-sev-critical-ink' : 'text-ink-3', on && !hot && 'text-ink-2')}>
+                  ({count}){hot && <span className="sr-only">, {critical} critical</span>}
                 </span>
               )}
             </button>
           );
         })}
       </div>
-      <Shortcuts />
+      <div className="flex flex-1 items-center gap-2 py-2 sm:hidden">
+        <label htmlFor="case-section" className="text-[12px] text-ink-3">
+          Section
+        </label>
+        <span className="relative min-w-0 flex-1">
+          <select id="case-section" value={known ? value : ''} onChange={(e) => onChange(e.target.value)} className="h-9 w-full appearance-none rounded-md border border-line-strong bg-surface pr-8 pl-3 text-[13px] font-medium text-ink">
+            {!known && <option value="">Add logs</option>}
+            {SECTIONS.map((t) => (
+              <option key={t.value} value={t.value}>
+                {label(t)}
+              </option>
+            ))}
+          </select>
+          <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-ink-3" />
+        </span>
+      </div>
+      <Shortcuts open={help} onOpenChange={setHelp} />
     </div>
   );
 }
 
 const KEYS = [
   [['1', '–', '5'], 'Open a section'],
-  [['←', '→'], 'Move between sections (on the bar)'],
+  [['←', '→'], 'Next or previous tab (on the tabs)'],
+  [['J', 'K'], 'Next or previous attack (Overview)'],
   [['/'], 'Search the open table'],
   [['Enter'], 'Open the focused row'],
   [['Esc'], 'Close a panel or menu'],
+  [['?'], 'Show this list'],
 ];
-function Shortcuts() {
+function Shortcuts({ open, onOpenChange }) {
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label="Keyboard shortcuts" className="hidden size-8 shrink-0 place-items-center rounded-md text-ink-3 hover:bg-surface-2 hover:text-ink sm:grid">
-          <Keyboard aria-hidden="true" className="size-4" />
+        <button type="button" className="mb-2 hidden h-7 shrink-0 items-center gap-1.5 rounded-md px-1.5 text-[12px] text-ink-3 hover:text-ink sm:inline-flex" aria-keyshortcuts="?">
+          Shortcuts <Kbd>?</Kbd>
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[280px] p-3">
+      <PopoverContent align="end" className="w-[300px] p-3">
         <p className="text-[12.5px] font-semibold text-ink">Keyboard shortcuts</p>
         <dl className="mt-2 flex flex-col gap-1.5 text-[12px]">
           {KEYS.map(([keys, what]) => (

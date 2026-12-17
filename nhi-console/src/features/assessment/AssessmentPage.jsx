@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { FileDown, FolderSearch, RefreshCw, Upload } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Ellipsis, FileDown, FolderSearch, Link2, OctagonAlert, RefreshCw, ShieldAlert, Upload } from 'lucide-react';
 import { fetchAnalysis, fetchAnalyzeStatus, fetchCases, fetchFindings, fetchSummary, startAnalysis } from '../../lib/api/cases';
 import { refreshEverywhere } from '../../lib/local/state';
 import { useQuery } from '../../lib/hooks';
@@ -15,7 +15,8 @@ import { Overview } from './Overview';
 import { FilesTab, IdentitiesTab } from './Tables';
 import { UploadView } from './Upload';
 import { CaseNav, VERDICT, ago, n, short, ts } from './caseKit';
-import { Badge, Btn, Card, Tip } from './kit';
+import { Btn, Card, Menu, MenuContent, MenuItem, MenuTrigger, Tip } from './kit';
+import { useIncident } from './useIncident';
 import { CaseTabs, PANEL_ID, tabId } from './CaseTabs';
 import { cn } from '../../ui/cn';
 
@@ -54,6 +55,7 @@ export default function AssessmentPage() {
   const summary = useQuery((signal) => (caseId ? fetchSummary(caseId, signal) : Promise.resolve(null)), [caseId]);
   const a = analysis.data;
   const s = summary.data;
+  const inc = useIncident(a?.verdict === 'Compromised' ? a : null);
   const empty = meta && !meta.events;
   const tab = TABS.includes(params.get('tab')) ? params.get('tab') : empty ? 'upload' : 'overview';
   /* In URL order, so the newest filter is last ("Remove last filter"). */
@@ -175,104 +177,119 @@ export default function AssessmentPage() {
   };
   const toContain = () => {
     go('overview');
-    // The overview loads its data first, so wait (up to ~3s) for the section to exist.
+    // The overview loads its data first, so wait (up to ~3s) for the list to exist.
     let tries = 0;
     const land = () => {
       const el = document.getElementById('containment');
       if (!el) return void (tries++ < 60 && setTimeout(land, 50));
-      el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
       el.focus({ preventScroll: true });
     };
     setTimeout(land, 50);
   };
+  const plan = inc?.breached[0] ?? inc?.attacks[0];
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(`${location.origin}/assessment?case=${caseId}`);
+      notify({ variant: 'success', title: 'Link copied' });
+    } catch {
+      notify({ variant: 'error', title: 'Could not copy the link' });
+    }
+  };
   return (
     <CaseNav.Provider value={nav}>
-      <div className="flex flex-col gap-5" data-verdict={a?.verdict ?? 'none'}>
+      <div className="flex flex-col gap-4" data-verdict={a?.verdict ?? 'none'}>
         <a href={`#${PANEL_ID}`} className="sr-only rounded-md bg-ink px-3 py-2 text-[12.5px] font-medium text-ink-inverse focus:not-sr-only focus:fixed focus:top-20 focus:left-4 focus:z-[100]">
           Skip to case content
         </a>
-        <header className="relative -mx-3 -mt-4 overflow-hidden border-b border-line bg-surface px-3 pb-4 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
-          {incident && (
-            <>
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_140%_at_0%_0%,var(--color-sev-critical-soft),transparent_70%)]" />
-              <div role="status" className="relative -mx-3 flex flex-wrap items-center gap-x-3 gap-y-1 bg-sev-critical px-3 py-1.5 text-[12px] text-white sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
-                <span className="relative flex size-2" aria-hidden="true">
-                  <span className="absolute inline-flex size-full rounded-full bg-white/70 motion-safe:animate-ping" />
-                  <span className="relative inline-flex size-2 rounded-full bg-white" />
-                </span>
-                <span className="font-semibold tracking-[0.01em]">Incident mode</span>
-                <span className="hidden text-white/85 sm:inline">A breach is confirmed in this case. Contain first, then investigate.</span>
-                <button type="button" onClick={toContain} className="ml-auto rounded-[5px] bg-white/15 px-2 py-0.5 font-medium hover:bg-white/25">
-                  Go to containment →
-                </button>
-              </div>
-            </>
-          )}
-          <div className="relative mx-auto flex w-full max-w-[1760px] flex-col pt-3">
+        <header className="-mx-3 -mt-4 bg-surface px-3 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
+          <div className="mx-auto flex w-full max-w-[1760px] flex-col pt-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               {list ? <CaseBox cases={list} current={caseId} onSelect={selectCase} onCreated={(c) => selectCase(c.id)} onDeleted={() => setParams(new URLSearchParams())} /> : <div className="h-8 w-[260px] animate-pulse rounded-md bg-surface-2" />}
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Btn variant={tab === 'upload' ? 'secondary' : 'outline'} icon={Upload} onClick={() => go('upload')} aria-pressed={tab === 'upload'}>
-                  Add logs
-                </Btn>
-                <Btn icon={RefreshCw} disabled={!caseId || job?.state === 'running'} loading={job?.state === 'running'} onClick={rerun}>
-                  Re-run analysis
-                </Btn>
-                <Btn variant="default" icon={FileDown} disabled={!a || !s} onClick={() => downloadReport(caseId, meta, a, s)}>
-                  Download report
-                </Btn>
-              </div>
-            </div>
-            <div className="mt-5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-              <h1 className="text-[24px] leading-tight font-semibold tracking-[-0.03em] text-ink">Compromise assessment</h1>
-              {v && (
-                <Badge variant={incident ? 'critical' : a.verdict === 'Suspicious' ? 'high' : a.verdict === 'Needs review' ? 'info' : 'success'} className="text-[11.5px]">
-                  <span aria-hidden="true" className={cn('size-1.5 rounded-full', v.dot)} />
-                  <span className="sr-only">Verdict: </span>
-                  {a.verdict}
-                </Badge>
+              {a && (
+                <p className="text-[12px] text-ink-3" title={`${ts(a.ran_at, { seconds: true })} UTC`}>
+                  Analysed {ago(a.ran_at)} · {n(a.events_analyzed)} events · {a.rules} checks
+                </p>
               )}
             </div>
+            <div className="mt-4 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h1 className="text-[22px] leading-tight font-semibold tracking-[-0.025em] text-ink">Compromise assessment</h1>
+              {v && <VerdictTag verdict={a.verdict} />}
+            </div>
             {s?.events > 0 ? (
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-3">
+              <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12.5px] text-ink-3">
                 <span className="tabular-nums">
                   {ts(s.first).slice(0, 10)} → {ts(s.last).slice(0, 10)} UTC
                 </span>
-                <span aria-hidden="true" className="text-line-strong">
-                  /
-                </span>
+                <span aria-hidden="true">·</span>
                 <Tip content={s.accounts.map((x) => `${x.name ?? ''} ${x.v}`.trim()).join('\n')}>
                   <span tabIndex={0} className="cursor-default underline decoration-line-strong decoration-dotted underline-offset-4">
                     {s.accounts.length} account{s.accounts.length === 1 ? '' : 's'}
                   </span>
                 </Tip>
-                <span aria-hidden="true" className="text-line-strong">
-                  /
-                </span>
+                <span aria-hidden="true">·</span>
                 <Tip content={s.regions.map((x) => x.v).join('\n')}>
                   <span tabIndex={0} className="cursor-default underline decoration-line-strong decoration-dotted underline-offset-4">
                     {s.regions.length} region{s.regions.length === 1 ? '' : 's'}
                   </span>
                 </Tip>
-                {a && (
-                  <>
-                    <span aria-hidden="true" className="text-line-strong">
-                      /
-                    </span>
-                    <span title={`${ts(a.ran_at, { seconds: true })} UTC`}>Analysed {ago(a.ran_at)}</span>
-                  </>
-                )}
               </p>
             ) : (
-              <p className="mt-1.5 text-[12.5px] text-ink-3">Did an attacker get in, how far did they get, and how complete are the logs?</p>
+              <p className="mt-1 text-[12.5px] text-ink-3">Did an attacker get in, how far did they get, and how complete are the logs?</p>
             )}
+            {/* One action bar under the title: the next step for this verdict first, then the rest. */}
+            <div role="toolbar" aria-label="Case actions" className="mt-3.5 flex flex-wrap items-center gap-1.5">
+              {incident && plan ? (
+                <Link to={`/assessment/attacks/${plan.id}#plan`} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-sev-critical px-3 text-[12.5px] font-medium text-white shadow-xs hover:bg-sev-critical/90">
+                  <ShieldAlert aria-hidden="true" className="size-3.5" /> Open remediation plan
+                </Link>
+              ) : a && counts.findings > 0 ? (
+                <Btn variant="default" onClick={() => go('findings')}>
+                  Review {counts.findings} findings
+                </Btn>
+              ) : null}
+              <Btn variant={tab === 'upload' ? 'secondary' : 'outline'} icon={Upload} onClick={() => go('upload')} aria-pressed={tab === 'upload'}>
+                Add logs
+              </Btn>
+              <Btn icon={RefreshCw} disabled={!caseId || job?.state === 'running'} loading={job?.state === 'running'} onClick={rerun}>
+                Re-run analysis
+              </Btn>
+              <Menu>
+                <MenuTrigger asChild>
+                  <Btn size="icon" aria-label="More case actions">
+                    <Ellipsis aria-hidden="true" />
+                  </Btn>
+                </MenuTrigger>
+                <MenuContent align="start">
+                  <MenuItem disabled={!a || !s} onSelect={() => downloadReport(caseId, meta, a, s)}>
+                    <FileDown aria-hidden="true" /> Download report (.md)
+                  </MenuItem>
+                  <MenuItem onSelect={copyLink}>
+                    <Link2 aria-hidden="true" /> Copy link to this case
+                  </MenuItem>
+                </MenuContent>
+              </Menu>
+            </div>
           </div>
         </header>
-        <div className="sticky top-16 z-30 -mx-3 -mt-5 border-b border-line bg-canvas/85 px-3 py-2 backdrop-blur-md sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
-          <div className="mx-auto w-full max-w-[1760px]">
-            <CaseTabs value={tab} onChange={go} counts={counts} alert={incident && a.counts.critical > 0} />
+        <div className="sticky top-16 z-30 -mx-3 -mt-4 border-b border-line bg-surface px-3 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
+          <div className="mx-auto w-full max-w-[1760px] pt-1">
+            <CaseTabs value={tab} onChange={go} counts={counts} critical={a?.counts.critical ?? 0} />
           </div>
         </div>
+        {incident && inc && !inc.loading && (
+          <div role="status" className="flex flex-wrap items-start gap-x-3 gap-y-1 rounded-md border border-sev-critical/35 bg-sev-critical-soft px-3 py-2 text-[12.5px] text-ink">
+            <OctagonAlert aria-hidden="true" className="mt-px size-4 shrink-0 text-sev-critical" />
+            <span className="min-w-0 flex-1">
+              <b className="font-semibold">Breach confirmed.</b> {inc.open.length ? `${inc.open.length} risk${inc.open.length === 1 ? ' is' : 's are'} still open, so the attacker may still have access.` : 'Every containment step is done.'}
+            </span>
+            {inc.open.length > 0 && (
+              <button type="button" onClick={toContain} className="font-medium text-aws-link underline-offset-4 hover:underline">
+                Show what is open
+              </button>
+            )}
+          </div>
+        )}
 
         <div id={PANEL_ID} data-case-tab="" role="tabpanel" tabIndex={-1} aria-labelledby={tab === 'upload' ? undefined : tabId(tab)} aria-label={tab === 'upload' ? 'Add logs' : undefined} className="outline-none">
           {!caseId || !s || analysis.status === 'loading' || summary.status === 'loading' ? (
@@ -299,6 +316,25 @@ export default function AssessmentPage() {
         <EventDrawer id={params.get('e')} onClose={() => setParams((prev) => withParam(prev, 'e', null))} />
       </div>
     </CaseNav.Provider>
+  );
+}
+
+/* The verdict as a squared status tag, solid when it is a breach. */
+function VerdictTag({ verdict }) {
+  const solid = verdict === 'Compromised';
+  const tone = solid
+    ? 'bg-sev-critical text-white border-sev-critical'
+    : verdict === 'Suspicious'
+      ? 'border-sev-high/50 text-sev-high-ink bg-sev-high-soft'
+      : verdict === 'Needs review'
+        ? 'border-line-strong text-ink bg-surface-2'
+        : 'border-aws-success/40 text-aws-success bg-surface';
+  return (
+    <span className={cn('inline-flex h-6 items-center gap-1.5 rounded-[4px] border px-2 text-[11.5px] font-semibold', tone)}>
+      <span className="sr-only">Verdict: </span>
+      {!solid && <span aria-hidden="true" className={cn('size-1.5 rounded-full', VERDICT[verdict]?.dot)} />}
+      {verdict}
+    </span>
   );
 }
 

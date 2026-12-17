@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
-import { ArrowRight, Check, CircleAlert, CircleCheck, ClipboardPaste, FileUp, FolderOpen, FolderUp, Loader2, SquareTerminal, Upload as UploadIcon } from 'lucide-react';
+import { ArrowRight, Check, CircleAlert, CircleCheck, ClipboardPaste, FileUp, FolderOpen, Loader2, SquareTerminal, Upload as UploadIcon } from 'lucide-react';
 import { fetchFiles, fetchSummary, sha256, uploadFiles } from '../../lib/api/cases';
 import { useQuery } from '../../lib/hooks';
 import { CopyButton } from '../../ui/Copyable';
 import { cn } from '../../ui/cn';
 import { n, useCaseNav } from './caseKit';
-import { Badge, Btn, Card, CardContent, CardFooter, CardHeader, Progress, ToggleGroup } from './kit';
+import { Btn, Card, CardContent, CardFooter, CardHeader, Progress, ToggleGroup } from './kit';
 
 /*
  * Upload: the first screen of an empty case. Files are fingerprinted
@@ -81,119 +81,58 @@ export function UploadView() {
     waiting: by('uploaded').length,
   };
 
+  const other = (m) => setMethod((cur) => (cur === m ? 'files' : m));
   return (
-    <div className="flex flex-col gap-5">
-      <section aria-labelledby="method-h">
-        <h2 id="method-h" className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
-          How do you want to add logs?
-        </h2>
-        <p className="mt-0.5 text-[12.5px] text-ink-3">Three ways in. Every file is fingerprinted with SHA-256 before it is stored, for chain of custody.</p>
-        <MethodPicker value={method} onChange={setMethod} />
-      </section>
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="flex min-w-0 flex-col gap-5">
-          <div id="method-panel" role="tabpanel" aria-labelledby={`method-${method}`}>
-            {method === 'files' && (
-              <div
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setOver(true);
-                }}
-                onDragLeave={() => setOver(false)}
-                onDrop={onDrop}
-                className={cn('relative flex flex-col items-center overflow-hidden rounded-xl border border-dashed px-6 py-14 text-center transition-colors', over ? 'border-ink-2 bg-surface-2' : 'border-line-strong bg-surface')}
-              >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 [background-image:radial-gradient(var(--t-line)_1px,transparent_1px)] [background-size:16px_16px] opacity-70 [mask-image:radial-gradient(60%_60%_at_50%_50%,black,transparent)]"
-                />
-                <span className="relative grid size-12 place-items-center rounded-2xl border border-line bg-surface text-ink-2 shadow-sm">
-                  <UploadIcon aria-hidden="true" className="size-5" />
-                </span>
-                <p className="relative mt-4 text-[15px] font-semibold tracking-[-0.01em] text-ink">{over ? 'Drop to add them to the case' : 'Drag CloudTrail logs here'}</p>
-                <p className="relative mt-1 max-w-md text-[12.5px] text-ink-3">Whole folders work: the AWSLogs tree from your trail bucket, archives, or exports.</p>
-                <div className="relative mt-3 flex flex-wrap justify-center gap-1.5">
-                  {['.json', '.json.gz', '.zip', '.tar.gz', 'Event history CSV', 'Digest files'].map((x) => (
-                    <Badge key={x} variant="secondary" className="font-normal">
-                      {x}
-                    </Badge>
-                  ))}
-                </div>
-                <div className="relative mt-5 flex flex-wrap justify-center gap-2">
-                  <Btn variant="default" icon={FileUp} onClick={() => pick.current?.click()}>
-                    Choose files
-                  </Btn>
-                  <Btn icon={FolderOpen} onClick={() => folder.current?.click()}>
-                    Choose folder
-                  </Btn>
-                </div>
-                <input ref={pick} type="file" multiple hidden onChange={fromInput} accept=".json,.gz,.zip,.tgz,.tar,.csv" />
-                <input ref={folder} type="file" multiple hidden onChange={fromInput} webkitdirectory="" directory="" />
-              </div>
-            )}
-            {method === 'paste' && <Paste onAdd={(file) => send([{ file, path: file.name }])} />}
-            {method === 'command' && <CommandBuilder onDone={() => setMethod('files')} />}
-          </div>
-          <div aria-live="polite">{run ? <UploadProgress run={run} onFiles={() => go('files')} /> : files.length > 0 && <LastIngest last={last} files={files.length} go={go} />}</div>
+    <div className="flex flex-col gap-4">
+      <section aria-labelledby="add-h">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="add-h" className="text-[14px] font-semibold text-ink">
+            Add logs
+          </h2>
+          <p className="text-[12px] text-ink-3">Each file gets a SHA-256 fingerprint before it is stored, for chain of custody.</p>
         </div>
-        <Readiness files={files} />
-      </div>
-    </div>
-  );
-}
-
-/* ── The three ways in ─────────────────────────────────────────────────── */
-const METHODS = [
-  { value: 'files', icon: FolderUp, title: 'Files or folders', text: 'Trail files, archives and exports you already have.', best: 'Best when you have the trail bucket' },
-  { value: 'paste', icon: ClipboardPaste, title: 'Paste output', text: 'lookup-events JSON or an Event history CSV, straight from a terminal.', best: 'Fastest for a quick look' },
-  { value: 'command', icon: SquareTerminal, title: 'Build an export command', text: 'Answer four questions, get the exact read-only AWS CLI command.', best: 'Best when you have nothing yet' },
-];
-function MethodPicker({ value, onChange }) {
-  const refs = useRef({});
-  const key = (e, i) => {
-    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-    if (!d) return;
-    e.preventDefault();
-    const next = METHODS[(i + d + METHODS.length) % METHODS.length].value;
-    onChange(next);
-    refs.current[next]?.focus();
-  };
-  return (
-    <div role="tablist" aria-label="Ways to add logs" className="mt-3 grid gap-2.5 md:grid-cols-3">
-      {METHODS.map((m, i) => {
-        const on = value === m.value;
-        const Icon = m.icon;
-        return (
-          <button
-            key={m.value}
-            ref={(el) => (refs.current[m.value] = el)}
-            id={`method-${m.value}`}
-            type="button"
-            role="tab"
-            aria-selected={on}
-            aria-controls="method-panel"
-            tabIndex={on ? 0 : -1}
-            onClick={() => onChange(m.value)}
-            onKeyDown={(e) => key(e, i)}
-            className={cn(
-              'group relative flex items-start gap-3 rounded-xl border p-4 text-left transition-all',
-              on ? 'border-ink bg-surface shadow-[0_0_0_1px_var(--t-ink),0_8px_24px_-12px_rgb(0_0_0/0.25)]' : 'border-line bg-surface shadow-xs hover:border-line-strong hover:bg-surface-2/40',
-            )}
-          >
-            <span className={cn('grid size-9 shrink-0 place-items-center rounded-lg border transition-colors', on ? 'border-ink bg-ink text-ink-inverse' : 'border-line bg-surface-2 text-ink-2')}>
-              <Icon aria-hidden="true" className="size-4" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-semibold text-ink">{m.title}</span>
-              <span className="mt-0.5 block text-[12px] leading-snug text-ink-3">{m.text}</span>
-              <span className="mt-2 block text-[11px] font-medium text-ink-2">{m.best}</span>
-            </span>
-            <span aria-hidden="true" className={cn('mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border', on ? 'border-ink bg-ink' : 'border-line-strong')}>
-              {on && <span className="size-1.5 rounded-full bg-ink-inverse" />}
-            </span>
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setOver(true);
+          }}
+          onDragLeave={() => setOver(false)}
+          onDrop={onDrop}
+          className={cn('mt-2 flex flex-col items-center rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors', over ? 'border-aws-link bg-aws-select' : 'border-line-strong bg-surface')}
+        >
+          <UploadIcon aria-hidden="true" className={cn('size-6', over ? 'text-aws-link' : 'text-ink-3')} />
+          <p className="mt-3 text-[14px] font-semibold text-ink">{over ? 'Drop to add them to the case' : 'Drop CloudTrail logs or a whole folder here'}</p>
+          <p className="mt-1 max-w-lg text-[12.5px] text-ink-3">The AWSLogs tree from your trail bucket works as it is. Also .json, .json.gz, .zip, .tar.gz, Event history CSV and digest files.</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <Btn variant="default" icon={FileUp} onClick={() => pick.current?.click()}>
+              Choose files
+            </Btn>
+            <Btn icon={FolderOpen} onClick={() => folder.current?.click()}>
+              Choose folder
+            </Btn>
+          </div>
+          <input ref={pick} type="file" multiple hidden onChange={fromInput} accept=".json,.gz,.zip,.tgz,.tar,.csv" />
+          <input ref={folder} type="file" multiple hidden onChange={fromInput} webkitdirectory="" directory="" />
+        </div>
+        <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-3">
+          <button type="button" aria-expanded={method === 'paste'} aria-controls="other-way" onClick={() => other('paste')} className="inline-flex items-center gap-1.5 font-medium text-aws-link underline-offset-4 hover:underline">
+            <ClipboardPaste aria-hidden="true" className="size-3.5" />
+            Paste output instead
           </button>
-        );
-      })}
+          <span aria-hidden="true">·</span>
+          <span>No files yet?</span>
+          <button type="button" aria-expanded={method === 'command'} aria-controls="other-way" onClick={() => other('command')} className="inline-flex items-center gap-1.5 font-medium text-aws-link underline-offset-4 hover:underline">
+            <SquareTerminal aria-hidden="true" className="size-3.5" />
+            Get the export command
+          </button>
+        </p>
+        <div id="other-way" className={method === 'files' ? 'hidden' : 'mt-3'}>
+          {method === 'paste' && <Paste onAdd={(file) => send([{ file, path: file.name }])} />}
+          {method === 'command' && <CommandBuilder onDone={() => setMethod('files')} />}
+        </div>
+      </section>
+      <Readiness files={files} />
+      <div aria-live="polite">{run ? <UploadProgress run={run} onFiles={() => go('files')} /> : files.length > 0 && <LastIngest last={last} files={files.length} go={go} />}</div>
     </div>
   );
 }
@@ -463,45 +402,38 @@ function Readiness({ files }) {
     : [];
   const ok = checks.filter((c) => c[0]).length;
   return (
-    <Card aria-labelledby="ready-h">
-      <CardHeader id="ready-h" title="Case readiness" description="What a complete compromise assessment needs, checked against what this case holds." />
-      <CardContent className="pt-3">
-        {!s ? (
-          <div className="h-40 animate-pulse rounded-lg bg-surface-2" aria-busy="true" />
-        ) : !s.events ? (
-          <p className="text-[12.5px] text-ink-3">Nothing in the case yet. Add logs to see how complete they are.</p>
-        ) : (
-          <>
-            <div className="flex items-baseline justify-between">
-              <span className="text-[26px] leading-none font-semibold tracking-[-0.03em] text-ink tabular-nums">
-                {ok}
-                <span className="text-[15px] text-ink-3">/{checks.length}</span>
-              </span>
-              <span className="text-[12px] text-ink-3">{ok === checks.length ? 'Complete' : 'Gaps to close'}</span>
-            </div>
-            <div className="mt-2 flex gap-1" aria-hidden="true">
-              {checks.map(([good], i) => (
-                <span key={i} className={cn('h-1.5 flex-1 rounded-full', good ? 'bg-aws-success' : 'bg-sev-medium/70')} />
-              ))}
-            </div>
-            <ul className="mt-3 divide-y divide-line">
-              {checks.map(([good, title, sub]) => (
-                <li key={title} className="flex gap-2.5 py-2">
-                  {good ? <CircleCheck aria-hidden="true" className="mt-px size-4 shrink-0 text-aws-success" /> : <CircleAlert aria-hidden="true" className="mt-px size-4 shrink-0 text-sev-medium-ink" />}
-                  <span className="min-w-0">
-                    <span className="block text-[12.5px] font-medium text-ink">
-                      <span className="sr-only">{good ? 'Done: ' : 'Missing: '}</span>
-                      {title}
-                    </span>
-                    <span className="block text-[12px] leading-snug text-ink-3">{sub}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </>
+    <section aria-labelledby="ready-h" className="rounded-lg border border-line bg-surface">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line px-4 py-2.5">
+        <h2 id="ready-h" className="text-[13px] font-semibold text-ink">
+          What this case still needs
+        </h2>
+        {s?.events > 0 && (
+          <span className="text-[12px] text-ink-3 tabular-nums">
+            {ok} of {checks.length} in place
+          </span>
         )}
-      </CardContent>
-    </Card>
+      </div>
+      {!s ? (
+        <div className="m-4 h-12 animate-pulse rounded-md bg-surface-2" aria-busy="true" />
+      ) : !s.events ? (
+        <p className="px-4 py-3 text-[12.5px] text-ink-3">Nothing in the case yet. Once logs are in, this checks how complete they are.</p>
+      ) : (
+        <ul className="grid divide-line max-lg:divide-y sm:grid-cols-2 lg:grid-cols-5 lg:divide-x">
+          {checks.map(([good, title, sub]) => (
+            <li key={title} className="flex gap-2 px-4 py-2.5">
+              {good ? <CircleCheck aria-hidden="true" className="mt-px size-4 shrink-0 text-aws-success" /> : <CircleAlert aria-hidden="true" className="mt-px size-4 shrink-0 text-sev-medium-ink" />}
+              <span className="min-w-0">
+                <span className="block text-[12.5px] font-medium text-ink">
+                  <span className="sr-only">{good ? 'In place: ' : 'Missing: '}</span>
+                  {title}
+                </span>
+                <span className="block text-[12px] leading-snug text-ink-3">{sub}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
