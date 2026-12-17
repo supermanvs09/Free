@@ -42,6 +42,7 @@ proxy, so it needs no CORS and no key in the bundle:
 | Variable | Where | Meaning |
 | --- | --- | --- |
 | `DISCOVERY_UPSTREAM` | web container (dev: `.env`) | origin of the discovery scan service, e.g. `http://discovery-scan:8080` or `https://scan.example.com`. **No path**: the console adds `/api/v1/scan/...` itself (a trailing `/`, `/api` or `/api/v1` is trimmed at start) |
+| `ASSESSMENT_UPSTREAM` | web container (dev: `.env`) | origin of the compromise assessment service, e.g. `http://10.0.0.5:8765`. **No path**: the console calls `/assessment-api/api/cases/...` (a trailing `/` or `/api` is trimmed at start). The service has no auth of its own, so keep it on a private network |
 | `DNS_RESOLVER` | web container, optional | nginx's resolver. Default: the first nameserver in the container's own `/etc/resolv.conf` (Docker, ECS and Kubernetes each differ) |
 | `VITE_DISCOVERY_SCAN_URL` | build, optional | call the service on another origin directly instead of `/scan-api` (needs CORS) |
 

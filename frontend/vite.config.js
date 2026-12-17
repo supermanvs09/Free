@@ -33,6 +33,12 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/scan-api/, ''),
         },
+        // The compromise assessment service (create / upload / analyse / review / reports).
+        '/assessment-api': {
+          target: upstream('ASSESSMENT_UPSTREAM', 'http://localhost:8765'),
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/assessment-api/, ''),
+        },
       },
     },
     // No source maps, no comments, no console output in the shipped bundle:

@@ -18,7 +18,7 @@ const EDGE = 8; // px the menu keeps from the window's edges
  * Arrow keys, Home and End move between items; Escape returns focus to the
  * button. Items are plain buttons so keyboard users get them for free.
  */
-export function Menu({ items, label = 'Row actions', icon: Icon = MoreHorizontal, align = 'end', outlined = false }) {
+export function Menu({ items, label = 'Row actions', icon: Icon = MoreHorizontal, align = 'end', outlined = false, children, triggerClassName }) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState(null);
   const buttonRef = useRef(null);
@@ -106,7 +106,7 @@ export function Menu({ items, label = 'Row actions', icon: Icon = MoreHorizontal
       <button
         ref={buttonRef}
         type="button"
-        aria-label={label}
+        aria-label={children ? undefined : label}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -115,13 +115,13 @@ export function Menu({ items, label = 'Row actions', icon: Icon = MoreHorizontal
           if (open) close();
           else setOpen(true);
         }}
-        className={cn(
-          'grid size-8 place-items-center rounded-md text-ink-3 transition-colors',
-          outlined && 'border border-line bg-surface shadow-xs',
-          open ? 'bg-surface-3 text-ink' : 'hover:bg-surface-3 hover:text-ink-2',
-        )}
+        className={
+          children
+            ? cn(triggerClassName, open && 'bg-surface-3')
+            : cn('grid size-8 place-items-center rounded-md text-ink-3 transition-colors', outlined && 'border border-line bg-surface shadow-xs', open ? 'bg-surface-3 text-ink' : 'hover:bg-surface-3 hover:text-ink-2')
+        }
       >
-        <Icon aria-hidden="true" className="size-4" />
+        {children ?? <Icon aria-hidden="true" className="size-4" />}
       </button>
       {open &&
         createPortal(
@@ -156,6 +156,7 @@ export function Menu({ items, label = 'Row actions', icon: Icon = MoreHorizontal
               >
                 {item.icon && <item.icon aria-hidden="true" className="size-4 shrink-0" />}
                 <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                {item.meta != null && <span className="shrink-0 text-[12px] text-ink-3 tabular-nums">{item.meta}</span>}
               </button>
             ))}
           </div>,

@@ -20,6 +20,7 @@ import (
 
 	"nhi-backend-api/internal/identitygraph"
 	"nhi-backend-api/internal/identitygraph/eventstore"
+	"nhi-backend-api/internal/modules/assessment"
 	"nhi-backend-api/internal/modules/auditlog"
 	"nhi-backend-api/internal/modules/auth"
 	"nhi-backend-api/internal/modules/awsintegration"
@@ -429,6 +430,7 @@ func main() {
 		IdentitySubjects:              identitysubjects.NewHandler(resolver),
 		AWSIntegrationHandler:         awsIntegrationHandler,
 		CodeSources:                   codesources.NewHandler(db),
+		Assessment:                    assessment.NewHandler(db),
 		NewAPIPermissionSourceHandler: permissionSourceHandler,
 		PostureHandlers:               postureHandlers,
 		GenomeHandlers:                genomeHandlers,
@@ -467,7 +469,7 @@ func main() {
 
 	server := &http.Server{
 		Addr:        fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port),
-		Handler:     middleware.SecurityHeaders(middleware.SetupCORS(cfg.CORS)(router)),
+		Handler:     assessment.LongUploads(middleware.SecurityHeaders(middleware.SetupCORS(cfg.CORS)(router))),
 		ReadTimeout: 15 * time.Second,
 		// No write deadline: genome handlers may run for minutes now that the
 		// 25 s STORE_TIMEOUT budget is removed. A WriteTimeout shorter than the

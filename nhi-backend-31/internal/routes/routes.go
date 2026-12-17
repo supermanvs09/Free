@@ -15,6 +15,7 @@ import (
 
 	"github.com/gorilla/mux"
 
+	"nhi-backend-api/internal/modules/assessment"
 	"nhi-backend-api/internal/modules/auditlog"
 	"nhi-backend-api/internal/modules/auth"
 	"nhi-backend-api/internal/modules/awsintegration"
@@ -74,6 +75,8 @@ type HandlerContainer struct {
 	AWSIntegrationHandler         *awsintegration.AWSIntegrationHandler
 	// GitHub and Bitbucket for the whole company (credential exposure).
 	CodeSources *codesources.Handler
+	// Compromise Assessment page (awsca_* tables + the assessment service).
+	Assessment *assessment.Handler
 
 	// ISPM posture dashboard API (16 endpoints), mounted under PostureBasePath.
 	PostureHandlers *posture.Handlers
@@ -269,6 +272,9 @@ func registerProtected(router *mux.Router, h HandlerContainer, versioned bool) {
 		if h.CodeSources != nil {
 			h.CodeSources.Register(router)
 		}
+	}
+	if h.Assessment != nil {
+		h.Assessment.Register(router)
 	}
 	registerPostures(router, h.PostureHandlers)
 	registerGenome(router, h.GenomeHandlers)

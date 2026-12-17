@@ -177,3 +177,30 @@ func TestNullBodyIsNoBody(t *testing.T) {
 		t.Fatalf("plain %s", plain)
 	}
 }
+
+// A file upload reaches the handler as sent (bigger than maxBody too), and
+// its answer is still sealed; without the key it is still refused.
+func TestMultipartUploadPassesThrough(t *testing.T) {
+	c := newClient(t)
+	big := strings.Repeat("x", maxBody+10)
+	r := c.request(t, "POST", "/api/v1/assessment/cases/c1/upload", "", nil, time.Now())
+	r.Body = io.NopCloser(strings.NewReader(big))
+	r.Header.Set("Content-Type", "multipart/form-data; boundary=b")
+	rec := httptest.NewRecorder()
+	var got int
+	Middleware(on())(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		got = len(b)
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	})).ServeHTTP(rec, r)
+	if got != len(big) || rec.Header().Get(HeaderEncrypted) != "1" {
+		t.Fatalf("handler got %d bytes, encrypted=%q", got, rec.Header().Get(HeaderEncrypted))
+	}
+	plain := httptest.NewRequest("POST", "/api/v1/assessment/cases/c1/upload", strings.NewReader("x"))
+	plain.Header.Set("Content-Type", "multipart/form-data; boundary=b")
+	rec = httptest.NewRecorder()
+	Middleware(on())(echo).ServeHTTP(rec, plain)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("upload without key: %d", rec.Code)
+	}
+}

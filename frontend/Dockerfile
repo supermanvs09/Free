@@ -60,7 +60,7 @@ FROM nginx:1.27-alpine AS runtime
 # start. Restricted to these names so that nginx's own $variables - $uri,
 # $host, $proxy_host and the rest - are left alone.
 ENV NGINX_ENVSUBST_OUTPUT_DIR=/etc/nginx/conf.d \
-    NGINX_ENVSUBST_FILTER='(API_UPSTREAM|DNS_RESOLVER|DISCOVERY_UPSTREAM)$'
+    NGINX_ENVSUBST_FILTER='(API_UPSTREAM|DNS_RESOLVER|DISCOVERY_UPSTREAM|ASSESSMENT_UPSTREAM)$'
 
 # Defaults for a compose stack with the backend service named nhi-api. Docker's
 # embedded DNS lives at 127.0.0.11.
@@ -68,8 +68,11 @@ ENV NGINX_ENVSUBST_OUTPUT_DIR=/etc/nginx/conf.d \
 # Sync button calls (through /scan-api/).
 # The scan service is authenticated by the user's bearer token, which nginx
 # forwards unchanged: there is no API key to configure.
+# ASSESSMENT_UPSTREAM is the compromise assessment service (port 8765) that the
+# Compromise assessment page calls through /assessment-api/.
 ENV API_UPSTREAM="http://nhi-api:8080" \
-    DISCOVERY_UPSTREAM="http://discovery-scan:8080"
+    DISCOVERY_UPSTREAM="http://discovery-scan:8080" \
+    ASSESSMENT_UPSTREAM="http://assessment:8765"
 # DNS_RESOLVER is not defaulted here either: docker/18-default-env.envsh takes
 # it from the container's own /etc/resolv.conf (Docker's 127.0.0.11 under
 # compose, the VPC resolver on ECS/Fargate, the cluster DNS on Kubernetes) and

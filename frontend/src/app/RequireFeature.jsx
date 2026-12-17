@@ -16,6 +16,12 @@ const FEATURES = {
         ? 'Turn on GitHub or CodeCommit scanning for one of your AWS accounts and secrets committed to code will be listed here.'
         : 'An admin turns on GitHub or CodeCommit scanning on the Integrations page; secrets committed to code are listed here from then on.',
   },
+  assessment: {
+    on: (w) => w.assessmentEnabled,
+    title: 'Compromise assessment is not part of this workspace',
+    description: () => 'Ask your NHI Security contact to switch on compromise assessment for your company.',
+    noAction: true,
+  },
 };
 
 /**
@@ -39,9 +45,11 @@ export function RequireFeature({ feature, screen, children }) {
           headingLevel={screen ? 2 : 3}
           description={spec.description(canManage)}
           action={
+            !spec.noAction && (
             <Button variant={canManage ? 'primary' : 'secondary'} size="sm" as={Link} to="/integrations">
               {canManage ? 'Open Integrations' : 'See Integrations'}
             </Button>
+            )
           }
         />
       </Panel>

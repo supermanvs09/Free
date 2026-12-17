@@ -9,6 +9,7 @@ import {
   Gauge,
   // History, - reinstate with the Scans nav item
   Plug,
+  ScanSearch,
   ScrollText,
   UsersRound,
   ShieldCheck,
@@ -46,6 +47,8 @@ export const NAV_GROUPS = [
       { to: '/reports', label: 'Reports', icon: FileText },
       /* Shown once a code source is switched on (`feature: 'exposure'`). */
       { to: '/exposure', label: 'Credential exposure', icon: FileWarning, permission: 'exposure.view', feature: 'exposure' },
+      /* For companies with the product (nhi_global.tenants.aws_compromise). */
+      { to: '/assessment', label: 'Compromise assessment', icon: ScanSearch, feature: 'assessment' },
     ],
   },
   {
@@ -70,7 +73,7 @@ export function isActiveItem(item, pathname) {
 /**
  * The navigation a role can use: items it lacks the permission for, items
  * whose feature the workspace has not switched on, and groups left empty,
- * removed. `features` is `{ exposure: boolean }`.
+ * removed. `features` is `{ exposure, assessment }` (booleans).
  */
 export function navGroupsFor(can, role, features = {}) {
   return NAV_GROUPS.map((group) => ({
@@ -100,6 +103,7 @@ export const BREADCRUMBS = {
   '/credentials': ['Overview', 'Discovery', 'Credentials'],
   '/people': ['Overview', 'Discovery', 'Human'],
   '/exposure': ['Overview', 'Credential exposure'],
+  '/assessment': ['Overview', 'Compromise assessment'],
   '/exposure/dismissed': ['Overview', 'Credential exposure', 'Marked safe'],
   '/access-graph': ['Overview', 'Access graph'],
   '/genome': ['Overview', 'NHI Genome'],

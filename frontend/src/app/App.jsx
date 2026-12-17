@@ -31,6 +31,7 @@ const ReportsPage = lazy(() => import('../features/reports/ReportsPage'));
 const AccessGraphPage = lazy(() => import('../features/access/AccessGraphPage'));
 const AccessDetailPage = lazy(() => import('../features/access/AccessDetailPage'));
 const GenomePage = lazy(() => import('../features/genome/GenomePage'));
+const AssessmentPage = lazy(() => import('../features/assessment/AssessmentPage'));
 const GenomeDetailPage = lazy(() => import('../features/genome/GenomeDetailPage'));
 const IntegrationsPage = lazy(() => import('../features/integrations/IntegrationsPage'));
 const UsersPage = lazy(() => import('../features/admin/UsersPage'));
@@ -117,6 +118,7 @@ export default function App() {
                 <Route path="/access-graph" element={<Screen><AccessGraphPage /></Screen>} />
                 <Route path="/access-graph/:id" element={<Screen><AccessDetailPage /></Screen>} />
                 <Route path="/genome" element={<Screen><GenomePage /></Screen>} />
+                <Route path="/assessment" element={<Screen><RequireFeature feature="assessment" screen="Compromise assessment"><AssessmentPage /></RequireFeature></Screen>} />
                 <Route path="/genome/:id" element={<Screen><GenomeDetailPage /></Screen>} />
                 <Route path="/integrations" element={<Screen><IntegrationsPage /></Screen>} />
                 <Route

@@ -194,7 +194,11 @@ func exempt(prefixes []string, path string) bool {
 func requestCipher(key *rsa.PrivateKey, r *http.Request) (cipher.AEAD, error) {
 	var env envelope
 	var raw []byte
-	if r.Body != nil && r.Body != http.NoBody {
+	// ponytail: a file upload (multipart) keeps its body as sent, over TLS like
+	// before: sealing gigabytes of logs in the browser is not practical. The
+	// key is still required and the answer is still sealed.
+	multipart := strings.HasPrefix(strings.ToLower(r.Header.Get("Content-Type")), "multipart/form-data")
+	if !multipart && r.Body != nil && r.Body != http.NoBody {
 		b, err := io.ReadAll(io.LimitReader(r.Body, maxBody+1))
 		_ = r.Body.Close()
 		if err != nil || len(b) > maxBody {
@@ -230,6 +234,9 @@ func requestCipher(key *rsa.PrivateKey, r *http.Request) (cipher.AEAD, error) {
 	block, _ := aes.NewCipher(aesKey)
 	gcm, _ := cipher.NewGCM(block)
 
+	if multipart {
+		return gcm, nil
+	}
 	if len(raw) == 0 {
 		r.Body, r.ContentLength = http.NoBody, 0
 		return gcm, nil

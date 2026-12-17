@@ -89,8 +89,8 @@ function RailLink({ item, badge = 0 }) {
 
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
   const { can, role } = useAccess();
-  const { exposureEnabled } = useWorkspace();
-  const groups = navGroupsFor(can, role, { exposure: exposureEnabled });
+  const { exposureEnabled, assessmentEnabled } = useWorkspace();
+  const groups = navGroupsFor(can, role, { exposure: exposureEnabled, assessment: assessmentEnabled });
   const main = groups.filter((g) => g.key !== 'settings');
   const settings = groups.find((g) => g.key === 'settings');
   const asideRef = useRef(null);

@@ -12,6 +12,12 @@ DISCOVERY_UPSTREAM="${DISCOVERY_UPSTREAM%/api}"
 DISCOVERY_UPSTREAM="${DISCOVERY_UPSTREAM%/}"
 export DISCOVERY_UPSTREAM
 
+# Same for the compromise assessment service (the console adds /api/cases/...).
+ASSESSMENT_UPSTREAM="${ASSESSMENT_UPSTREAM%/}"
+ASSESSMENT_UPSTREAM="${ASSESSMENT_UPSTREAM%/api}"
+ASSESSMENT_UPSTREAM="${ASSESSMENT_UPSTREAM%/}"
+export ASSESSMENT_UPSTREAM
+
 # nginx resolves the upstream names at request time and needs a resolver of its
 # own. A hard-coded 127.0.0.11 only exists under Docker's embedded DNS; on ECS
 # Fargate or Kubernetes it does not, and every proxied call then fails with 502

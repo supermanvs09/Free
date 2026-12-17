@@ -140,6 +140,45 @@ server {
         add_header Cache-Control "no-store" always;
     }
 
+    # ── 1c. Compromise assessment service (create / upload / analyse / review /
+    # reports). Same-origin like the scanner. Reads of the case data go to the
+    # NHI backend (/api/v1/assessment), not here.
+    # ponytail: the service itself has no auth and no tenant check; anyone who
+    # can reach this path can act on any case. Route writes through the backend
+    # (/api/v1/assessment already has them, tenant-checked) before going wide.
+    location ^~ /assessment-api/ {
+        set $assessment_upstream "${ASSESSMENT_UPSTREAM}";
+        rewrite ^/assessment-api/(.*)$ /$1 break;
+        proxy_pass $assessment_upstream;
+
+        proxy_http_version 1.1;
+        proxy_ssl_server_name on;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header Connection "";
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-API-Key "";
+        proxy_hide_header Strict-Transport-Security;
+        proxy_hide_header X-Frame-Options;
+        proxy_hide_header X-Content-Type-Options;
+        proxy_hide_header Referrer-Policy;
+        proxy_hide_header Content-Security-Policy;
+        proxy_hide_header Cache-Control;
+        proxy_hide_header Server;
+        proxy_hide_header X-Powered-By;
+
+        # Log uploads: the page sends batches of up to 200 MB and the service
+        # answers once their events are stored.
+        client_max_body_size 256m;
+        proxy_request_buffering off;
+        proxy_connect_timeout 10s;
+        proxy_send_timeout 3600s;
+        proxy_read_timeout 3600s;
+        proxy_buffering off;
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-store" always;
+    }
+
     # ── 2. The single-page app ──────────────────────────────────────────────
     # Fingerprinted assets are immutable: the filename changes whenever the
     # contents do, so a year of caching can never serve a stale one.
