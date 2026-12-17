@@ -1,0 +1,56 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=block" rel="stylesheet">
+<style>*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{background:#1A2BC4;position:relative;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;color:#fff}
+body:before{content:"";position:absolute;inset:0;background:radial-gradient(800px 700px at 50% 30%,rgba(255,255,255,.10),transparent 70%)}
+.m{font-family:"JetBrains Mono",monospace}.s{font-family:"Instrument Serif",serif}
+.rig{position:absolute;left:540px;top:-40px;transform-origin:0 0;transform:rotate(3deg)}
+.strap{position:absolute;left:-30px;top:0;width:60px;height:250px;background:#0B1033;overflow:hidden;display:flex;justify-content:center}
+.strap span{writing-mode:vertical-rl;font-size:15px;letter-spacing:.3em;color:#7DD3FC;white-space:nowrap;padding-top:10px}
+.clip{position:absolute;left:-34px;top:240px;width:68px;height:44px;border-radius:10px;background:linear-gradient(#C9CED8,#8C93A3);border:3px solid #0B1033}
+.badge{position:absolute;left:-250px;top:270px;width:500px;height:690px;background:#F6F3EC;border-radius:26px;color:#0E1A33;overflow:hidden;
+ box-shadow:0 40px 80px rgba(5,10,40,.45),0 8px 20px rgba(5,10,40,.3)}
+.slot{position:absolute;left:50%;top:22px;width:90px;height:14px;margin-left:-45px;border-radius:7px;background:#1A2BC4;opacity:.9}
+.stripe{margin-top:52px;background:#E5484D;color:#fff;font-weight:700;font-size:22px;letter-spacing:.14em;text-align:center;padding:16px 0}
+.top{display:flex;gap:26px;padding:30px 36px 0}
+.photo{width:130px;height:160px;border:3px dashed #9AA1B2;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#9AA1B2}
+.photo b{font-family:"Instrument Serif";font-size:96px;line-height:1;font-weight:400}
+.photo small{font-size:12px;letter-spacing:.12em;margin-top:2px}
+.who{padding-top:10px}
+.who .k{font-size:13px;letter-spacing:.16em;color:#6B7287}
+.who .n{font-size:31px;white-space:nowrap;font-weight:700;margin-top:6px;letter-spacing:-.01em}
+.who .t{margin-top:16px;display:inline-block;font-size:14px;letter-spacing:.08em;background:#0E1A33;color:#F6F3EC;padding:7px 12px;border-radius:6px}
+.rows{margin:28px 36px 0;border-top:2px solid #0E1A33}
+.r{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #D8D2C4;font-size:19px}
+.r span:first-child{color:#6B7287;letter-spacing:.06em}
+.r .bad{color:#D3333B;font-weight:700}
+.bar{position:absolute;left:36px;right:36px;bottom:30px;height:40px;
+ background:repeating-linear-gradient(90deg,#0E1A33 0 3px,transparent 3px 6px,#0E1A33 6px 7px,transparent 7px 11px,#0E1A33 11px 15px,transparent 15px 17px)}
+.head{position:absolute;left:80px;right:80px;top:1010px}
+.head h1{font-weight:400;font-size:84px;line-height:1;letter-spacing:-.015em}
+.head h1 i{color:#FFD15C}
+.foot{position:absolute;left:80px;right:80px;bottom:62px;display:flex;justify-content:space-between;font-size:18px;color:#B9C1F5;letter-spacing:.03em}
+</style></head><body>
+<div class="rig">
+ <div class="strap m"><span>ACCESS GRANTED · ACCESS GRANTED · ACCESS GRANTED</span></div>
+ <div class="clip"></div>
+ <div class="badge">
+  <div class="slot"></div>
+  <div class="stripe m">ACCESS: ALL SYSTEMS</div>
+  <div class="top">
+   <div class="photo m"><b>?</b><small>NO PHOTO</small></div>
+   <div class="who m"><div class="k">IDENTITY</div><div class="n">svc-agent-07</div><div class="t">NON-HUMAN</div></div>
+  </div>
+  <div class="rows m">
+   <div class="r"><span>OWNER</span><span class="bad">unassigned</span></div>
+   <div class="r"><span>INTERVIEWED</span><span class="bad">never</span></div>
+   <div class="r"><span>LAST REVIEW</span><span class="bad">never</span></div>
+   <div class="r"><span>TODAY</span><span class="bad">183 transfers / 87 min</span></div>
+  </div>
+  <div class="bar"></div>
+ </div>
+</div>
+<div class="head"><h1 class="s">Every AI agent is an employee<br>you never <i>interviewed.</i></h1></div>
+<div class="foot m"><span>183 fraudulent transfers · 87 minutes · one every 28s</span><span>zenstra.ai</span></div>
+</body></html>
