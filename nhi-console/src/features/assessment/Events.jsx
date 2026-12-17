@@ -9,7 +9,7 @@ import { ErrorState } from '../../ui/States';
 import { cn } from '../../ui/cn';
 import { EVENT_FILTER_KEYS, FilterBar, tokensOf } from './FilterBar';
 import { Mono, SevTag, TD, TH, short, ts, useCaseNav } from './caseKit';
-import { Badge, Btn, Card, Pager, SortHead } from './kit';
+import { Badge, Btn, Card, Pager, SortHead, rowFocus, rowProps } from './kit';
 
 /*
  * Events: every event in the case, newest first. The filter bar (property
@@ -71,6 +71,7 @@ export function EventsTab({ filters, setFilters }) {
           <>
             <div className={cn('relative overflow-x-auto', query.status === 'loading' && 'opacity-60')}>
               <table className="w-full min-w-[1100px] text-[12px]">
+                <caption className="sr-only">CloudTrail events matching the filters. Press Enter on a row to open the event.</caption>
                 <thead>
                   <tr>
                     {COLS.map((c) =>
@@ -86,7 +87,7 @@ export function EventsTab({ filters, setFilters }) {
                 </thead>
                 <tbody>
                   {d.rows.map((e) => (
-                    <tr key={e.event_id} onClick={() => openEvent(e.event_id)} className="group/row cursor-pointer hover:bg-surface-2/60">
+                    <tr key={e.event_id} onClick={() => openEvent(e.event_id)} {...rowProps(() => openEvent(e.event_id))} className={cn('group/row cursor-pointer hover:bg-surface-2/60', rowFocus)}>
                       <td className={cn(TD, 'py-1.5 font-mono text-[11.5px] whitespace-nowrap text-ink-2')}>{ts(e.event_time, { seconds: true })}</td>
                       <td className={cn(TD, 'max-w-[280px] py-1.5')}>
                         <Cell k="actor" v={e.actor} mono setFilters={setFilters} label="identity">

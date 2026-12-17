@@ -227,7 +227,9 @@ export function FilterBar({ caseId, filters, setFilters, matches, all }) {
           )}
         </div>
         <RangePicker filters={filters} setFilters={setFilters} />
-        <span className="ml-auto text-[12px] whitespace-nowrap text-ink-3 tabular-nums">{matches == null ? '' : tokens.length || filters.range || filters.from || filters.to ? `${n(matches)} of ${n(all)} events` : `${n(all)} events`}</span>
+        <span role="status" className="ml-auto text-[12px] whitespace-nowrap text-ink-3 tabular-nums">
+          {matches == null ? '' : tokens.length || filters.range || filters.from || filters.to ? `${n(matches)} of ${n(all)} events` : `${n(all)} events`}
+        </span>
       </div>
       <FloatingPanel anchorRef={boxRef} open={open && options.length > 0} onClose={() => setOpen(false)} align="start" minWidthOfAnchor className="max-h-[360px] overflow-auto rounded-lg border border-line bg-surface p-1 shadow-lg">
         <p className="px-2 pt-1 pb-1.5 text-[11px] font-medium text-ink-3">{prop ? `${prop.label} values${values.status === 'loading' && !values.data ? ' …' : ''}` : 'Properties'}</p>

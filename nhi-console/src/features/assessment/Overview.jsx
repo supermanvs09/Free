@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, CircleAlert, CircleCheck, Clock3, Info, RefreshCw, ShieldCheck, Users } from 'lucide-react';
+import { ArrowRight, ChevronDown, CircleAlert, CircleCheck, Clock3, Info, RefreshCw, Users } from 'lucide-react';
 import { cn } from '../../ui/cn';
-import { IpChip, Pill, SEV, SEV_ORDER, VERDICT, ago, n, short, ts, useCaseNav } from './caseKit';
-import { Badge, Btn, Card, CardContent, CardFooter, CardHeader, Collapsible, CollapsibleContent, CollapsibleTrigger, Menu, MenuContent, MenuItem, MenuTrigger, Progress, SevIcon, ToggleGroup, Tip } from './kit';
+import { IpChip, Pill, SEV, n, short, ts, useCaseNav } from './caseKit';
+import { VerdictHero } from './Verdicts';
+import { Badge, Btn, Card, CardContent, CardHeader, Collapsible, CollapsibleContent, CollapsibleTrigger, Menu, MenuContent, MenuItem, MenuTrigger, Progress, SevIcon, ToggleGroup, Tip } from './kit';
 
 /*
  * Overview: the verdict and why, the numbers that frame it, the attack
@@ -28,7 +29,7 @@ export function Overview({ a, s, job, onRerun }) {
         </div>
       )}
       {job?.state === 'running' && <Job job={job} />}
-      <Verdict a={a} />
+      <VerdictHero a={a} />
       <Numbers s={s} a={a} />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
         <Stories a={a} />
@@ -39,99 +40,6 @@ export function Overview({ a, s, job, onRerun }) {
       </div>
       <Daily s={s} />
     </div>
-  );
-}
-
-/* ── Verdict ───────────────────────────────────────────────────────────── */
-function Verdict({ a }) {
-  const { go, openFinding } = useCaseNav();
-  const v = VERDICT[a.verdict];
-  const Icon = v.icon;
-  const total = SEV_ORDER.reduce((x, k) => x + a.counts[k], 0);
-  return (
-    <Card>
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0 px-5 py-5">
-          <p className={cn('flex items-center gap-1.5 text-[12px] font-medium', v.tone)}>
-            <Icon aria-hidden="true" className="size-3.5" /> Verdict
-          </p>
-          <h2 className="mt-1 text-[24px] leading-tight font-semibold tracking-[-0.025em] text-ink">{a.verdict}</h2>
-          <p className="mt-1.5 max-w-[68ch] text-[13px] leading-relaxed text-ink-2">{v.note}</p>
-          {a.reasons.length > 0 && (
-            <ol className="mt-4 divide-y divide-line border-y border-line">
-              {a.reasons.map((r, i) => {
-                const ref = a.reason_refs?.[i];
-                const body = (
-                  <>
-                    <span className="grid size-5 shrink-0 place-items-center rounded-full border border-line text-[10.5px] font-medium text-ink-3 tabular-nums">{i + 1}</span>
-                    <span className="min-w-0 flex-1">{r}</span>
-                    {ref?.finding && <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" />}
-                  </>
-                );
-                return (
-                  <li key={r}>
-                    {ref?.finding ? (
-                      <button type="button" onClick={() => openFinding(ref.finding)} title="Open the finding behind this" className="group flex w-full items-center gap-3 px-1 py-2 text-left text-[12.5px] text-ink hover:bg-surface-2/60">
-                        {body}
-                      </button>
-                    ) : (
-                      <span className="flex items-center gap-3 px-1 py-2 text-[12.5px] text-ink">{body}</span>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-          {a.more_reasons > 0 && (
-            <button type="button" onClick={() => go('findings')} className="mt-2 text-[12px] font-medium text-ink-2 underline-offset-4 hover:text-ink hover:underline">
-              and {a.more_reasons} more in Findings
-            </button>
-          )}
-        </div>
-        <div className="flex flex-col border-t border-line px-5 py-5 lg:border-t-0 lg:border-l">
-          <p className="text-[12px] font-medium text-ink-3">Open findings</p>
-          <button type="button" onClick={() => go('findings')} className="mt-1 self-start text-[30px] leading-none font-semibold tracking-[-0.03em] text-ink tabular-nums hover:underline hover:underline-offset-4">
-            {total}
-          </button>
-          <div className="mt-4 flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-surface-3" role="img" aria-label={SEV_ORDER.map((k) => `${a.counts[k]} ${k}`).join(', ')}>
-            {SEV_ORDER.map((k) => (a.counts[k] ? <span key={k} className={SEV[k].bar} style={{ width: `${(a.counts[k] / Math.max(1, total)) * 100}%` }} /> : null))}
-          </div>
-          <ul className="mt-3 flex flex-col">
-            {SEV_ORDER.map((k) => (
-              <li key={k}>
-                <button
-                  type="button"
-                  onClick={() => go('findings', { sev: k })}
-                  title={`Show ${SEV[k].label.toLowerCase()} findings`}
-                  className="group -mx-2 flex w-[calc(100%+16px)] items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12.5px] hover:bg-surface-2"
-                >
-                  <SevIcon value={k} />
-                  <span className="flex-1 text-ink-2 group-hover:text-ink">{SEV[k].label}</span>
-                  <span className={cn('font-medium tabular-nums', a.counts[k] ? 'text-ink' : 'text-ink-3')}>{a.counts[k]}</span>
-                  <ChevronRight aria-hidden="true" className="size-3.5 text-ink-3" />
-                </button>
-              </li>
-            ))}
-          </ul>
-          {a.cleared > 0 && (
-            <button type="button" onClick={() => go('findings', { status: 'cleared' })} className="mt-auto flex items-center gap-1.5 pt-3 text-[12px] text-ink-3 hover:text-ink">
-              <ShieldCheck aria-hidden="true" className="size-3.5 text-aws-success" />
-              {a.cleared} reviewed and cleared
-            </button>
-          )}
-        </div>
-      </div>
-      <CardFooter className="flex-wrap gap-x-2 gap-y-1">
-        <Clock3 aria-hidden="true" className="size-3.5" />
-        <span title={`${ts(a.ran_at, { seconds: true })} UTC`}>Analysed {ago(a.ran_at)}</span>
-        <span aria-hidden="true">·</span>
-        <span className="tabular-nums">{n(a.events_analyzed)} events</span>
-        <span aria-hidden="true">·</span>
-        <span>{a.rules} rules and behaviour checks</span>
-        <span aria-hidden="true">·</span>
-        <span className="tabular-nums">{a.seconds}s</span>
-      </CardFooter>
-    </Card>
   );
 }
 
@@ -278,10 +186,11 @@ function Story({ s, first }) {
               ))}
             </span>
           </span>
-          <span className="hidden shrink-0 text-right text-[11.5px] text-ink-3 sm:block">
-            <span className="block font-mono text-[11px] text-ink-2">{ts(s.first)}</span>
-            <span className="block">
-              {s.steps.length} steps · {s.actors.length} {s.actors.length === 1 ? 'identity' : 'identities'}
+          <span className="hidden shrink-0 flex-col items-end gap-1.5 text-right text-[11.5px] text-ink-3 sm:flex">
+            <span className="font-mono text-[11px] text-ink-2">{ts(s.first)}</span>
+            <StepTrack s={s} />
+            <span>
+              {s.steps.length} steps · {duration(s)}
             </span>
           </span>
         </button>
@@ -346,6 +255,24 @@ function Story({ s, first }) {
         </div>
       </CollapsibleContent>
     </Collapsible>
+  );
+}
+
+/* The steps of a story placed on its own time axis: bursts read at a glance. */
+function duration(s) {
+  const m = Math.round((Date.parse(s.last) - Date.parse(s.first)) / 60000);
+  return m < 90 ? `${m} min` : m < 2880 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} days`;
+}
+function StepTrack({ s }) {
+  const t0 = Date.parse(s.first);
+  const span = Math.max(1, Date.parse(s.last) - t0);
+  return (
+    <span aria-hidden="true" className="relative block h-3 w-[132px]">
+      <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-line-strong" />
+      {s.steps.map((st) => (
+        <span key={st.finding_id} className={cn('absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-surface', SEV[st.severity].bar)} style={{ left: `${((Date.parse(st.time) - t0) / span) * 100}%` }} />
+      ))}
+    </span>
   );
 }
 

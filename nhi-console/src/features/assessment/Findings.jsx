@@ -12,7 +12,7 @@ import { useToast } from '../../ui/Toast';
 import { CodeBlock } from '../remediation/parts';
 import { cn } from '../../ui/cn';
 import { IpChip, Mono, Pill, Pivot, SEV, SevTag, TD, TH, n, short, ts, useCaseNav } from './caseKit';
-import { Badge, Btn, Card, Facet, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, ResetButton, SevIcon, SortHead, TableSearch, ToggleGroup, joinList, listOf } from './kit';
+import { Badge, Btn, Card, Facet, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, ResetButton, SevIcon, SortHead, TableSearch, ToggleGroup, joinList, listOf, rowFocus, rowProps } from './kit';
 
 /*
  * Findings: every detection in the case, worst first, as a data table with
@@ -107,6 +107,7 @@ export function FindingsTab({ counts, cleared, filters, setFilters }) {
           <>
             <div className="relative overflow-x-auto">
               <table className="w-full min-w-[1100px] table-fixed text-[12.5px]">
+                <caption className="sr-only">Findings in this case. Open a finding's title to see its evidence.</caption>
                 <colgroup>
                   <col className="w-[96px]" />
                   <col />
@@ -207,7 +208,7 @@ export function FindingsTab({ counts, cleared, filters, setFilters }) {
                 </tbody>
               </table>
             </div>
-            <div className="px-3 py-2.5 text-[12px] text-ink-3 tabular-nums">
+            <div role="status" className="px-3 py-2.5 text-[12px] text-ink-3 tabular-nums">
               {rows.length === (all?.length ?? 0) ? `${rows.length} ${status === 'cleared' ? 'cleared' : 'open'} findings` : `${rows.length} of ${all.length} ${status === 'cleared' ? 'cleared' : 'open'} findings`}
             </div>
           </>
@@ -333,6 +334,7 @@ export function FindingDrawer({ id, onClose }) {
               </div>
               <div className="mt-2 max-h-[300px] overflow-auto rounded-lg border border-line">
                 <table className="w-full text-[12px]">
+                  <caption className="sr-only">Events behind this finding. Press Enter on a row to open the event.</caption>
                   <thead>
                     <tr>
                       {['Time (UTC)', 'Event', 'Source IP', 'Error'].map((h) => (
@@ -344,7 +346,7 @@ export function FindingDrawer({ id, onClose }) {
                   </thead>
                   <tbody>
                     {f.evidence_events.map((e) => (
-                      <tr key={e.event_id} onClick={() => openEvent(e.event_id)} className="cursor-pointer hover:bg-surface-2/60">
+                      <tr key={e.event_id} onClick={() => openEvent(e.event_id)} {...rowProps(() => openEvent(e.event_id))} className={cn('cursor-pointer hover:bg-surface-2/60', rowFocus)}>
                         <td className="border-b border-line/70 px-3 py-1 font-mono text-[11.5px] whitespace-nowrap text-ink-2">{ts(e.event_time, { seconds: true })}</td>
                         <td className="border-b border-line/70 px-3 py-1">
                           <span className="text-ink">{e.event_name}</span> <span className="text-ink-3">{e.event_source}</span>

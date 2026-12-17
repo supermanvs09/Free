@@ -8,7 +8,7 @@ import { EmptyState, ErrorState } from '../../ui/States';
 import { useToast } from '../../ui/Toast';
 import { cn } from '../../ui/cn';
 import { Mono, SEV, SEV_ORDER, TD, TH, bytes, n, short, useCaseNav } from './caseKit';
-import { Badge, Btn, Card, Facet, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Pager, ResetButton, SevIcon, SortHead, TableSearch, joinList, listOf } from './kit';
+import { Badge, Btn, Card, Facet, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Pager, ResetButton, SevIcon, SortHead, TableSearch, joinList, listOf, rowFocus, rowProps } from './kit';
 
 /* ── Identities ────────────────────────────────────────────────────────── */
 const NATURE = { human: 'Human', 'non-human': 'Non-human' };
@@ -89,6 +89,7 @@ export function IdentitiesTab({ filters, setFilters }) {
           <>
             <div className="relative overflow-x-auto">
               <table className="w-full min-w-[1100px] text-[12.5px]">
+                <caption className="sr-only">Identities seen in this case. Press Enter on a row to show its events.</caption>
                 <thead>
                   <tr>
                     <th scope="col" className={TH}>
@@ -112,7 +113,7 @@ export function IdentitiesTab({ filters, setFilters }) {
                 </thead>
                 <tbody>
                   {rows.map((x) => (
-                    <tr key={x.actor} onClick={() => go('events', { actor: x.actor })} title="Show this identity's events" className="cursor-pointer hover:bg-surface-2/60">
+                    <tr key={x.actor} onClick={() => go('events', { actor: x.actor })} {...rowProps(() => go('events', { actor: x.actor }))} title="Show this identity's events" className={cn('cursor-pointer hover:bg-surface-2/60', rowFocus)}>
                       <td className={TD}>
                         <span className="flex max-w-[340px] min-w-0 items-center gap-2">
                           <span className="grid size-6 shrink-0 place-items-center rounded-md border border-line text-ink-3">
@@ -205,7 +206,9 @@ export function IdentitiesTab({ filters, setFilters }) {
                 </tbody>
               </table>
             </div>
-            <div className="px-3 py-2.5 text-[12px] text-ink-3 tabular-nums">{rows.length === all.length ? `${all.length} identities` : `${rows.length} of ${all.length} identities`}</div>
+            <div role="status" className="px-3 py-2.5 text-[12px] text-ink-3 tabular-nums">
+              {rows.length === all.length ? `${all.length} identities` : `${rows.length} of ${all.length} identities`}
+            </div>
           </>
         )}
       </Card>
@@ -321,6 +324,7 @@ export function FilesTab({ filters, setFilters }) {
           <>
             <div className="relative overflow-x-auto">
               <table className="w-full min-w-[1180px] table-fixed text-[12px]">
+                <caption className="sr-only">Log files received for this case. Press Enter on a row to show the events read from it.</caption>
                 <colgroup>
                   <col className="w-[52px]" />
                   <col />
@@ -347,7 +351,7 @@ export function FilesTab({ filters, setFilters }) {
                     const open = f.status === 'parsed' && f.new_events > 0 ? () => go('events', { file: f.rel_path }) : null;
                     const [label, Icon, tone] = STATUS[f.status] ?? [f.status, FileText, 'text-ink-3'];
                     return (
-                      <tr key={f.id} onClick={open ?? undefined} title={open ? 'Show the events read from this file' : undefined} className={cn('hover:bg-surface-2/60', open && 'cursor-pointer')}>
+                      <tr key={f.id} onClick={open ?? undefined} {...rowProps(open)} title={open ? 'Show the events read from this file' : undefined} className={cn('hover:bg-surface-2/60', open && cn('cursor-pointer', rowFocus))}>
                         <td className={cn(TD, 'py-1.5 text-right text-ink-3 tabular-nums')}>{f.id}</td>
                         <td className={cn(TD, 'py-1.5')}>
                           <Mono className="block truncate text-ink" title={f.rel_path}>

@@ -16,6 +16,7 @@ import { FilesTab, IdentitiesTab } from './Tables';
 import { UploadView } from './Upload';
 import { CaseNav, VERDICT, ago, n, short, ts } from './caseKit';
 import { Badge, Btn, Card, Tip } from './kit';
+import { CaseTabs, PANEL_ID, tabId } from './CaseTabs';
 import { cn } from '../../ui/cn';
 
 /*
@@ -165,23 +166,54 @@ export default function AssessmentPage() {
 
   const files = s ? s.files.reduce((x, f) => x + f.n, 0) : undefined;
   const v = a ? VERDICT[a.verdict] : null;
-  const tabs = [
-    { value: 'overview', label: 'Overview' },
-    { value: 'findings', label: 'Findings', count: a ? a.counts.critical + a.counts.high + a.counts.medium + a.counts.low : undefined },
-    { value: 'identities', label: 'Identities', count: s ? n(s.distinct_actors) : undefined },
-    { value: 'events', label: 'Events', count: s ? n(s.events) : undefined },
-    { value: 'files', label: 'Files', count: files == null ? undefined : n(files) },
-  ];
+  const incident = a?.verdict === 'Compromised';
+  const counts = {
+    findings: a ? a.counts.critical + a.counts.high + a.counts.medium + a.counts.low : undefined,
+    identities: s ? n(s.distinct_actors) : undefined,
+    events: s ? n(s.events) : undefined,
+    files: files == null ? undefined : n(files),
+  };
+  const toContain = () => {
+    go('overview');
+    // The overview loads its data first, so wait (up to ~3s) for the section to exist.
+    let tries = 0;
+    const land = () => {
+      const el = document.getElementById('containment');
+      if (!el) return void (tries++ < 60 && setTimeout(land, 50));
+      el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      el.focus({ preventScroll: true });
+    };
+    setTimeout(land, 50);
+  };
   return (
     <CaseNav.Provider value={nav}>
-      <div className="flex flex-col gap-5">
-        <header className="-mx-3 -mt-4 border-b border-line bg-surface px-3 pt-3 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
-          <div className="mx-auto flex w-full max-w-[1760px] flex-col">
+      <div className="flex flex-col gap-5" data-verdict={a?.verdict ?? 'none'}>
+        <a href={`#${PANEL_ID}`} className="sr-only rounded-md bg-ink px-3 py-2 text-[12.5px] font-medium text-ink-inverse focus:not-sr-only focus:fixed focus:top-20 focus:left-4 focus:z-[100]">
+          Skip to case content
+        </a>
+        <header className="relative -mx-3 -mt-4 overflow-hidden border-b border-line bg-surface px-3 pb-4 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
+          {incident && (
+            <>
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_140%_at_0%_0%,var(--color-sev-critical-soft),transparent_70%)]" />
+              <div role="status" className="relative -mx-3 flex flex-wrap items-center gap-x-3 gap-y-1 bg-sev-critical px-3 py-1.5 text-[12px] text-white sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
+                <span className="relative flex size-2" aria-hidden="true">
+                  <span className="absolute inline-flex size-full rounded-full bg-white/70 motion-safe:animate-ping" />
+                  <span className="relative inline-flex size-2 rounded-full bg-white" />
+                </span>
+                <span className="font-semibold tracking-[0.01em]">Incident mode</span>
+                <span className="hidden text-white/85 sm:inline">A breach is confirmed in this case. Contain first, then investigate.</span>
+                <button type="button" onClick={toContain} className="ml-auto rounded-[5px] bg-white/15 px-2 py-0.5 font-medium hover:bg-white/25">
+                  Go to containment →
+                </button>
+              </div>
+            </>
+          )}
+          <div className="relative mx-auto flex w-full max-w-[1760px] flex-col pt-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               {list ? <CaseBox cases={list} current={caseId} onSelect={selectCase} onCreated={(c) => selectCase(c.id)} onDeleted={() => setParams(new URLSearchParams())} /> : <div className="h-8 w-[260px] animate-pulse rounded-md bg-surface-2" />}
               <div className="flex flex-wrap items-center gap-1.5">
-                <Btn variant={tab === 'upload' ? 'secondary' : 'outline'} icon={Upload} onClick={() => go('upload')}>
-                  Upload logs
+                <Btn variant={tab === 'upload' ? 'secondary' : 'outline'} icon={Upload} onClick={() => go('upload')} aria-pressed={tab === 'upload'}>
+                  Add logs
                 </Btn>
                 <Btn icon={RefreshCw} disabled={!caseId || job?.state === 'running'} loading={job?.state === 'running'} onClick={rerun}>
                   Re-run analysis
@@ -191,11 +223,12 @@ export default function AssessmentPage() {
                 </Btn>
               </div>
             </div>
-            <div className="mt-4 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-              <h1 className="text-[22px] leading-tight font-semibold tracking-[-0.025em] text-ink">Compromise assessment</h1>
+            <div className="mt-5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h1 className="text-[24px] leading-tight font-semibold tracking-[-0.03em] text-ink">Compromise assessment</h1>
               {v && (
-                <Badge variant={a.verdict === 'Compromised' ? 'critical' : a.verdict === 'Suspicious' ? 'high' : a.verdict === 'Needs review' ? 'info' : 'success'} className="text-[11.5px]">
+                <Badge variant={incident ? 'critical' : a.verdict === 'Suspicious' ? 'high' : a.verdict === 'Needs review' ? 'info' : 'success'} className="text-[11.5px]">
                   <span aria-hidden="true" className={cn('size-1.5 rounded-full', v.dot)} />
+                  <span className="sr-only">Verdict: </span>
                   {a.verdict}
                 </Badge>
               )}
@@ -233,27 +266,15 @@ export default function AssessmentPage() {
             ) : (
               <p className="mt-1.5 text-[12.5px] text-ink-3">Did an attacker get in, how far did they get, and how complete are the logs?</p>
             )}
-            <nav aria-label="Case sections" className="-mb-px mt-3 flex gap-5 overflow-x-auto">
-              {tabs.map((t) => {
-                const on = tab === t.value;
-                return (
-                  <button
-                    key={t.value}
-                    type="button"
-                    aria-current={on ? 'page' : undefined}
-                    onClick={() => go(t.value)}
-                    className={cn('flex h-10 shrink-0 items-center gap-1.5 border-b-2 text-[12.5px] font-medium transition-colors', on ? 'border-ink text-ink' : 'border-transparent text-ink-3 hover:text-ink')}
-                  >
-                    {t.label}
-                    {t.count != null && <span className={cn('rounded-md px-1.5 py-px text-[11px] tabular-nums', on ? 'bg-surface-3 text-ink' : 'bg-surface-2 text-ink-3')}>{t.count}</span>}
-                  </button>
-                );
-              })}
-            </nav>
           </div>
         </header>
+        <div className="sticky top-16 z-30 -mx-3 -mt-5 border-b border-line bg-canvas/85 px-3 py-2 backdrop-blur-md sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
+          <div className="mx-auto w-full max-w-[1760px]">
+            <CaseTabs value={tab} onChange={go} counts={counts} alert={incident && a.counts.critical > 0} />
+          </div>
+        </div>
 
-        <div data-case-tab="">
+        <div id={PANEL_ID} data-case-tab="" role="tabpanel" tabIndex={-1} aria-labelledby={tab === 'upload' ? undefined : tabId(tab)} aria-label={tab === 'upload' ? 'Add logs' : undefined} className="outline-none">
           {!caseId || !s || analysis.status === 'loading' || summary.status === 'loading' ? (
             <Card className="p-5">
               <DetailSkeleton rows={8} />

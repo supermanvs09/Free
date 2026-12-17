@@ -236,9 +236,9 @@ export function ToggleGroup({ value, onChange, options, label, size = 'sm', clas
 }
 
 /* ── Progress ──────────────────────────────────────────────────────────── */
-export function Progress({ value, className, tone = 'bg-ink' }) {
+export function Progress({ value, className, tone = 'bg-ink', track = 'bg-surface-3', label }) {
   return (
-    <div role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} className={cn('h-1.5 w-full overflow-hidden rounded-full bg-surface-3', className)}>
+    <div role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} aria-label={label} className={cn('h-1.5 w-full overflow-hidden rounded-full', track, className)}>
       <div className={cn('h-full rounded-full transition-[width] duration-300', tone)} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
     </div>
   );
@@ -261,6 +261,21 @@ export function SevIcon({ value, className }) {
 /* ── Data table ────────────────────────────────────────────────────────── */
 export const th = 'h-9 border-b border-line px-3 text-left align-middle text-[11.5px] font-medium whitespace-nowrap text-ink-3';
 export const td = 'border-b border-line px-3 py-2 align-middle';
+
+// Makes a clickable table row reachable by Tab and openable with Enter or Space.
+// Keys pressed on a control inside the row are left to that control.
+export const rowProps = (fn) =>
+  fn
+    ? {
+        tabIndex: 0,
+        onKeyDown: (e) => {
+          if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+          e.preventDefault();
+          fn();
+        },
+      }
+    : {};
+export const rowFocus = 'outline-none focus-visible:bg-surface-2 focus-visible:shadow-[inset_2px_0_0_var(--color-aws-link)]';
 export function SortHead({ label, k, sort, onSort, align = 'left', className }) {
   const on = sort?.replace(/^-/, '') === k;
   const desc = sort?.startsWith('-');
@@ -281,7 +296,9 @@ export function Pager({ offset, page, total, onChange, unit = 'rows' }) {
   const to = (p) => onChange((Math.max(1, Math.min(pages, p)) - 1) * page);
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 text-[12px] text-ink-3">
-      <span className="tabular-nums">{total ? `${(offset + 1).toLocaleString('en-US')}–${Math.min(total, offset + page).toLocaleString('en-US')} of ${total.toLocaleString('en-US')} ${unit}` : `0 ${unit}`}</span>
+      <span role="status" className="tabular-nums">
+        {total ? `${(offset + 1).toLocaleString('en-US')}–${Math.min(total, offset + page).toLocaleString('en-US')} of ${total.toLocaleString('en-US')} ${unit}` : `0 ${unit}`}
+      </span>
       {pages > 1 && (
         <div className="flex items-center gap-1.5">
           <span className="mr-2 font-medium text-ink tabular-nums">
@@ -319,7 +336,11 @@ export function Facet({ title, options, selected, onChange }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-dashed border-line-strong bg-surface px-2.5 text-[12px] font-medium text-ink shadow-xs hover:bg-surface-2">
+        <button
+          type="button"
+          aria-label={`${title} filter${picked.length ? `: ${picked.map((o) => o.label).join(', ')}` : ''}`}
+          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-dashed border-line-strong bg-surface px-2.5 text-[12px] font-medium text-ink shadow-xs hover:bg-surface-2"
+        >
           <CirclePlus aria-hidden="true" className="size-3.5 text-ink-3" />
           {title}
           {picked.length > 0 && (
