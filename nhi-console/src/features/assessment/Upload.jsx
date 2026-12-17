@@ -84,13 +84,7 @@ export function UploadView() {
   const other = (m) => setMethod((cur) => (cur === m ? 'files' : m));
   return (
     <div className="flex flex-col gap-4">
-      <section aria-labelledby="add-h">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="add-h" className="text-[14px] font-semibold text-ink">
-            Add logs
-          </h2>
-          <p className="text-[12px] text-ink-3">Each file gets a SHA-256 fingerprint before it is stored, for chain of custody.</p>
-        </div>
+      <section aria-label="Add logs">
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -98,7 +92,7 @@ export function UploadView() {
           }}
           onDragLeave={() => setOver(false)}
           onDrop={onDrop}
-          className={cn('mt-2 flex flex-col items-center rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors', over ? 'border-aws-link bg-aws-select' : 'border-line-strong bg-surface')}
+          className={cn('flex flex-col items-center rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors', over ? 'border-aws-link bg-aws-select' : 'border-line-strong bg-surface')}
         >
           <UploadIcon aria-hidden="true" className={cn('size-6', over ? 'text-aws-link' : 'text-ink-3')} />
           <p className="mt-3 text-[14px] font-semibold text-ink">{over ? 'Drop to add them to the case' : 'Drop CloudTrail logs or a whole folder here'}</p>

@@ -13,28 +13,67 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
  * The case switcher, top left: a combobox of every case with its verdict and
  * size, and the two things you do to cases (start one, remove one).
  */
-export function CaseBox({ cases, current, onSelect, onCreated, onDeleted }) {
+export const caseInitials = (name = '') =>
+  name
+    .split(/[\s–-]+/)
+    .filter((w) => /^[A-Za-z0-9]/.test(w))
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase() || '?';
+export const TILE = {
+  Compromised: 'bg-sev-critical text-white',
+  Suspicious: 'bg-sev-high text-white',
+  'Needs review': 'bg-aws-link text-white',
+  'No evidence of compromise': 'bg-aws-success text-white',
+};
+
+export function CaseBox({ cases, current, onSelect, onCreated, onDeleted, variant = 'bar', collapsed = false }) {
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const c = cases.find((x) => x.id === current);
   const v = c?.verdict ? VERDICT[c.verdict] : null;
+  const sub = c ? `${c.verdict ?? (c.files ? 'Waiting for analysis' : 'No logs yet')} · ${n(c.events ?? 0)} events` : '';
   return (
     <>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <button
-            type="button"
-            aria-label="Switch case"
-            className="group inline-flex h-8 max-w-full min-w-0 items-center gap-2 rounded-md border border-line bg-surface pr-2 pl-2.5 text-left text-[12.5px] shadow-xs hover:bg-surface-2 sm:max-w-[420px]"
-          >
-            <FolderSearch aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-            <span className="min-w-0 truncate font-medium text-ink">{c?.name ?? 'Choose a case'}</span>
-            <span aria-hidden="true" className={cn('size-1.5 shrink-0 rounded-full', v?.dot ?? 'bg-ink-3/40')} />
-            <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-          </button>
+          {variant === 'rail' ? (
+            <button
+              type="button"
+              aria-label={`Switch case. Current: ${c?.name ?? 'none'}`}
+              className={cn('group flex w-full min-w-0 items-center gap-2.5 rounded-lg text-left hover:bg-surface-2 data-[state=open]:bg-surface-2', collapsed ? 'justify-center p-1' : 'p-1.5')}
+            >
+              <span aria-hidden="true" className={cn('grid size-8 shrink-0 place-items-center rounded-lg text-[11px] font-semibold tracking-wide', TILE[c?.verdict] ?? 'bg-ink text-ink-inverse')}>
+                {caseInitials(c?.name)}
+              </span>
+              {!collapsed && (
+                <>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[12.5px] font-semibold text-ink" title={c?.name}>
+                      {c?.name ?? 'Choose a case'}
+                    </span>
+                    <span className="block truncate text-[11px] text-ink-3">{sub}</span>
+                  </span>
+                  <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+                </>
+              )}
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-label="Switch case"
+              className="group inline-flex h-8 max-w-full min-w-0 items-center gap-2 rounded-md border border-line bg-surface pr-2 pl-2.5 text-left text-[12.5px] shadow-xs hover:bg-surface-2 sm:max-w-[420px]"
+            >
+              <FolderSearch aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+              <span className="min-w-0 truncate font-medium text-ink">{c?.name ?? 'Choose a case'}</span>
+              <span aria-hidden="true" className={cn('size-1.5 shrink-0 rounded-full', v?.dot ?? 'bg-ink-3/40')} />
+              <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+            </button>
+          )}
         </PopoverTrigger>
-        <PopoverContent className="w-[340px] p-0">
+        <PopoverContent side={collapsed ? 'right' : 'bottom'} className="w-[340px] p-0">
           <Command>
             <CommandInput placeholder="Find a case…" />
             <CommandList>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Ellipsis, FileDown, FolderSearch, Link2, OctagonAlert, RefreshCw, ShieldAlert, Upload } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { FileDown, FolderSearch, Link2, Loader2, RefreshCw, Upload } from 'lucide-react';
 import { fetchAnalysis, fetchAnalyzeStatus, fetchCases, fetchFindings, fetchSummary, startAnalysis } from '../../lib/api/cases';
 import { refreshEverywhere } from '../../lib/local/state';
 import { useQuery } from '../../lib/hooks';
@@ -15,9 +15,10 @@ import { Overview } from './Overview';
 import { FilesTab, IdentitiesTab } from './Tables';
 import { UploadView } from './Upload';
 import { CaseNav, VERDICT, ago, n, short, ts } from './caseKit';
-import { Btn, Card, Menu, MenuContent, MenuItem, MenuTrigger, Tip } from './kit';
+import { Btn, Card, Tip } from './kit';
+import { BottomTabs, CaseRail, PANEL_ID, SECTIONS, StatusCard, tabId, useRailCollapsed, useSectionKeys, useWide } from './CaseRail';
+import { JumpButton, JumpTo } from './JumpTo';
 import { useIncident } from './useIncident';
-import { CaseTabs, PANEL_ID, tabId } from './CaseTabs';
 import { cn } from '../../ui/cn';
 
 /*
@@ -162,32 +163,25 @@ export default function AssessmentPage() {
      from any other tab. */
   const addFilter = useCallback((patch) => (tab === 'events' ? setFilters(patch) : go('events', patch)), [tab, setFilters, go]);
   const nav = useMemo(() => ({ caseId, go, openFinding, openEvent, addFilter }), [caseId, go, openFinding, openEvent, addFilter]);
+  const wide = useWide();
+  const [collapsed, toggleRail] = useRailCollapsed();
+  const [help, setHelp] = useState(false);
+  const [jump, setJump] = useState(false);
+  const toggleHelp = useCallback(() => setHelp((h) => !h), []);
+  useSectionKeys(go, wide ? toggleRail : null, toggleHelp);
 
   if (cases.isError && !list) return <ErrorState error={cases.error} onRetry={cases.refetch} />;
   if (list && !list.length) return <FirstCase onCreated={(c) => selectCase(c.id)} />;
 
   const files = s ? s.files.reduce((x, f) => x + f.n, 0) : undefined;
   const v = a ? VERDICT[a.verdict] : null;
-  const incident = a?.verdict === 'Compromised';
   const counts = {
     findings: a ? a.counts.critical + a.counts.high + a.counts.medium + a.counts.low : undefined,
     identities: s ? n(s.distinct_actors) : undefined,
     events: s ? n(s.events) : undefined,
     files: files == null ? undefined : n(files),
   };
-  const toContain = () => {
-    go('overview');
-    // The overview loads its data first, so wait (up to ~3s) for the list to exist.
-    let tries = 0;
-    const land = () => {
-      const el = document.getElementById('containment');
-      if (!el) return void (tries++ < 60 && setTimeout(land, 50));
-      el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-      el.focus({ preventScroll: true });
-    };
-    setTimeout(land, 50);
-  };
-  const plan = inc?.breached[0] ?? inc?.attacks[0];
+  const running = job?.state === 'running';
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(`${location.origin}/assessment?case=${caseId}`);
@@ -196,126 +190,132 @@ export default function AssessmentPage() {
       notify({ variant: 'error', title: 'Could not copy the link' });
     }
   };
+  const section = SECTIONS.find((x) => x.value === tab) ?? SECTIONS[0];
+  const caseBox = list ? { cases: list, current: caseId, onSelect: selectCase, onCreated: (c) => selectCase(c.id), onDeleted: () => setParams(new URLSearchParams()) } : null;
+  const actions = [
+    { label: 'Re-run analysis', icon: RefreshCw, run: rerun, disabled: !caseId || running },
+    { label: 'Add logs', icon: Upload, run: () => go('upload') },
+    { label: 'Download report', icon: FileDown, run: () => downloadReport(caseId, meta, a, s), disabled: !a || !s },
+    { label: 'Copy link to this case', icon: Link2, run: copyLink },
+  ];
   return (
     <CaseNav.Provider value={nav}>
-      <div className="flex flex-col gap-4" data-verdict={a?.verdict ?? 'none'}>
+      <div className="flex items-start gap-5" data-verdict={a?.verdict ?? 'none'}>
         <a href={`#${PANEL_ID}`} className="sr-only rounded-md bg-ink px-3 py-2 text-[12.5px] font-medium text-ink-inverse focus:not-sr-only focus:fixed focus:top-20 focus:left-4 focus:z-[100]">
           Skip to case content
         </a>
-        <header className="-mx-3 -mt-4 bg-surface px-3 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
-          <div className="mx-auto flex w-full max-w-[1760px] flex-col pt-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              {list ? <CaseBox cases={list} current={caseId} onSelect={selectCase} onCreated={(c) => selectCase(c.id)} onDeleted={() => setParams(new URLSearchParams())} /> : <div className="h-8 w-[260px] animate-pulse rounded-md bg-surface-2" />}
-              {a && (
-                <p className="text-[12px] text-ink-3" title={`${ts(a.ran_at, { seconds: true })} UTC`}>
-                  Analysed {ago(a.ran_at)} · {n(a.events_analyzed)} events · {a.rules} checks
-                </p>
-              )}
+        {wide &&
+          (caseBox ? (
+            <CaseRail value={tab} onChange={go} counts={counts} critical={a?.counts.critical ?? 0} a={a} inc={inc} caseBox={caseBox} collapsed={collapsed} onToggle={toggleRail} help={help} onHelp={setHelp} />
+          ) : (
+            <div className="h-[60vh] w-[248px] animate-pulse rounded-xl bg-surface-2" />
+          ))}
+        <div className="flex min-w-0 flex-1 flex-col gap-4 pb-16 lg:pb-0">
+          {!wide && (
+            <div className="flex flex-col gap-3">
+              {caseBox ? <CaseBox {...caseBox} /> : <div className="h-8 w-[260px] animate-pulse rounded-md bg-surface-2" />}
+              {a && tab === 'overview' && <StatusCard a={a} inc={inc} go={go} />}
             </div>
-            <div className="mt-4 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-              <h1 className="text-[22px] leading-tight font-semibold tracking-[-0.025em] text-ink">Compromise assessment</h1>
-              {v && <VerdictTag verdict={a.verdict} />}
-            </div>
-            {s?.events > 0 ? (
-              <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12.5px] text-ink-3">
-                <span className="tabular-nums">
-                  {ts(s.first).slice(0, 10)} → {ts(s.last).slice(0, 10)} UTC
-                </span>
-                <span aria-hidden="true">·</span>
-                <Tip content={s.accounts.map((x) => `${x.name ?? ''} ${x.v}`.trim()).join('\n')}>
-                  <span tabIndex={0} className="cursor-default underline decoration-line-strong decoration-dotted underline-offset-4">
-                    {s.accounts.length} account{s.accounts.length === 1 ? '' : 's'}
-                  </span>
-                </Tip>
-                <span aria-hidden="true">·</span>
-                <Tip content={s.regions.map((x) => x.v).join('\n')}>
-                  <span tabIndex={0} className="cursor-default underline decoration-line-strong decoration-dotted underline-offset-4">
-                    {s.regions.length} region{s.regions.length === 1 ? '' : 's'}
-                  </span>
-                </Tip>
+          )}
+          <header className="flex flex-col gap-3 border-b border-line pb-4 xl:flex-row xl:items-end xl:justify-between">
+            <div className="min-w-0">
+              <p className="flex min-w-0 items-center gap-1.5 text-[12px] text-ink-3">
+                <span className="shrink-0">Compromise assessment</span>
+                <span aria-hidden="true">/</span>
+                <span className="truncate text-ink-2">{meta?.name ?? '…'}</span>
               </p>
-            ) : (
-              <p className="mt-1 text-[12.5px] text-ink-3">Did an attacker get in, how far did they get, and how complete are the logs?</p>
-            )}
-            {/* One action bar under the title: the next step for this verdict first, then the rest. */}
-            <div role="toolbar" aria-label="Case actions" className="mt-3.5 flex flex-wrap items-center gap-1.5">
-              {incident && plan ? (
-                <Link to={`/assessment/attacks/${plan.id}#plan`} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-sev-critical px-3 text-[12.5px] font-medium text-white shadow-xs hover:bg-sev-critical/90">
-                  <ShieldAlert aria-hidden="true" className="size-3.5" /> Open remediation plan
-                </Link>
-              ) : a && counts.findings > 0 ? (
-                <Btn variant="default" onClick={() => go('findings')}>
-                  Review {counts.findings} findings
-                </Btn>
-              ) : null}
-              <Btn variant={tab === 'upload' ? 'secondary' : 'outline'} icon={Upload} onClick={() => go('upload')} aria-pressed={tab === 'upload'}>
-                Add logs
-              </Btn>
-              <Btn icon={RefreshCw} disabled={!caseId || job?.state === 'running'} loading={job?.state === 'running'} onClick={rerun}>
-                Re-run analysis
-              </Btn>
-              <Menu>
-                <MenuTrigger asChild>
-                  <Btn size="icon" aria-label="More case actions">
-                    <Ellipsis aria-hidden="true" />
-                  </Btn>
-                </MenuTrigger>
-                <MenuContent align="start">
-                  <MenuItem disabled={!a || !s} onSelect={() => downloadReport(caseId, meta, a, s)}>
-                    <FileDown aria-hidden="true" /> Download report (.md)
-                  </MenuItem>
-                  <MenuItem onSelect={copyLink}>
-                    <Link2 aria-hidden="true" /> Copy link to this case
-                  </MenuItem>
-                </MenuContent>
-              </Menu>
+              <h1 className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[24px] leading-tight font-semibold tracking-[-0.03em] text-ink">
+                {section.label}
+                {counts[tab] != null && <span className="text-[15px] font-normal tracking-normal text-ink-3 tabular-nums">{counts[tab]}</span>}
+                {tab === 'overview' && v && <VerdictTag verdict={a.verdict} />}
+              </h1>
+              <Describe tab={tab} s={s} a={a} />
             </div>
-          </div>
-        </header>
-        <div className="sticky top-16 z-30 -mx-3 -mt-4 border-b border-line bg-surface px-3 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
-          <div className="mx-auto w-full max-w-[1760px] pt-1">
-            <CaseTabs value={tab} onChange={go} counts={counts} critical={a?.counts.critical ?? 0} />
-          </div>
-        </div>
-        {incident && inc && !inc.loading && (
-          <div role="status" className="flex flex-wrap items-start gap-x-3 gap-y-1 rounded-md border border-sev-critical/35 bg-sev-critical-soft px-3 py-2 text-[12.5px] text-ink">
-            <OctagonAlert aria-hidden="true" className="mt-px size-4 shrink-0 text-sev-critical" />
-            <span className="min-w-0 flex-1">
-              <b className="font-semibold">Breach confirmed.</b> {inc.open.length ? `${inc.open.length} risk${inc.open.length === 1 ? ' is' : 's are'} still open, so the attacker may still have access.` : 'Every containment step is done.'}
-            </span>
-            {inc.open.length > 0 && (
-              <button type="button" onClick={toContain} className="font-medium text-aws-link underline-offset-4 hover:underline">
-                Show what is open
-              </button>
-            )}
-          </div>
-        )}
+            <div className="flex flex-wrap items-center gap-2">
+              <JumpButton onOpen={() => setJump(true)} />
+              <div role="group" aria-label="Case actions" className="inline-flex h-8 divide-x divide-line overflow-hidden rounded-md border border-line bg-surface text-[12.5px] font-medium text-ink shadow-xs">
+                <button type="button" onClick={rerun} disabled={!caseId || running} className="inline-flex items-center gap-1.5 px-2.5 hover:bg-surface-2 disabled:opacity-50">
+                  {running ? <Loader2 aria-hidden="true" className="size-3.5 animate-spin" /> : <RefreshCw aria-hidden="true" className="size-3.5" />}
+                  {running ? 'Analysing…' : 'Re-run'}
+                </button>
+                <button type="button" onClick={() => downloadReport(caseId, meta, a, s)} disabled={!a || !s} className="inline-flex items-center gap-1.5 px-2.5 hover:bg-surface-2 disabled:opacity-50">
+                  <FileDown aria-hidden="true" className="size-3.5" /> Report
+                </button>
+                <Tip content="Copy link to this case">
+                  <button type="button" onClick={copyLink} aria-label="Copy link to this case" className="grid w-8 place-items-center hover:bg-surface-2">
+                    <Link2 aria-hidden="true" className="size-3.5" />
+                  </button>
+                </Tip>
+              </div>
+            </div>
+          </header>
 
-        <div id={PANEL_ID} data-case-tab="" role="tabpanel" tabIndex={-1} aria-labelledby={tab === 'upload' ? undefined : tabId(tab)} aria-label={tab === 'upload' ? 'Add logs' : undefined} className="outline-none">
-          {!caseId || !s || analysis.status === 'loading' || summary.status === 'loading' ? (
-            <Card className="p-5">
-              <DetailSkeleton rows={8} />
-            </Card>
-          ) : tab === 'upload' ? (
-            <UploadView key={caseId} />
-          ) : tab === 'files' ? (
-            <FilesTab filters={filters} setFilters={setFilters} />
-          ) : !a ? (
-            <NoResults onUpload={() => go('upload')} hasFiles={Boolean(files)} />
-          ) : tab === 'overview' ? (
-            <Overview a={a} s={s} job={job} onRerun={rerun} />
-          ) : tab === 'findings' ? (
-            <FindingsTab counts={a.counts} cleared={a.cleared} filters={filters} setFilters={setFilters} />
-          ) : tab === 'identities' ? (
-            <IdentitiesTab filters={filters} setFilters={setFilters} />
-          ) : tab === 'events' ? (
-            <EventsTab key={JSON.stringify(filters)} filters={filters} setFilters={setFilters} />
-          ) : null}
+          <div id={PANEL_ID} data-case-tab="" role="tabpanel" tabIndex={-1} aria-labelledby={tabId(tab)} className="outline-none">
+            {!caseId || !s || analysis.status === 'loading' || summary.status === 'loading' ? (
+              <Card className="p-5">
+                <DetailSkeleton rows={8} />
+              </Card>
+            ) : tab === 'upload' ? (
+              <UploadView key={caseId} />
+            ) : tab === 'files' ? (
+              <FilesTab filters={filters} setFilters={setFilters} />
+            ) : !a ? (
+              <NoResults onUpload={() => go('upload')} hasFiles={Boolean(files)} />
+            ) : tab === 'overview' ? (
+              <Overview a={a} s={s} job={job} onRerun={rerun} />
+            ) : tab === 'findings' ? (
+              <FindingsTab counts={a.counts} cleared={a.cleared} filters={filters} setFilters={setFilters} />
+            ) : tab === 'identities' ? (
+              <IdentitiesTab filters={filters} setFilters={setFilters} />
+            ) : tab === 'events' ? (
+              <EventsTab key={JSON.stringify(filters)} filters={filters} setFilters={setFilters} />
+            ) : null}
+          </div>
         </div>
         <FindingDrawer id={params.get('f')} onClose={() => setParams((prev) => withParam(prev, 'f', null, 'e'))} />
         <EventDrawer id={params.get('e')} onClose={() => setParams((prev) => withParam(prev, 'e', null))} />
       </div>
+      {!wide && <BottomTabs value={tab} onChange={go} counts={counts} critical={a?.counts.critical ?? 0} />}
+      <JumpTo open={jump} onOpenChange={setJump} caseId={caseId} stories={a?.stories ?? []} onSection={go} onAttack={(st) => go('overview', { attack: st.id })} onFinding={openFinding} actions={actions} />
     </CaseNav.Provider>
+  );
+}
+
+const ABOUT = {
+  findings: 'What the analysis found, worst first. Open one for its evidence and the events behind it.',
+  identities: 'Every identity that acted in these logs, human and non-human, with what each one did.',
+  events: 'Every event in the case. Filter down, then open one for its full CloudTrail record.',
+  files: 'Every file received, with its SHA-256 fingerprint and what was read from it.',
+  upload: 'Files, folders, archives or pasted output. Each file is fingerprinted with SHA-256 before it is stored.',
+};
+function Describe({ tab, s, a }) {
+  if (tab !== 'overview' || !s?.events) return <p className="mt-1 max-w-[80ch] text-[12.5px] text-ink-3">{tab === 'overview' ? 'Did an attacker get in, how far did they get, and how complete are the logs?' : ABOUT[tab]}</p>;
+  return (
+    <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12.5px] text-ink-3">
+      <span className="tabular-nums">
+        {ts(s.first).slice(0, 10)} → {ts(s.last).slice(0, 10)} UTC
+      </span>
+      <span aria-hidden="true">·</span>
+      <Tip content={s.accounts.map((x) => `${x.name ?? ''} ${x.v}`.trim()).join('\n')}>
+        <span tabIndex={0} className="cursor-default underline decoration-line-strong decoration-dotted underline-offset-4">
+          {s.accounts.length} account{s.accounts.length === 1 ? '' : 's'}
+        </span>
+      </Tip>
+      <span aria-hidden="true">·</span>
+      <Tip content={s.regions.map((x) => x.v).join('\n')}>
+        <span tabIndex={0} className="cursor-default underline decoration-line-strong decoration-dotted underline-offset-4">
+          {s.regions.length} region{s.regions.length === 1 ? '' : 's'}
+        </span>
+      </Tip>
+      {a && (
+        <>
+          <span aria-hidden="true">·</span>
+          <span title={`${ts(a.ran_at, { seconds: true })} UTC`}>
+            Analysed {ago(a.ran_at)} with {a.rules} checks
+          </span>
+        </>
+      )}
+    </p>
   );
 }
 
