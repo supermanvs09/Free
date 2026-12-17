@@ -8,12 +8,12 @@ import { Button } from '../../ui/Button';
 import { Panel } from '../../ui/Panel';
 import { DetailSkeleton } from '../../ui/Skeleton';
 import { ErrorState } from '../../ui/States';
-import { Tabs } from '../../ui/Tabs';
 import { useToast } from '../../ui/Toast';
 import { CaseBox, CaseNameForm } from './CaseBox';
 import { EventDrawer, EventsTab } from './Events';
 import { EVENT_FILTER_KEYS } from './FilterBar';
-import { FindingDrawer, FindingsTab } from './Findings';
+import { FindingDrawer, FindingsTab, useSplit } from './Findings';
+import { SectionBar, sectionCounts } from './Sections';
 import { Overview } from './Overview';
 import { FilesTab, IdentitiesTab } from './Tables';
 import { UploadView } from './Upload';
@@ -97,6 +97,7 @@ export default function AssessmentPage() {
 
   /* Re-run: the stages play through, then every tab reloads. */
   const { notify } = useToast();
+  const split = useSplit();
   const [jobState, setJobState] = useState(null);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -169,7 +170,7 @@ export default function AssessmentPage() {
     <CaseNav.Provider value={nav}>
       <div className="flex flex-col gap-4">
         <header className="-mx-3 -mt-4 border-b border-line bg-surface px-3 pt-4 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
-          <div className="mx-auto flex w-full max-w-[1760px] flex-col gap-3 pb-1 lg:flex-row lg:items-start">
+          <div className="mx-auto flex w-full max-w-[1760px] flex-col gap-3 pb-4 lg:flex-row lg:items-start">
             {list ? (
               <CaseBox cases={list} current={caseId} onSelect={selectCase} onCreated={(c) => selectCase(c.id)} onDeleted={() => setParams(new URLSearchParams())} />
             ) : (
@@ -206,35 +207,11 @@ export default function AssessmentPage() {
               </div>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-[1760px]">
-            <Tabs
-              tabs={[
-                { value: 'overview', label: 'Overview' },
-                {
-                  value: 'findings',
-                  label: 'Findings',
-                  count: a ? a.counts.critical + a.counts.high + a.counts.medium + a.counts.low : undefined,
-                },
-                {
-                  value: 'identities',
-                  label: 'Identities',
-                  count: s ? s.distinct_actors : undefined,
-                },
-                {
-                  value: 'events',
-                  label: 'Events',
-                  count: s ? n(s.events) : undefined,
-                },
-                {
-                  value: 'files',
-                  label: 'Files',
-                  count: files == null ? undefined : n(files),
-                },
-              ]}
-              value={tab === 'upload' ? '' : tab}
-              onChange={(v) => go(v)}
-            />
-          </div>
+          {tab !== 'overview' && (
+            <div className="mx-auto w-full max-w-[1760px] border-t border-line">
+              <SectionBar tab={tab} counts={sectionCounts(a, s)} caseName={meta?.name ?? ''} />
+            </div>
+          )}
         </header>
 
         <div data-case-tab="">
@@ -251,14 +228,14 @@ export default function AssessmentPage() {
           ) : tab === 'overview' ? (
             <Overview a={a} s={s} job={job} onRerun={rerun} />
           ) : tab === 'findings' ? (
-            <FindingsTab counts={a.counts} cleared={a.cleared} filters={filters} setFilters={setFilters} />
+            <FindingsTab counts={a.counts} cleared={a.cleared} filters={filters} setFilters={setFilters} selected={params.get('f')} />
           ) : tab === 'identities' ? (
             <IdentitiesTab filters={filters} setFilters={setFilters} />
           ) : tab === 'events' ? (
             <EventsTab key={JSON.stringify(filters)} filters={filters} setFilters={setFilters} />
           ) : null}
         </div>
-        <FindingDrawer id={params.get('f')} onClose={() => setParams((prev) => withParam(prev, 'f', null, 'e'))} />
+        <FindingDrawer id={split && tab === 'findings' ? null : params.get('f')} onClose={() => setParams((prev) => withParam(prev, 'f', null, 'e'))} />
         <EventDrawer id={params.get('e')} onClose={() => setParams((prev) => withParam(prev, 'e', null))} />
       </div>
     </CaseNav.Provider>

@@ -5,6 +5,7 @@ import { Button } from '../../ui/Button';
 import { Panel, PanelHeader } from '../../ui/Panel';
 import { cn } from '../../ui/cn';
 import { RAIL } from './parts';
+import { SectionCards } from './Sections';
 import { IpChip, Pill, SEV, SEV_ORDER, SevTag, VERDICT, ago, n, short, ts, useCaseNav } from './caseKit';
 
 /*
@@ -17,6 +18,7 @@ export function Overview({ a, s, job, onRerun }) {
     <div className="flex flex-col gap-4">
       <Verdict a={a} job={job} onRerun={onRerun} />
       {job?.state === 'running' && <Job job={job} />}
+      <SectionCards a={a} s={s} />
       <Stories a={a} />
       <LogData s={s} a={a} />
       <Daily s={s} />
