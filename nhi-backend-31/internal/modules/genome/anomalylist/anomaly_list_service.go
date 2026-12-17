@@ -288,6 +288,7 @@ func (s *Service) readGroupsWithScope(ctx context.Context, sc *scope.DataScope, 
 		firstAt      time.Time
 		latestID     int64
 		sampleEvents []string
+		stored       *string
 	}
 
 	prepared := make([]preparedGroup, 0, len(groupedRows))
@@ -337,12 +338,14 @@ func (s *Service) readGroupsWithScope(ctx context.Context, sc *scope.DataScope, 
 			firstAt:      row.FirstDetectedAt,
 			latestID:     row.LatestID,
 			sampleEvents: row.SampleEventIDs,
+			stored:       storedSeverity(row.Severity),
 		})
 		if !row.FirstDetectedAt.IsZero() && (earliestDetected.IsZero() || row.FirstDetectedAt.Before(earliestDetected)) {
 			earliestDetected = row.FirstDetectedAt
 		}
 
-		if s.events != nil && s.events.Enabled() {
+		// Only rows without a stored severity need the ClickHouse lookup.
+		if row.SeverityMissing && s.events != nil && s.events.Enabled() {
 			if seenEventIDs[row.AccountID] == nil {
 				seenEventIDs[row.AccountID] = map[string]struct{}{}
 			}
@@ -364,12 +367,14 @@ func (s *Service) readGroupsWithScope(ctx context.Context, sc *scope.DataScope, 
 
 	riskByAccount := map[string]map[string]common.AlertRiskEvent{}
 	if len(eventIDsByAccount) > 0 && s.events != nil && s.events.Enabled() {
+		// SQS keeps a message for at most 14 days, so an event processed from a
+		// backlog can be that much older than its alert.
 		var eventSince *time.Time
 		if !earliestDetected.IsZero() {
-			t := earliestDetected.UTC().Add(-7 * 24 * time.Hour)
+			t := earliestDetected.UTC().Add(-15 * 24 * time.Hour)
 			eventSince = &t
 		} else if p.From != nil && !p.From.IsZero() {
-			t := p.From.UTC().Add(-7 * 24 * time.Hour)
+			t := p.From.UTC().Add(-15 * 24 * time.Hour)
 			eventSince = &t
 		}
 
@@ -430,7 +435,7 @@ func (s *Service) readGroupsWithScope(ctx context.Context, sc *scope.DataScope, 
 
 	groups := make(map[groupedKey]*aggregate, len(prepared))
 	for _, pg := range prepared {
-		var bestSev *string
+		bestSev := pg.stored
 		acctEvents := riskByAccount[pg.accountID]
 		for _, eid := range pg.sampleEvents {
 			eid = strings.TrimSpace(eid)
@@ -509,6 +514,24 @@ func eventSeverity(e common.AlertRiskEvent, ok bool) *string {
 		return &s
 	}
 	return nil
+}
+
+// storedSeverity is the name of an alerts.severity number; nil for 0 (none).
+func storedSeverity(v int64) *string {
+	var s string
+	switch v {
+	case 4:
+		s = "Critical"
+	case 3:
+		s = "High"
+	case 2:
+		s = "Medium"
+	case 1:
+		s = "Low"
+	default:
+		return nil
+	}
+	return &s
 }
 
 func severityRank(v *string) int {

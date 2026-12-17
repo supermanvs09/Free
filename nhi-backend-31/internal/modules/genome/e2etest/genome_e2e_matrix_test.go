@@ -103,14 +103,14 @@ type e2eCHConn struct {
 	queryRowFn func(ctx context.Context, query string, args ...any) chdriver.Row
 }
 
-func (c *e2eCHConn) Contributors() []string                                    { return nil }
-func (c *e2eCHConn) ServerVersion() (*chdriver.ServerVersion, error)           { return nil, nil }
-func (c *e2eCHConn) Select(context.Context, any, string, ...any) error         { return nil }
-func (c *e2eCHConn) Exec(context.Context, string, ...any) error                { return nil }
-func (c *e2eCHConn) AsyncInsert(context.Context, string, bool, ...any) error   { return nil }
-func (c *e2eCHConn) Ping(context.Context) error                                { return nil }
-func (c *e2eCHConn) Stats() chdriver.Stats                                     { return chdriver.Stats{} }
-func (c *e2eCHConn) Close() error                                              { return nil }
+func (c *e2eCHConn) Contributors() []string                                  { return nil }
+func (c *e2eCHConn) ServerVersion() (*chdriver.ServerVersion, error)         { return nil, nil }
+func (c *e2eCHConn) Select(context.Context, any, string, ...any) error       { return nil }
+func (c *e2eCHConn) Exec(context.Context, string, ...any) error              { return nil }
+func (c *e2eCHConn) AsyncInsert(context.Context, string, bool, ...any) error { return nil }
+func (c *e2eCHConn) Ping(context.Context) error                              { return nil }
+func (c *e2eCHConn) Stats() chdriver.Stats                                   { return chdriver.Stats{} }
+func (c *e2eCHConn) Close() error                                            { return nil }
 func (c *e2eCHConn) PrepareBatch(context.Context, string, ...chdriver.PrepareBatchOption) (chdriver.Batch, error) {
 	return nil, errors.New("unused")
 }
@@ -168,9 +168,9 @@ func (r *e2eCHRows) Scan(dest ...any) error {
 	}
 	return nil
 }
-func (r *e2eCHRows) ScanStruct(any) error         { return errors.New("unused") }
+func (r *e2eCHRows) ScanStruct(any) error               { return errors.New("unused") }
 func (r *e2eCHRows) ColumnTypes() []chdriver.ColumnType { return nil }
-func (r *e2eCHRows) Totals(...any) error          { return nil }
+func (r *e2eCHRows) Totals(...any) error                { return nil }
 func (r *e2eCHRows) Columns() []string                  { return r.cols }
 func (r *e2eCHRows) Close() error                       { return nil }
 func (r *e2eCHRows) Err() error                         { return nil }
@@ -219,6 +219,8 @@ func (r e2eScopeResolver) Resolve(_ context.Context, _, _, _ string) (*scope.Dat
 type e2eHarness struct {
 	router           http.Handler
 	chDegraded       atomic.Bool
+	storedSeverity   atomic.Int64 // alerts.severity of the group; 0 = none stored
+	severityFilled   atomic.Bool  // true = every row of the group has a severity
 	pgSummaryQueries atomic.Int64
 	pgAnomalyQueries atomic.Int64
 	chSeverityCalls  atomic.Int64
@@ -282,7 +284,7 @@ func newE2EHarness(t *testing.T, schemaName string) *e2eHarness {
 				},
 			}, nil
 
-		// anomalylist groupedRowsSkipScan lateral slice (12 cols)
+		// anomalylist groupedRowsSkipScan lateral slice (14 cols)
 		case strings.Contains(q, "LEAST(bg.slice_min_at, COALESCE(win_floor.earliest_at, bg.slice_min_at)) AS first_detected_at"):
 			h.pgAnomalyQueries.Add(1)
 			return &e2ePGRows{
@@ -290,6 +292,7 @@ func newE2EHarness(t *testing.T, schemaName string) *e2eHarness {
 					"account_id", "source_type", "identity_name", "dimension", "status",
 					"observed_value", "capped_count", "latest_detected_at", "first_detected_at",
 					"latest_id", "latest_metadata", "sample_event_ids",
+					"max_severity", "severity_missing",
 				},
 				data: [][]driver.Value{
 					{
@@ -297,6 +300,7 @@ func newE2EHarness(t *testing.T, schemaName string) *e2eHarness {
 						`{"action":"iam:PassRole"}`, int64(4), alertCreatedRecent, alertCreatedHistorical,
 						int64(501), []byte(`{"severity":"critical","region":"ap-south-1"}`),
 						"{ev-501,ev-502,ev-503,ev-504}",
+						h.storedSeverity.Load(), !h.severityFilled.Load(),
 					},
 				},
 			}, nil
@@ -1001,5 +1005,40 @@ func TestDegradedClickHouseResilienceAndCacheRecovery(t *testing.T) {
 	recoveredItems, _ := recoveredBody["data"].(map[string]any)["items"].([]any)
 	if len(recoveredItems) != 2 {
 		t.Fatalf("expected immediate recovery to 2 mapped identities (no poisoned cache), got %d: %v", len(recoveredItems), recoveredItems)
+	}
+}
+
+// ---------------------------------------------------------------------------
+// E2E Test 4: Severity comes from alerts.severity; ClickHouse only fills gaps
+// ---------------------------------------------------------------------------
+
+func TestAnomalyListSeverityFromAlertsRow(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		stored  int64
+		filled  bool
+		want    string
+		chReads int64
+	}{
+		{"stored", 3, true, "High", 0},
+		{"empty", 0, false, "Critical", 1}, // the fake ClickHouse event is critical
+		{"mixed", 2, false, "Critical", 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newE2EHarness(t, "tenant_e2e_severity_"+tc.name)
+			h.storedSeverity.Store(tc.stored)
+			h.severityFilled.Store(tc.filled)
+			code, body := doReq(t, h.router, http.MethodGet, "/api/v1/genome/anomalies", nil)
+			if code != http.StatusOK {
+				t.Fatalf("status=%d body=%v", code, body)
+			}
+			data, _ := json.Marshal(body["data"])
+			if !strings.Contains(string(data), `"severity":"`+tc.want+`"`) {
+				t.Fatalf("want severity %s, got %s", tc.want, data)
+			}
+			if got := int64(h.chSeverityCalls.Load()); got != tc.chReads {
+				t.Fatalf("want %d ClickHouse severity reads, got %d", tc.chReads, got)
+			}
+		})
 	}
 }

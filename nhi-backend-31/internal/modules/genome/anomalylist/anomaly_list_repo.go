@@ -203,6 +203,12 @@ type GroupedAlertRow struct {
 	LatestID         int64
 	LatestMetadata   []byte
 	SampleEventIDs   []string
+	// Severity is the highest alerts.severity of the group (1 Low, 2 Medium,
+	// 3 High, 4 Critical; 0 when no row has one). SeverityMissing is true when
+	// at least one row has none: it was written before the column was filled,
+	// so its severity must come from ClickHouse.
+	Severity        int64
+	SeverityMissing bool
 }
 
 func filterScopedKeysForGroupedRows(f Filter) (pq.StringArray, pq.StringArray, pq.StringArray) {
@@ -329,7 +335,9 @@ func (r *Repository) GroupedRows(ctx context.Context, sc *scope.DataScope, f Fil
 			ARRAY_REMOVE(
 				ARRAY[COALESCE(latest_row.event_id, '')] || COALESCE(samp.ids, ARRAY[]::text[]),
 				''
-			) AS sample_event_ids
+			) AS sample_event_ids,
+			bg.max_severity,
+			bg.severity_missing
 		FROM (
 			SELECT
 				a.account_id,
@@ -340,7 +348,9 @@ func (r *Repository) GroupedRows(ctx context.Context, sc *scope.DataScope, f Fil
 				COALESCE(a.observed_value, 'null'::jsonb) AS obs_val,
 				LEAST(COUNT(*), 100)::bigint AS capped_count,
 				MAX(a.created_at) AS latest_detected_at,
-				MIN(a.created_at) AS first_detected_at
+				MIN(a.created_at) AS first_detected_at,
+				COALESCE(MAX(a.severity), 0)::bigint AS max_severity,
+				BOOL_OR(a.severity IS NULL) AS severity_missing
 			FROM ` + sc.Table("alerts") + ` a` + joinAllowed + `
 			WHERE ` + strings.Join(where, " AND ") + `
 			GROUP BY
@@ -508,7 +518,9 @@ func (r *Repository) groupedRowsSkipScan(ctx context.Context, sc *scope.DataScop
 					MIN(s.created_at) AS slice_min_at,
 					(ARRAY_AGG(s.id ORDER BY s.created_at DESC, s.id DESC))[1] AS latest_id,
 					` + aggMetaExpr + `,
-					(ARRAY_REMOVE(ARRAY_AGG(COALESCE(s.event_id, '') ORDER BY s.created_at DESC, s.id DESC), ''))[1:5] AS sample_event_ids
+					(ARRAY_REMOVE(ARRAY_AGG(COALESCE(s.event_id, '') ORDER BY s.created_at DESC, s.id DESC), ''))[1:5] AS sample_event_ids,
+					COALESCE(MAX(s.severity), 0)::bigint AS max_severity,
+					BOOL_OR(s.severity IS NULL) AS severity_missing
 				FROM dim_status ds
 				CROSS JOIN LATERAL (
 					SELECT
@@ -516,6 +528,7 @@ func (r *Repository) groupedRowsSkipScan(ctx context.Context, sc *scope.DataScop
 						a.event_id,
 						COALESCE(a.observed_value, 'null'::jsonb) AS obs_val,
 						a.created_at,
+						a.severity,
 						` + sliceMetaCol + `
 					FROM ` + tbl + ` a
 					WHERE a.account_id = ds.account_id
@@ -546,7 +559,9 @@ func (r *Repository) groupedRowsSkipScan(ctx context.Context, sc *scope.DataScop
 				LEAST(bg.slice_min_at, COALESCE(win_floor.earliest_at, bg.slice_min_at)) AS first_detected_at,
 				bg.latest_id,
 				bg.latest_metadata,
-				COALESCE(bg.sample_event_ids, ARRAY[]::text[]) AS sample_event_ids
+				COALESCE(bg.sample_event_ids, ARRAY[]::text[]) AS sample_event_ids,
+				bg.max_severity,
+				bg.severity_missing
 			FROM bg
 			LEFT JOIN LATERAL (
 				SELECT a_min.created_at AS earliest_at
@@ -635,6 +650,8 @@ func scanGroupedAlertRows(ctx context.Context, sc *scope.DataScope, q string, ar
 			&row.LatestID,
 			&row.LatestMetadata,
 			pq.Array(&row.SampleEventIDs),
+			&row.Severity,
+			&row.SeverityMissing,
 		); err != nil {
 			return nil, common.WrapMonitoringErr(ctx, "group anomalies scan", err)
 		}
