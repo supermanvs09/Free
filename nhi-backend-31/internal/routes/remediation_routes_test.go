@@ -149,3 +149,13 @@ func TestRemediationRoutesAreMounted(t *testing.T) {
 		t.Fatalf("mounted %d routes under /api/v1/remediation and %d under /api/remediation, want 31 each", v1, legacy)
 	}
 }
+
+// The console asks GET /features to show One-click; a 404 there hides it.
+// Without a token the route answers 401: mounted. ROUTE_NOT_FOUND would be 404.
+func TestRemediationFeaturesRouteIsMounted(t *testing.T) {
+	for _, path := range []string{"/api/v1/remediation/features", "/api/remediation/features"} {
+		if rec := remCall(t, remediationRouter(), "", http.MethodGet, path, ""); rec.Code == http.StatusNotFound {
+			t.Fatalf("GET %s: 404 %s, want the route mounted", path, rec.Body.String())
+		}
+	}
+}

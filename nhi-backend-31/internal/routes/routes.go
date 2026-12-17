@@ -10,6 +10,8 @@ import (
 	"nhi-backend-api/internal/modules/reports"
 	"nhi-backend-api/internal/platform/datasource"
 	"nhi-backend-api/internal/platform/scope"
+	"os"
+	"time"
 
 	"github.com/gorilla/mux"
 
@@ -137,7 +139,7 @@ func SetupRoutes(h HandlerContainer) *mux.Router {
 	})
 
 	r.HandleFunc("/api/v1/health", func(w http.ResponseWriter, req *http.Request) {
-		writeJSON(w, http.StatusOK, map[string]string{"status": "healthy", "service": "nhi-backend-api"})
+		writeJSON(w, http.StatusOK, map[string]string{"status": "healthy", "service": "nhi-backend-api", "built_at": builtAt})
 	}).Methods(http.MethodGet)
 
 	r.HandleFunc("/api/v1/auth/payload-key", payloadcrypt.PublicKeyHandler(h.PayloadCrypto)).Methods(http.MethodGet)
@@ -536,6 +538,21 @@ func registerGenome(router *mux.Router, g *GenomeHandlers) {
 		get("/identities/{source_type}/{identity_name:.+}", g.IdentitySummary.Get)
 	}
 }
+
+// builtAt is when the running binary was built (its file time, UTC), so a
+// deploy can be checked: GET /api/v1/health shows whether the new build runs.
+// ponytail: file time, not a commit id; a copy that resets the time shows the copy time.
+var builtAt = func() string {
+	exe, err := os.Executable()
+	if err != nil {
+		return "unknown"
+	}
+	info, err := os.Stat(exe)
+	if err != nil {
+		return "unknown"
+	}
+	return info.ModTime().UTC().Format(time.RFC3339)
+}()
 
 func writeJSON(w http.ResponseWriter, status int, body any) {
 	w.Header().Set("Content-Type", "application/json")

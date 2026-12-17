@@ -37,3 +37,14 @@ func TestRemediationDisabledIgnoresOtherKeys(t *testing.T) {
 		t.Fatal("REMEDIATION_ENABLED=maybe: got nil, want error")
 	}
 }
+
+// One-click needs no setting; REMEDIATION_ONE_CLICK_ENABLED=false is the off switch.
+func TestOneClickOnByDefault(t *testing.T) {
+	for v, want := range map[string]bool{"": true, "true": true, "false": false} {
+		t.Setenv("REMEDIATION_ONE_CLICK_ENABLED", v)
+		c, err := Remediation()
+		if err != nil || c.Safety.OneClickEnabled != want {
+			t.Fatalf("REMEDIATION_ONE_CLICK_ENABLED=%q: OneClickEnabled=%v err=%v, want %v", v, c.Safety.OneClickEnabled, err, want)
+		}
+	}
+}

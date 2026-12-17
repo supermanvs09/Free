@@ -67,6 +67,8 @@ func newRemediation(cfg *config.Config, rc *config.RemediationConfig) (*remediat
 	}
 
 	core := engine.New(rc, tenants.NewResolver(pool, cfg.Database.Schema).WithOnly(rc.Tenants), provider.NewRegistry(aws), scan, slog.Default().With("component", "remediation"))
+	// The value this process read, so a deploy can be checked from its log.
+	slog.Info("remediation: One-click", "REMEDIATION_ONE_CLICK_ENABLED", rc.Safety.OneClickEnabled)
 	if len(rc.Tenants) > 0 {
 		slog.Info("remediation: limited to these tenants", "tenants", rc.Tenants)
 	}
