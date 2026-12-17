@@ -48,6 +48,7 @@ export const SEV = {
 
 export const VERDICT = {
   Compromised: {
+    pill: 'bg-sev-critical text-white',
     dot: 'bg-sev-critical',
     rail: 'before:bg-sev-critical',
     icon: AlertOctagon,
@@ -55,6 +56,7 @@ export const VERDICT = {
     note: 'At least one attack reached its goal, or a critical finding stands. Treat the account as breached until the plan below is done.',
   },
   Suspicious: {
+    pill: 'bg-sev-high text-white',
     dot: 'bg-sev-high',
     rail: 'before:bg-sev-high',
     icon: ShieldAlert,
@@ -62,6 +64,7 @@ export const VERDICT = {
     note: 'High-severity activity with no confirmed impact. Investigate the findings below before closing.',
   },
   'Needs review': {
+    pill: 'bg-aws-link text-white',
     dot: 'bg-aws-link',
     rail: 'before:bg-aws-link',
     icon: Search,
@@ -69,6 +72,7 @@ export const VERDICT = {
     note: 'Nothing high or critical. These items are weaker signals or risky settings: confirm with the owner that they are expected.',
   },
   'No evidence of compromise': {
+    pill: 'bg-aws-success text-white',
     dot: 'bg-aws-success',
     rail: 'before:bg-aws-success',
     icon: CircleCheck,

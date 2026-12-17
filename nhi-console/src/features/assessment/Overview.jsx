@@ -16,7 +16,7 @@ import { IpChip, Pill, SEV, SEV_ORDER, SevTag, VERDICT, ago, n, short, ts, useCa
 export function Overview({ a, s, job, onRerun }) {
   return (
     <div className="flex flex-col gap-4">
-      <Verdict a={a} job={job} onRerun={onRerun} />
+      <Verdict a={a} s={s} job={job} onRerun={onRerun} />
       {job?.state === 'running' && <Job job={job} />}
       <SectionCards a={a} s={s} />
       <Stories a={a} />
@@ -30,90 +30,114 @@ export function Overview({ a, s, job, onRerun }) {
   );
 }
 
-/* ── Verdict ───────────────────────────────────────────────────────────── */
-function Verdict({ a, job, onRerun }) {
-  const { go, openFinding } = useCaseNav();
+/* ── Verdict: the page asks three questions, this answers them ─────────── */
+const ANSWER = {
+  Compromised: ['Yes', 'An attack reached its goal. Treat the account as breached until the plan is done.'],
+  Suspicious: ['Probably', 'High-severity activity, with no confirmed impact yet.'],
+  'Needs review': ['Not proven', 'Only weaker signals. Confirm them with their owners.'],
+  'No evidence of compromise': ['No sign of it', 'Nothing in these logs points to an attacker.'],
+};
+const STAGE = ['Initial access', 'Execution', 'Persistence', 'Privilege escalation', 'Defense evasion', 'Credential access', 'Discovery', 'Lateral movement', 'Collection', 'Command and control', 'Exfiltration', 'Impact'];
+const depth = (st) => Math.max(...st.tactics.map((t) => STAGE.indexOf(t)));
+const COVER = { good: ['Good', 'text-low'], partial: ['Partly', 'text-medium'], poor: ['Poorly', 'text-critical'] };
+
+function Verdict({ a, s, job, onRerun }) {
+  const { go } = useCaseNav();
   const v = VERDICT[a.verdict];
-  const Icon = v.icon;
+  const [yes, why] = ANSWER[a.verdict];
   const banner = a.stale ? 'New logs were added after this analysis.' : a.outdated ? 'Detection rules were updated after this analysis.' : null;
+  const stories = [...a.stories].sort((x, y) => depth(y) - depth(x));
+  const far = stories.length ? STAGE[depth(stories[0])] : null;
+  const reached = far ? stories.filter((st) => STAGE[depth(st)] === far).length : 0;
+  const [cover, coverTone] = COVER[a.coverage.level];
+  const integ = a.coverage.integrity;
+  const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
-    <Panel flush className={cn('relative overflow-hidden before:absolute before:inset-y-0 before:left-0 before:w-[3px]', v.rail)}>
-      <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="flex min-w-0 gap-3.5">
-          <span className="hidden size-10 shrink-0 place-items-center rounded-[10px] bg-surface-2 sm:grid">
-            <Icon aria-hidden="true" className={cn('size-5', v.tone)} />
-          </span>
-          <div className="min-w-0">
-            <p className="text-[10.5px] font-semibold tracking-[0.08em] text-ink-3 uppercase">Verdict</p>
-            <h2 className="mt-0.5 text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">{a.verdict}</h2>
-            <p className="mt-1.5 max-w-3xl text-[12.5px] leading-relaxed text-ink-2">{v.note}</p>
-            {a.reasons.length > 0 && (
-              <ul className="mt-2 flex flex-col gap-1 text-[12.5px] text-ink">
-                {a.reasons.map((r, i) => {
-                  const ref = a.reason_refs?.[i];
-                  return (
-                    <li key={r} className="flex gap-2">
-                      <span aria-hidden="true" className="mt-[7px] size-1 shrink-0 rounded-full bg-ink-3" />
-                      {ref?.finding ? (
-                        <button type="button" onClick={() => openFinding(ref.finding)} title="Open the finding behind this" className="text-left hover:text-aws-link hover:underline">
-                          {r}
-                        </button>
-                      ) : (
-                        <span>{r}</span>
-                      )}
-                    </li>
-                  );
-                })}
-                {a.more_reasons > 0 && (
-                  <li>
-                    <button type="button" onClick={() => go('findings')} className="pl-3 text-[12px] font-medium text-aws-link hover:underline">
-                      and {a.more_reasons} more in Findings
-                    </button>
+    <section aria-label="Verdict" className="overflow-hidden rounded-[10px] border border-line bg-surface shadow-[var(--t-shadow-sm)]">
+      <div className="grid divide-y divide-line lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,1fr)] lg:divide-x lg:divide-y-0">
+        <Answer q="Did an attacker get in?" a={yes} tone={v.tone}>
+          <p>{why}</p>
+          <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1">
+            {SEV_ORDER.map((k) => (
+              <button key={k} type="button" onClick={() => go('findings', { min: k })} className="inline-flex items-center gap-1.5 rounded-sm hover:text-aws-link hover:underline" title={`Show ${SEV[k].label.toLowerCase()} findings and worse`}>
+                <span aria-hidden="true" className={cn('size-2 rounded-full', SEV[k].bar)} />
+                <span className="font-semibold text-ink tabular-nums">{a.counts[k]}</span> {SEV[k].label.toLowerCase()}
+              </button>
+            ))}
+          </p>
+        </Answer>
+        <Answer q="How far did they get?" a={far ? `As far as ${far}` : 'No attack chain'} tone={far ? 'text-ink' : 'text-ink-3'}>
+          {far ? (
+            <>
+              <p>
+                {reached} of {stories.length} attack{stories.length === 1 ? '' : 's'} got this far.
+                {!stories.some((st) => st.label === 'Confirmed') && ` ${stories.length === 1 ? 'It is not' : 'None is'} confirmed: ${stories.length === 1 ? 'it' : 'they'} may be benign.`}
+              </p>
+              <ul className="mt-2.5 flex flex-col">
+                {stories.slice(0, 3).map((st) => (
+                  <li key={st.id} className="border-t border-line/70 first:border-t-0">
+                    <Link to={`/assessment/attacks/${st.attack_id ?? st.id}`} className="group flex items-center gap-2 py-1.5 text-ink">
+                      <span aria-hidden="true" className={cn('size-2 shrink-0 rounded-full', SEV[st.severity].bar)} />
+                      <span className="min-w-0 flex-1 truncate group-hover:text-aws-link group-hover:underline">{st.title}</span>
+                      <span className="shrink-0 text-[11.5px] text-ink-3">{STAGE[depth(st)]}</span>
+                    </Link>
                   </li>
-                )}
+                ))}
               </ul>
-            )}
-            <p className="mt-2.5 flex flex-wrap items-center gap-x-1.5 text-[11.5px] text-ink-3">
-              <Clock3 aria-hidden="true" className="size-3.5" />
-              <span title={`${ts(a.ran_at, { seconds: true })} UTC`}>Analysed {ago(a.ran_at)}</span>· {n(a.events_analyzed)} events · {a.rules} rules + behaviour checks · {a.seconds}s
-              {a.cleared > 0 && (
-                <>
-                  ·{' '}
-                  <button type="button" onClick={() => go('findings', { status: 'cleared' })} className="hover:text-aws-link hover:underline">
-                    {a.cleared} reviewed and cleared
-                  </button>
-                </>
+              {stories.length > 3 && (
+                <button type="button" onClick={() => jump('stories-h')} className="mt-1 text-[12px] font-medium text-aws-link hover:underline">
+                  All {stories.length} attacks below
+                </button>
               )}
-            </p>
-            {banner && job?.state !== 'running' && (
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[8px] border border-medium/30 bg-medium-soft/50 px-3 py-2 text-[12.5px] text-ink">
-                <Info aria-hidden="true" className="size-4 shrink-0 text-medium" />
-                <span className="flex-1">{banner}</span>
-                <Button size="sm" variant="primary" icon={RefreshCw} onClick={onRerun}>
-                  Re-run now
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="grid grid-cols-4 content-start gap-2 lg:w-[248px] lg:grid-cols-2">
-          {SEV_ORDER.map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => go('findings', { min: k })}
-              title={`Show ${SEV[k].label.toLowerCase()} findings`}
-              className={cn('rounded-[8px] border border-line border-l-[3px] bg-surface px-2.5 py-2 text-left hover:bg-surface-2', SEV[k].lborder)}
-            >
-              <span className={cn('block text-[18px] leading-tight font-semibold', a.counts[k] ? 'text-ink' : 'text-ink-3')} data-numeric="">
-                {a.counts[k]}
-              </span>
-              <span className="text-[11.5px] text-ink-3">{SEV[k].label}</span>
+            </>
+          ) : (
+            <p>No findings link up into an attack sequence.</p>
+          )}
+        </Answer>
+        <Answer q="How complete are the logs?" a={cover} tone={coverTone}>
+          <p>
+            {s.days_total} days of logs{s.days_total < 85 ? ', about 90 are needed for a full review' : ''}.{' '}
+            {integ.digests ? `${n(integ.verified)} files verified against ${n(integ.digests)} digests.` : 'No digest files, so integrity cannot be proven.'}
+          </p>
+          {a.coverage.notes.length > 0 && (
+            <button type="button" onClick={() => jump('coverage')} className="mt-3 text-[12px] font-medium text-aws-link hover:underline">
+              {a.coverage.notes.length} gap{a.coverage.notes.length === 1 ? '' : 's'} to know about
             </button>
-          ))}
-        </div>
+          )}
+        </Answer>
       </div>
-    </Panel>
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2 border-t border-line bg-surface-2/60 px-5 py-2 text-[11.5px] text-ink-3">
+        <Clock3 aria-hidden="true" className="size-3.5" />
+        <span title={`${ts(a.ran_at, { seconds: true })} UTC`}>Analysed {ago(a.ran_at)}</span>· {n(a.events_analyzed)} events · {a.rules} rules + behaviour checks · {a.seconds}s
+        {a.cleared > 0 && (
+          <>
+            ·{' '}
+            <button type="button" onClick={() => go('findings', { status: 'cleared' })} className="hover:text-aws-link hover:underline">
+              {a.cleared} reviewed and cleared
+            </button>
+          </>
+        )}
+        {banner && job?.state !== 'running' && (
+          <span className="ml-auto flex items-center gap-2 text-ink">
+            <Info aria-hidden="true" className="size-3.5 text-medium" />
+            {banner}
+            <Button size="sm" variant="secondary" icon={RefreshCw} onClick={onRerun}>
+              Re-run now
+            </Button>
+          </span>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Answer({ q, a, tone, children }) {
+  return (
+    <div className="min-w-0 px-5 py-4">
+      <h2 className="text-[12px] font-medium text-ink-3">{q}</h2>
+      <p className={cn('mt-1 text-[22px] leading-tight font-semibold tracking-[-0.02em]', tone)}>{a}</p>
+      <div className="mt-2 text-[12.5px] leading-relaxed text-ink-2">{children}</div>
+    </div>
   );
 }
 
@@ -152,7 +176,7 @@ function Stories({ a }) {
   if (!a.stories.length) return null;
   return (
     <section aria-labelledby="stories-h">
-      <h2 id="stories-h" className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.07em] text-ink-3 uppercase">
+      <h2 id="stories-h" className="scroll-mt-24 mb-2 flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.07em] text-ink-3 uppercase">
         <Activity aria-hidden="true" className="size-3.5" /> Attack stories ({a.stories.length})
       </h2>
       <div className="flex flex-col gap-3">
@@ -438,7 +462,7 @@ function CoverageCard({ c }) {
   const [label, tone, bg] = LEVEL[c.level];
   const integ = c.integrity;
   return (
-    <Panel>
+    <Panel id="coverage" className="scroll-mt-24">
       <PanelHeader prominence="quiet" title="Coverage and integrity" actions={<span className={cn('rounded-full px-2 py-0.5 text-[11.5px] font-semibold', tone, bg)}>{label}</span>} />
       {c.notes.length > 0 && (
         <ul className="mt-3 flex flex-col gap-1.5 text-[12.5px] text-ink-2">

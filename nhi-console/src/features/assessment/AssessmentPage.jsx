@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Building2, CalendarDays, FileDown, FolderSearch, Globe2, RefreshCw, Upload } from 'lucide-react';
+import { FileDown, FolderSearch, RefreshCw, Upload } from 'lucide-react';
 import { fetchAnalysis, fetchAnalyzeStatus, fetchCases, fetchFindings, fetchSummary, startAnalysis } from '../../lib/api/cases';
 import { refreshEverywhere } from '../../lib/local/state';
 import { useQuery } from '../../lib/hooks';
@@ -9,7 +9,8 @@ import { Panel } from '../../ui/Panel';
 import { DetailSkeleton } from '../../ui/Skeleton';
 import { ErrorState } from '../../ui/States';
 import { useToast } from '../../ui/Toast';
-import { CaseBox, CaseNameForm } from './CaseBox';
+import { cn } from '../../ui/cn';
+import { CaseNameForm, CaseSwitcher } from './CaseBox';
 import { EventDrawer, EventsTab } from './Events';
 import { EVENT_FILTER_KEYS } from './FilterBar';
 import { FindingDrawer, FindingsTab, useSplit } from './Findings';
@@ -170,41 +171,49 @@ export default function AssessmentPage() {
     <CaseNav.Provider value={nav}>
       <div className="flex flex-col gap-4">
         <header className="-mx-3 -mt-4 border-b border-line bg-surface px-3 pt-4 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
-          <div className="mx-auto flex w-full max-w-[1760px] flex-col gap-3 pb-4 lg:flex-row lg:items-start">
-            {list ? (
-              <CaseBox cases={list} current={caseId} onSelect={selectCase} onCreated={(c) => selectCase(c.id)} onDeleted={() => setParams(new URLSearchParams())} />
-            ) : (
-              <div className="h-[132px] w-[300px] animate-pulse rounded-[10px] bg-surface-2" />
-            )}
-            <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-6 gap-y-3 lg:pt-1">
-              <div className="min-w-0">
-                <h1 className="text-[20px] leading-tight font-semibold tracking-[-0.02em] text-ink">Compromise assessment</h1>
-                <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-ink-2">Did an attacker get in, how far did they get, and how complete are the logs?</p>
-                {s?.events > 0 && (
-                  <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-ink-3">
-                    <span className="flex items-center gap-1.5" data-numeric="">
-                      <CalendarDays aria-hidden="true" className="size-3.5" /> {ts(s.first).slice(0, 10)} → {ts(s.last).slice(0, 10)} UTC
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Building2 aria-hidden="true" className="size-3.5" /> {s.accounts.map((x) => x.name ?? x.v).join(', ')}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Globe2 aria-hidden="true" className="size-3.5" /> {s.regions.map((x) => x.v).join(', ')}
-                    </span>
-                  </p>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button variant={tab === 'upload' ? 'primary' : 'secondary'} size="sm" icon={Upload} onClick={() => go('upload')}>
-                  Upload logs
-                </Button>
-                <Button variant="secondary" size="sm" icon={RefreshCw} disabled={!caseId || job?.state === 'running'} loading={job?.state === 'running'} onClick={rerun}>
-                  Re-run analysis
-                </Button>
-                <Button variant="secondary" size="sm" icon={FileDown} disabled={!a || !s} onClick={() => downloadReport(caseId, meta, a, s)}>
-                  Download report
-                </Button>
-              </div>
+          <div className="mx-auto flex w-full max-w-[1760px] flex-wrap items-start justify-between gap-x-6 gap-y-3 pb-4">
+            <div className="min-w-0">
+              {list ? (
+                <CaseSwitcher cases={list} current={caseId} onSelect={selectCase} onCreated={(c) => selectCase(c.id)} onDeleted={() => setParams(new URLSearchParams())} />
+              ) : (
+                <div className="h-7 w-[340px] animate-pulse rounded-md bg-surface-2" />
+              )}
+              {s?.events > 0 && (
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] text-ink-3">
+                  <span data-numeric="" className="text-ink-2">
+                    {n(s.events)} events
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span data-numeric="">
+                    {ts(s.first).slice(0, 10)} → {ts(s.last).slice(0, 10)} UTC
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span title={s.accounts.map((x) => x.name ?? x.v).join(', ')}>
+                    {more(
+                      s.accounts.map((x) => x.name ?? x.v),
+                      'account',
+                    )}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span title={s.regions.map((x) => x.v).join(', ')}>
+                    {more(
+                      s.regions.map((x) => x.v),
+                      'region',
+                    )}
+                  </span>
+                </p>
+              )}
+            </div>
+            <div role="group" aria-label="Case actions" className="inline-flex overflow-hidden rounded-md border border-line bg-surface shadow-xs">
+              <GroupButton icon={Upload} pressed={tab === 'upload'} onClick={() => go('upload')}>
+                Upload logs
+              </GroupButton>
+              <GroupButton icon={RefreshCw} spin={job?.state === 'running'} disabled={!caseId || job?.state === 'running'} onClick={rerun}>
+                {job?.state === 'running' ? 'Analysing…' : 'Re-run analysis'}
+              </GroupButton>
+              <GroupButton icon={FileDown} disabled={!a || !s} onClick={() => downloadReport(caseId, meta, a, s)}>
+                Report
+              </GroupButton>
             </div>
           </div>
           {tab !== 'overview' && (
@@ -239,6 +248,25 @@ export default function AssessmentPage() {
         <EventDrawer id={params.get('e')} onClose={() => setParams((prev) => withParam(prev, 'e', null))} />
       </div>
     </CaseNav.Provider>
+  );
+}
+
+const more = (xs, noun) => (xs.length <= 1 ? (xs[0] ?? `no ${noun}s`) : `${xs[0]} +${xs.length - 1} ${noun}${xs.length > 2 ? 's' : ''}`);
+
+function GroupButton({ icon: Icon, children, pressed, spin, ...props }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed == null ? undefined : pressed}
+      className={cn(
+        'inline-flex h-8 items-center gap-1.5 border-r border-line px-3 text-[12.5px] font-medium whitespace-nowrap text-ink-2 transition-colors last:border-r-0 hover:bg-surface-2 hover:text-ink focus-visible:relative focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50',
+        pressed && 'bg-surface-3 text-ink',
+      )}
+      {...props}
+    >
+      <Icon aria-hidden="true" className={cn('size-3.5', spin && 'animate-spin motion-reduce:animate-none')} />
+      {children}
+    </button>
   );
 }
 

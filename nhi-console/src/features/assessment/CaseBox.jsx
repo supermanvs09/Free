@@ -1,41 +1,68 @@
 import { useEffect, useRef, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Check, ChevronsUpDown, Plus, Trash2 } from 'lucide-react';
 import { createCase, deleteCase } from '../../lib/api/cases';
 import { Button } from '../../ui/Button';
-import { Field, Input, Select } from '../../ui/Field';
+import { Field, Input } from '../../ui/Field';
+import { Menu } from '../../ui/Menu';
 import { Modal } from '../../ui/Overlay';
 import { useToast } from '../../ui/Toast';
 import { cn } from '../../ui/cn';
 import { VERDICT, n } from './caseKit';
 
 /*
- * The case box, top left: which case is open, its verdict and size, and the
- * two things you do to cases (start one, remove one).
+ * The case is the page's title. Clicking it lists the other cases, and the
+ * two things you do to cases (start one, remove one). Beside it, the
+ * verdict as a status badge.
  */
-export function CaseBox({ cases, current, onSelect, onCreated, onDeleted }) {
+const dotIcon = (cls) =>
+  function Dot({ className }) {
+    return (
+      <span className={cn(className, 'grid place-items-center')}>
+        <span className={cn('size-2 rounded-full', cls)} />
+      </span>
+    );
+  };
+const DOTS = Object.fromEntries(Object.entries(VERDICT).map(([k, v]) => [k, dotIcon(v.dot)]));
+const NoDot = dotIcon('bg-ink-3/40');
+
+export function CaseSwitcher({ cases, current, onSelect, onCreated, onDeleted }) {
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const c = cases.find((x) => x.id === current);
   const v = c?.verdict ? VERDICT[c.verdict] : null;
+  const VIcon = v?.icon;
+  const items = [
+    ...cases.map((x) => ({
+      key: x.id,
+      label: x.name,
+      icon: x.id === current ? Check : (DOTS[x.verdict] ?? NoDot),
+      meta: x.events ? `${n(x.events)} events` : 'No logs',
+      onSelect: () => x.id !== current && onSelect(x.id),
+    })),
+    { key: '_new', label: 'New case', icon: Plus, onSelect: () => setCreating(true) },
+    c && { key: '_delete', label: 'Delete this case', icon: Trash2, tone: 'critical', onSelect: () => setDeleting(true) },
+  ];
   return (
-    <div className="w-full rounded-[10px] border border-line bg-surface-2/60 p-2.5 sm:w-[300px]">
-      <label htmlFor="case-select" className="text-[10.5px] font-semibold tracking-[0.06em] text-ink-3 uppercase">
-        Case
-      </label>
-      <Select id="case-select" size="sm" className="mt-1" value={current ?? ''} onChange={(e) => onSelect(e.target.value)} options={cases.map((x) => ({ value: x.id, label: x.name }))} />
-      <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-[11.5px]">
-        <span aria-hidden="true" className={cn('size-1.5 shrink-0 rounded-full', v?.dot ?? 'bg-ink-3/50')} />
-        <span className="truncate font-medium text-ink-2">{c?.verdict ?? (c?.files ? 'Waiting for analysis' : 'No logs yet')}</span>
-        <span className="shrink-0 text-ink-3">· {n(c?.events ?? 0)} events</span>
-      </p>
-      <div className="mt-2 grid grid-cols-2 gap-1.5">
-        <Button size="sm" variant="secondary" icon={Plus} onClick={() => setCreating(true)}>
-          New case
-        </Button>
-        <Button size="sm" variant="ghost" icon={Trash2} disabled={!c} onClick={() => setDeleting(true)}>
-          Delete
-        </Button>
-      </div>
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+      <h1 className="sr-only">Compromise assessment: {c?.name}</h1>
+      <Menu
+        label="Switch case"
+        align="start"
+        items={items}
+        triggerClassName="-ml-2 inline-flex min-w-0 items-center gap-1.5 rounded-md px-2 py-0.5 text-left transition-colors hover:bg-surface-3 focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none"
+      >
+        <span className="truncate text-[20px] leading-tight font-semibold tracking-[-0.02em] text-ink">{c?.name ?? 'Loading'}</span>
+        <ChevronsUpDown aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
+        <span className="sr-only">, switch case</span>
+      </Menu>
+      {v ? (
+        <span className={cn('inline-flex items-center gap-1 rounded-full py-0.5 pr-2.5 pl-2 text-[12px] font-semibold', v.pill)}>
+          <VIcon aria-hidden="true" className="size-3.5" />
+          {c.verdict}
+        </span>
+      ) : (
+        <span className="rounded-full border border-line px-2.5 py-0.5 text-[12px] font-medium text-ink-3">{c?.files ? 'Waiting for analysis' : 'No logs yet'}</span>
+      )}
       <NewCase open={creating} onClose={() => setCreating(false)} onCreated={onCreated} />
       {c && <DeleteCase open={deleting} c={c} onClose={() => setDeleting(false)} onDeleted={onDeleted} />}
     </div>
