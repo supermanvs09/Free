@@ -488,7 +488,7 @@ export function analysis(id) {
     outdated: run ? false : Boolean(c.outdated),
     stories,
     coverage: coverageOf(c),
-    identities: { total: identities(id).length },
+    identities: (() => { const ids = identities(id); return { total: ids.length, non_human: ids.filter((x) => x.nature === 'non-human').length }; })(),
   };
 }
 const short = (actor) => actor.replace(/^\d{12}:/, '');

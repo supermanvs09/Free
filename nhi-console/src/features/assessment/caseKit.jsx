@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import { AlertOctagon, CircleCheck, Search, ShieldAlert } from 'lucide-react';
 import { cn } from '../../ui/cn';
+import { SevIcon } from './kit';
 
 /*
  * Shared vocabulary for the case tabs: severity, confidence, verdicts, and
@@ -77,25 +78,26 @@ export const VERDICT = {
   },
 };
 
-export function SevTag({ value, className }) {
+/* Severity as signal bars plus a word, after shadcn's priority column. */
+export function SevTag({ value, className, bare = false }) {
   const s = SEV[value];
   if (!s) return <span className="text-ink-3">-</span>;
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-[5px] px-1.5 py-0.5 text-[11px] leading-none font-semibold', s.soft, className)}>
-      <span aria-hidden="true" className={cn('size-1.5 rounded-[1.5px]', s.bar)} />
-      {s.label}
+    <span className={cn('inline-flex items-center gap-1.5 text-[12px] leading-none font-medium whitespace-nowrap text-ink', className)}>
+      <SevIcon value={value} />
+      {!bare && s.label}
     </span>
   );
 }
 
 const CONF = {
-  Confirmed: 'border-sev-critical/40 text-sev-critical-ink',
-  Probable: 'border-line-strong text-ink-2',
-  Possible: 'border-line text-ink-3',
+  Confirmed: 'border-transparent bg-surface-3 text-ink',
+  Probable: 'border-line text-ink-2',
+  Possible: 'border-dashed border-line-strong text-ink-3',
 };
 export function Pill({ children, className, title }) {
   return (
-    <span title={title} className={cn('inline-flex items-center rounded-full border px-2 py-px text-[11px] leading-[16px] font-medium whitespace-nowrap', CONF[children] ?? 'border-line text-ink-2', className)}>
+    <span title={title} className={cn('inline-flex items-center rounded-md border px-1.5 py-px text-[11px] leading-[16px] font-medium whitespace-nowrap', CONF[children] ?? 'border-line text-ink-2', className)}>
       {children}
     </span>
   );
@@ -158,7 +160,7 @@ export function Pivot({ k, v, children, mono = true, className, title }) {
         e.stopPropagation();
         go('events', { [k]: v });
       }}
-      className={cn('max-w-full truncate rounded-[4px] text-left text-ink hover:text-aws-link hover:underline focus-visible:text-aws-link', mono && 'font-mono text-[11.5px]', className)}
+      className={cn('max-w-full truncate rounded-[4px] text-left text-ink underline-offset-2 hover:underline', mono && 'font-mono text-[11.5px]', className)}
     >
       {children ?? v}
     </button>
@@ -179,9 +181,10 @@ export function IpChip({ ip, net, compact = false }) {
         go('events', { ip });
       }}
       title={[what, net?.reputation ?? net?.note, 'Show events from this address'].filter(Boolean).join('\n')}
-      className={cn('inline-flex max-w-full items-center gap-1.5 rounded-[6px] border px-1.5 py-0.5 text-left text-[11.5px] hover:border-aws-link/60', hostile ? 'border-sev-critical/35 bg-sev-critical-soft' : 'border-line bg-surface')}
+      className={cn('inline-flex max-w-full items-center gap-1.5 rounded-md border px-1.5 py-px text-left text-[11.5px] hover:bg-surface-2', hostile ? 'border-sev-critical/30' : 'border-line bg-surface')}
     >
       <span className="font-mono text-ink">{ip}</span>
+      {hostile && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-sev-critical" />}
       {!compact && what && <span className={cn('truncate', hostile ? 'text-sev-critical-ink' : 'text-ink-3')}>{what}</span>}
     </button>
   );
@@ -196,5 +199,5 @@ export function Mono({ children, className, title }) {
 }
 
 /* Table chrome shared by the four list tabs. */
-export const TH = 'sticky top-0 z-[1] border-b border-line bg-surface-2 px-3 py-2 text-left text-[11px] font-medium whitespace-nowrap text-ink-3';
-export const TD = 'border-b border-line/70 px-3 py-2 align-top';
+export const TH = 'h-9 border-b border-line px-3 text-left align-middle text-[11.5px] font-medium whitespace-nowrap text-ink-3';
+export const TD = 'border-b border-line px-3 py-2 align-middle';

@@ -7,7 +7,7 @@ import { useQuery } from '../../lib/hooks';
 import { formatNumber } from '../../lib/format';
 import { identityTypeLabel } from '../identities/meta';
 import { PageHeader } from '../../shell/PageHeader';
-import { Button } from '../../ui/Button';
+import { Btn } from './kit';
 import { Panel } from '../../ui/Panel';
 import { DetailSkeleton } from '../../ui/Skeleton';
 import { ErrorState } from '../../ui/States';
@@ -62,12 +62,13 @@ export default function AttackPage() {
         }
         actions={
           <>
-            <Button variant="ghost" as={Link} to="/assessment?case=case_breach" icon={ArrowLeft}>
+            <Link to="/assessment?case=case_breach" className="inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[12.5px] font-medium text-ink-2 hover:bg-surface-2 hover:text-ink">
+              <ArrowLeft aria-hidden="true" className="size-3.5" />
               All attacks
-            </Button>
-            <Button variant="secondary" icon={FileDown} onClick={() => briefAttack(a)}>
+            </Link>
+            <Btn variant="default" icon={FileDown} onClick={() => briefAttack(a)}>
               Download briefing
-            </Button>
+            </Btn>
           </>
         }
         tabs={

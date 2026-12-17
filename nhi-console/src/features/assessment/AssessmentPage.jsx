@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Building2, CalendarDays, FileDown, FolderSearch, Globe2, RefreshCw, Upload } from 'lucide-react';
+import { FileDown, FolderSearch, RefreshCw, Upload } from 'lucide-react';
 import { fetchAnalysis, fetchAnalyzeStatus, fetchCases, fetchFindings, fetchSummary, startAnalysis } from '../../lib/api/cases';
 import { refreshEverywhere } from '../../lib/local/state';
 import { useQuery } from '../../lib/hooks';
-import { Button } from '../../ui/Button';
-import { Panel } from '../../ui/Panel';
 import { DetailSkeleton } from '../../ui/Skeleton';
 import { ErrorState } from '../../ui/States';
-import { Tabs } from '../../ui/Tabs';
 import { useToast } from '../../ui/Toast';
 import { CaseBox, CaseNameForm } from './CaseBox';
 import { EventDrawer, EventsTab } from './Events';
@@ -17,7 +14,9 @@ import { FindingDrawer, FindingsTab } from './Findings';
 import { Overview } from './Overview';
 import { FilesTab, IdentitiesTab } from './Tables';
 import { UploadView } from './Upload';
-import { CaseNav, n, short, ts } from './caseKit';
+import { CaseNav, VERDICT, ago, n, short, ts } from './caseKit';
+import { Badge, Btn, Card, Tip } from './kit';
+import { cn } from '../../ui/cn';
 
 /*
  * Compromise assessment. One case per AWS account (or investigation): its
@@ -25,7 +24,7 @@ import { CaseNav, n, short, ts } from './caseKit';
  * top left picks the case; everything below it is that case only.
  */
 const TABS = ['overview', 'findings', 'identities', 'events', 'files', 'upload'];
-const FILTER_KEYS = [...new Set(['min', 'q', 'status', 'nature', 'kind', 'sort', ...EVENT_FILTER_KEYS])];
+const FILTER_KEYS = [...new Set(['min', 'sev', 'tactic', 'conf', 'q', 'status', 'nature', 'kind', 'max', 'sort', ...EVENT_FILTER_KEYS])];
 const LAST = 'nhi.assessment.case';
 const remember = (id) => {
   try {
@@ -165,83 +164,100 @@ export default function AssessmentPage() {
   if (list && !list.length) return <FirstCase onCreated={(c) => selectCase(c.id)} />;
 
   const files = s ? s.files.reduce((x, f) => x + f.n, 0) : undefined;
+  const v = a ? VERDICT[a.verdict] : null;
+  const tabs = [
+    { value: 'overview', label: 'Overview' },
+    { value: 'findings', label: 'Findings', count: a ? a.counts.critical + a.counts.high + a.counts.medium + a.counts.low : undefined },
+    { value: 'identities', label: 'Identities', count: s ? n(s.distinct_actors) : undefined },
+    { value: 'events', label: 'Events', count: s ? n(s.events) : undefined },
+    { value: 'files', label: 'Files', count: files == null ? undefined : n(files) },
+  ];
   return (
     <CaseNav.Provider value={nav}>
-      <div className="flex flex-col gap-4">
-        <header className="-mx-3 -mt-4 border-b border-line bg-surface px-3 pt-4 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
-          <div className="mx-auto flex w-full max-w-[1760px] flex-col gap-3 pb-1 lg:flex-row lg:items-start">
-            {list ? (
-              <CaseBox cases={list} current={caseId} onSelect={selectCase} onCreated={(c) => selectCase(c.id)} onDeleted={() => setParams(new URLSearchParams())} />
-            ) : (
-              <div className="h-[132px] w-[300px] animate-pulse rounded-[10px] bg-surface-2" />
-            )}
-            <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-6 gap-y-3 lg:pt-1">
-              <div className="min-w-0">
-                <h1 className="text-[20px] leading-tight font-semibold tracking-[-0.02em] text-ink">Compromise assessment</h1>
-                <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-ink-2">Did an attacker get in, how far did they get, and how complete are the logs?</p>
-                {s?.events > 0 && (
-                  <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-ink-3">
-                    <span className="flex items-center gap-1.5" data-numeric="">
-                      <CalendarDays aria-hidden="true" className="size-3.5" /> {ts(s.first).slice(0, 10)} → {ts(s.last).slice(0, 10)} UTC
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Building2 aria-hidden="true" className="size-3.5" /> {s.accounts.map((x) => x.name ?? x.v).join(', ')}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Globe2 aria-hidden="true" className="size-3.5" /> {s.regions.map((x) => x.v).join(', ')}
-                    </span>
-                  </p>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button variant={tab === 'upload' ? 'primary' : 'secondary'} size="sm" icon={Upload} onClick={() => go('upload')}>
+      <div className="flex flex-col gap-5">
+        <header className="-mx-3 -mt-4 border-b border-line bg-surface px-3 pt-3 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
+          <div className="mx-auto flex w-full max-w-[1760px] flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {list ? <CaseBox cases={list} current={caseId} onSelect={selectCase} onCreated={(c) => selectCase(c.id)} onDeleted={() => setParams(new URLSearchParams())} /> : <div className="h-8 w-[260px] animate-pulse rounded-md bg-surface-2" />}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Btn variant={tab === 'upload' ? 'secondary' : 'outline'} icon={Upload} onClick={() => go('upload')}>
                   Upload logs
-                </Button>
-                <Button variant="secondary" size="sm" icon={RefreshCw} disabled={!caseId || job?.state === 'running'} loading={job?.state === 'running'} onClick={rerun}>
+                </Btn>
+                <Btn icon={RefreshCw} disabled={!caseId || job?.state === 'running'} loading={job?.state === 'running'} onClick={rerun}>
                   Re-run analysis
-                </Button>
-                <Button variant="secondary" size="sm" icon={FileDown} disabled={!a || !s} onClick={() => downloadReport(caseId, meta, a, s)}>
+                </Btn>
+                <Btn variant="default" icon={FileDown} disabled={!a || !s} onClick={() => downloadReport(caseId, meta, a, s)}>
                   Download report
-                </Button>
+                </Btn>
               </div>
             </div>
-          </div>
-          <div className="mx-auto w-full max-w-[1760px]">
-            <Tabs
-              tabs={[
-                { value: 'overview', label: 'Overview' },
-                {
-                  value: 'findings',
-                  label: 'Findings',
-                  count: a ? a.counts.critical + a.counts.high + a.counts.medium + a.counts.low : undefined,
-                },
-                {
-                  value: 'identities',
-                  label: 'Identities',
-                  count: s ? s.distinct_actors : undefined,
-                },
-                {
-                  value: 'events',
-                  label: 'Events',
-                  count: s ? n(s.events) : undefined,
-                },
-                {
-                  value: 'files',
-                  label: 'Files',
-                  count: files == null ? undefined : n(files),
-                },
-              ]}
-              value={tab === 'upload' ? '' : tab}
-              onChange={(v) => go(v)}
-            />
+            <div className="mt-4 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h1 className="text-[22px] leading-tight font-semibold tracking-[-0.025em] text-ink">Compromise assessment</h1>
+              {v && (
+                <Badge variant={a.verdict === 'Compromised' ? 'critical' : a.verdict === 'Suspicious' ? 'high' : a.verdict === 'Needs review' ? 'info' : 'success'} className="text-[11.5px]">
+                  <span aria-hidden="true" className={cn('size-1.5 rounded-full', v.dot)} />
+                  {a.verdict}
+                </Badge>
+              )}
+            </div>
+            {s?.events > 0 ? (
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-3">
+                <span className="tabular-nums">
+                  {ts(s.first).slice(0, 10)} → {ts(s.last).slice(0, 10)} UTC
+                </span>
+                <span aria-hidden="true" className="text-line-strong">
+                  /
+                </span>
+                <Tip content={s.accounts.map((x) => `${x.name ?? ''} ${x.v}`.trim()).join('\n')}>
+                  <span tabIndex={0} className="cursor-default underline decoration-line-strong decoration-dotted underline-offset-4">
+                    {s.accounts.length} account{s.accounts.length === 1 ? '' : 's'}
+                  </span>
+                </Tip>
+                <span aria-hidden="true" className="text-line-strong">
+                  /
+                </span>
+                <Tip content={s.regions.map((x) => x.v).join('\n')}>
+                  <span tabIndex={0} className="cursor-default underline decoration-line-strong decoration-dotted underline-offset-4">
+                    {s.regions.length} region{s.regions.length === 1 ? '' : 's'}
+                  </span>
+                </Tip>
+                {a && (
+                  <>
+                    <span aria-hidden="true" className="text-line-strong">
+                      /
+                    </span>
+                    <span title={`${ts(a.ran_at, { seconds: true })} UTC`}>Analysed {ago(a.ran_at)}</span>
+                  </>
+                )}
+              </p>
+            ) : (
+              <p className="mt-1.5 text-[12.5px] text-ink-3">Did an attacker get in, how far did they get, and how complete are the logs?</p>
+            )}
+            <nav aria-label="Case sections" className="-mb-px mt-3 flex gap-5 overflow-x-auto">
+              {tabs.map((t) => {
+                const on = tab === t.value;
+                return (
+                  <button
+                    key={t.value}
+                    type="button"
+                    aria-current={on ? 'page' : undefined}
+                    onClick={() => go(t.value)}
+                    className={cn('flex h-10 shrink-0 items-center gap-1.5 border-b-2 text-[12.5px] font-medium transition-colors', on ? 'border-ink text-ink' : 'border-transparent text-ink-3 hover:text-ink')}
+                  >
+                    {t.label}
+                    {t.count != null && <span className={cn('rounded-md px-1.5 py-px text-[11px] tabular-nums', on ? 'bg-surface-3 text-ink' : 'bg-surface-2 text-ink-3')}>{t.count}</span>}
+                  </button>
+                );
+              })}
+            </nav>
           </div>
         </header>
 
         <div data-case-tab="">
           {!caseId || !s || analysis.status === 'loading' || summary.status === 'loading' ? (
-            <Panel>
+            <Card className="p-5">
               <DetailSkeleton rows={8} />
-            </Panel>
+            </Card>
           ) : tab === 'upload' ? (
             <UploadView key={caseId} />
           ) : tab === 'files' ? (
@@ -276,30 +292,33 @@ function withParam(prev, k, v, alsoDrop) {
 function FirstCase({ onCreated }) {
   const [name] = useState(() => `Case ${new Date().toISOString().slice(0, 10)}`);
   return (
-    <div className="mx-auto mt-10 w-full max-w-md">
-      <Panel>
-        <span className="grid size-10 place-items-center rounded-[10px] bg-info-soft text-brand">
-          <FolderSearch aria-hidden="true" className="size-5" />
+    <div className="mx-auto mt-12 w-full max-w-md">
+      <Card className="p-6">
+        <span className="grid size-9 place-items-center rounded-lg border border-line text-ink-2 shadow-xs">
+          <FolderSearch aria-hidden="true" className="size-4" />
         </span>
-        <h1 className="mt-3 text-[17px] font-semibold text-ink">Create your first case</h1>
-        <p className="mt-1 mb-4 text-[12.5px] text-ink-3">A case holds the logs of one AWS account or one investigation, and everything found in them.</p>
+        <h1 className="mt-4 text-[17px] font-semibold tracking-[-0.01em] text-ink">Create your first case</h1>
+        <p className="mt-1 mb-5 text-[12.5px] text-ink-3">A case holds the logs of one AWS account or one investigation, and everything found in them.</p>
         <CaseNameForm onCreated={onCreated} defaultName={name} />
-      </Panel>
+      </Card>
     </div>
   );
 }
 
 function NoResults({ onUpload, hasFiles }) {
   return (
-    <Panel className="flex flex-col items-start gap-3">
-      <p className="text-[13.5px] font-semibold text-ink">{hasFiles ? 'Waiting for the analysis' : 'No logs in this case yet'}</p>
+    <Card className="flex flex-col items-center gap-2 px-6 py-14 text-center">
+      <span className="grid size-9 place-items-center rounded-lg border border-line text-ink-2 shadow-xs">
+        <Upload aria-hidden="true" className="size-4" />
+      </span>
+      <p className="mt-2 text-[14px] font-semibold text-ink">{hasFiles ? 'Waiting for the analysis' : 'No logs in this case yet'}</p>
       <p className="max-w-xl text-[12.5px] text-ink-3">
         {hasFiles ? 'The files are stored with their SHA-256. Results appear here once the assessment server has read them and run the analysis.' : 'Upload CloudTrail logs, an Event history export or lookup-events output to start.'}
       </p>
-      <Button variant="primary" size="sm" icon={Upload} onClick={onUpload}>
+      <Btn variant="default" icon={Upload} onClick={onUpload} className="mt-2">
         Upload logs
-      </Button>
-    </Panel>
+      </Btn>
+    </Card>
   );
 }
 

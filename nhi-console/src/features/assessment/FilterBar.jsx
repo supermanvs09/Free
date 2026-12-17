@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { CalendarClock, ChevronDown, Search, X } from 'lucide-react';
 import { fetchEventValues } from '../../lib/api/cases';
 import { useQuery } from '../../lib/hooks';
-import { Button } from '../../ui/Button';
+import { Btn } from './kit';
 import { FloatingPanel } from '../../ui/Floating';
 import { cn } from '../../ui/cn';
 import { n, short, ts } from './caseKit';
@@ -169,11 +169,11 @@ export function FilterBar({ caseId, filters, setFilters, matches, all }) {
   const placeholder = prop ? `Choose or type a ${prop.label.toLowerCase()}` : 'Filter events by property or search';
 
   return (
-    <div className="flex flex-col gap-2 border-b border-line p-3">
+    <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <div
           ref={boxRef}
-          className="flex h-8 w-full min-w-0 flex-none items-center gap-1.5 rounded-[8px] border border-line-strong bg-surface px-2.5 focus-within:border-aws-link focus-within:ring-1 focus-within:ring-aws-link sm:w-auto sm:max-w-[560px] sm:flex-1"
+          className="flex h-8 w-full min-w-0 flex-none items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 shadow-xs focus-within:border-ink-3 focus-within:ring-2 focus-within:ring-ink-3/20 sm:w-auto sm:max-w-[560px] sm:flex-1"
         >
           <Search aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
           {prop && (
@@ -182,7 +182,12 @@ export function FilterBar({ caseId, filters, setFilters, matches, all }) {
               {prop.eqOnly ? (
                 <span className="text-ink-3">=</span>
               ) : (
-                <button type="button" onClick={() => setOp((o) => (o === '=' ? '≠' : '='))} title="Switch between equals and does not equal" className="rounded-[4px] border border-line px-1 font-mono text-[12px] text-aws-link hover:bg-aws-select">
+                <button
+                  type="button"
+                  onClick={() => setOp((o) => (o === '=' ? '≠' : '='))}
+                  title="Switch between equals and does not equal"
+                  className="rounded-[4px] border border-line bg-surface-2 px-1 font-mono text-[12px] text-ink hover:bg-surface-3"
+                >
                   {op}
                 </button>
               )}
@@ -222,12 +227,10 @@ export function FilterBar({ caseId, filters, setFilters, matches, all }) {
           )}
         </div>
         <RangePicker filters={filters} setFilters={setFilters} />
-        <span className="ml-auto text-[12px] whitespace-nowrap text-ink-3" data-numeric="">
-          {matches == null ? '' : tokens.length || filters.range || filters.from || filters.to ? `${n(matches)} of ${n(all)} events` : `${n(all)} events`}
-        </span>
+        <span className="ml-auto text-[12px] whitespace-nowrap text-ink-3 tabular-nums">{matches == null ? '' : tokens.length || filters.range || filters.from || filters.to ? `${n(matches)} of ${n(all)} events` : `${n(all)} events`}</span>
       </div>
-      <FloatingPanel anchorRef={boxRef} open={open && options.length > 0} onClose={() => setOpen(false)} align="start" minWidthOfAnchor className="max-h-[360px] overflow-auto rounded-[8px] border border-line bg-surface py-1 shadow-md">
-        <p className="px-3 pt-1 pb-1.5 text-[11px] font-semibold text-ink-3">{prop ? `${prop.label} values${values.status === 'loading' && !values.data ? ' …' : ''}` : 'Properties'}</p>
+      <FloatingPanel anchorRef={boxRef} open={open && options.length > 0} onClose={() => setOpen(false)} align="start" minWidthOfAnchor className="max-h-[360px] overflow-auto rounded-lg border border-line bg-surface p-1 shadow-lg">
+        <p className="px-2 pt-1 pb-1.5 text-[11px] font-medium text-ink-3">{prop ? `${prop.label} values${values.status === 'loading' && !values.data ? ' …' : ''}` : 'Properties'}</p>
         <ul role="listbox" aria-label={prop ? `${prop.label} values` : 'Properties'}>
           {options.map((o, i) => (
             <li key={`${o.kind}:${o.value ?? o.label}`} role="option" aria-selected={i === hi}>
@@ -236,7 +239,7 @@ export function FilterBar({ caseId, filters, setFilters, matches, all }) {
                 onMouseEnter={() => setHi(i)}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => choose(o)}
-                className={cn('flex w-full items-center gap-3 px-3 py-1.5 text-left text-[12.5px]', i === hi ? 'bg-aws-select text-ink' : 'text-ink-2')}
+                className={cn('flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left text-[12.5px]', i === hi ? 'bg-surface-2 text-ink' : 'text-ink-2')}
               >
                 <span className={cn('min-w-0 flex-1 truncate', (prop?.k === 'actor' || prop?.k === 'ip' || prop?.k === 'key') && o.kind === 'value' && 'font-mono text-[11.5px]')}>
                   {prop && o.kind === 'value' && !o.label.startsWith('Use "') && (
@@ -259,24 +262,25 @@ export function FilterBar({ caseId, filters, setFilters, matches, all }) {
       {tokens.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
           {tokens.map((t) => (
-            <span key={t.key} className="inline-flex h-6 max-w-full items-stretch overflow-hidden rounded-[6px] border border-aws-link/60 bg-aws-select text-[12px] text-ink">
+            <span key={t.key} className="inline-flex h-6 max-w-full items-stretch overflow-hidden rounded-md border border-line bg-surface-2 text-[12px] text-ink">
               <span className="flex min-w-0 items-center pr-1.5 pl-2" title={`${t.label} ${t.op} ${t.raw}`}>
                 <span className="truncate">
-                  {t.label} {t.op} <span className={cn(['actor', 'not_actor', 'ip', 'not_ip', 'key', 'not_key'].includes(t.key) && 'font-mono text-[11.5px]')}>{t.value}</span>
+                  <span className="text-ink-3">{t.label}</span> <span className="font-medium text-ink-2">{t.op}</span>{' '}
+                  <span className={cn(['actor', 'not_actor', 'ip', 'not_ip', 'key', 'not_key'].includes(t.key) && 'font-mono text-[11.5px]')}>{t.value}</span>
                 </span>
               </span>
               <button
                 type="button"
                 aria-label={`Remove filter ${t.label} ${t.op} ${t.value}`}
                 onClick={() => setFilters({ [t.key]: undefined })}
-                className="flex items-center border-l border-aws-link/40 px-1.5 text-ink-3 hover:bg-aws-link/10 hover:text-aws-link focus-visible:rounded-none"
+                className="flex items-center border-l border-line px-1.5 text-ink-3 hover:bg-surface-3 hover:text-ink focus-visible:rounded-none"
               >
                 <X aria-hidden="true" className="size-3" />
               </button>
             </span>
           ))}
-          <button type="button" onClick={clearAll} className="rounded-[6px] px-2 py-0.5 text-[12px] font-medium text-aws-link hover:bg-aws-select">
-            Clear filters
+          <button type="button" onClick={clearAll} className="inline-flex h-6 items-center gap-1 rounded-md px-2 text-[12px] font-medium text-ink-2 hover:bg-surface-2 hover:text-ink">
+            Clear filters <X aria-hidden="true" className="size-3" />
           </button>
         </div>
       )}
@@ -318,26 +322,29 @@ function RangePicker({ filters, setFilters }) {
         type="button"
         onClick={start}
         aria-expanded={open}
-        className={cn('flex h-8 max-w-full items-center gap-1.5 rounded-[8px] border px-2.5 text-[12.5px] whitespace-nowrap', active ? 'border-aws-link/60 bg-aws-select text-ink' : 'border-line-strong bg-surface text-ink-2 hover:bg-surface-2')}
+        className={cn(
+          'flex h-8 max-w-full items-center gap-1.5 rounded-md border px-2.5 text-[12.5px] font-medium whitespace-nowrap shadow-xs',
+          active ? 'border-line-strong bg-surface-2 text-ink' : 'border-line bg-surface text-ink hover:bg-surface-2',
+        )}
       >
         <CalendarClock aria-hidden="true" className="size-3.5 text-ink-3" />
         <span className="truncate">{rangeLabel(filters)}</span>
         <ChevronDown aria-hidden="true" className="size-3.5 text-ink-3" />
       </button>
-      <FloatingPanel anchorRef={ref} open={open} onClose={() => setOpen(false)} align="start" className="w-[300px] rounded-[8px] border border-line bg-surface p-3 shadow-md">
-        <p className="text-[11px] font-semibold text-ink-3">Relative to the last event in the logs</p>
+      <FloatingPanel anchorRef={ref} open={open} onClose={() => setOpen(false)} align="start" className="w-[300px] rounded-lg border border-line bg-surface p-3 shadow-lg">
+        <p className="text-[11.5px] font-medium text-ink-3">Relative to the last event in the logs</p>
         <div className="mt-1.5 grid grid-cols-2 gap-1">
           {Object.entries(RANGE_LABEL).map(([k, label]) => (
             <button
               key={k}
               type="button"
               onClick={() => pick({ range: k })}
-              className={cn('rounded-[6px] border px-2 py-1 text-left text-[12px]', filters.range === k ? 'border-aws-link bg-aws-select text-ink' : 'border-line text-ink-2 hover:bg-surface-2')}
+              className={cn('rounded-md border px-2 py-1 text-left text-[12px]', filters.range === k ? 'border-ink bg-surface-2 font-medium text-ink' : 'border-line text-ink-2 hover:bg-surface-2')}
             >
               {label}
             </button>
           ))}
-          <button type="button" onClick={() => pick({})} className={cn('rounded-[6px] border px-2 py-1 text-left text-[12px]', !active ? 'border-aws-link bg-aws-select text-ink' : 'border-line text-ink-2 hover:bg-surface-2')}>
+          <button type="button" onClick={() => pick({})} className={cn('rounded-md border px-2 py-1 text-left text-[12px]', !active ? 'border-ink bg-surface-2 font-medium text-ink' : 'border-line text-ink-2 hover:bg-surface-2')}>
             All time
           </button>
         </div>
@@ -351,22 +358,22 @@ function RangePicker({ filters, setFilters }) {
             });
           }}
         >
-          <p className="text-[11px] font-semibold text-ink-3">Exact range (UTC)</p>
+          <p className="text-[11.5px] font-medium text-ink-3">Exact range (UTC)</p>
           <label className="mt-1.5 flex items-center justify-between gap-2 text-[12px] text-ink-2">
             From
-            <input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} className="h-7 rounded-[6px] border border-line bg-surface px-1.5 text-[12px] text-ink" />
+            <input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} className="h-7 rounded-md border border-line bg-surface px-1.5 text-[12px] text-ink" />
           </label>
           <label className="mt-1.5 flex items-center justify-between gap-2 text-[12px] text-ink-2">
             To
-            <input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} className="h-7 rounded-[6px] border border-line bg-surface px-1.5 text-[12px] text-ink" />
+            <input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} className="h-7 rounded-md border border-line bg-surface px-1.5 text-[12px] text-ink" />
           </label>
           <div className="mt-2.5 flex justify-end gap-1.5">
-            <Button size="sm" variant="ghost" type="button" onClick={() => setOpen(false)}>
+            <Btn size="sm" variant="ghost" onClick={() => setOpen(false)}>
               Cancel
-            </Button>
-            <Button size="sm" variant="primary" type="submit">
+            </Btn>
+            <Btn size="sm" variant="default" type="submit">
               Apply
-            </Button>
+            </Btn>
           </div>
         </form>
       </FloatingPanel>

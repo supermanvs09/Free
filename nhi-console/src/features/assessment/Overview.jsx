@@ -1,542 +1,579 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, ArrowRight, ChevronRight, Clock3, Globe2, Info, RefreshCw, ShieldCheck, TriangleAlert, Users } from 'lucide-react';
-import { Button } from '../../ui/Button';
-import { Panel, PanelHeader } from '../../ui/Panel';
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, CircleAlert, CircleCheck, Clock3, Info, RefreshCw, ShieldCheck, Users } from 'lucide-react';
 import { cn } from '../../ui/cn';
-import { RAIL } from './parts';
-import { IpChip, Pill, SEV, SEV_ORDER, SevTag, VERDICT, ago, n, short, ts, useCaseNav } from './caseKit';
+import { IpChip, Pill, SEV, SEV_ORDER, VERDICT, ago, n, short, ts, useCaseNav } from './caseKit';
+import { Badge, Btn, Card, CardContent, CardFooter, CardHeader, Collapsible, CollapsibleContent, CollapsibleTrigger, Menu, MenuContent, MenuItem, MenuTrigger, Progress, SevIcon, ToggleGroup, Tip } from './kit';
 
 /*
- * Overview: the verdict and why, the attack stories, and how complete the
- * logs are. Every number here is counted from the case's events, so it
- * matches the Findings, Identities, Events and Files tabs.
+ * Overview: the verdict and why, the numbers that frame it, the attack
+ * stories, and how far the logs can be trusted. Every number is counted
+ * from the case's events, so it matches the other tabs; every number opens
+ * the rows behind it.
  */
 export function Overview({ a, s, job, onRerun }) {
+  const banner = a.stale ? 'New logs were added after this analysis.' : a.outdated ? 'Detection rules were updated after this analysis.' : null;
   return (
-    <div className="flex flex-col gap-4">
-      <Verdict a={a} job={job} onRerun={onRerun} />
+    <div className="flex flex-col gap-5">
+      {banner && job?.state !== 'running' && (
+        <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface px-4 py-3 shadow-xs">
+          <Info aria-hidden="true" className="size-4 shrink-0 text-sev-medium-ink" />
+          <div className="min-w-0 flex-1">
+            <p className="text-[12.5px] font-medium text-ink">Results are out of date</p>
+            <p className="text-[12px] text-ink-3">{banner} Re-run to include it.</p>
+          </div>
+          <Btn variant="default" size="sm" icon={RefreshCw} onClick={onRerun}>
+            Re-run now
+          </Btn>
+        </div>
+      )}
       {job?.state === 'running' && <Job job={job} />}
-      <Stories a={a} />
-      <LogData s={s} a={a} />
-      <Daily s={s} />
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <CoverageCard c={a.coverage} />
-        <TopActivity s={s} />
+      <Verdict a={a} />
+      <Numbers s={s} a={a} />
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
+        <Stories a={a} />
+        <div className="flex min-w-0 flex-col gap-5">
+          <Coverage c={a.coverage} s={s} />
+          <TopActivity s={s} />
+        </div>
       </div>
+      <Daily s={s} />
     </div>
   );
 }
 
 /* ── Verdict ───────────────────────────────────────────────────────────── */
-function Verdict({ a, job, onRerun }) {
+function Verdict({ a }) {
   const { go, openFinding } = useCaseNav();
   const v = VERDICT[a.verdict];
   const Icon = v.icon;
-  const banner = a.stale ? 'New logs were added after this analysis.' : a.outdated ? 'Detection rules were updated after this analysis.' : null;
+  const total = SEV_ORDER.reduce((x, k) => x + a.counts[k], 0);
   return (
-    <Panel flush className={cn('relative overflow-hidden before:absolute before:inset-y-0 before:left-0 before:w-[3px]', v.rail)}>
-      <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="flex min-w-0 gap-3.5">
-          <span className="hidden size-10 shrink-0 place-items-center rounded-[10px] bg-surface-2 sm:grid">
-            <Icon aria-hidden="true" className={cn('size-5', v.tone)} />
-          </span>
-          <div className="min-w-0">
-            <p className="text-[10.5px] font-semibold tracking-[0.08em] text-ink-3 uppercase">Verdict</p>
-            <h2 className="mt-0.5 text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">{a.verdict}</h2>
-            <p className="mt-1.5 max-w-3xl text-[12.5px] leading-relaxed text-ink-2">{v.note}</p>
-            {a.reasons.length > 0 && (
-              <ul className="mt-2 flex flex-col gap-1 text-[12.5px] text-ink">
-                {a.reasons.map((r, i) => {
-                  const ref = a.reason_refs?.[i];
-                  return (
-                    <li key={r} className="flex gap-2">
-                      <span aria-hidden="true" className="mt-[7px] size-1 shrink-0 rounded-full bg-ink-3" />
-                      {ref?.finding ? (
-                        <button type="button" onClick={() => openFinding(ref.finding)} title="Open the finding behind this" className="text-left hover:text-aws-link hover:underline">
-                          {r}
-                        </button>
-                      ) : (
-                        <span>{r}</span>
-                      )}
-                    </li>
-                  );
-                })}
-                {a.more_reasons > 0 && (
-                  <li>
-                    <button type="button" onClick={() => go('findings')} className="pl-3 text-[12px] font-medium text-aws-link hover:underline">
-                      and {a.more_reasons} more in Findings
-                    </button>
+    <Card>
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 px-5 py-5">
+          <p className={cn('flex items-center gap-1.5 text-[12px] font-medium', v.tone)}>
+            <Icon aria-hidden="true" className="size-3.5" /> Verdict
+          </p>
+          <h2 className="mt-1 text-[24px] leading-tight font-semibold tracking-[-0.025em] text-ink">{a.verdict}</h2>
+          <p className="mt-1.5 max-w-[68ch] text-[13px] leading-relaxed text-ink-2">{v.note}</p>
+          {a.reasons.length > 0 && (
+            <ol className="mt-4 divide-y divide-line border-y border-line">
+              {a.reasons.map((r, i) => {
+                const ref = a.reason_refs?.[i];
+                const body = (
+                  <>
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full border border-line text-[10.5px] font-medium text-ink-3 tabular-nums">{i + 1}</span>
+                    <span className="min-w-0 flex-1">{r}</span>
+                    {ref?.finding && <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" />}
+                  </>
+                );
+                return (
+                  <li key={r}>
+                    {ref?.finding ? (
+                      <button type="button" onClick={() => openFinding(ref.finding)} title="Open the finding behind this" className="group flex w-full items-center gap-3 px-1 py-2 text-left text-[12.5px] text-ink hover:bg-surface-2/60">
+                        {body}
+                      </button>
+                    ) : (
+                      <span className="flex items-center gap-3 px-1 py-2 text-[12.5px] text-ink">{body}</span>
+                    )}
                   </li>
-                )}
-              </ul>
-            )}
-            <p className="mt-2.5 flex flex-wrap items-center gap-x-1.5 text-[11.5px] text-ink-3">
-              <Clock3 aria-hidden="true" className="size-3.5" />
-              <span title={`${ts(a.ran_at, { seconds: true })} UTC`}>Analysed {ago(a.ran_at)}</span>· {n(a.events_analyzed)} events · {a.rules} rules + behaviour checks · {a.seconds}s
-              {a.cleared > 0 && (
-                <>
-                  ·{' '}
-                  <button type="button" onClick={() => go('findings', { status: 'cleared' })} className="hover:text-aws-link hover:underline">
-                    {a.cleared} reviewed and cleared
-                  </button>
-                </>
-              )}
-            </p>
-            {banner && job?.state !== 'running' && (
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[8px] border border-medium/30 bg-medium-soft/50 px-3 py-2 text-[12.5px] text-ink">
-                <Info aria-hidden="true" className="size-4 shrink-0 text-medium" />
-                <span className="flex-1">{banner}</span>
-                <Button size="sm" variant="primary" icon={RefreshCw} onClick={onRerun}>
-                  Re-run now
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="grid grid-cols-4 content-start gap-2 lg:w-[248px] lg:grid-cols-2">
-          {SEV_ORDER.map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => go('findings', { min: k })}
-              title={`Show ${SEV[k].label.toLowerCase()} findings`}
-              className={cn('rounded-[8px] border border-line border-l-[3px] bg-surface px-2.5 py-2 text-left hover:bg-surface-2', SEV[k].lborder)}
-            >
-              <span className={cn('block text-[18px] leading-tight font-semibold', a.counts[k] ? 'text-ink' : 'text-ink-3')} data-numeric="">
-                {a.counts[k]}
-              </span>
-              <span className="text-[11.5px] text-ink-3">{SEV[k].label}</span>
+                );
+              })}
+            </ol>
+          )}
+          {a.more_reasons > 0 && (
+            <button type="button" onClick={() => go('findings')} className="mt-2 text-[12px] font-medium text-ink-2 underline-offset-4 hover:text-ink hover:underline">
+              and {a.more_reasons} more in Findings
             </button>
-          ))}
+          )}
+        </div>
+        <div className="flex flex-col border-t border-line px-5 py-5 lg:border-t-0 lg:border-l">
+          <p className="text-[12px] font-medium text-ink-3">Open findings</p>
+          <button type="button" onClick={() => go('findings')} className="mt-1 self-start text-[30px] leading-none font-semibold tracking-[-0.03em] text-ink tabular-nums hover:underline hover:underline-offset-4">
+            {total}
+          </button>
+          <div className="mt-4 flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-surface-3" role="img" aria-label={SEV_ORDER.map((k) => `${a.counts[k]} ${k}`).join(', ')}>
+            {SEV_ORDER.map((k) => (a.counts[k] ? <span key={k} className={SEV[k].bar} style={{ width: `${(a.counts[k] / Math.max(1, total)) * 100}%` }} /> : null))}
+          </div>
+          <ul className="mt-3 flex flex-col">
+            {SEV_ORDER.map((k) => (
+              <li key={k}>
+                <button
+                  type="button"
+                  onClick={() => go('findings', { sev: k })}
+                  title={`Show ${SEV[k].label.toLowerCase()} findings`}
+                  className="group -mx-2 flex w-[calc(100%+16px)] items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12.5px] hover:bg-surface-2"
+                >
+                  <SevIcon value={k} />
+                  <span className="flex-1 text-ink-2 group-hover:text-ink">{SEV[k].label}</span>
+                  <span className={cn('font-medium tabular-nums', a.counts[k] ? 'text-ink' : 'text-ink-3')}>{a.counts[k]}</span>
+                  <ChevronRight aria-hidden="true" className="size-3.5 text-ink-3" />
+                </button>
+              </li>
+            ))}
+          </ul>
+          {a.cleared > 0 && (
+            <button type="button" onClick={() => go('findings', { status: 'cleared' })} className="mt-auto flex items-center gap-1.5 pt-3 text-[12px] text-ink-3 hover:text-ink">
+              <ShieldCheck aria-hidden="true" className="size-3.5 text-aws-success" />
+              {a.cleared} reviewed and cleared
+            </button>
+          )}
         </div>
       </div>
-    </Panel>
+      <CardFooter className="flex-wrap gap-x-2 gap-y-1">
+        <Clock3 aria-hidden="true" className="size-3.5" />
+        <span title={`${ts(a.ran_at, { seconds: true })} UTC`}>Analysed {ago(a.ran_at)}</span>
+        <span aria-hidden="true">·</span>
+        <span className="tabular-nums">{n(a.events_analyzed)} events</span>
+        <span aria-hidden="true">·</span>
+        <span>{a.rules} rules and behaviour checks</span>
+        <span aria-hidden="true">·</span>
+        <span className="tabular-nums">{a.seconds}s</span>
+      </CardFooter>
+    </Card>
   );
 }
 
 const STAGES = ['Loading detection rules', 'Scanning events', 'Checking identities and attack sequences', 'Verifying log integrity', 'Building attack stories', 'Saving results'];
 function Job({ job }) {
-  const R = 22;
-  const C = 2 * Math.PI * R;
   return (
-    <Panel className="flex flex-wrap items-center gap-5">
-      <svg viewBox="0 0 56 56" className="size-14 shrink-0 -rotate-90" role="img" aria-label={`${job.pct}% done`}>
-        <circle cx="28" cy="28" r={R} fill="none" strokeWidth="5" className="stroke-surface-3" />
-        <circle cx="28" cy="28" r={R} fill="none" strokeWidth="5" strokeLinecap="round" className="stroke-brand transition-[stroke-dashoffset] duration-300" strokeDasharray={C} strokeDashoffset={C * (1 - job.pct / 100)} />
-      </svg>
-      <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-semibold text-ink">
-          Analysing… {job.pct}% <span className="font-normal text-ink-3">· {job.done ? `${n(job.done)} of ${n(job.total)} events` : `${n(job.total)} events`}</span>
+    <Card className="px-5 py-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-[13px] font-semibold text-ink">Analysing the case</p>
+        <p className="text-[12px] text-ink-3 tabular-nums">
+          {job.done ? `${n(job.done)} of ${n(job.total)} events` : `${n(job.total)} events`} · {job.pct}%
         </p>
-        <ol className="mt-2 grid gap-x-5 gap-y-1 text-[12px] sm:grid-cols-2 lg:grid-cols-3">
-          {STAGES.map((label, i) => {
-            const state = i + 1 < job.stage_no ? 'done' : i + 1 === job.stage_no ? 'busy' : 'wait';
-            return (
-              <li key={label} className={cn('flex items-center gap-2', state === 'wait' ? 'text-ink-3' : 'text-ink')}>
-                <span aria-hidden="true" className={cn('size-1.5 rounded-full', state === 'done' ? 'bg-low' : state === 'busy' ? 'animate-pulse bg-brand' : 'bg-line-strong')} />
-                {label}
-              </li>
-            );
-          })}
-        </ol>
       </div>
-    </Panel>
+      <Progress value={job.pct} className="mt-3" />
+      <ol className="mt-3 grid gap-x-6 gap-y-1.5 text-[12px] sm:grid-cols-2 lg:grid-cols-3">
+        {STAGES.map((label, i) => {
+          const state = i + 1 < job.stage_no ? 'done' : i + 1 === job.stage_no ? 'busy' : 'wait';
+          return (
+            <li key={label} className={cn('flex items-center gap-2', state === 'wait' ? 'text-ink-3' : 'text-ink')}>
+              {state === 'done' ? (
+                <CircleCheck aria-hidden="true" className="size-3.5 text-aws-success" />
+              ) : (
+                <span aria-hidden="true" className={cn('mx-[3px] size-2 rounded-full', state === 'busy' ? 'animate-pulse bg-ink' : 'border border-line-strong')} />
+              )}
+              {label}
+            </li>
+          );
+        })}
+      </ol>
+    </Card>
+  );
+}
+
+/* ── The numbers that frame the verdict ────────────────────────────────── */
+function Links({ items, k, go }) {
+  return items.map((x, i) => (
+    <span key={x.v}>
+      {i > 0 && ', '}
+      <button type="button" onClick={() => go('events', { [k]: x.v })} className="hover:text-ink hover:underline">
+        {x.name ?? x.v}
+      </button>
+    </span>
+  ));
+}
+function Numbers({ s, a }) {
+  const { go } = useCaseNav();
+  const cells = [
+    {
+      label: 'Events',
+      v: n(s.events),
+      open: () => go('events'),
+      sub: s.errors ? (
+        <button type="button" onClick={() => go('events', { errors: '1' })} className="text-aws-error hover:underline">
+          {n(s.errors)} failed
+        </button>
+      ) : (
+        'None failed'
+      ),
+    },
+    { label: 'Time span', v: `${s.days_total} days`, sub: `${ts(s.first).slice(0, 10)} → ${ts(s.last).slice(0, 10)}` },
+    {
+      label: 'Days without events',
+      v: s.gap_days.length,
+      warn: s.gap_days.length > 0,
+      sub: s.gap_days.length ? s.gap_days.map((d) => d.slice(5)).join(', ') : 'No gaps in the logs',
+    },
+    {
+      label: 'Identities',
+      v: n(s.distinct_actors),
+      open: () => go('identities'),
+      sub: (
+        <button type="button" onClick={() => go('identities', { nature: 'non-human' })} className="hover:text-ink hover:underline">
+          {n(a.identities.non_human)} non-human
+        </button>
+      ),
+    },
+    { label: 'Accounts', v: s.accounts.length, sub: <Links items={s.accounts} k="account" go={go} />, title: s.accounts.map((x) => `${x.name ?? ''} ${x.v}`.trim()).join('\n') },
+    { label: 'Regions', v: s.regions.length, sub: <Links items={s.regions} k="region" go={go} />, title: s.regions.map((x) => x.v).join('\n') },
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line shadow-xs sm:grid-cols-3 xl:grid-cols-6">
+      {cells.map((c) => (
+        <div key={c.label} className="min-w-0 bg-surface px-4 py-3.5">
+          <p className="text-[12px] text-ink-3">{c.label}</p>
+          {c.open ? (
+            <button type="button" onClick={c.open} className="mt-1 block text-[22px] leading-tight font-semibold tracking-[-0.025em] text-ink tabular-nums hover:underline hover:underline-offset-4">
+              {c.v}
+            </button>
+          ) : (
+            <p className={cn('mt-1 text-[22px] leading-tight font-semibold tracking-[-0.025em] tabular-nums', c.warn ? 'text-sev-medium-ink' : 'text-ink')}>{c.v}</p>
+          )}
+          <p className="mt-1 truncate text-[11.5px] text-ink-3" title={c.title ?? (typeof c.sub === 'string' ? c.sub : undefined)}>
+            {c.sub}
+          </p>
+        </div>
+      ))}
+    </div>
   );
 }
 
 /* ── Attack stories ────────────────────────────────────────────────────── */
 function Stories({ a }) {
-  if (!a.stories.length) return null;
+  if (!a.stories.length)
+    return (
+      <Card>
+        <CardHeader title="Attack stories" description="Findings that belong to one attack, in the order they happened." />
+        <CardContent className="py-10 text-center text-[12.5px] text-ink-3">No findings in this case form an attack sequence.</CardContent>
+      </Card>
+    );
   return (
-    <section aria-labelledby="stories-h">
-      <h2 id="stories-h" className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.07em] text-ink-3 uppercase">
-        <Activity aria-hidden="true" className="size-3.5" /> Attack stories ({a.stories.length})
-      </h2>
-      <div className="flex flex-col gap-3">
-        {a.stories.map((s) => (
-          <Story key={s.id} s={s} />
+    <Card aria-labelledby="stories-h">
+      <CardHeader id="stories-h" title="Attack stories" description="Findings that belong to one attack, in the order they happened. Open one for its steps." action={<Badge variant="secondary">{a.stories.length}</Badge>} />
+      <div className="mt-3 border-t border-line">
+        {a.stories.map((st, i) => (
+          <Story key={st.id} s={st} first={i === 0} />
         ))}
       </div>
-    </section>
+    </Card>
   );
 }
 
-function Story({ s }) {
+function Story({ s, first }) {
   const { go, openFinding } = useCaseNav();
-  const [all, setAll] = useState(false);
-  const steps = all ? s.steps : s.steps.slice(0, 3);
+  const [open, setOpen] = useState(first);
   return (
-    <Panel flush className={cn('relative overflow-hidden before:absolute before:inset-y-0 before:left-0 before:w-[3px]', RAIL[s.severity])}>
-      <div className="p-4">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-          <SevTag value={s.severity} />
-          <h3 className="text-[14px] font-semibold text-ink">{s.title}</h3>
-          <Pill title="How sure the analysis is that these steps belong to one attack">{s.label}</Pill>
-          {s.attack_id && (
-            <Link to={`/assessment/attacks/${s.attack_id}`} className="ml-auto inline-flex items-center gap-1 text-[12px] font-medium text-aws-link hover:underline">
-              Attack page and remediation plan <ArrowRight aria-hidden="true" className="size-3.5" />
-            </Link>
-          )}
-        </div>
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-ink-3">
-          <button type="button" onClick={() => go('events', { from: s.first, to: s.last })} title="Show every event in this time window" className="flex items-center gap-1.5 hover:text-aws-link hover:underline" data-numeric="">
-            <Clock3 aria-hidden="true" className="size-3.5" /> {ts(s.first)} → {ts(s.last)} UTC
-          </button>
-          {s.ips.length > 0 && (
-            <span className="flex flex-wrap items-center gap-1.5">
-              <Globe2 aria-hidden="true" className="size-3.5" />
-              {s.ips.map((x) => (
-                <IpChip key={x.ip} ip={x.ip} net={x.net} />
+    <Collapsible open={open} onOpenChange={setOpen} className="border-b border-line last:border-b-0">
+      <CollapsibleTrigger asChild>
+        <button type="button" className="group flex w-full items-start gap-3 px-5 py-3 text-left hover:bg-surface-2/50">
+          <ChevronDown aria-hidden="true" className={cn('mt-0.5 size-4 shrink-0 text-ink-3 transition-transform', !open && '-rotate-90')} />
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="text-[13px] font-semibold text-ink">
+                <SevIcon value={s.severity} className="mr-2 inline align-[-1px]" />
+                {s.title}
+              </span>
+              <Pill>{s.label}</Pill>
+            </span>
+            <span className="mt-1 flex flex-wrap items-center gap-x-1 text-[11.5px] text-ink-3">
+              {s.tactics.map((t, i) => (
+                <span key={t} className="flex items-center gap-1">
+                  {i > 0 && <ArrowRight aria-hidden="true" className="size-3 opacity-60" />}
+                  {t}
+                </span>
               ))}
             </span>
-          )}
-          <span className="flex items-center gap-1.5" title={s.actors.map(short).join('\n')}>
-            <Users aria-hidden="true" className="size-3.5" /> {s.actors.length} {s.actors.length === 1 ? 'identity' : 'identities'}
           </span>
-        </div>
-        <div className="mt-2 flex flex-wrap items-center gap-1">
-          {s.tactics.map((t, i) => (
-            <span key={t} className="flex items-center gap-1">
-              {i > 0 && <ChevronRight aria-hidden="true" className="size-3 text-ink-3" />}
-              <span className="rounded-full border border-line px-2 py-px text-[11px] text-ink-2">{t}</span>
+          <span className="hidden shrink-0 text-right text-[11.5px] text-ink-3 sm:block">
+            <span className="block font-mono text-[11px] text-ink-2">{ts(s.first)}</span>
+            <span className="block">
+              {s.steps.length} steps · {s.actors.length} {s.actors.length === 1 ? 'identity' : 'identities'}
             </span>
-          ))}
-        </div>
-        <ol className="relative mt-3 ml-[5px] border-l border-line">
-          {steps.map((st) => (
-            <li key={st.finding_id} className="group relative flex items-start rounded-[6px] hover:bg-surface-2/70">
-              <span aria-hidden="true" className={cn('absolute top-[11px] -left-[5px] size-[9px] rounded-full border-2 bg-surface', SEV[st.severity].border)} />
-              <button type="button" onClick={() => openFinding(st.finding_id)} title="Open this finding" className="grid min-w-0 flex-1 grid-cols-1 gap-x-3 gap-y-0.5 py-1.5 pr-2 pl-4 text-left sm:grid-cols-[128px_76px_minmax(0,1fr)]">
-                <span className="font-mono text-[11.5px] text-ink-3">{ts(st.time)}</span>
-                <span>
-                  <SevTag value={st.severity} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[12.5px] font-medium text-ink">{st.title}</span>
-                  <span className="block truncate text-[12px] text-ink-3">{st.summary}</span>
-                </span>
-              </button>
-              {st.events > 0 && (
+          </span>
+        </button>
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <div className="px-5 pb-4 sm:pl-12">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-ink-3">
+            <button type="button" onClick={() => go('events', { from: s.first, to: s.last })} title="Show every event in this time window" className="inline-flex items-center gap-1.5 tabular-nums hover:text-ink hover:underline">
+              <Clock3 aria-hidden="true" className="size-3.5" />
+              {ts(s.first)} → {ts(s.last)} UTC
+            </button>
+            {s.ips.map((x) => (
+              <IpChip key={x.ip} ip={x.ip} net={x.net} />
+            ))}
+            <Tip content={s.actors.map(short).join('\n')}>
+              <span tabIndex={0} className="inline-flex cursor-default items-center gap-1.5">
+                <Users aria-hidden="true" className="size-3.5" />
+                {s.actors.length} {s.actors.length === 1 ? 'identity' : 'identities'}
+              </span>
+            </Tip>
+          </div>
+          <ol className="relative mt-3">
+            <span aria-hidden="true" className="absolute top-4 bottom-4 left-[5px] w-px bg-line" />
+            {s.steps.map((st) => (
+              <li key={st.finding_id} className="relative flex items-start gap-2">
+                <span aria-hidden="true" className={cn('relative mt-[13px] size-[11px] shrink-0 rounded-full border-2 border-surface', SEV[st.severity].bar)} />
                 <button
                   type="button"
-                  onClick={() => go('events', { finding: st.finding_id })}
-                  title="Show the events behind this step"
-                  className="mt-1 mr-1.5 shrink-0 rounded-[5px] px-1.5 py-0.5 text-[11.5px] whitespace-nowrap text-ink-3 hover:bg-aws-select hover:text-aws-link"
-                  data-numeric=""
+                  onClick={() => openFinding(st.finding_id)}
+                  title="Open this finding"
+                  className="grid min-w-0 flex-1 grid-cols-1 gap-x-4 gap-y-0.5 rounded-md px-2 py-2 text-left hover:bg-surface-2/70 sm:grid-cols-[112px_minmax(0,1fr)]"
                 >
-                  {n(st.events)} {st.events === 1 ? 'event' : 'events'} →
+                  <span className="font-mono text-[11px] text-ink-3 sm:pt-px">{ts(st.time)}</span>
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-2 text-[12.5px] font-medium text-ink">
+                      <SevIcon value={st.severity} />
+                      {st.title}
+                    </span>
+                    <span className="mt-0.5 block text-[12px] leading-snug text-ink-3">{st.summary}</span>
+                  </span>
                 </button>
-              )}
-            </li>
-          ))}
-        </ol>
-        {s.steps.length > 3 && (
-          <button type="button" onClick={() => setAll((x) => !x)} className="mt-1 ml-4 text-[12px] font-medium text-aws-link hover:underline">
-            {all ? 'Show fewer steps' : `Show all ${s.steps.length} steps`}
-          </button>
-        )}
-      </div>
-    </Panel>
+                {st.events > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => go('events', { finding: st.finding_id })}
+                    title="Show the events behind this step"
+                    className="mt-1.5 shrink-0 rounded-md px-1.5 py-0.5 text-[11.5px] whitespace-nowrap text-ink-3 tabular-nums hover:bg-surface-2 hover:text-ink"
+                  >
+                    {n(st.events)} {st.events === 1 ? 'event' : 'events'}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ol>
+          {s.attack_id && (
+            <div className="mt-3 flex justify-end">
+              <Link to={`/assessment/attacks/${s.attack_id}`} className="inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-[12px] font-medium text-ink shadow-xs hover:bg-surface-2">
+                Attack page and remediation plan <ArrowRight aria-hidden="true" className="size-3.5" />
+              </Link>
+            </div>
+          )}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
 
-/* A link inside a tile's small line. */
-function L({ onClick, children, title }) {
+/* ── Coverage and integrity ────────────────────────────────────────────── */
+const LEVEL = { good: ['Good', 'success'], partial: ['Partial', 'medium'], poor: ['Poor', 'critical'] };
+const WANT_DAYS = 90;
+function Check({ ok, title, children }) {
   return (
-    <button type="button" onClick={onClick} title={title} className="rounded-[3px] text-ink-3 hover:text-aws-link hover:underline">
-      {children}
-    </button>
+    <li className="flex gap-2.5 py-2">
+      {ok ? <CircleCheck aria-hidden="true" className="mt-px size-4 shrink-0 text-aws-success" /> : <CircleAlert aria-hidden="true" className="mt-px size-4 shrink-0 text-sev-medium-ink" />}
+      <div className="min-w-0">
+        <p className="text-[12.5px] font-medium text-ink">{title}</p>
+        {children && <p className="mt-0.5 text-[12px] leading-snug text-ink-3">{children}</p>}
+      </div>
+    </li>
   );
 }
-
-/* ── Log data ──────────────────────────────────────────────────────────── */
-function LogData({ s, a }) {
+function Coverage({ c, s }) {
   const { go } = useCaseNav();
-  const src = s.by_source;
-  /* Each tile's small line holds the links: a click opens those events. */
-  const list = (items, key, label) =>
-    items.map((x, i) => (
-      <span key={x.v}>
-        {i > 0 && ', '}
-        <L onClick={() => go('events', { [key]: x.v })} title={`Show events in ${label} ${x.name ?? x.v}`}>
-          {x.name ?? x.v}
-        </L>
-      </span>
-    ));
-  const tiles = [
-    {
-      label: 'Events',
-      v: n(s.events),
-      sub: s.errors ? (
-        <L onClick={() => go('events', { errors: '1' })} title="Show events that failed">
-          {n(s.errors)} with errors
-        </L>
-      ) : (
-        'No errors'
-      ),
-      go: () => go('events'),
-    },
-    {
-      label: 'Time span',
-      v: `${s.days_total} days`,
-      sub: `${ts(s.first).slice(0, 10)} → ${ts(s.last).slice(0, 10)}`,
-    },
-    {
-      label: 'Days without events',
-      v: s.gap_days.length,
-      sub: s.gap_days.length ? s.gap_days.map((d) => d.slice(5)).join(', ') : 'None',
-      warn: s.gap_days.length > 0,
-    },
-    {
-      label: 'Identities',
-      v: n(s.distinct_actors),
-      sub: <L onClick={() => go('identities')}>{a.identities.total} shown in Identities</L>,
-      go: () => go('identities'),
-    },
-    {
-      label: 'Accounts',
-      v: s.accounts.length,
-      sub: list(s.accounts, 'account', 'account'),
-      title: s.accounts.map((x) => x.name ?? x.v).join(', '),
-    },
-    {
-      label: 'Regions',
-      v: s.regions.length,
-      sub: list(s.regions, 'region', 'region'),
-      title: s.regions.map((x) => x.v).join(', '),
-    },
-    {
-      label: 'From trail files',
-      v: n(src.trail),
-      sub: (
-        <L onClick={() => go('files')}>
-          Event history {n(src.event_history)} · export {n(src.export)}
-        </L>
-      ),
-      go: () => go('files'),
-    },
-    {
-      label: 'Digest files',
-      v: n(s.digests),
-      sub: s.digests ? 'Integrity can be proven' : 'Integrity cannot be proven',
-      warn: !s.digests,
-      go: () => go('files'),
-    },
-  ];
+  const [label, tone] = LEVEL[c.level];
+  const integ = c.integrity;
+  const days = s.days_total;
   return (
-    <section aria-label="Log data">
-      <h2 className="mb-2 text-[11px] font-semibold tracking-[0.07em] text-ink-3 uppercase">Log data</h2>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 2xl:grid-cols-8">
-        {tiles.map((t) => (
-          <div key={t.label} className="min-w-0 rounded-[10px] border border-line bg-surface px-3 py-2.5">
-            <p className="text-[11px] text-ink-3">{t.label}</p>
-            {t.go ? (
-              <button type="button" onClick={t.go} className={cn('mt-0.5 block text-[16px] leading-tight font-semibold hover:text-aws-link', t.warn ? 'text-sev-medium-ink' : 'text-ink')} data-numeric="">
-                {t.v}
-              </button>
+    <Card>
+      <CardHeader title="Coverage and integrity" description="How much the logs can show, and whether they can be trusted." action={<Badge variant={tone}>{label}</Badge>} />
+      <CardContent className="pt-3 pb-3">
+        <div className="flex items-baseline justify-between text-[12px]">
+          <span className="text-ink-3">Log span</span>
+          <span className="text-ink tabular-nums">
+            {days} of {WANT_DAYS} days
+          </span>
+        </div>
+        <Progress value={(days / WANT_DAYS) * 100} className="mt-1.5" tone={days >= WANT_DAYS ? 'bg-aws-success' : 'bg-sev-medium'} />
+        <ul className="mt-2 divide-y divide-line">
+          <Check ok={Boolean(integ.digests)} title={integ.digests ? 'Integrity verified' : 'Integrity not provable'}>
+            {integ.digests ? (
+              <>
+                <button type="button" onClick={() => go('files')} className="hover:text-ink hover:underline">
+                  {n(integ.verified)} files checked against {n(integ.digests)} digests
+                </button>
+                {` · ${integ.modified} changed · ${integ.listed_missing} missing · signatures ${integ.signatures}`}
+              </>
             ) : (
-              <p className={cn('mt-0.5 text-[16px] leading-tight font-semibold', t.warn ? 'text-sev-medium-ink' : 'text-ink')} data-numeric="">
-                {t.v}
-              </p>
+              'No digest files: the logs could have been edited before upload.'
             )}
-            <p className="mt-0.5 truncate text-[11px] text-ink-3" title={t.title ?? (typeof t.sub === 'string' ? t.sub : undefined)}>
-              {t.sub}
-            </p>
-          </div>
-        ))}
-      </div>
-    </section>
+          </Check>
+          <Check ok={Boolean(c.categories.Data)} title={c.categories.Data ? 'Management and data events' : 'Management events only'}>
+            {Object.entries(c.categories)
+              .map(([k, v]) => `${k} ${n(v)}`)
+              .join(' · ')}
+          </Check>
+          <Check ok={c.sources.trail > 0} title="Sources">
+            Trail files {n(c.sources.trail)} · Event history {n(c.sources.event_history)} · Export {n(c.sources.export)}
+          </Check>
+          {c.notes.map((x) => (
+            <Check key={x.text} ok={false} title={x.text} />
+          ))}
+        </ul>
+      </CardContent>
+      {c.blind_spots.length > 0 && (
+        <Collapsible className="border-t border-line">
+          <CollapsibleTrigger asChild>
+            <button type="button" className="group flex w-full items-center justify-between rounded-b-xl px-5 py-2.5 text-left text-[12.5px] font-medium text-ink hover:bg-surface-2/50">
+              What these logs cannot show
+              <span className="flex items-center gap-1.5 text-ink-3">
+                <Badge variant="secondary">{c.blind_spots.length}</Badge>
+                <ChevronDown aria-hidden="true" className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />
+              </span>
+            </button>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <ul className="flex list-disc flex-col gap-1 px-5 pb-3.5 pl-9 text-[12px] leading-snug text-ink-2">
+              {c.blind_spots.map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </ul>
+          </CollapsibleContent>
+        </Collapsible>
+      )}
+    </Card>
+  );
+}
+
+/* ── Top activity ──────────────────────────────────────────────────────── */
+function TopActivity({ s }) {
+  const { go } = useCaseNav();
+  const lists = useMemo(
+    () => [
+      ['Identities', 'actor', s.top_actors, short],
+      ['Services', 'source', s.top_event_sources, (v) => v],
+      ['Source IPs', 'ip', s.top_ips, (v) => v],
+      ['Identity types', 'type', s.identity_types, (v) => v],
+      ['Errors', 'error', s.top_errors, (v) => v],
+      ['Regions', 'region', s.regions, (v) => v],
+    ],
+    [s],
+  );
+  const [pick, setPick] = useState('Identities');
+  const [title, k, rows, fmt] = lists.find((x) => x[0] === pick);
+  const top = rows.slice(0, 8);
+  const peak = Math.max(1, ...top.map((r) => r.n));
+  return (
+    <Card>
+      <CardHeader
+        title="Top activity"
+        description="By number of events. Click a row to open them."
+        action={
+          <Menu>
+            <MenuTrigger asChild>
+              <Btn size="sm" aria-label={`Showing top ${title.toLowerCase()}. Change`}>
+                {title}
+                <ChevronDown aria-hidden="true" />
+              </Btn>
+            </MenuTrigger>
+            <MenuContent>
+              {lists.map(([t]) => (
+                <MenuItem key={t} onSelect={() => setPick(t)}>
+                  {t}
+                </MenuItem>
+              ))}
+            </MenuContent>
+          </Menu>
+        }
+      />
+      <CardContent className="pt-3">
+        {top.length ? (
+          <ul className="flex flex-col gap-0.5">
+            {top.map((r) => (
+              <li key={r.v}>
+                <button
+                  type="button"
+                  onClick={() => go('events', { [k]: r.v })}
+                  title={`${r.v}${r.net ? `\n${[r.net.kind, r.net.country].filter(Boolean).join(', ')}` : ''}`}
+                  className="group relative flex h-7 w-full items-center gap-2 overflow-hidden rounded-md px-2 text-left text-[12px] hover:bg-surface-2"
+                >
+                  <span aria-hidden="true" className="absolute inset-y-0 left-0 rounded-md bg-aws-chart/14 group-hover:bg-aws-chart/22" style={{ width: `${Math.max(2, (r.n / peak) * 100)}%` }} />
+                  <span className={cn('relative min-w-0 flex-1 truncate text-ink', (k === 'actor' || k === 'ip') && 'font-mono text-[11.5px]', r.net?.hostile && 'text-sev-critical-ink')}>{fmt(r.v)}</span>
+                  {r.net && <span className="relative hidden shrink-0 truncate text-[11px] text-ink-3 sm:inline">{r.net.kind}</span>}
+                  <span className="relative shrink-0 text-ink-2 tabular-nums">{n(r.n)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="py-6 text-center text-[12px] text-ink-3">None in these logs.</p>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
 /* ── Events per day ────────────────────────────────────────────────────── */
 function Daily({ s }) {
   const { go } = useCaseNav();
-  const [table, setTable] = useState(false);
+  const [view, setView] = useState('chart');
   const peak = Math.max(1, ...s.daily.map((d) => d.n));
   const h = (v) => (v ? Math.max(3, (Math.log10(v + 1) / Math.log10(peak + 1)) * 100) : 0);
   const step = Math.ceil(s.daily.length / 8);
   const openDay = (day) => go('events', { from: day, to: day });
+  const busiest = s.daily.reduce((m, d) => (d.n > m.n ? d : m), s.daily[0] ?? { n: 0 });
   return (
-    <Panel>
-      <PanelHeader
-        prominence="quiet"
-        title="Events per day (UTC)"
-        subtitle="Bar height on a log scale, so quiet days stay visible next to bursts. Click a day to open its events."
-        actions={
-          <Button size="sm" variant="ghost" onClick={() => setTable((x) => !x)}>
-            {table ? 'Show as chart' : 'Show as table'}
-          </Button>
+    <Card>
+      <CardHeader
+        title="Events per day"
+        description={`UTC, on a log scale so quiet days stay visible. Busiest: ${busiest?.day ?? '-'} with ${n(busiest?.n)} events.`}
+        action={
+          <ToggleGroup
+            label="Show as"
+            value={view}
+            onChange={setView}
+            options={[
+              { value: 'chart', label: 'Chart' },
+              { value: 'table', label: 'Table' },
+            ]}
+          />
         }
       />
-      {table ? (
-        <div className="mt-3 max-h-[320px] overflow-auto rounded-[8px] border border-line">
-          <table className="w-full text-[12px]">
-            <thead>
-              <tr className="text-left text-[11px] text-ink-3">
-                <th className="sticky top-0 bg-surface-2 px-3 py-1.5 font-medium">Day</th>
-                <th className="sticky top-0 bg-surface-2 px-3 py-1.5 text-right font-medium">Events</th>
-              </tr>
-            </thead>
-            <tbody>
-              {s.daily.map((d) => (
-                <tr key={d.day} className="border-t border-line/70 hover:bg-surface-2/60">
-                  <td className="px-3 py-1">
-                    <button type="button" className="font-mono hover:text-aws-link hover:underline" onClick={() => openDay(d.day)}>
-                      {d.day}
-                    </button>
-                    {!d.n && <span className="ml-2 text-medium">no events</span>}
-                  </td>
-                  <td className="px-3 py-1 text-right" data-numeric="">
-                    {n(d.n)}
-                  </td>
+      {view === 'table' ? (
+        <CardContent>
+          <div className="max-h-[320px] overflow-auto rounded-lg border border-line">
+            <table className="w-full text-[12px]">
+              <thead>
+                <tr className="text-left text-[11.5px] text-ink-3">
+                  <th className="sticky top-0 border-b border-line bg-surface px-3 py-2 font-medium">Day</th>
+                  <th className="sticky top-0 border-b border-line bg-surface px-3 py-2 text-right font-medium">Events</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {s.daily.map((d) => (
+                  <tr key={d.day} className="border-b border-line last:border-b-0 hover:bg-surface-2/60">
+                    <td className="px-3 py-1.5">
+                      <button type="button" className="font-mono text-[11.5px] hover:underline" onClick={() => openDay(d.day)}>
+                        {d.day}
+                      </button>
+                      {!d.n && <span className="ml-2 text-sev-medium-ink">no events</span>}
+                    </td>
+                    <td className="px-3 py-1.5 text-right tabular-nums">{n(d.n)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
       ) : (
-        <div className="mt-4">
-          <div className="flex h-28 items-end gap-[2px] border-b border-line" role="img" aria-label={`Events per day over ${s.daily.length} days`}>
+        <CardContent className="pt-5">
+          <div className="flex h-32 items-end gap-[3px]" role="img" aria-label={`Events per day over ${s.daily.length} days`}>
             {s.daily.map((d) => (
-              <button key={d.day} type="button" onClick={() => openDay(d.day)} title={`${d.day}: ${n(d.n)} events${d.n ? '' : ' (no events: a gap in the logs)'}`} className="group flex h-full min-w-0 flex-1 flex-col justify-end">
-                {d.n ? <span className="rounded-t-[2px] bg-aws-chart/75 group-hover:bg-aws-chart" style={{ height: `${h(d.n)}%` }} /> : <span className="h-2 rounded-t-[1px] bg-medium/70" />}
-              </button>
+              <Tip key={d.day} content={`${d.day}\n${d.n ? `${n(d.n)} events` : 'No events: a gap in the logs'}`}>
+                <button type="button" onClick={() => openDay(d.day)} aria-label={`${d.day}: ${n(d.n)} events`} className="group flex h-full min-w-0 flex-1 flex-col justify-end">
+                  {d.n ? <span className="rounded-t-[3px] bg-aws-chart/80 transition-colors group-hover:bg-aws-chart" style={{ height: `${h(d.n)}%` }} /> : <span className="h-1.5 rounded-[2px] bg-sev-medium/70" />}
+                </button>
+              </Tip>
             ))}
           </div>
-          <div className="mt-1 flex gap-[2px] text-[10.5px] text-ink-3">
+          <div className="mt-2 flex gap-[3px] border-t border-line pt-1.5 text-[10.5px] text-ink-3">
             {s.daily.map((d, i) => (
-              <span key={d.day} className="min-w-0 flex-1 overflow-visible whitespace-nowrap">
+              <span key={d.day} className="min-w-0 flex-1 overflow-visible whitespace-nowrap tabular-nums">
                 {i % step === 0 ? d.day.slice(5) : ''}
               </span>
             ))}
           </div>
-          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-ink-3">
-            <span className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2 rounded-[2px] bg-aws-chart/75" /> Events
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2 rounded-[2px] bg-medium/70" /> No events (gap)
-            </span>
-          </p>
-        </div>
-      )}
-    </Panel>
-  );
-}
-
-/* ── Coverage and integrity ────────────────────────────────────────────── */
-const LEVEL = {
-  good: ['Good', 'text-low', 'bg-low-soft/80'],
-  partial: ['Partial', 'text-medium', 'bg-medium-soft/80'],
-  poor: ['Poor', 'text-critical', 'bg-critical-soft/80'],
-};
-function CoverageCard({ c }) {
-  const [label, tone, bg] = LEVEL[c.level];
-  const integ = c.integrity;
-  return (
-    <Panel>
-      <PanelHeader prominence="quiet" title="Coverage and integrity" actions={<span className={cn('rounded-full px-2 py-0.5 text-[11.5px] font-semibold', tone, bg)}>{label}</span>} />
-      {c.notes.length > 0 && (
-        <ul className="mt-3 flex flex-col gap-1.5 text-[12.5px] text-ink-2">
-          {c.notes.map((x) => (
-            <li key={x.text} className="flex gap-2">
-              <TriangleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-medium" />
-              <span>{x.text}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <dl className="mt-3 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1.5 border-t border-line pt-3 text-[12.5px]">
-        <dt className="text-ink-3">Integrity</dt>
-        <dd className={integ.digests ? 'text-ink' : 'text-medium'}>
-          {integ.digests ? (
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck aria-hidden="true" className="size-3.5 text-low" /> {n(integ.verified)} files verified against {n(integ.digests)} digests · {integ.modified} changed · {integ.listed_missing} missing · signatures {integ.signatures}
-            </span>
-          ) : (
-            'Not provable: no digest files. The logs could have been edited before upload.'
+          {s.gap_days.length > 0 && (
+            <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-ink-3">
+              <span aria-hidden="true" className="size-2 rounded-[2px] bg-sev-medium/70" /> No events (gap)
+            </p>
           )}
-        </dd>
-        <dt className="text-ink-3">Event types</dt>
-        <dd className="text-ink">
-          {Object.entries(c.categories)
-            .map(([k, v]) => `${k} ${n(v)}`)
-            .join(' · ')}
-          {!c.categories.Data && <span className="text-ink-3"> · no data events</span>}
-        </dd>
-        <dt className="text-ink-3">Sources</dt>
-        <dd className="text-ink">
-          Trail {n(c.sources.trail)} · Event history {n(c.sources.event_history)} · Export {n(c.sources.export)}
-        </dd>
-      </dl>
-      {c.blind_spots.length > 0 && (
-        <details className="mt-3 border-t border-line pt-2.5 text-[12.5px]">
-          <summary className="cursor-pointer font-medium text-ink">What these logs cannot show ({c.blind_spots.length})</summary>
-          <ul className="mt-1.5 flex list-disc flex-col gap-1 pl-5 text-ink-2">
-            {c.blind_spots.map((b) => (
-              <li key={b}>{b}</li>
-            ))}
-          </ul>
-        </details>
+        </CardContent>
       )}
-    </Panel>
-  );
-}
-
-/* ── Top activity ──────────────────────────────────────────────────────── */
-function TopActivity({ s }) {
-  const lists = useMemo(
-    () => [
-      ['Identity types', 'type', s.identity_types, (v) => v],
-      ['Top identities', 'actor', s.top_actors, short],
-      ['Top services', 'source', s.top_event_sources, (v) => v],
-      ['Top source IPs', 'ip', s.top_ips, (v) => v],
-      ['Top errors', 'error', s.top_errors, (v) => v],
-      ['Regions', 'region', s.regions, (v) => v],
-    ],
-    [s],
-  );
-  return (
-    <Panel>
-      <PanelHeader prominence="quiet" title="Top activity" subtitle="Click a row to open those events." />
-      <div className="mt-3 grid gap-x-6 gap-y-4 sm:grid-cols-2 2xl:grid-cols-3">
-        {lists.map(([title, k, rows, fmt]) => (
-          <TopList key={title} title={title} k={k} rows={rows.slice(0, 6)} fmt={fmt} total={s.events} />
-        ))}
-      </div>
-    </Panel>
-  );
-}
-function TopList({ title, k, rows, fmt, total }) {
-  const { go } = useCaseNav();
-  return (
-    <div className="min-w-0">
-      <h3 className="text-[11.5px] font-semibold text-ink-2">{title}</h3>
-      {rows.length ? (
-        <ul className="mt-1">
-          {rows.map((r) => (
-            <li key={r.v}>
-              <button
-                type="button"
-                onClick={() => go('events', { [k]: r.v })}
-                className="group relative flex w-full items-center gap-2 overflow-hidden rounded-[4px] px-1.5 py-[3px] text-left text-[12px] hover:bg-surface-2"
-                title={`${r.v}${r.net ? `\n${[r.net.kind, r.net.country].filter(Boolean).join(', ')}` : ''}`}
-              >
-                <span aria-hidden="true" className="absolute inset-y-0.5 left-0 rounded-[3px] bg-aws-chart/15" style={{ width: `${Math.max(2, (r.n / total) * 100)}%` }} />
-                <span className={cn('relative min-w-0 flex-1 truncate', k === 'actor' || k === 'ip' ? 'font-mono text-[11.5px]' : '', r.net?.hostile && 'text-sev-critical-ink')}>{fmt(r.v)}</span>
-                {r.net && <span className="relative hidden shrink-0 truncate text-[11px] text-ink-3 sm:inline">{r.net.kind}</span>}
-                <span className="relative shrink-0 text-ink-3" data-numeric="">
-                  {n(r.n)}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-1 px-1.5 text-[12px] text-ink-3">None</p>
-      )}
-    </div>
+    </Card>
   );
 }

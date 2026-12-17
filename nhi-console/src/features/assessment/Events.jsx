@@ -1,16 +1,15 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Equal, EqualNot, History } from 'lucide-react';
+import { Equal, EqualNot, History } from 'lucide-react';
 import { fetchEvent, fetchEvents } from '../../lib/api/cases';
 import { useQuery } from '../../lib/hooks';
-import { Button } from '../../ui/Button';
 import { CopyButton } from '../../ui/Copyable';
 import { Drawer } from '../../ui/Overlay';
-import { Panel } from '../../ui/Panel';
 import { DetailSkeleton, GridSkeleton } from '../../ui/Skeleton';
 import { ErrorState } from '../../ui/States';
 import { cn } from '../../ui/cn';
 import { EVENT_FILTER_KEYS, FilterBar, tokensOf } from './FilterBar';
-import { Mono, SevTag, TD, TH, n, short, ts, useCaseNav } from './caseKit';
+import { Mono, SevTag, TD, TH, short, ts, useCaseNav } from './caseKit';
+import { Badge, Btn, Card, Pager, SortHead } from './kit';
 
 /*
  * Events: every event in the case, newest first. The filter bar (property
@@ -46,102 +45,89 @@ export function EventsTab({ filters, setFilters }) {
   const lastKey = tokens.at(-1)?.key ?? (filters.range ? 'range' : filters.to ? 'to' : filters.from ? 'from' : null);
   const clearAll = () => setFilters(Object.fromEntries(EVENT_FILTER_KEYS.map((k) => [k, undefined])));
   return (
-    <Panel flush className="overflow-hidden">
+    <div className="flex flex-col gap-3">
       <FilterBar caseId={caseId} filters={filters} setFilters={setFilters} matches={d?.total} all={d?.all} />
-      {query.isError && !d ? (
-        <ErrorState error={query.error} onRetry={query.refetch} compact />
-      ) : !d ? (
-        <GridSkeleton columns={8} rows={10} />
-      ) : !d.total ? (
-        <div className="flex flex-col items-center gap-1 px-4 py-12 text-center">
-          <p className="text-[13px] font-semibold text-ink">No matches</p>
-          <p className="text-[12.5px] text-ink-3">No event matches every filter.</p>
-          <div className="mt-2 flex gap-2">
-            {lastKey && tokens.length + (filters.range || filters.from || filters.to ? 1 : 0) > 1 && (
-              <Button size="sm" variant="secondary" onClick={() => setFilters(lastKey === 'from' || lastKey === 'to' ? { from: undefined, to: undefined } : { [lastKey]: undefined })}>
-                Remove last filter
-              </Button>
-            )}
-            <Button size="sm" variant="secondary" onClick={clearAll}>
-              Clear filters
-            </Button>
+      <Card className="overflow-hidden">
+        {query.isError && !d ? (
+          <ErrorState error={query.error} onRetry={query.refetch} compact />
+        ) : !d ? (
+          <GridSkeleton columns={8} rows={10} />
+        ) : !d.total ? (
+          <div className="flex flex-col items-center gap-1 px-4 py-14 text-center">
+            <p className="text-[13px] font-semibold text-ink">No matches</p>
+            <p className="text-[12.5px] text-ink-3">No event matches every filter.</p>
+            <div className="mt-2 flex gap-2">
+              {lastKey && tokens.length + (filters.range || filters.from || filters.to ? 1 : 0) > 1 && (
+                <Btn size="sm" onClick={() => setFilters(lastKey === 'from' || lastKey === 'to' ? { from: undefined, to: undefined } : { [lastKey]: undefined })}>
+                  Remove last filter
+                </Btn>
+              )}
+              <Btn size="sm" variant="default" onClick={clearAll}>
+                Clear filters
+              </Btn>
+            </div>
           </div>
-        </div>
-      ) : (
-        <>
-          <div className={cn('overflow-x-auto', query.status === 'loading' && 'opacity-60')}>
-            <table className="w-full min-w-[1100px] text-[12px]">
-              <thead>
-                <tr>
-                  {COLS.map((c) => {
-                    const on = sort.replace(/^-/, '') === c.sort;
-                    const Arrow = on && !sort.startsWith('-') ? ArrowUp : ArrowDown;
-                    return (
-                      <th key={c.h} scope="col" className={TH} aria-sort={on ? (sort.startsWith('-') ? 'descending' : 'ascending') : undefined}>
-                        {c.sort ? (
-                          <button type="button" onClick={() => toggleSort(c.sort)} className={cn('group inline-flex items-center gap-1 hover:text-ink', on && 'text-ink')} title={`Sort by ${c.h.toLowerCase()}`}>
-                            {c.h}
-                            <Arrow aria-hidden="true" className={cn('size-3', on ? 'text-aws-link' : 'opacity-0 group-hover:opacity-60')} />
-                          </button>
-                        ) : (
-                          c.h
-                        )}
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody>
-                {d.rows.map((e) => (
-                  <tr key={e.event_id} onClick={() => openEvent(e.event_id)} className="group/row cursor-pointer hover:bg-surface-2/70">
-                    <td className={cn(TD, 'py-1.5 font-mono text-[11.5px] whitespace-nowrap text-ink-2')}>{ts(e.event_time, { seconds: true })}</td>
-                    <td className={cn(TD, 'max-w-[280px] py-1.5')}>
-                      <Cell k="actor" v={e.actor} mono setFilters={setFilters} label="identity">
-                        {short(e.actor)}
-                      </Cell>
-                    </td>
-                    <td className={cn(TD, 'max-w-[170px] py-1.5 text-ink-3')}>
-                      <Cell k="session" v={e.session_name} setFilters={setFilters} label="session" />
-                    </td>
-                    <td className={cn(TD, 'py-1.5 font-medium text-ink')}>
-                      <Cell k="event_name" v={e.event_name} setFilters={setFilters} label="event">
-                        {e.event_name}
-                        {e.write && <span className="ml-1.5 rounded-[3px] bg-surface-3 px-1 text-[10px] font-medium text-ink-3">W</span>}
-                      </Cell>
-                    </td>
-                    <td className={cn(TD, 'py-1.5 text-ink-2')}>
-                      <Cell k="source" v={e.event_source} setFilters={setFilters} label="service" />
-                    </td>
-                    <td className={cn(TD, 'max-w-[170px] py-1.5')}>
-                      <Cell k="ip" v={e.source_ip} mono setFilters={setFilters} label="source IP" />
-                    </td>
-                    <td className={cn(TD, 'py-1.5 text-ink-2')}>
-                      <Cell k="region" v={e.aws_region} setFilters={setFilters} label="region" />
-                    </td>
-                    <td className={cn(TD, 'py-1.5', e.error_code ? 'text-aws-error' : 'text-ink-3')}>
-                      <Cell k="error" v={e.error_code} setFilters={setFilters} label="error" />
-                    </td>
+        ) : (
+          <>
+            <div className={cn('relative overflow-x-auto', query.status === 'loading' && 'opacity-60')}>
+              <table className="w-full min-w-[1100px] text-[12px]">
+                <thead>
+                  <tr>
+                    {COLS.map((c) =>
+                      c.sort ? (
+                        <SortHead key={c.h} label={c.h} k={c.sort} sort={sort} onSort={toggleSort} />
+                      ) : (
+                        <th key={c.h} scope="col" className={TH}>
+                          {c.h}
+                        </th>
+                      ),
+                    )}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="flex items-center justify-between gap-3 border-t border-line px-3 py-2 text-[12px] text-ink-3">
-            <span data-numeric="">
-              {n(offset + 1)}–{n(Math.min(d.total, offset + PAGE))} of {n(d.total)}
-            </span>
-            <span className="flex gap-1.5">
-              <Button size="sm" variant="secondary" disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - PAGE))}>
-                Previous
-              </Button>
-              <Button size="sm" variant="secondary" disabled={offset + PAGE >= d.total} onClick={() => setOffset((o) => o + PAGE)}>
-                Next
-              </Button>
-            </span>
-          </div>
-        </>
-      )}
-    </Panel>
+                </thead>
+                <tbody>
+                  {d.rows.map((e) => (
+                    <tr key={e.event_id} onClick={() => openEvent(e.event_id)} className="group/row cursor-pointer hover:bg-surface-2/60">
+                      <td className={cn(TD, 'py-1.5 font-mono text-[11.5px] whitespace-nowrap text-ink-2')}>{ts(e.event_time, { seconds: true })}</td>
+                      <td className={cn(TD, 'max-w-[280px] py-1.5')}>
+                        <Cell k="actor" v={e.actor} mono setFilters={setFilters} label="identity">
+                          {short(e.actor)}
+                        </Cell>
+                      </td>
+                      <td className={cn(TD, 'max-w-[170px] py-1.5 text-ink-3')}>
+                        <Cell k="session" v={e.session_name} setFilters={setFilters} label="session" />
+                      </td>
+                      <td className={cn(TD, 'py-1.5 font-medium text-ink')}>
+                        <Cell k="event_name" v={e.event_name} setFilters={setFilters} label="event">
+                          {e.event_name}
+                          {e.write && (
+                            <span title="Write: changes something" className="ml-1.5 rounded-[4px] border border-line px-1 text-[10px] font-medium text-ink-3">
+                              Write
+                            </span>
+                          )}
+                        </Cell>
+                      </td>
+                      <td className={cn(TD, 'py-1.5 text-ink-2')}>
+                        <Cell k="source" v={e.event_source} setFilters={setFilters} label="service" />
+                      </td>
+                      <td className={cn(TD, 'max-w-[170px] py-1.5')}>
+                        <Cell k="ip" v={e.source_ip} mono setFilters={setFilters} label="source IP" />
+                      </td>
+                      <td className={cn(TD, 'py-1.5 text-ink-2')}>
+                        <Cell k="region" v={e.aws_region} setFilters={setFilters} label="region" />
+                      </td>
+                      <td className={cn(TD, 'py-1.5', e.error_code ? 'text-aws-error' : 'text-ink-3')}>
+                        <Cell k="error" v={e.error_code} setFilters={setFilters} label="error" />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Pager offset={offset} page={PAGE} total={d.total} onChange={setOffset} unit="events" />
+          </>
+        )}
+      </Card>
+    </div>
   );
 }
 
@@ -155,7 +141,7 @@ function Cell({ k, v, children, mono, setFilters, label }) {
   };
   return (
     <span className="flex min-w-0 items-center gap-1">
-      <button type="button" onClick={set(false)} title={`Filter: ${label} = ${v}`} className={cn('min-w-0 truncate rounded-[3px] text-left hover:text-aws-link hover:underline', mono && 'font-mono text-[11.5px]')}>
+      <button type="button" onClick={set(false)} title={`Filter: ${label} = ${v}`} className={cn('min-w-0 truncate rounded-[3px] text-left underline-offset-2 hover:underline', mono && 'font-mono text-[11.5px]')}>
         {children ?? v}
       </button>
       <span className="hidden shrink-0 items-center gap-0.5 group-hover/row:flex">
@@ -164,7 +150,7 @@ function Cell({ k, v, children, mono, setFilters, label }) {
           onClick={set(true)}
           aria-label={`Exclude ${label} ${v}`}
           title={`Exclude: ${label} ≠ ${v}`}
-          className="grid size-4 place-items-center rounded-[3px] border border-line bg-surface font-mono text-[10px] leading-none text-ink-3 hover:border-aws-link hover:text-aws-link"
+          className="grid size-4 place-items-center rounded-[4px] border border-line bg-surface font-mono text-[10px] leading-none text-ink-3 hover:border-ink-3 hover:text-ink"
         >
           ≠
         </button>
@@ -203,19 +189,15 @@ export function EventDrawer({ id, onClose }) {
         ) : (
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-1.5">
-              {e.errorCode ? (
-                <span className="rounded-full bg-sev-critical-soft px-2 py-px text-[11px] font-semibold text-aws-error">{e.errorCode}</span>
-              ) : (
-                <span className="rounded-full bg-surface-3 px-2 py-px text-[11px] font-medium text-ink-2">{e.readOnly === false ? 'Write' : 'Read'}</span>
-              )}
-              <span className="rounded-full border border-line px-2 py-px font-mono text-[11px] text-ink-2">{e.eventSource}</span>
-              {e.eventCategory === 'Data' && <span className="rounded-full border border-line px-2 py-px text-[11px] text-ink-2">Data event</span>}
-              <Button size="sm" variant="ghost" icon={History} onClick={around} className="ml-auto">
+              {e.errorCode ? <Badge variant="critical">{e.errorCode}</Badge> : <Badge variant="secondary">{e.readOnly === false ? 'Write' : 'Read'}</Badge>}
+              <Badge className="font-mono font-normal">{e.eventSource}</Badge>
+              {e.eventCategory === 'Data' && <Badge>Data event</Badge>}
+              <Btn size="sm" icon={History} onClick={around} className="ml-auto">
                 Events 5 min either side
-              </Button>
+              </Btn>
             </div>
             {e.errorMessage && <p className="-mt-1 text-[12.5px] text-ink-2">{e.errorMessage}</p>}
-            <dl className="grid grid-cols-[max-content_minmax(0,1fr)_auto] gap-x-4 gap-y-2 rounded-[10px] border border-line p-3 text-[12.5px]">
+            <dl className="grid grid-cols-[max-content_minmax(0,1fr)_auto] gap-x-5 border-y border-line text-[12.5px] [&>*]:border-b [&>*]:border-line [&>*]:py-2 [&>*:nth-last-child(-n+3)]:border-b-0">
               <F k="Time">{ts(e.eventTime, { seconds: true })} UTC</F>
               <F k="Identity" a={act('actor', d.actor)}>
                 <Mono className="break-all text-ink">{d.actor}</Mono>
@@ -266,11 +248,11 @@ export function EventDrawer({ id, onClose }) {
             </dl>
             {d.findings.length > 0 && (
               <section>
-                <h3 className="text-[12.5px] font-semibold text-ink">In findings</h3>
-                <ul className="mt-1.5 flex flex-col gap-1">
+                <h3 className="text-[13px] font-semibold text-ink">In findings</h3>
+                <ul className="-mx-2 mt-1.5 flex flex-col">
                   {d.findings.map((f) => (
                     <li key={f.id}>
-                      <button type="button" onClick={() => openFinding(f.id)} className="flex items-center gap-2 text-left text-[12.5px] hover:text-aws-link">
+                      <button type="button" onClick={() => openFinding(f.id)} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12.5px] hover:bg-surface-2">
                         <SevTag value={f.severity} /> <span className={cn(f.cleared && 'text-ink-3')}>{f.title}</span>
                         {f.cleared && <span className="text-[11px] text-aws-success">cleared</span>}
                       </button>
@@ -281,10 +263,10 @@ export function EventDrawer({ id, onClose }) {
             )}
             <section>
               <div className="flex items-center justify-between">
-                <h3 className="text-[12.5px] font-semibold text-ink">Raw event</h3>
+                <h3 className="text-[13px] font-semibold text-ink">Raw event</h3>
                 <CopyButton value={raw} label="Copy raw event" size="sm" />
               </div>
-              <pre className="mt-1.5 max-h-[420px] overflow-auto rounded-[8px] border border-line bg-inset px-3 py-2.5 font-mono text-[11px] leading-relaxed text-ink-2">{raw}</pre>
+              <pre className="mt-2 max-h-[420px] overflow-auto rounded-lg border border-line bg-inset px-3 py-2.5 font-mono text-[11px] leading-relaxed text-ink-2">{raw}</pre>
             </section>
           </div>
         )}
@@ -300,24 +282,12 @@ function F({ k, a, children }) {
       <dd className="min-w-0 text-ink">{children}</dd>
       <dd className="flex items-start gap-0.5">
         {a?.eq && (
-          <button
-            type="button"
-            onClick={a.eq}
-            aria-label={`Filter events: ${k} equals this`}
-            title={`Show only events with this ${k.toLowerCase()}`}
-            className="grid size-5 place-items-center rounded-[4px] border border-line text-ink-3 hover:border-aws-link hover:text-aws-link"
-          >
+          <button type="button" onClick={a.eq} aria-label={`Filter events: ${k} equals this`} title={`Show only events with this ${k.toLowerCase()}`} className="grid size-6 place-items-center rounded-md text-ink-3 hover:bg-surface-2 hover:text-ink">
             <Equal aria-hidden="true" className="size-3" />
           </button>
         )}
         {a?.not && (
-          <button
-            type="button"
-            onClick={a.not}
-            aria-label={`Filter events: ${k} is not this`}
-            title={`Hide events with this ${k.toLowerCase()}`}
-            className="grid size-5 place-items-center rounded-[4px] border border-line text-ink-3 hover:border-aws-link hover:text-aws-link"
-          >
+          <button type="button" onClick={a.not} aria-label={`Filter events: ${k} is not this`} title={`Hide events with this ${k.toLowerCase()}`} className="grid size-6 place-items-center rounded-md text-ink-3 hover:bg-surface-2 hover:text-ink">
             <EqualNot aria-hidden="true" className="size-3" />
           </button>
         )}
