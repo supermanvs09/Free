@@ -1,138 +1,44 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronsUpDown, FolderSearch, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { createCase, deleteCase } from '../../lib/api/cases';
 import { Button } from '../../ui/Button';
-import { Field, Input } from '../../ui/Field';
+import { Field, Input, Select } from '../../ui/Field';
 import { Modal } from '../../ui/Overlay';
 import { useToast } from '../../ui/Toast';
 import { cn } from '../../ui/cn';
 import { VERDICT, n } from './caseKit';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, Popover, PopoverContent, PopoverTrigger } from './kit';
 
 /*
- * The case switcher, top left: a combobox of every case with its verdict and
- * size, and the two things you do to cases (start one, remove one).
+ * The case box, top left: which case is open, its verdict and size, and the
+ * two things you do to cases (start one, remove one).
  */
-export const caseInitials = (name = '') =>
-  name
-    .split(/[\s–-]+/)
-    .filter((w) => /^[A-Za-z0-9]/.test(w))
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase() || '?';
-export const TILE = {
-  Compromised: 'bg-sev-critical text-white',
-  Suspicious: 'bg-sev-high text-white',
-  'Needs review': 'bg-aws-link text-white',
-  'No evidence of compromise': 'bg-aws-success text-white',
-};
-
-export function CaseBox({ cases, current, onSelect, onCreated, onDeleted, variant = 'bar', collapsed = false }) {
-  const [open, setOpen] = useState(false);
+export function CaseBox({ cases, current, onSelect, onCreated, onDeleted }) {
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const c = cases.find((x) => x.id === current);
   const v = c?.verdict ? VERDICT[c.verdict] : null;
-  const sub = c ? `${c.verdict ?? (c.files ? 'Waiting for analysis' : 'No logs yet')} · ${n(c.events ?? 0)} events` : '';
   return (
-    <>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          {variant === 'rail' ? (
-            <button
-              type="button"
-              aria-label={`Switch case. Current: ${c?.name ?? 'none'}`}
-              className={cn('group flex w-full min-w-0 items-center gap-2.5 rounded-lg text-left hover:bg-surface-2 data-[state=open]:bg-surface-2', collapsed ? 'justify-center p-1' : 'p-1.5')}
-            >
-              <span aria-hidden="true" className={cn('grid size-8 shrink-0 place-items-center rounded-lg text-[11px] font-semibold tracking-wide', TILE[c?.verdict] ?? 'bg-ink text-ink-inverse')}>
-                {caseInitials(c?.name)}
-              </span>
-              {!collapsed && (
-                <>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] font-semibold text-ink" title={c?.name}>
-                      {c?.name ?? 'Choose a case'}
-                    </span>
-                    <span className="block truncate text-[11px] text-ink-3">{sub}</span>
-                  </span>
-                  <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-                </>
-              )}
-            </button>
-          ) : (
-            <button
-              type="button"
-              aria-label="Switch case"
-              className="group inline-flex h-8 max-w-full min-w-0 items-center gap-2 rounded-md border border-line bg-surface pr-2 pl-2.5 text-left text-[12.5px] shadow-xs hover:bg-surface-2 sm:max-w-[420px]"
-            >
-              <FolderSearch aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-              <span className="min-w-0 truncate font-medium text-ink">{c?.name ?? 'Choose a case'}</span>
-              <span aria-hidden="true" className={cn('size-1.5 shrink-0 rounded-full', v?.dot ?? 'bg-ink-3/40')} />
-              <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-            </button>
-          )}
-        </PopoverTrigger>
-        <PopoverContent side={collapsed ? 'right' : 'bottom'} className="w-[340px] p-0">
-          <Command>
-            <CommandInput placeholder="Find a case…" />
-            <CommandList>
-              <CommandEmpty>No case with that name.</CommandEmpty>
-              <CommandGroup heading="Cases">
-                {cases.map((x) => {
-                  const xv = x.verdict ? VERDICT[x.verdict] : null;
-                  return (
-                    <CommandItem
-                      key={x.id}
-                      value={`${x.name} ${x.id}`}
-                      onSelect={() => {
-                        setOpen(false);
-                        onSelect(x.id);
-                      }}
-                    >
-                      <span aria-hidden="true" className={cn('size-1.5 shrink-0 rounded-full', xv?.dot ?? 'bg-ink-3/40')} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-ink">{x.name}</span>
-                        <span className="block truncate text-[11px] text-ink-3">
-                          {x.verdict ?? (x.files ? 'Waiting for analysis' : 'No logs yet')} · {n(x.events ?? 0)} events
-                        </span>
-                      </span>
-                      {x.id === current && <Check aria-hidden="true" className="text-ink" />}
-                    </CommandItem>
-                  );
-                })}
-              </CommandGroup>
-              <CommandSeparator />
-              <CommandGroup>
-                <CommandItem
-                  value="__new"
-                  onSelect={() => {
-                    setOpen(false);
-                    setCreating(true);
-                  }}
-                >
-                  <Plus aria-hidden="true" className="text-ink-3" /> New case
-                </CommandItem>
-                {c && (
-                  <CommandItem
-                    value="__delete"
-                    onSelect={() => {
-                      setOpen(false);
-                      setDeleting(true);
-                    }}
-                    className="text-sev-critical-ink"
-                  >
-                    <Trash2 aria-hidden="true" /> Delete “{c.name}”
-                  </CommandItem>
-                )}
-              </CommandGroup>
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
+    <div className="w-full rounded-[10px] border border-line bg-surface-2/60 p-2.5 sm:w-[300px]">
+      <label htmlFor="case-select" className="text-[10.5px] font-semibold tracking-[0.06em] text-ink-3 uppercase">
+        Case
+      </label>
+      <Select id="case-select" size="sm" className="mt-1" value={current ?? ''} onChange={(e) => onSelect(e.target.value)} options={cases.map((x) => ({ value: x.id, label: x.name }))} />
+      <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-[11.5px]">
+        <span aria-hidden="true" className={cn('size-1.5 shrink-0 rounded-full', v?.dot ?? 'bg-ink-3/50')} />
+        <span className="truncate font-medium text-ink-2">{c?.verdict ?? (c?.files ? 'Waiting for analysis' : 'No logs yet')}</span>
+        <span className="shrink-0 text-ink-3">· {n(c?.events ?? 0)} events</span>
+      </p>
+      <div className="mt-2 grid grid-cols-2 gap-1.5">
+        <Button size="sm" variant="secondary" icon={Plus} onClick={() => setCreating(true)}>
+          New case
+        </Button>
+        <Button size="sm" variant="ghost" icon={Trash2} disabled={!c} onClick={() => setDeleting(true)}>
+          Delete
+        </Button>
+      </div>
       <NewCase open={creating} onClose={() => setCreating(false)} onCreated={onCreated} />
       {c && <DeleteCase open={deleting} c={c} onClose={() => setDeleting(false)} onDeleted={onDeleted} />}
-    </>
+    </div>
   );
 }
 

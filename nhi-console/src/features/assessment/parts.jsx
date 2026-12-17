@@ -6,7 +6,6 @@ import { deactivateKey } from '../../lib/api/response';
 import { useQuery } from '../../lib/hooks';
 import { formatNumber } from '../../lib/format';
 import { Button } from '../../ui/Button';
-import { Badge } from './kit';
 import { CopyableValue } from '../../ui/Copyable';
 import { Drawer } from '../../ui/Overlay';
 import { JsonBlock } from '../../ui/RawJson';
@@ -51,17 +50,11 @@ export const OutcomeTag = ({ value, size = 'sm' }) => {
     </Tag>
   );
 };
-const BADGE_OF = { critical: 'critical', high: 'high', medium: 'medium', low: 'success', brand: 'info' };
-const DOT_OF = { critical: 'bg-sev-critical', high: 'bg-sev-high', medium: 'bg-sev-medium', low: 'bg-aws-success', brand: 'bg-aws-link' };
-export const Chip = ({ map, value }) => {
-  const tone = map[value]?.tone ?? 'neutral';
-  return (
-    <Badge variant={BADGE_OF[tone] ?? 'outline'}>
-      <span aria-hidden="true" className={cn('size-1.5 rounded-full', DOT_OF[tone] ?? 'bg-ink-3')} />
-      {map[value]?.label ?? value}
-    </Badge>
-  );
-};
+export const Chip = ({ map, value }) => (
+  <Tag tone={map[value]?.tone ?? 'neutral'} size="sm" dot>
+    {map[value]?.label ?? value}
+  </Tag>
+);
 
 /* All times in UTC, the zone AWS logs are written in. */
 const pad = (n) => String(n).padStart(2, '0');
@@ -99,7 +92,9 @@ export function RecordDrawer({ id, onClose }) {
               <h3 className="text-[12.5px] font-semibold text-ink">In plain words</h3>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink">
                 {e.summary ??
-                  (e.responder ? 'A call made by your team while containing the attack.' : `${shortArn(e.principal?.arn) || 'A caller'} called ${e.event_name}${e.source_ip ? ` from ${e.source_ip}` : ''}${e.error_code ? ' and was refused.' : '.'}`)}
+                  (e.responder
+                    ? 'A call made by your team while containing the attack.'
+                    : `${shortArn(e.principal?.arn) || 'A caller'} called ${e.event_name}${e.source_ip ? ` from ${e.source_ip}` : ''}${e.error_code ? ' and was refused.' : '.'}`)}
               </p>
               {e.disposition && (
                 <p className="mt-2 flex items-start gap-2 rounded-[10px] border border-low/35 bg-low-soft/50 px-3 py-2 text-[12.5px] text-ink-2">
@@ -241,14 +236,7 @@ export function PlanStep({ attack, step, onChanged }) {
       {(!done || step.cli) && (
         <div className="mt-2.5 flex flex-wrap items-center gap-2 pl-6">
           {step.action === 'deactivate_key' && !done && attack.entry.credential_id && (
-            <Button
-              size="sm"
-              variant="danger"
-              icon={KeyRound}
-              loading={busy}
-              data-scene={`switch-off-${attack.id}`}
-              onClick={() => run(() => deactivateKey(attack.entry.credential_id), { title: 'Key switched off', description: `${attack.entry.access_key_id} can no longer sign requests.` })}
-            >
+            <Button size="sm" variant="danger" icon={KeyRound} loading={busy} data-scene={`switch-off-${attack.id}`} onClick={() => run(() => deactivateKey(attack.entry.credential_id), { title: 'Key switched off', description: `${attack.entry.access_key_id} can no longer sign requests.` })}>
               Switch off key
             </Button>
           )}
