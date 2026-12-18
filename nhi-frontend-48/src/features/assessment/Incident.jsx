@@ -25,7 +25,6 @@ const DAY = 24 * HOUR;
 const isThreat = (f) => f.severity === 'critical' || f.severity === 'high';
 const iso = (ms) => new Date(ms).toISOString().slice(0, 19) + 'Z';
 const ipOf = (x) => (typeof x === 'string' ? x : x?.ip);
-const SHOWN = 8;
 
 /* Tick step: the smallest that keeps about six labels on the axis. */
 const STEPS = [HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY, 14 * DAY, 30 * DAY];
@@ -40,35 +39,49 @@ const tickLabel = (t, step) => {
   return step < DAY ? `${s.slice(5, 10)} ${s.slice(11, 16)}` : s.slice(5, 10);
 };
 
-/* Story steps, then critical/high findings no story holds, oldest first. */
+/* The incidents exactly as awsca_stories stores them: each story's own steps
+   (its timeline, guide §6.4), one group per story, tagged A1, A2, ... Critical
+   and high findings that no story holds follow in their own group, untagged:
+   the analysis did not link them to an incident, so the page does not either. */
+const PER_GROUP = 5;
 function useSteps(a, findings) {
   return useMemo(() => {
-    const out = [];
+    const byId = new Map((findings ?? []).map((f) => [String(f.id), f]));
+    const groups = [];
     const seen = new Set();
-    for (const st of a.stories)
-      for (const step of st.steps ?? []) {
+    a.stories.forEach((st, si) => {
+      const letter = String.fromCharCode(65 + (si % 26));
+      const items = (st.steps ?? []).map((step, gi) => {
         seen.add(String(step.finding_id));
-        out.push({ key: `s${st.id}-${step.finding_id}-${step.time}`, time: step.time, sev: step.severity ?? st.severity, title: step.title, summary: step.summary, tactic: step.tactic, story: st, fid: step.finding_id, f: (findings ?? []).find((f) => String(f.id) === String(step.finding_id)) });
-      }
-    for (const f of findings ?? []) if (isThreat(f) && !seen.has(String(f.id))) out.push({ key: `f${f.id}`, time: f.first, sev: f.severity, title: f.title, summary: f.summary, tactic: f.tactic, fid: f.id, f });
-    return out.filter((i) => i.time).sort((x, y) => x.time.localeCompare(y.time));
+        return { key: `s${st.id}-${gi}`, time: step.time, sev: step.severity ?? st.severity, title: step.title, summary: step.summary, tactic: step.tactic, fid: step.finding_id, f: byId.get(String(step.finding_id)), tag: `${letter}${gi + 1}`, gi };
+      });
+      if (items.length) groups.push({ key: `s${st.id}`, letter, story: st, items });
+    });
+    const loose = (findings ?? [])
+      .filter((f) => isThreat(f) && f.first && !seen.has(String(f.id)))
+      .sort((x, y) => x.first.localeCompare(y.first))
+      .map((f, gi) => ({ key: `f${f.id}`, time: f.first, sev: f.severity, title: f.title, summary: f.summary, tactic: f.tactic, fid: f.id, f, tag: null, gi }));
+    if (loose.length) groups.push({ key: 'loose', letter: null, story: null, items: loose });
+    let k = 0;
+    for (const g of groups) for (const i of g.items) i.k = k++;
+    return { groups, flat: groups.flatMap((g) => g.items) };
   }, [a.stories, findings]);
 }
 
 /* ── Attack timeline: activity strip + numbered steps ─────────────────── */
 export function AttackTimeline({ a, s, findings }) {
   const { caseId, go, openFinding, rev } = useCaseNav();
-  const steps = useSteps(a, findings);
+  const { groups, flat: steps } = useSteps(a, findings);
   const storyIps = useMemo(() => [...new Set(a.stories.flatMap((st) => st.ips.map(ipOf)))].slice(0, 4), [a.stories]);
   const actors = useMemo(() => [...new Set((findings ?? []).filter(isThreat).map((f) => f.actor).filter(Boolean))].slice(0, 4), [findings]);
 
   const all = [Date.parse(s.first), Date.parse(s.last)];
+  /* The attack window: the incidents' own first and last times (awsca_stories);
+     without an incident, the critical and high findings' first and last. */
   const attack = useMemo(() => {
-    const times = [...steps.map((i) => i.time), ...a.stories.flatMap((st) => [st.first, st.last])].filter(Boolean).map(Date.parse);
+    const times = (a.stories.length ? a.stories.flatMap((st) => [st.first, st.last]) : steps.flatMap((i) => [i.f?.first, i.f?.last])).filter(Boolean).map(Date.parse);
     if (!times.length) return null;
-    const t0 = Math.min(...times);
-    const t1 = Math.max(...times);
-    return [t0, t1];
+    return [Math.min(...times), Math.max(...times)];
   }, [steps, a.stories]);
   const [mode, setMode] = useState('attack');
   const pad = attack ? Math.max((attack[1] - attack[0]) * 0.08, 2 * HOUR) : 0;
@@ -77,9 +90,9 @@ export function AttackTimeline({ a, s, findings }) {
   /* Hour buckets up to eight days (the values list stops at 200 rows); day buckets beyond. */
   const unit = span <= 8 * DAY ? HOUR : DAY;
   const per = unit === HOUR ? 'hour' : 'day';
-  /* The attacker's share: events from attack story IPs; without a story, events of the flagged identities. */
+  /* Highlighted: events from the IPs the incidents list (awsca_stories.ips); with no incident, events of the identities with critical or high findings. */
   const hiBy = storyIps.length ? storyIps.map((ip) => ({ ip })) : actors.map((actor) => ({ actor }));
-  const hiLabel = storyIps.length ? `from the attack story IP${storyIps.length === 1 ? '' : 's'}` : 'by the flagged identities';
+  const hiLabel = storyIps.length ? `the ${storyIps.length === 1 ? 'IP' : `${storyIps.length} IPs`} the incidents list` : 'by the flagged identities';
   const vol = useQuery(
     async (signal) => {
       const field = unit === HOUR ? 'hour' : 'day';
@@ -124,7 +137,8 @@ export function AttackTimeline({ a, s, findings }) {
   /* Markers closer than ~40px share one, whatever the chart's width. */
   const NEAR = (40 / Math.max(stripW, 200)) * 100;
   const marks = [];
-  steps.forEach((i, k) => {
+  [...steps].sort((p, q) => p.time.localeCompare(q.time)).forEach((i) => {
+    const k = i.k;
     const t = Date.parse(i.time);
     if (t < t0 || t > t1) return;
     const left = x(t);
@@ -138,18 +152,18 @@ export function AttackTimeline({ a, s, findings }) {
   const [allSteps, setAllSteps] = useState(false);
   const pick = (idx) => {
     setSel(idx);
-    if (idx.some((k) => k >= SHOWN)) setAllSteps(true);
+    if (idx.some((k) => steps[k].gi >= PER_GROUP)) setAllSteps(true);
     requestAnimationFrame(() => document.getElementById(`step-${idx[0]}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
   };
-  const shown = allSteps ? steps : steps.slice(0, SHOWN);
+  const hidden = steps.filter((i) => i.gi >= PER_GROUP).length;
   const has = steps.length > 0;
 
   return (
     <Panel flush className="flex flex-col">
       <div className="px-4 pt-4 sm:px-5">
         <PanelHeader
-          title={has ? 'Attack timeline' : 'Events over time'}
-          subtitle={has ? `Every attack step in time order, over the account's activity per ${per} (UTC).` : `Events per ${per} (UTC). Click a bar for its events.`}
+          title={has ? 'Incident timeline' : 'Events over time'}
+          subtitle={has ? `Each incident's steps as the analysis recorded them, over the account's activity per ${per} (UTC).` : `Events per ${per} (UTC). Click a bar for its events.`}
           actions={
             attack && (
               <div role="tablist" aria-label="Time range" className="flex rounded-[8px] border border-line bg-surface-2 p-0.5 text-[12px]">
@@ -170,7 +184,7 @@ export function AttackTimeline({ a, s, findings }) {
             <span className="flex items-center gap-1.5">
               <span aria-hidden="true" className="size-2.5 shrink-0 rounded-[2px] bg-sev-critical" />
               <span>
-                Attacker activity <span className="text-ink-3">({hiLabel}{hiTotal > 0 ? `, ${n(hiTotal)} events` : ''})</span>
+                From incident IPs <span className="text-ink-3">({hiLabel}{hiTotal > 0 ? `, ${n(hiTotal)} events` : ''})</span>
               </span>
             </span>
           )}
@@ -179,7 +193,7 @@ export function AttackTimeline({ a, s, findings }) {
           </span>
           {has && (
             <span className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="grid size-4 place-items-center rounded-full bg-sev-high text-[9px] font-bold text-white">1</span> Attack step, numbered as in the list below
+              <span aria-hidden="true" className="grid h-4 place-items-center rounded-full bg-sev-high px-1 text-[9px] font-bold text-white">A1</span> Incident step (A1 = incident A, step 1), as in the list below
             </span>
           )}
         </div>
@@ -202,7 +216,7 @@ export function AttackTimeline({ a, s, findings }) {
               <button
                 key={b.t}
                 type="button"
-                aria-label={`${tickLabel(b.t, unit)}: ${n(b.n)} events${hiBy.length ? `, ${n(b.hi)} attacker` : ''}. Open these events.`}
+                aria-label={`${tickLabel(b.t, unit)}: ${n(b.n)} events${hiBy.length ? `, ${n(b.hi)} from incident IPs` : ''}. Open these events.`}
                 onClick={() => go('events', { from: iso(b.t), to: iso(b.t + unit - 1000) })}
                 className="absolute bottom-0 flex flex-col justify-end px-[0.5px]"
                 style={{ left: `${x(b.t)}%`, width: `${w}%`, height: '100%' }}
@@ -217,7 +231,7 @@ export function AttackTimeline({ a, s, findings }) {
                 <div className="rounded-[8px] border border-line bg-surface px-2.5 py-1.5 text-[11.5px] whitespace-nowrap shadow-lg">
                   <p className="font-mono font-semibold text-ink">{tickLabel(hover.t, unit)} UTC</p>
                   <p className="text-ink-2 tabular-nums">{n(hover.n)} events</p>
-                  {hiBy.length > 0 && <p className="text-sev-critical-ink tabular-nums">{n(hover.hi)} attacker</p>}
+                  {hiBy.length > 0 && <p className="text-sev-critical-ink tabular-nums">{n(hover.hi)} from incident IPs</p>}
                   <p className="text-ink-3">Click to open them</p>
                 </div>
               </div>
@@ -228,14 +242,15 @@ export function AttackTimeline({ a, s, findings }) {
               <span className="self-center text-right text-[10.5px] text-ink-3">Steps</span>
               <div className="relative h-8 border-b border-line/60">
                 {marks.map((m) => {
-                  const label = m.idx.length === 1 ? `${m.idx[0] + 1}` : `${m.idx[0] + 1}–${m.idx.at(-1) + 1}`;
+                  const tags = m.idx.map((k) => steps[k].tag ?? '•');
+                  const label = tags.length === 1 ? tags[0] : tags[0][0] === tags.at(-1)[0] && tags[0] !== '•' ? `${tags[0]}–${tags.at(-1).slice(1)}` : `${tags[0]} +${tags.length - 1}`;
                   const on = sel && sel[0] === m.idx[0];
                   return (
                     <button
                       key={m.idx[0]}
                       type="button"
                       onClick={() => pick(m.idx)}
-                      title={m.idx.map((k) => `${k + 1}. ${steps[k].title} (${ts(steps[k].time)} UTC)`).join('\n')}
+                      title={m.idx.map((k) => `${steps[k].tag ?? '•'} ${steps[k].title} (${ts(steps[k].time)} UTC)`).join('\n')}
                       aria-label={`Step${m.idx.length > 1 ? 's' : ''} ${label}: ${m.idx.map((k) => steps[k].title).join(', ')}`}
                       className={cn('absolute top-1/2 h-[18px] min-w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full px-1 text-[10px] leading-[18px] font-bold text-white tabular-nums ring-2 ring-surface transition-transform hover:scale-110', FILL[m.sev] ?? FILL.info, on && 'outline-2 outline-offset-1 outline-aws-link')}
                       style={{ left: `${m.left}%` }}
@@ -260,40 +275,79 @@ export function AttackTimeline({ a, s, findings }) {
 
       {has && (
         <>
-          <ol className="mt-3 flex flex-col border-t border-line px-2 py-2 sm:px-3" aria-label="Attack steps, oldest first">
-            {shown.map((i, k) => {
-              const d = i.time.slice(0, 10);
-              const head = k === 0 || shown[k - 1].time.slice(0, 10) !== d;
-              const last = k === shown.length - 1;
+          <div className="mt-3 flex flex-col border-t border-line">
+            {groups.map((g) => {
+              const items = allSteps ? g.items : g.items.slice(0, PER_GROUP);
               return (
-                <li key={i.key} id={`step-${k}`} className="scroll-mt-24">
-                  {head && <p className="px-2 pt-2 pb-1 font-mono text-[11px] font-semibold text-ink-3">{d}</p>}
-                  <button type="button" onClick={() => openFinding(i.fid)} className={cn('group grid w-full grid-cols-[44px_22px_minmax(0,1fr)] gap-x-2.5 rounded-[8px] px-2 py-2 text-left hover:bg-surface-2', sel?.includes(k) && 'bg-aws-select')}>
-                    <span className="pt-0.5 font-mono text-[11.5px] text-ink-3">{i.time.slice(11, 16)}</span>
-                    <span aria-hidden="true" className={cn('relative flex justify-center', !last && 'after:absolute after:top-6 after:-bottom-4 after:w-px after:bg-line')}>
-                      <span className={cn('grid size-[22px] place-items-center rounded-full text-[10.5px] font-bold text-white tabular-nums', FILL[i.sev] ?? FILL.info)}>{k + 1}</span>
-                    </span>
-                    <span className="min-w-0">
-                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="text-[13px] font-semibold text-ink group-hover:text-aws-link">{i.title}</span>
-                        <SevTag value={i.sev} />
-                        {i.tactic && <span className="rounded-full border border-line px-1.5 text-[10.5px] text-ink-3">{i.tactic}</span>}
-                      </span>
-                      {i.summary && <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-2">{i.summary}</span>}
-                      {(i.f?.actor || i.f?.target) && (
-                        <span className="mt-1 block truncate font-mono text-[11px] text-ink-3">
-                          {i.f?.actor && short(i.f.actor)}
-                          {i.f?.target && ` → ${i.f.target}`}
+                <section key={g.key} aria-label={g.story ? `Incident ${g.letter}: ${g.story.title}` : 'Findings not linked to an incident'} className="border-b border-line/70 px-2 pt-3 pb-2 last:border-b-0 sm:px-3">
+                  <header className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 pb-1.5">
+                    {g.story ? (
+                      <>
+                        <span className="grid h-5 min-w-5 place-items-center rounded-[5px] bg-ink px-1 text-[11px] font-bold text-surface">{g.letter}</span>
+                        <button type="button" onClick={() => go('stories')} className="text-left text-[13px] font-semibold text-ink hover:text-aws-link hover:underline">
+                          {g.story.title}
+                        </button>
+                        <SevTag value={g.story.severity} />
+                        {g.story.label && <span className="text-[11px] text-ink-3" title="How sure the analysis is that these steps belong to one incident">{g.story.label}</span>}
+                        <span className="font-mono text-[11px] text-ink-3">
+                          {ts(g.story.first)} → {ts(g.story.last)} UTC
                         </span>
-                      )}
-                    </span>
-                  </button>
-                </li>
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-[13px] font-semibold text-ink">Not linked to an incident</span>
+                        <span className="text-[11.5px] text-ink-3">Critical and high findings the analysis did not join to any incident.</span>
+                      </>
+                    )}
+                  </header>
+                  <ol className="flex flex-col">
+                    {items.map((i, n2) => {
+                      const last = n2 === items.length - 1;
+                      return (
+                        <li key={i.key} id={`step-${i.k}`} className="scroll-mt-24">
+                          <button type="button" onClick={() => openFinding(i.fid)} className={cn('group grid w-full grid-cols-[88px_26px_minmax(0,1fr)] gap-x-2.5 rounded-[8px] px-2 py-2 text-left hover:bg-surface-2', sel?.includes(i.k) && 'bg-aws-select')}>
+                            <span className="pt-0.5 font-mono text-[11px] leading-tight text-ink-3">
+                              {i.time.slice(5, 10)}
+                              <br />
+                              {i.time.slice(11, 16)}
+                            </span>
+                            <span aria-hidden="true" className={cn('relative flex justify-center', !last && 'after:absolute after:top-6 after:-bottom-4 after:w-px after:bg-line')}>
+                              <span className={cn('grid h-[22px] min-w-[22px] place-items-center rounded-full px-1 text-[10px] font-bold text-white tabular-nums', FILL[i.sev] ?? FILL.info)}>{i.tag ?? '•'}</span>
+                            </span>
+                            <span className="min-w-0">
+                              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <span className="text-[13px] font-semibold text-ink group-hover:text-aws-link">{i.title}</span>
+                                <SevTag value={i.sev} />
+                                {i.tactic && <span className="rounded-full border border-line px-1.5 text-[10.5px] text-ink-3">{i.tactic}</span>}
+                              </span>
+                              {i.summary && <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-2">{i.summary}</span>}
+                              {(i.f?.actor || i.f?.target) && (
+                                <span className="mt-1 block truncate text-[11px] text-ink-3">
+                                  {i.f?.actor && (
+                                    <>
+                                      Identity <span className="font-mono text-ink-2">{short(i.f.actor)}</span>
+                                    </>
+                                  )}
+                                  {i.f?.target && (
+                                    <>
+                                      {i.f?.actor && ' · '}About <span className="font-mono text-ink-2">{i.f.target}</span>
+                                    </>
+                                  )}
+                                </span>
+                              )}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  {!allSteps && g.items.length > PER_GROUP && <p className="px-2 text-[11.5px] text-ink-3">+{g.items.length - PER_GROUP} more in this {g.story ? 'incident' : 'group'}</p>}
+                </section>
               );
             })}
-          </ol>
+          </div>
           <div className="mt-auto flex items-center justify-between gap-2 border-t border-line px-4 py-2.5 sm:px-5">
-            {steps.length > SHOWN ? (
+            {hidden > 0 || allSteps ? (
               <Button size="sm" variant="ghost" icon={ChevronDown} onClick={() => setAllSteps((v) => !v)}>
                 {allSteps ? 'Show fewer' : `Show all ${steps.length} steps`}
               </Button>
@@ -304,7 +358,7 @@ export function AttackTimeline({ a, s, findings }) {
             )}
             {a.stories.length > 0 && (
               <Button size="sm" variant="ghost" icon={ArrowRight} onClick={() => go('stories')}>
-                Attack stories
+                Incidents in detail
               </Button>
             )}
           </div>

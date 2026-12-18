@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { AlertOctagon, ArrowRight, ChevronDown, ChevronRight, Fingerprint, Globe2, KeyRound, PencilLine, ShieldCheck, Timer } from 'lucide-react';
+import { AlertOctagon, ArrowRight, ChevronDown, ChevronRight, Fingerprint, Globe2, KeyRound, Network, PencilLine, ShieldCheck, Table2, Timer } from 'lucide-react';
 import { fetchEventValues } from '../../lib/api/assessment';
 import { useQuery } from '../../lib/hooks';
 import { Button } from '../../ui/Button';
 import { Panel, PanelHeader } from '../../ui/Panel';
 import { Tabs } from '../../ui/Tabs';
 import { cn } from '../../ui/cn';
+import { BlastGraph } from './BlastGraph';
 import { SEV, SevTag, n, sevOf, short, ts, useCaseNav } from './caseKit';
 
 /*
@@ -67,9 +68,12 @@ export function useAttack(a, findings, identities) {
     [caseId, actors.join('|'), writeBy.map((f) => f.ip ?? f.actor).join('|'), rev],
     { enabled: actors.length > 0 || storyIps.length > 0 },
   );
-  /* The window spans open threat findings and attack stories (a story can hold reviewed findings). */
-  const first = [...threat.map((f) => f.first), ...a.stories.map((st) => st.first)].filter(Boolean).sort()[0];
-  const last = [...threat.map((f) => f.last ?? f.first), ...a.stories.map((st) => st.last ?? st.first)].filter(Boolean).sort().at(-1);
+  /* The window: the incidents' own first and last times (awsca_stories); with no incident,
+     the critical and high findings' first and last (awsca_findings). Only the min/max is ours. */
+  const span = a.stories.length ? a.stories.flatMap((st) => [st.first, st.last ?? st.first]) : threat.flatMap((f) => [f.first, f.last ?? f.first]);
+  const first = span.filter(Boolean).sort()[0];
+  const last = span.filter(Boolean).sort().at(-1);
+  const windowFrom = a.stories.length ? 'incidents' : 'findings';
   const targets = useMemo(
     () =>
       Object.values(
@@ -87,7 +91,7 @@ export function useAttack(a, findings, identities) {
   const changes = ev.data?.changes ?? [];
   const worst = threat.some((f) => f.severity === 'critical') || a.stories.some((st) => st.severity === 'critical') ? 'critical' : 'high';
   const writeSub = storyIps.length ? `from the ${storyIps.length === 1 ? 'attack story IP' : `${n(storyIps.length)} attack story IPs`}` : actors.length ? `by the ${actors.length === 1 ? 'flagged identity' : `${Math.min(5, actors.length)} most severe flagged identities`}` : 'no flagged identity';
-  return { threat, flagged, storyIps, storyNet, ev, first, last, targets, changes, changeTotal: changes.reduce((s, x) => s + x.count, 0), worst, writeSub, active: threat.length > 0 || a.stories.length > 0 };
+  return { threat, flagged, storyIps, storyNet, ev, first, last, windowFrom, targets, changes, changeTotal: changes.reduce((s, x) => s + x.count, 0), worst, writeSub, active: threat.length > 0 || a.stories.length > 0 };
 }
 
 /* ── Verdict: the answer, its reasons and the headline numbers ────────── */
@@ -95,7 +99,7 @@ export function Verdict({ a, findings, identities, x }) {
   const { go } = useCaseNav();
   if (!findings || !identities) return <Panel className="h-40 animate-pulse" aria-busy="true" />;
   if (!x.active) return <AllClear a={a} findings={findings} />;
-  const { threat, flagged, storyIps, ev, first, last, targets, changeTotal, worst, writeSub } = x;
+  const { threat, flagged, storyIps, ev, first, last, windowFrom, targets, changeTotal, worst, writeSub } = x;
   const crit = threat.filter((f) => f.severity === 'critical').length;
   return (
     <section aria-labelledby="impact-h" className={cn('overflow-hidden rounded-[10px] border bg-surface shadow-[var(--t-shadow-sm)]', worst === 'critical' ? 'border-sev-critical/50' : 'border-sev-high/50')}>
@@ -126,11 +130,11 @@ export function Verdict({ a, findings, identities, x }) {
       </div>
 
       <div className="grid grid-cols-2 gap-px border-b border-line bg-line sm:grid-cols-3 xl:grid-cols-5">
-        <Kpi icon={Timer} label="Attack window" value={first ? duration(new Date(last) - new Date(first)) : '-'} sub={first ? `${ts(first, { date: true })} → ${ts(last)} UTC` : ''} tone={worst} onClick={first ? () => go('events', { from: first, to: last }) : undefined} />
+        <Kpi icon={Timer} label="Attack window" value={first ? duration(new Date(last) - new Date(first)) : '-'} sub={first ? `${ts(first, { date: true })} → ${ts(last)} UTC` : ''} title={`First to last time of the ${windowFrom === 'incidents' ? 'incidents (awsca_stories.first / last)' : 'critical and high findings (awsca_findings.first / last)'}`} tone={worst} onClick={first ? () => go('events', { from: first, to: last }) : undefined} />
         <Kpi icon={Fingerprint} label="Identities used" value={n(flagged.length)} sub={`with critical or high findings, of ${n(identities.length)}`} tone={flagged.length ? worst : null} onClick={() => go('identities')} />
-        <Kpi icon={Globe2} label="Attacker IPs" value={storyIps.length ? n(storyIps.length) : '-'} sub={storyIps.length ? storyIps.slice(0, 2).join(', ') + (storyIps.length > 2 ? ', …' : '') : 'none in an attack story'} onClick={storyIps.length ? () => go('events', { ip: storyIps[0] }) : undefined} tone={storyIps.length ? worst : null} />
-        <Kpi icon={KeyRound} label="Resources touched" value={n(targets.length)} sub="named by critical or high findings" tone={targets.length ? worst : null} onClick={() => go('findings', { min: 'high' })} />
-        <Kpi icon={PencilLine} label="Changes made" value={ev.status === 'loading' ? '…' : n(changeTotal)} sub={`write calls ${writeSub}`} tone={changeTotal ? worst : null} />
+        <Kpi icon={Globe2} label="Incident IPs" value={storyIps.length ? n(storyIps.length) : '-'} sub={storyIps.length ? storyIps.slice(0, 2).join(', ') + (storyIps.length > 2 ? ', …' : '') : 'none in an incident'} title="The IPs the incidents list (awsca_stories.ips)" onClick={storyIps.length ? () => go('events', { ip: storyIps[0] }) : undefined} tone={storyIps.length ? worst : null} />
+        <Kpi icon={KeyRound} label="Named in findings" value={n(targets.length)} sub="what the critical or high findings are about" title="Distinct values of awsca_findings.grp: the resource, key, bucket or other thing each finding is grouped by" tone={targets.length ? worst : null} onClick={() => go('findings', { min: 'high' })} />
+        <Kpi icon={PencilLine} label="Write calls" value={ev.status === 'loading' ? '…' : n(changeTotal)} sub={writeSub} title="Count of awsca_events rows with read_only = false from these IPs or identities" tone={changeTotal ? worst : null} />
       </div>
 
       <Tactics findings={findings} stories={a.stories} />
@@ -165,26 +169,43 @@ export function BlastRadius({ x }) {
   const tabs = [
     { value: 'ids', label: 'Identities used', count: flagged.length },
     { value: 'ips', label: 'Source IPs', count: ipRows.length },
-    { value: 'res', label: 'Resources touched', count: targets.length },
-    { value: 'chg', label: 'Changes made', count: changes.length },
+    { value: 'res', label: 'Named in findings', count: targets.length },
+    { value: 'chg', label: 'Write calls', count: changes.length },
   ];
+  const [view, setView] = useState('table');
   const cap = (rows) => (more ? rows : rows.slice(0, PAGE));
   const total = { ids: flagged.length, ips: ipRows.length, res: targets.length, chg: changes.length }[tab];
   return (
     <Panel flush>
-      <div className="border-b border-line px-3 sm:px-4">
-        <Tabs
-          size="sm"
-          tabs={tabs}
-          value={tab}
-          onChange={(v) => {
-            setTab(v);
-            setMore(false);
-          }}
-        />
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 sm:px-4">
+        {view === 'table' ? (
+          <Tabs
+            size="sm"
+            tabs={tabs}
+            value={tab}
+            onChange={(v) => {
+              setTab(v);
+              setMore(false);
+            }}
+          />
+        ) : (
+          <p className="py-2.5 text-[12.5px] font-medium text-ink">Source IPs → identities → what their findings name</p>
+        )}
+        <div role="tablist" aria-label="View" className="my-1.5 flex rounded-[8px] border border-line bg-surface-2 p-0.5 text-[12px]">
+          {[
+            ['table', 'Table', Table2],
+            ['graph', 'Graph', Network],
+          ].map(([k, label, Icon]) => (
+            <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} className={cn('flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 font-medium', view === k ? 'bg-surface text-ink shadow-[var(--t-shadow-sm)]' : 'text-ink-3 hover:text-ink')}>
+              <Icon aria-hidden="true" className="size-3.5" />
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
-      {tab === 'ids' && (
-        <T head={['Identity', 'Came from', 'Touched', ['Findings', 'r'], ['Events', 'r']]} empty={!flagged.length && 'No identity has a critical or high finding.'}>
+      {view === 'graph' && <BlastGraph flagged={flagged} ipsBy={ipsBy} storyNet={storyNet} targets={targets} loading={loading} />}
+      {view === 'table' && tab === 'ids' && (
+        <T head={['Identity', 'Called from (IPs)', 'Named in its findings', ['Findings', 'r'], ['Events', 'r']]} empty={!flagged.length && 'No identity has a critical or high finding.'}>
           {cap(flagged).map((id) => {
             const ips = [...(ipsBy?.[id.actor] ?? [])].sort((p, q) => storyNet.has(q.value) - storyNet.has(p.value) || q.count - p.count);
             const hit = targets.filter((t) => t.actors.has(id.actor));
@@ -202,7 +223,7 @@ export function BlastRadius({ x }) {
                 <td className="px-3 py-2.5">
                   {ipsBy?.[id.actor] ? (
                     <Chips items={ips} max={2} render={(v) => (
-                        <button key={v.value} type="button" onClick={() => go('events', { ip: v.value })} title={`${storyNet.has(v.value) ? 'Attacker IP (in an attack story). ' : ''}${n(v.count)} events from ${v.value}`} className={cn('rounded-[6px] border px-1.5 py-0.5 font-mono text-[11.5px] hover:border-aws-link/60', storyNet.has(v.value) ? 'border-sev-critical/40 bg-sev-critical-soft font-medium text-sev-critical-ink' : 'border-line bg-surface text-ink-2')}>
+                        <button key={v.value} type="button" onClick={() => go('events', { ip: v.value })} title={`${storyNet.has(v.value) ? 'Listed by an incident. ' : ''}${n(v.count)} events from ${v.value}`} className={cn('rounded-[6px] border px-1.5 py-0.5 font-mono text-[11.5px] hover:border-aws-link/60', storyNet.has(v.value) ? 'border-sev-critical/40 bg-sev-critical-soft font-medium text-sev-critical-ink' : 'border-line bg-surface text-ink-2')}>
                           {v.value}
                         </button>
                       )} />
@@ -228,7 +249,7 @@ export function BlastRadius({ x }) {
           })}
         </T>
       )}
-      {tab === 'ips' && (
+      {view === 'table' && tab === 'ips' && (
         <T head={['Source IP', 'Network', 'Used by', ['Events', 'r']]} empty={!ipRows.length && (loading ? 'Loading…' : 'No source IPs.')}>
           {cap(ipRows).map((r) => (
             <tr key={r.ip} className="align-top">
@@ -236,7 +257,7 @@ export function BlastRadius({ x }) {
                 <button type="button" onClick={() => go('events', { ip: r.ip })} className="font-mono text-[12px] font-medium text-ink hover:text-aws-link">
                   {r.ip}
                 </button>
-                {r.story && <span className="ml-2 rounded-full bg-sev-critical-soft px-1.5 py-px text-[10.5px] font-semibold text-sev-critical-ink">Attacker</span>}
+                {r.story && <span className="ml-2 rounded-full bg-sev-critical-soft px-1.5 py-px text-[10.5px] font-semibold text-sev-critical-ink">In an incident</span>}
               </td>
               <td className={cn('px-3 py-2.5 text-[12px]', r.net?.hostile ? 'text-sev-critical-ink' : 'text-ink-2')}>{[r.net?.kind, r.net?.country].filter(Boolean).join(', ') || '-'}</td>
               <td className="px-3 py-2.5 font-mono text-[11.5px] text-ink-2">{[...r.actors].map(short).join(', ') || '-'}</td>
@@ -245,8 +266,8 @@ export function BlastRadius({ x }) {
           ))}
         </T>
       )}
-      {tab === 'res' && (
-        <T head={['Resource', 'What was found', 'By', ['Findings', 'r']]} empty={!targets.length && 'No resource is named in the critical or high findings.'}>
+      {view === 'table' && tab === 'res' && (
+        <T head={['Named in findings', 'Findings about it', 'Identity', ['Findings', 'r']]} empty={!targets.length && 'No resource is named in the critical or high findings.'}>
           {cap(targets).map((t) => (
             <tr key={t.target} className="align-top">
               <td className="px-3 py-2.5">
@@ -275,8 +296,8 @@ export function BlastRadius({ x }) {
           ))}
         </T>
       )}
-      {tab === 'chg' && (
-        <T head={['Action', ['Calls', 'r'], '']} empty={!changes.length && (loading ? 'Counting…' : `No write calls ${writeSub}.`)} note={changes.length > 0 && `Successful and failed write calls ${writeSub}, by API action.`}>
+      {view === 'table' && tab === 'chg' && (
+        <T head={['Action', ['Calls', 'r'], '']} empty={!changes.length && (loading ? 'Counting…' : `No write calls ${writeSub}.`)} note={changes.length > 0 && `Write calls (read_only = false, successful or not) ${writeSub}, by API action.`}>
           {cap(changes).map((c) => (
             <tr key={c.value}>
               <td className="px-3 py-2">
@@ -294,7 +315,7 @@ export function BlastRadius({ x }) {
           ))}
         </T>
       )}
-      {total > PAGE && (
+      {view === 'table' && total > PAGE && (
         <div className="border-t border-line px-4 py-2">
           <Button size="sm" variant="ghost" icon={ChevronDown} onClick={() => setMore((v) => !v)}>
             {more ? 'Show fewer' : `Show all ${n(total)}`}
@@ -355,10 +376,10 @@ function Chips({ items, max, render }) {
   );
 }
 
-function Kpi({ icon: Icon, label, value, sub, tone, onClick }) {
+function Kpi({ icon: Icon, label, value, sub, tone, onClick, title }) {
   const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag type={onClick ? 'button' : undefined} onClick={onClick} className={cn('min-w-0 bg-surface px-4 py-3 text-left last:col-span-2 xl:last:col-span-1', onClick && 'transition-colors hover:bg-surface-2')}>
+    <Tag type={onClick ? 'button' : undefined} onClick={onClick} title={title} className={cn('min-w-0 bg-surface px-4 py-3 text-left last:col-span-2 xl:last:col-span-1', onClick && 'transition-colors hover:bg-surface-2')}>
       <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-ink-3">
         <Icon aria-hidden="true" className="size-3.5" />
         {label}

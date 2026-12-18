@@ -33,7 +33,7 @@ export function Overview({ a, s, job, onRerun }) {
       {job?.state === 'running' && <Job job={job} />}
       <Verdict a={a} findings={findings} identities={identities} x={x} />
       {ready && x.active && (
-        <Section id="what-h" title="What happened" desc="The attack step by step, and what the findings say to do about it.">
+        <Section id="what-h" title="What happened" desc="Each incident's steps as the analysis stored them, and what the findings say to do.">
           <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
             <AttackTimeline a={a} s={s} findings={findings} />
             <Respond findings={findings} />
@@ -41,7 +41,7 @@ export function Overview({ a, s, job, onRerun }) {
         </Section>
       )}
       {ready && x.active && (
-        <Section id="blast-h" title="Blast radius" desc="Who the attacker used, where they came from, and what they touched and changed. Click any value for its events.">
+        <Section id="blast-h" title="Blast radius" desc="Identities with critical or high findings, the IPs they called from, what their findings name, and their write calls. Click any value for its events.">
           <BlastRadius x={x} />
         </Section>
       )}
@@ -416,9 +416,9 @@ function TopActivity({ s, a, identities }) {
       : k === 'ip'
         ? storyIps.size
           ? ipCounts.data
-            ? `The ${storyIps.size === 1 ? 'attacker IP' : `${n(storyIps.size)} attacker IPs`} made ${n(storyEvents)} of ${n(s.events)} events (${pct(storyEvents, s.events)}).`
-            : 'Counting the attacker IPs…'
-          : 'No IP here is part of an attack story.'
+            ? `The ${storyIps.size === 1 ? 'IP' : `${n(storyIps.size)} IPs`} the incidents list made ${n(storyEvents)} of ${n(s.events)} events (${pct(storyEvents, s.events)}).`
+            : 'Counting the incident IPs…'
+          : 'No IP here is listed by an incident.'
         : `Ranked by events, out of ${n(s.events)}.`;
   const row = (r) => {
     const sev = k === 'actor' ? sevBy[r.v] : null;
@@ -435,7 +435,7 @@ function TopActivity({ s, a, identities }) {
         <td className="px-3 py-2">
           <span className="flex flex-wrap items-center gap-1.5">
             {sev && <SevTag value={sev} />}
-            {attack && <span className="rounded-full bg-sev-critical-soft px-1.5 py-px text-[10.5px] font-semibold text-sev-critical-ink">Attacker</span>}
+            {attack && <span className="rounded-full bg-sev-critical-soft px-1.5 py-px text-[10.5px] font-semibold text-sev-critical-ink">In an incident</span>}
             {r.net && <span className={cn('text-[11.5px]', r.net.hostile ? 'text-sev-critical-ink' : 'text-ink-3')}>{[r.net.kind, r.net.country].filter(Boolean).join(', ')}</span>}
           </span>
         </td>
@@ -454,7 +454,7 @@ function TopActivity({ s, a, identities }) {
   return (
     <Panel flush>
       <div className="px-4 pt-4">
-        <PanelHeader title="Busiest in these logs" subtitle={`Who and what made the most calls.${flagged.length || storyIps.size ? ' Rows in red are part of the attack;' : ''} Click a name for its events.`} />
+        <PanelHeader title="Busiest in these logs" subtitle={`Who and what made the most calls.${flagged.length || storyIps.size ? ' Red rows have a critical or high finding or are listed by an incident;' : ''} Click a name for its events.`} />
       </div>
       <div className="mt-2 border-b border-line px-2">
         <Tabs size="sm" tabs={TOP_TABS.map(([value, label]) => ({ value, label }))} value={tab} onChange={setTab} />
