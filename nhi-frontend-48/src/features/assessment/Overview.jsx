@@ -33,7 +33,7 @@ export function Overview({ a, s, job, onRerun }) {
       {job?.state === 'running' && <Job job={job} />}
       <Verdict a={a} findings={findings} identities={identities} x={x} />
       {ready && x.active && (
-        <Section id="what-h" title="What happened" desc="Each incident's steps as the analysis stored them, and what the findings say to do.">
+        <Section id="what-h" title="Activity and response" desc="When the incidents happened against all account activity, and what the findings say to do.">
           <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
             <AttackTimeline a={a} s={s} findings={findings} />
             <Respond findings={findings} />

@@ -6,7 +6,7 @@ import { Button } from '../../ui/Button';
 import { CopyButton } from '../../ui/Copyable';
 import { Panel, PanelHeader } from '../../ui/Panel';
 import { cn } from '../../ui/cn';
-import { SevTag, n, sevOf, short, ts, useCaseNav } from './caseKit';
+import { n, sevOf, ts, useCaseNav } from './caseKit';
 
 /*
  * The incident, read in time order. Every value comes from the case's rows:
@@ -43,7 +43,6 @@ const tickLabel = (t, step) => {
    (its timeline, guide §6.4), one group per story, tagged A1, A2, ... Critical
    and high findings that no story holds follow in their own group, untagged:
    the analysis did not link them to an incident, so the page does not either. */
-const PER_GROUP = 5;
 function useSteps(a, findings) {
   return useMemo(() => {
     const byId = new Map((findings ?? []).map((f) => [String(f.id), f]));
@@ -148,22 +147,16 @@ export function AttackTimeline({ a, s, findings }) {
       if (RANK[i.sev] > RANK[prev.sev]) prev.sev = i.sev;
     } else marks.push({ left, idx: [k], sev: i.sev });
   });
-  const [sel, setSel] = useState(null);
-  const [allSteps, setAllSteps] = useState(false);
-  const pick = (idx) => {
-    setSel(idx);
-    if (idx.some((k) => steps[k].gi >= PER_GROUP)) setAllSteps(true);
-    requestAnimationFrame(() => document.getElementById(`step-${idx[0]}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
-  };
-  const hidden = steps.filter((i) => i.gi >= PER_GROUP).length;
+  /* One step: open its finding. Several: the Attack stories tab holds them in order. */
+  const pick = (idx) => (idx.length === 1 ? openFinding(steps[idx[0]].fid) : go('stories'));
   const has = steps.length > 0;
 
   return (
     <Panel flush className="flex flex-col">
       <div className="px-4 pt-4 sm:px-5">
         <PanelHeader
-          title={has ? 'Incident timeline' : 'Events over time'}
-          subtitle={has ? `Each incident's steps as the analysis recorded them, over the account's activity per ${per} (UTC).` : `Events per ${per} (UTC). Click a bar for its events.`}
+          title="Activity over time"
+          subtitle={has ? `Events per ${per} (UTC), the share from incident IPs, and where each incident step falls. Click a bar for its events.` : `Events per ${per} (UTC). Click a bar for its events.`}
           actions={
             attack && (
               <div role="tablist" aria-label="Time range" className="flex rounded-[8px] border border-line bg-surface-2 p-0.5 text-[12px]">
@@ -193,7 +186,7 @@ export function AttackTimeline({ a, s, findings }) {
           </span>
           {has && (
             <span className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="grid h-4 place-items-center rounded-full bg-sev-high px-1 text-[9px] font-bold text-white">A1</span> Incident step (A1 = incident A, step 1), as in the list below
+              <span aria-hidden="true" className="grid h-4 place-items-center rounded-full bg-sev-high px-1 text-[9px] font-bold text-white">A1</span> Incident step: A1 = incident A, step 1 (click to open)
             </span>
           )}
         </div>
@@ -244,7 +237,6 @@ export function AttackTimeline({ a, s, findings }) {
                 {marks.map((m) => {
                   const tags = m.idx.map((k) => steps[k].tag ?? '•');
                   const label = tags.length === 1 ? tags[0] : tags[0][0] === tags.at(-1)[0] && tags[0] !== '•' ? `${tags[0]}–${tags.at(-1).slice(1)}` : `${tags[0]} +${tags.length - 1}`;
-                  const on = sel && sel[0] === m.idx[0];
                   return (
                     <button
                       key={m.idx[0]}
@@ -252,7 +244,7 @@ export function AttackTimeline({ a, s, findings }) {
                       onClick={() => pick(m.idx)}
                       title={m.idx.map((k) => `${steps[k].tag ?? '•'} ${steps[k].title} (${ts(steps[k].time)} UTC)`).join('\n')}
                       aria-label={`Step${m.idx.length > 1 ? 's' : ''} ${label}: ${m.idx.map((k) => steps[k].title).join(', ')}`}
-                      className={cn('absolute top-1/2 h-[18px] min-w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full px-1 text-[10px] leading-[18px] font-bold text-white tabular-nums ring-2 ring-surface transition-transform hover:scale-110', FILL[m.sev] ?? FILL.info, on && 'outline-2 outline-offset-1 outline-aws-link')}
+                      className={cn('absolute top-1/2 h-[18px] min-w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full px-1 text-[10px] leading-[18px] font-bold text-white tabular-nums ring-2 ring-surface transition-transform hover:scale-110', FILL[m.sev] ?? FILL.info)}
                       style={{ left: `${m.left}%` }}
                     >
                       {label}
@@ -274,95 +266,33 @@ export function AttackTimeline({ a, s, findings }) {
       </div>
 
       {has && (
-        <>
-          <div className="mt-3 flex flex-col border-t border-line">
-            {groups.map((g) => {
-              const items = allSteps ? g.items : g.items.slice(0, PER_GROUP);
-              return (
-                <section key={g.key} aria-label={g.story ? `Incident ${g.letter}: ${g.story.title}` : 'Findings not linked to an incident'} className="border-b border-line/70 px-2 pt-3 pb-2 last:border-b-0 sm:px-3">
-                  <header className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 pb-1.5">
-                    {g.story ? (
-                      <>
-                        <span className="grid h-5 min-w-5 place-items-center rounded-[5px] bg-ink px-1 text-[11px] font-bold text-surface">{g.letter}</span>
-                        <button type="button" onClick={() => go('stories')} className="text-left text-[13px] font-semibold text-ink hover:text-aws-link hover:underline">
-                          {g.story.title}
-                        </button>
-                        <SevTag value={g.story.severity} />
-                        {g.story.label && <span className="text-[11px] text-ink-3" title="How sure the analysis is that these steps belong to one incident">{g.story.label}</span>}
-                        <span className="font-mono text-[11px] text-ink-3">
-                          {ts(g.story.first)} → {ts(g.story.last)} UTC
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="text-[13px] font-semibold text-ink">Not linked to an incident</span>
-                        <span className="text-[11.5px] text-ink-3">Critical and high findings the analysis did not join to any incident.</span>
-                      </>
-                    )}
-                  </header>
-                  <ol className="flex flex-col">
-                    {items.map((i, n2) => {
-                      const last = n2 === items.length - 1;
-                      return (
-                        <li key={i.key} id={`step-${i.k}`} className="scroll-mt-24">
-                          <button type="button" onClick={() => openFinding(i.fid)} className={cn('group grid w-full grid-cols-[88px_26px_minmax(0,1fr)] gap-x-2.5 rounded-[8px] px-2 py-2 text-left hover:bg-surface-2', sel?.includes(i.k) && 'bg-aws-select')}>
-                            <span className="pt-0.5 font-mono text-[11px] leading-tight text-ink-3">
-                              {i.time.slice(5, 10)}
-                              <br />
-                              {i.time.slice(11, 16)}
-                            </span>
-                            <span aria-hidden="true" className={cn('relative flex justify-center', !last && 'after:absolute after:top-6 after:-bottom-4 after:w-px after:bg-line')}>
-                              <span className={cn('grid h-[22px] min-w-[22px] place-items-center rounded-full px-1 text-[10px] font-bold text-white tabular-nums', FILL[i.sev] ?? FILL.info)}>{i.tag ?? '•'}</span>
-                            </span>
-                            <span className="min-w-0">
-                              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <span className="text-[13px] font-semibold text-ink group-hover:text-aws-link">{i.title}</span>
-                                <SevTag value={i.sev} />
-                                {i.tactic && <span className="rounded-full border border-line px-1.5 text-[10.5px] text-ink-3">{i.tactic}</span>}
-                              </span>
-                              {i.summary && <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-2">{i.summary}</span>}
-                              {(i.f?.actor || i.f?.target) && (
-                                <span className="mt-1 block truncate text-[11px] text-ink-3">
-                                  {i.f?.actor && (
-                                    <>
-                                      Identity <span className="font-mono text-ink-2">{short(i.f.actor)}</span>
-                                    </>
-                                  )}
-                                  {i.f?.target && (
-                                    <>
-                                      {i.f?.actor && ' · '}About <span className="font-mono text-ink-2">{i.f.target}</span>
-                                    </>
-                                  )}
-                                </span>
-                              )}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                  {!allSteps && g.items.length > PER_GROUP && <p className="px-2 text-[11.5px] text-ink-3">+{g.items.length - PER_GROUP} more in this {g.story ? 'incident' : 'group'}</p>}
-                </section>
-              );
-            })}
-          </div>
-          <div className="mt-auto flex items-center justify-between gap-2 border-t border-line px-4 py-2.5 sm:px-5">
-            {hidden > 0 || allSteps ? (
-              <Button size="sm" variant="ghost" icon={ChevronDown} onClick={() => setAllSteps((v) => !v)}>
-                {allSteps ? 'Show fewer' : `Show all ${steps.length} steps`}
-              </Button>
-            ) : (
-              <span className="text-[11.5px] text-ink-3">
-                {steps.length} step{steps.length === 1 ? '' : 's'}
-              </span>
-            )}
-            {a.stories.length > 0 && (
-              <Button size="sm" variant="ghost" icon={ArrowRight} onClick={() => go('stories')}>
-                Incidents in detail
-              </Button>
-            )}
-          </div>
-        </>
+        /* The key to the markers: which incident each letter is. The steps
+           themselves live in the Attack stories tab, not repeated here. */
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-4 py-2.5 sm:px-5">
+          {groups.map((g) => (
+            <span key={g.key} className="flex min-w-0 items-center gap-1.5 text-[12px]">
+              {g.story ? (
+                <>
+                  <span className="grid h-5 min-w-5 place-items-center rounded-[5px] bg-ink px-1 text-[11px] font-bold text-surface">{g.letter}</span>
+                  <button type="button" onClick={() => go('stories')} className="truncate text-left font-medium text-ink hover:text-aws-link hover:underline">
+                    {g.story.title}
+                  </button>
+                  <span className="text-ink-3">· {g.items.length} steps</span>
+                </>
+              ) : (
+                <>
+                  <span className="grid h-5 min-w-5 place-items-center rounded-full bg-sev-high px-1 text-[11px] font-bold text-white">•</span>
+                  <span className="text-ink-2">{g.items.length} critical or high findings not in an incident</span>
+                </>
+              )}
+            </span>
+          ))}
+          {a.stories.length > 0 && (
+            <Button size="sm" variant="ghost" icon={ArrowRight} onClick={() => go('stories')} className="ml-auto">
+              Attack stories
+            </Button>
+          )}
+        </div>
       )}
     </Panel>
   );
