@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Equal, EqualNot, History } from 'lucide-react';
+import { ArrowDown, ArrowUp, Equal, EqualNot, History, Search } from 'lucide-react';
 import { fetchEvent, fetchEvents } from '../../lib/api/assessment';
 import { useQuery } from '../../lib/hooks';
 import { Button } from '../../ui/Button';
@@ -265,6 +265,19 @@ export function EventDrawer({ id, onClose }) {
                 <Mono className="break-all">{d.file}</Mono>
               </F>
             </dl>
+            <Pivots
+              items={[
+                ['Identity', 'actor', d.actor, short(d.actor)],
+                ['Session', 'session', d.session_name],
+                ['Key', 'key', e.userIdentity?.accessKeyId],
+                ['IP', 'ip', e.sourceIPAddress],
+                ['Event', 'event_name', e.eventName],
+                ['Service', 'source', e.eventSource?.replace(/\.amazonaws\.com$/, '')],
+                ['Region', 'region', e.awsRegion],
+                ...(e.errorCode ? [['Error', 'error', e.errorCode]] : []),
+              ]}
+              onPivot={(k, v) => go('events', { [k]: v })}
+            />
             {d.findings.length > 0 && (
               <section>
                 <h3 className="text-[12.5px] font-semibold text-ink">In findings</h3>
@@ -291,6 +304,29 @@ export function EventDrawer({ id, onClose }) {
         )}
       </div>
     </Drawer>
+  );
+}
+
+/* Pivot: open the Events tab filtered on just this value (other filters
+   cleared), to see everything else that identity, IP or key did. */
+function Pivots({ items, onPivot }) {
+  const shown = items.filter(([, , v]) => v);
+  return (
+    <section aria-labelledby="pivot-h">
+      <h3 id="pivot-h" className="text-[11px] font-semibold tracking-[0.07em] text-ink-3 uppercase">
+        Pivot
+      </h3>
+      <p className="mt-0.5 text-[12px] text-ink-3">Open every event with the same value.</p>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {shown.map(([label, k, v, text]) => (
+          <button key={k} type="button" onClick={() => onPivot(k, v)} title={`Show all events where ${label.toLowerCase()} is ${v}`} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[12px] text-ink-2 transition-colors hover:border-aws-link/50 hover:bg-surface-2 hover:text-ink">
+            <Search aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+            <span className="shrink-0 text-ink-3">{label}:</span>
+            <span className="truncate font-mono text-[11.5px] text-ink">{text ?? v}</span>
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 

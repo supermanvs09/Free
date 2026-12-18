@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronRight, Clock3, Globe2, Info, RefreshCw, ShieldCheck, TriangleAlert, Users } from 'lucide-react';
-import { fetchFindings, fetchIdentities } from '../../lib/api/assessment';
+import { fetchEventValues, fetchFindings, fetchIdentities } from '../../lib/api/assessment';
 import { useQuery } from '../../lib/hooks';
 import { Button } from '../../ui/Button';
 import { Panel, PanelHeader } from '../../ui/Panel';
@@ -40,7 +40,7 @@ export function Overview({ a, s, job, onRerun }) {
       <LogData s={s} a={a} />
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <CoverageCard c={a.coverage} />
-        <TopActivity s={s} />
+        <TopActivity s={s} a={a} identities={identities} />
       </div>
     </div>
   );
@@ -412,57 +412,84 @@ function CoverageCard({ c }) {
 }
 
 /* ── Top activity ──────────────────────────────────────────────────────── */
-function TopActivity({ s }) {
-  const lists = useMemo(
-    () => [
-      ['Identity types', 'type', s.identity_types, (v) => v],
-      ['Top identities', 'actor', s.top_actors, short],
-      ['Top services', 'source', s.top_event_sources, (v) => v],
-      ['Top source IPs', 'ip', s.top_ips, (v) => v],
-      ['Top errors', 'error', s.top_errors, (v) => v],
-      ['Regions', 'region', s.regions, (v) => v],
-    ],
-    [s],
-  );
+/* Who and what fills the logs, one list at a time. Rows tie back to the
+   attack: attack story IPs and identities with critical/high findings are
+   marked, so normal traffic and the attacker read apart at a glance. */
+const TOP_TABS = [
+  ['actor', 'Identities', 'top_actors'],
+  ['ip', 'Source IPs', 'top_ips'],
+  ['source', 'Services', 'top_event_sources'],
+  ['region', 'Regions', 'regions'],
+  ['type', 'Identity types', 'identity_types'],
+];
+function TopActivity({ s, a, identities }) {
+  const { caseId, go, rev } = useCaseNav();
+  const [tab, setTab] = useState('actor');
+  const storyIps = useMemo(() => new Set(a.stories.flatMap((st) => st.ips.map((x) => (typeof x === 'string' ? x : x.ip)))), [a.stories]);
+  const sevBy = useMemo(() => Object.fromEntries((identities ?? []).filter((x) => x.max_severity).map((x) => [x.actor, x.max_severity])), [identities]);
+  const [k, , field] = TOP_TABS.find((t) => t[0] === tab);
+  const rows = (s[field] ?? []).slice(0, 8);
+  /* The attacker is rarely the busiest: list the attack story IPs and the
+     flagged identities that the top rows leave out, with their own counts. */
+  const inTop = new Set(rows.map((r) => r.v));
+  const ipCounts = useQuery((signal) => fetchEventValues(caseId, 'ip', {}, signal), [caseId, rev], { enabled: tab === 'ip' && storyIps.size > 0 });
+  const extra =
+    k === 'actor'
+      ? (identities ?? []).filter((x) => (x.max_severity === 'critical' || x.max_severity === 'high') && !inTop.has(x.actor)).map((x) => ({ v: x.actor, n: x.events }))
+      : k === 'ip'
+        ? [...storyIps].filter((ip) => !inTop.has(ip)).map((ip) => ({ v: ip, n: ipCounts.data?.values?.find((x) => x.value === ip)?.count }))
+        : [];
+  extra.sort((p, q) => (q.n ?? 0) - (p.n ?? 0));
+  const max = Math.max(1, ...rows.map((r) => r.n), ...extra.map((r) => r.n ?? 0));
   return (
     <Panel>
-      <PanelHeader prominence="quiet" title="Top activity" subtitle="Click a row to open those events." />
-      <div className="mt-3 grid gap-x-6 gap-y-4 sm:grid-cols-2 2xl:grid-cols-3">
-        {lists.map(([title, k, rows, fmt]) => (
-          <TopList key={title} title={title} k={k} rows={rows.slice(0, 6)} fmt={fmt} total={s.events} />
+      <PanelHeader prominence="quiet" title="Top activity" subtitle="Who and what fills these logs. Click a row to open its events." />
+      <div role="tablist" aria-label="Top activity by" className="mt-3 flex flex-wrap gap-1">
+        {TOP_TABS.map(([key, label]) => (
+          <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={cn('rounded-full border px-2.5 py-1 text-[12px] font-medium', tab === key ? 'border-ink bg-ink text-surface' : 'border-line text-ink-2 hover:bg-surface-2')}>
+            {label}
+          </button>
         ))}
       </div>
-    </Panel>
-  );
-}
-function TopList({ title, k, rows, fmt, total }) {
-  const { go } = useCaseNav();
-  return (
-    <div className="min-w-0">
-      <h3 className="text-[11.5px] font-semibold text-ink-2">{title}</h3>
-      {rows.length ? (
-        <ul className="mt-1">
-          {rows.map((r) => (
+      <ul className="mt-3 flex flex-col">
+        {[...rows, ...(extra.length ? [{ divider: true }] : []), ...extra.slice(0, 6)].map((r) => {
+          if (r.divider)
+            return (
+              <li key="divider" className="mt-2 border-t border-line px-2 pt-2 pb-1 text-[11px] font-semibold text-ink-3">
+                In the attack, below the top {rows.length}
+              </li>
+            );
+          const sev = k === 'actor' ? sevBy[r.v] : null;
+          const attack = k === 'ip' && storyIps.has(r.v);
+          const hot = attack || r.net?.hostile || sev === 'critical' || sev === 'high';
+          return (
             <li key={r.v}>
-              <button
-                type="button"
-                onClick={() => go('events', { [k]: r.v })}
-                className="group relative flex w-full items-center gap-2 overflow-hidden rounded-[4px] px-1.5 py-[3px] text-left text-[12px] hover:bg-surface-2"
-                title={`${r.v}${r.net ? `\n${[r.net.kind, r.net.country].filter(Boolean).join(', ')}` : ''}`}
-              >
-                <span aria-hidden="true" className="absolute inset-y-0.5 left-0 rounded-[3px] bg-aws-chart/15" style={{ width: `${Math.max(2, (r.n / total) * 100)}%` }} />
-                <span className={cn('relative min-w-0 flex-1 truncate', k === 'actor' || k === 'ip' ? 'font-mono text-[11.5px]' : '', r.net?.hostile && 'text-sev-critical-ink')}>{fmt(r.v)}</span>
-                {r.net && <span className="relative hidden shrink-0 truncate text-[11px] text-ink-3 sm:inline">{r.net.kind}</span>}
-                <span className="relative shrink-0 text-ink-3" data-numeric="">
-                  {n(r.n)}
+              <button type="button" onClick={() => go('events', { [k]: r.v })} title={`Open the events where ${k === 'actor' ? 'identity' : k} is ${r.v}`} className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-[6px] px-2 py-1.5 text-left hover:bg-surface-2">
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className={cn('min-w-0 truncate text-[12.5px]', (k === 'actor' || k === 'ip') && 'font-mono text-[12px]', hot ? 'font-medium text-ink' : 'text-ink-2')}>{k === 'actor' ? short(r.v) : (r.name ?? r.v)}</span>
+                  {sev && <SevTag value={sev} />}
+                  {attack && <span className="shrink-0 rounded-full bg-sev-critical-soft px-1.5 text-[10.5px] font-semibold text-sev-critical-ink">attack story</span>}
+                  {r.net && <span className={cn('hidden shrink-0 truncate text-[11px] sm:inline', r.net.hostile ? 'text-sev-critical-ink' : 'text-ink-3')}>{[r.net.kind, r.net.country].filter(Boolean).join(', ')}</span>}
+                </span>
+                <span className="shrink-0 text-right text-[12px] text-ink tabular-nums">
+                  {r.n == null ? '…' : n(r.n)} <span className="inline-block w-12 text-[11px] text-ink-3">{s.events && r.n != null ? `${((r.n / s.events) * 100).toFixed(r.n / s.events < 0.01 ? 2 : 1)}%` : ''}</span>
+                </span>
+                <span aria-hidden="true" className="col-span-2 mt-1 block h-1 overflow-hidden rounded-full bg-surface-3">
+                  <span className={cn('block h-full rounded-full', hot ? 'bg-sev-critical' : 'bg-aws-chart/70')} style={{ width: `${Math.max(1, ((r.n ?? 0) / max) * 100)}%` }} />
                 </span>
               </button>
             </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-1 px-1.5 text-[12px] text-ink-3">None</p>
+          );
+        })}
+        {!rows.length && <li className="px-2 py-3 text-[12px] text-ink-3">None</li>}
+      </ul>
+      {k === 'actor' && (
+        <div className="mt-2 border-t border-line pt-2">
+          <Button size="sm" variant="ghost" onClick={() => go('identities')}>
+            All identities
+          </Button>
+        </div>
       )}
-    </div>
+    </Panel>
   );
 }

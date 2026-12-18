@@ -97,7 +97,14 @@ export function Impact({ a, findings, identities, timeline }) {
             <h2 id="impact-h" className={cn('text-[15px] font-semibold', SEV[worst].text)}>
               {a.verdict || 'Attack impact'}
             </h2>
-            {a.reasons?.length > 0 && <p className="mt-0.5 text-[14px] leading-snug font-medium text-ink">{a.reasons[0]}</p>}
+            {a.reasons?.length === 1 && <p className="mt-0.5 text-[14px] leading-snug font-medium text-ink">{a.reasons[0]}</p>}
+            {a.reasons?.length > 1 && (
+              <ul className="mt-1 flex list-disc flex-col gap-0.5 pl-4 text-[13.5px] leading-snug font-medium text-ink marker:text-ink-3">
+                {a.reasons.slice(0, 3).map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            )}
             <p className="mt-0.5 text-[12.5px] text-ink-2">
               {n(crit)} critical and {n(threat.length - crit)} high open finding{threat.length - crit === 1 ? '' : 's'}
               {a.stories.length ? `, linked into ${n(a.stories.length)} attack ${a.stories.length === 1 ? 'story' : 'stories'}` : ''}
@@ -134,10 +141,10 @@ export function Impact({ a, findings, identities, timeline }) {
           Blast radius
         </h2>
         <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <AttackFlow flagged={flagged.slice(0, 5)} ipsBy={ev.data?.ips} loading={ev.status === 'loading'} threat={threat} storyIps={storyIps} />
+        <AttackFlow flagged={flagged.slice(0, 5)} moreIds={flagged.length - 5} ipsBy={ev.data?.ips} loading={ev.status === 'loading'} threat={threat} storyIps={storyIps} />
         <div className="grid gap-px overflow-hidden rounded-[10px] border border-line bg-line shadow-[var(--t-shadow-sm)] max-xl:lg:grid-cols-3">
-          <Block title="Flagged identities" empty="No identity has a critical or high finding.">
-            {flagged.slice(0, 6).map((x) => (
+          <Block title="Flagged identities" count={flagged.length} empty="No identity has a critical or high finding." more={flagged.length > 5 ? { label: `All ${n(flagged.length)} in Identities`, on: () => go('identities') } : null}>
+            {flagged.slice(0, 5).map((x) => (
               <Row key={x.actor} onClick={() => go('events', { actor: x.actor })} title={`Open the events of ${x.actor}`}>
                 <SevTag value={x.max_severity} />
                 <span className="min-w-0 flex-1">
@@ -154,8 +161,8 @@ export function Impact({ a, findings, identities, timeline }) {
               </Row>
             ))}
           </Block>
-          <Block title="Write calls by name" empty={ev.status === 'loading' ? 'Counting…' : `No write calls ${writeSub}.`}>
-            {changes.slice(0, 7).map((x) => (
+          <Block title="Write calls by name" count={changes.length} empty={ev.status === 'loading' ? 'Counting…' : `No write calls ${writeSub}.`} more={changes.length > 6 ? { label: 'Open all write calls', on: () => go('events', { writes: '1', ...(storyIps.length === 1 ? { ip: storyIps[0] } : actors.length === 1 && !storyIps.length ? { actor: actors[0] } : {}) }) } : null}>
+            {changes.slice(0, 6).map((x) => (
               <Row key={x.value} onClick={() => go('events', { event_name: x.value, writes: '1', ...(storyIps.length === 1 ? { ip: storyIps[0] } : {}) })} title={`Open the ${x.value} events`}>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-mono text-[12px] text-ink">{x.value}</span>
@@ -167,7 +174,7 @@ export function Impact({ a, findings, identities, timeline }) {
               </Row>
             ))}
           </Block>
-          <Block title="Resources named" empty="No resource is named in the critical or high findings.">
+          <Block title="Resources named" count={targets.length} empty="No resource is named in the critical or high findings." more={targets.length > 6 ? { label: `All ${n(targets.length)} in Findings`, on: () => go('findings', { min: 'high' }) } : null}>
             {targets.slice(0, 6).map((x) => (
               <Row key={x.target} onClick={() => go('findings', { q: x.target })} title={[...x.titles].join('\n')}>
                 <SevTag value={x.severity} />
@@ -201,12 +208,19 @@ function Kpi({ icon: Icon, label, value, sub, tone, onClick }) {
   );
 }
 
-function Block({ title, empty, children }) {
+function Block({ title, count, empty, more, children }) {
   const has = Array.isArray(children) ? children.length > 0 : Boolean(children);
   return (
-    <div className="min-w-0 bg-surface px-4 py-3">
-      <h3 className="mb-1.5 text-[12px] font-semibold text-ink-2">{title}</h3>
+    <div className="flex min-w-0 flex-col bg-surface px-4 py-3">
+      <h3 className="mb-1.5 text-[12px] font-semibold text-ink-2">
+        {title} {count != null && <span className="font-normal text-ink-3 tabular-nums">{n(count)}</span>}
+      </h3>
       {has ? <ul className="flex flex-col">{children}</ul> : <p className="py-3 text-[12px] text-ink-3">{empty}</p>}
+      {more && (
+        <button type="button" onClick={more.on} className="mt-auto flex items-center gap-1 self-start rounded-[4px] px-1.5 pt-2 text-[12px] font-medium text-aws-link hover:underline">
+          {more.label} <ArrowRight aria-hidden="true" className="size-3.5" />
+        </button>
+      )}
     </div>
   );
 }
@@ -265,37 +279,61 @@ function Tactics({ findings, stories }) {
 /* Links are rows, not guesses: IP → identity is the event count for that pair
    (events table); identity → resource is the events the findings matched. */
 const VAR = { critical: 'var(--color-sev-critical)', high: 'var(--color-sev-high)', medium: 'var(--color-sev-medium)', low: 'var(--color-sev-low)' };
-function buildFlow(flagged, ipsBy, threat, storyIps) {
+/* Caps keep the graph readable on big cases: 5 identities, 2-3 IPs each
+   (attack story IPs first), 3 resources each, 8 boxes a column; the rest
+   become one "+N more" box that opens the full list. */
+const COL_MAX = 8;
+function buildFlow(flagged, ipsBy, threat, storyIps, moreIds) {
   const cols = [[], [], []];
-  const links = [];
-  const node = (c, key, label, sev, on, sub) => {
+  let links = [];
+  const node = (c, key, label, sev, on, sub, rank = 0) => {
     let x = cols[c].find((m) => m.key === key);
-    if (!x) cols[c].push((x = { key, col: c, label, sev, on, sub }));
+    if (!x) cols[c].push((x = { key, col: c, label, sev, on, sub, rank: 0 }));
     x.sev = worse(x.sev, sev);
+    x.rank += rank;
     return x;
   };
+  const perId = flagged.length > 3 ? 2 : 3;
   for (const id of flagged) {
     const mid = node(1, id.actor, short(id.actor), id.max_severity, ['events', { actor: id.actor }], plural(id.events, 'event'));
-    for (const ip of (ipsBy?.[id.actor] ?? []).slice(0, 3)) {
+    const ips = [...(ipsBy?.[id.actor] ?? [])].sort((p, q) => storyIps.includes(q.value) - storyIps.includes(p.value) || q.count - p.count);
+    for (const ip of ips.slice(0, perId)) {
       const hot = storyIps.includes(ip.value);
-      const src = node(0, ip.value, ip.value, hot ? id.max_severity : 'info', ['events', { ip: ip.value }], hot ? 'in an attack story' : '');
+      const src = node(0, ip.value, ip.value, hot ? id.max_severity : 'info', ['events', { ip: ip.value }], hot ? 'in an attack story' : '', ip.count + (hot ? 1e12 : 0));
       links.push({ a: src, b: mid, v: ip.count, sev: hot ? id.max_severity : 'info', tip: `${ip.value} → ${id.actor}: ${n(ip.count)} events` });
     }
     const hits = {};
     for (const f of threat) if (f.actor === id.actor && f.target) (hits[f.target] ??= []).push(f);
-    for (const [target, fs] of Object.entries(hits)) {
-      const sev = fs.reduce((s, f) => worse(s, f.severity), 'info');
-      const dst = node(2, target, target, sev, ['findings', { q: target }], `${fs.length} finding${fs.length === 1 ? '' : 's'}`);
-      const v = fs.reduce((s, f) => s + (f.count || 1), 0);
-      links.push({ a: mid, b: dst, v, sev, tip: `${id.actor} → ${target}: ${fs.map((f) => f.title).join(', ')}` });
+    const byTarget = Object.entries(hits)
+      .map(([target, fs]) => ({ target, fs, sev: fs.reduce((x, f) => worse(x, f.severity), 'info'), v: fs.reduce((x, f) => x + (f.count || 1), 0) }))
+      .sort((p, q) => RANK[q.sev] - RANK[p.sev] || q.v - p.v);
+    for (const t of byTarget.slice(0, 3)) {
+      const dst = node(2, t.target, t.target, t.sev, ['findings', { q: t.target }], `${t.fs.length} finding${t.fs.length === 1 ? '' : 's'}`, RANK[t.sev] * 1e9 + t.v);
+      links.push({ a: mid, b: dst, v: t.v, sev: t.sev, tip: `${id.actor} → ${t.target}: ${t.fs.map((f) => f.title).join(', ')}` });
     }
   }
+  const allTargets = new Set(threat.map((f) => f.target).filter(Boolean)).size;
+  const overflow = [
+    [0, 'IPs', ['events', {}]],
+    [2, 'resources', ['findings', { min: 'high' }]],
+  ];
+  for (const [c, what, on] of overflow) {
+    const total = c === 2 ? allTargets : cols[c].length;
+    if (cols[c].length > COL_MAX) {
+      cols[c].sort((p, q) => q.rank - p.rank);
+      const drop = new Set(cols[c].splice(COL_MAX - 1));
+      links = links.filter((l) => !drop.has(l.a) && !drop.has(l.b));
+    }
+    const hidden = total - cols[c].length;
+    if (hidden > 0) cols[c].push({ key: `+${c}`, col: c, label: `+${n(hidden)} more ${what}`, sev: 'more', on, sub: '' });
+  }
+  if (moreIds > 0) cols[1].push({ key: '+1', col: 1, label: `+${n(moreIds)} more identities`, sev: 'more', on: ['identities', {}], sub: '' });
   return { cols, links };
 }
 
-function AttackFlow({ flagged, ipsBy, loading, threat, storyIps }) {
+function AttackFlow({ flagged, moreIds = 0, ipsBy, loading, threat, storyIps }) {
   const { go } = useCaseNav();
-  const { cols, links } = useMemo(() => buildFlow(flagged, ipsBy, threat, storyIps), [flagged, ipsBy, threat, storyIps]);
+  const { cols, links } = useMemo(() => buildFlow(flagged, ipsBy, threat, storyIps, moreIds), [flagged, ipsBy, threat, storyIps, moreIds]);
   if (!flagged.length) return null;
   const ROW = 50;
   const H = Math.max(...cols.map((c) => c.length), 1) * ROW + 8;
@@ -330,10 +368,16 @@ function AttackFlow({ flagged, ipsBy, loading, threat, storyIps }) {
             })}
             {placed.map((m) => (
               <g key={`${m.x}-${m.key}`} role="button" tabIndex={0} onClick={() => go(...m.on)} onKeyDown={(e) => e.key === 'Enter' && go(...m.on)} className="cursor-pointer outline-none [&:focus-visible>rect]:stroke-aws-link [&:hover>rect]:fill-surface-3">
-                <title>{m.key}</title>
-                <rect x={m.x} y={m.y} width={NW} height={40} rx={8} className="fill-surface-2" stroke={VAR[m.sev] ?? 'var(--color-line-strong)'} strokeWidth={m.sev === 'info' ? 1 : 1.5} />
-                <rect x={m.x} y={m.y + 8} width={3} height={24} rx={1.5} fill={VAR[m.sev] ?? 'var(--color-line-strong)'} />
-                <text x={m.x + 11} y={m.y + (m.sub ? 17 : 24)} className="fill-ink font-mono text-[12px]">
+                <title>{m.sev === 'more' ? `${m.label}: open the full list` : m.key}</title>
+                {m.sev === 'more' ? (
+                  <rect x={m.x} y={m.y} width={NW} height={40} rx={8} className="fill-surface" stroke="var(--color-line-strong)" strokeDasharray="4 3" />
+                ) : (
+                  <>
+                    <rect x={m.x} y={m.y} width={NW} height={40} rx={8} className="fill-surface-2" stroke={VAR[m.sev] ?? 'var(--color-line-strong)'} strokeWidth={m.sev === 'info' ? 1 : 1.5} />
+                    <rect x={m.x} y={m.y + 8} width={3} height={24} rx={1.5} fill={VAR[m.sev] ?? 'var(--color-line-strong)'} />
+                  </>
+                )}
+                <text x={m.x + 11} y={m.y + (m.sub ? 17 : 24)} className={m.sev === 'more' ? 'fill-ink-2 text-[12px]' : 'fill-ink font-mono text-[12px]'}>
                   {m.label.length > 21 ? m.label.slice(0, 20) + '…' : m.label}
                 </text>
                 {m.sub && (

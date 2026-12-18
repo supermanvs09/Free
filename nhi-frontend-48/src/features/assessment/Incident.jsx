@@ -51,8 +51,8 @@ export function IncidentTimeline({ a, s, findings }) {
     }
     return Object.values(by)
       .sort((x, y) => RANK[y.sev] - RANK[x.sev] || Math.min(...x.fs.map((f) => Date.parse(f.first))) - Math.min(...y.fs.map((f) => Date.parse(f.first))))
-      .slice(0, 6);
   }, [findings, threat]);
+  const LANES = 6;
 
   const all = [Date.parse(s.first), Date.parse(s.last)];
   const attack = useMemo(() => {
@@ -175,9 +175,17 @@ export function IncidentTimeline({ a, s, findings }) {
         </div>
 
         {/* One lane per identity with a critical or high finding */}
-        {lanes.map((l) => (
+        {lanes.slice(0, LANES).map((l) => (
           <Lane key={l.actor} l={l} x={x} t0={t0} t1={t1} openFinding={openFinding} go={go} />
         ))}
+        {lanes.length > LANES && (
+          <>
+            <span />
+            <button type="button" onClick={() => go('identities')} className="justify-self-start py-1.5 text-[11.5px] font-medium text-aws-link hover:underline">
+              +{n(lanes.length - LANES)} more flagged identities in Identities
+            </button>
+          </>
+        )}
 
         {/* Axis */}
         <span />
@@ -324,6 +332,7 @@ export function WhatHappened({ a, findings }) {
 /* ── Contain: what the critical/high findings name, and their remediation ─ */
 export function Contain({ findings }) {
   const { caseId, openFinding, go, rev } = useCaseNav();
+  const [allSteps, setAllSteps] = useState(false);
   const threat = useMemo(() => (findings ?? []).filter(isThreat).sort((x, y) => RANK[y.severity] - RANK[x.severity]), [findings]);
   /* ponytail: one detail call per finding, capped at 15; a batch endpoint if cases carry many more. */
   const ids = threat.slice(0, 15).map((f) => f.id);
@@ -361,7 +370,9 @@ export function Contain({ findings }) {
       ) : (
         <>
           <ol className="mt-2 flex flex-col px-2">
-            {sorted(steps).map((e, i) => (
+            {sorted(steps)
+              .slice(0, allSteps ? undefined : 6)
+              .map((e, i) => (
               <li key={e.k}>
                 <button type="button" onClick={() => openFinding(e.fs[0].id)} title={`From: ${e.fs.map((f) => f.title).join('; ')}`} className="group flex w-full gap-3 rounded-[8px] px-2 py-2 text-left hover:bg-surface-2">
                   <span className={cn('grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-semibold text-white', FILL[e.sev])}>{i + 1}</span>
@@ -374,6 +385,14 @@ export function Contain({ findings }) {
             ))}
             {!steps.size && <li className="px-2 py-3 text-[12px] text-ink-3">The findings give no remediation text.</li>}
           </ol>
+          {steps.size > 6 && (
+            <div className="px-4 pb-1">
+              <Button size="sm" variant="ghost" icon={ChevronDown} onClick={() => setAllSteps((v) => !v)}>
+                {allSteps ? 'Show fewer' : `Show all ${steps.size} steps`}
+              </Button>
+            </div>
+          )}
+          {threat.length > ids.length && <p className="px-4 pb-2 text-[11.5px] text-ink-3">From the {ids.length} most severe of {n(threat.length)} critical and high findings.</p>}
           <div className="mt-2 grid gap-px border-t border-line bg-line sm:grid-cols-3">
             <Named title="Access keys" items={sorted(keys)} onOpen={(k) => go('events', { key: k })} />
             <Named title="Sessions" items={sorted(sessions)} onOpen={(k) => go('events', { session: k })} />
@@ -403,6 +422,7 @@ function Named({ title, items, onOpen }) {
         ))}
         {!items.length && <li className="text-[12px] text-ink-3">None named.</li>}
       </ul>
+      {items.length > 6 && <p className="mt-1 text-[11.5px] text-ink-3">+{n(items.length - 6)} more in the findings</p>}
     </div>
   );
 }
