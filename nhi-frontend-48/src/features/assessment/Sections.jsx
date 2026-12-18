@@ -1,7 +1,6 @@
-import { ArrowLeft, ArrowUpRight, ChevronDown, FileStack, Swords, Fingerprint, LayoutDashboard, ScrollText, ShieldAlert, Upload } from 'lucide-react';
+import { ArrowLeft, ChevronDown, FileStack, Swords, Fingerprint, LayoutDashboard, ScrollText, ShieldAlert, Upload } from 'lucide-react';
 import { Menu } from '../../ui/Menu';
-import { cn } from '../../ui/cn';
-import { SEV, SEV_ORDER, n, short, useCaseNav } from './caseKit';
+import { SEV_ORDER, n, useCaseNav } from './caseKit';
 
 /*
  * No tab strip. The overview is the case's home: four cards lead into the
@@ -27,113 +26,6 @@ export function sectionCounts(a, s) {
     events: s?.events,
     files,
   };
-}
-
-/* ── The way in: one card per part of the case ─────────────────────────── */
-export function SectionCards({ a, s }) {
-  const { go } = useCaseNav();
-  const c = sectionCounts(a, s);
-  const total = c.findings || 1;
-  const failed = s.events ? s.errors / s.events : 0;
-  const read = s.files.find((f) => f.status === 'parsed' || f.status === 'read')?.n;
-  return (
-    <nav aria-label="Explore this case" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-      <Card id="stories" count={c.stories} onOpen={() => go('stories')} tone={a.stories.some((x) => x.severity === 'critical') ? 'critical' : null}>
-        {a.stories.length ? (
-          <ul className="flex flex-col gap-0.5 text-[11.5px]">
-            {a.stories.slice(0, 2).map((x) => (
-              <li key={x.id} className="flex items-center gap-1.5">
-                <span aria-hidden="true" className={cn('size-1.5 shrink-0 rounded-full', (SEV[x.severity] ?? SEV.low).bar)} />
-                <span className="truncate text-ink-2">{x.title}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-[11.5px] text-ink-3">No findings link into an attack.</p>
-        )}
-      </Card>
-      <Card id="findings" count={c.findings} onOpen={() => go('findings')} tone={a.counts.critical ? 'critical' : null}>
-        <div className="flex h-1.5 overflow-hidden rounded-full bg-surface-3" aria-hidden="true">
-          {SEV_ORDER.map((k) => a.counts[k] > 0 && <span key={k} className={SEV[k].bar} style={{ width: `${(a.counts[k] / total) * 100}%` }} />)}
-        </div>
-        <p className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-[11.5px] text-ink-3">
-          {SEV_ORDER.map((k) => (
-            <span key={k} className="flex items-center gap-1">
-              <span aria-hidden="true" className={cn('size-1.5 rounded-full', SEV[k].bar)} />
-              <span className="text-ink-2 tabular-nums">{a.counts[k]}</span> {SEV[k].label.toLowerCase()}
-            </span>
-          ))}
-          {a.cleared > 0 && <span>{a.cleared} cleared</span>}
-        </p>
-      </Card>
-      <Card id="identities" count={c.identities} onOpen={() => go('identities')}>
-        <p className="text-[11.5px] text-ink-3">Most active</p>
-        <ul className="mt-1 flex flex-col gap-0.5 text-[11.5px]">
-          {s.top_actors.slice(0, 2).map((x) => (
-            <li key={x.v} className="flex justify-between gap-3">
-              <span className="truncate font-mono text-ink-2" title={x.v}>
-                {short(x.v)}
-              </span>
-              <span className="shrink-0 text-ink-3 tabular-nums">{n(x.n)}</span>
-            </li>
-          ))}
-        </ul>
-      </Card>
-      <Card id="events" count={c.events} onOpen={() => go('events')}>
-        <Spark daily={s.daily} />
-        <p className="mt-1.5 text-[11.5px] text-ink-3">
-          <span className="text-ink-2 tabular-nums">{n(s.errors)}</span> failed ({(failed * 100).toFixed(1)}%) over {s.days_total} days
-        </p>
-      </Card>
-      <Card id="files" count={c.files} onOpen={() => go('files')}>
-        <p className="text-[11.5px] text-ink-3">
-          {s.files.map((f, i) => (
-            <span key={f.status}>
-              {i > 0 && ' · '}
-              <span className="text-ink-2 tabular-nums">{n(f.n)}</span> {f.status}
-            </span>
-          ))}
-        </p>
-        <p className="mt-1 text-[11.5px] text-ink-3">{s.digests ? `${n(s.digests)} digest files for integrity checks` : read ? 'No digest files' : ''}</p>
-      </Card>
-    </nav>
-  );
-}
-
-function Card({ id, count, onOpen, tone, children }) {
-  const { label, icon: Icon } = SECTIONS[id];
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-label={`${label}: ${n(count)}. Open`}
-      className="group relative flex min-w-0 flex-col rounded-[10px] border border-line bg-surface p-4 text-left shadow-xs transition-[border-color,box-shadow,transform] outline-none hover:-translate-y-px hover:border-line-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-brand/40 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-    >
-      <span className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-[12px] font-medium text-ink-2">
-          <Icon aria-hidden="true" className={cn('size-4', tone === 'critical' ? 'text-sev-critical' : 'text-ink-3')} />
-          {label}
-        </span>
-        <ArrowUpRight aria-hidden="true" className="size-4 text-ink-3 transition-colors group-hover:text-aws-link" />
-      </span>
-      <span className="mt-2 mb-3 text-[24px] leading-none font-semibold tracking-[-0.02em] text-ink tabular-nums">{n(count)}</span>
-      <span className="mt-auto block">{children}</span>
-    </button>
-  );
-}
-
-function Spark({ daily }) {
-  const max = Math.max(1, ...daily.map((d) => d.n));
-  const w = 200;
-  const h = 26;
-  const step = daily.length > 1 ? w / (daily.length - 1) : w;
-  const pts = daily.map((d, i) => `${(i * step).toFixed(1)},${(h - (d.n / max) * (h - 2) - 1).toFixed(1)}`).join(' ');
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true" className="h-[26px] w-full text-aws-chart">
-      <polygon points={`0,${h} ${pts} ${w},${h}`} className="fill-current opacity-15" />
-      <polyline points={pts} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
 }
 
 /* ── Inside a section: back, where you are, and a jump to the siblings ──── */
