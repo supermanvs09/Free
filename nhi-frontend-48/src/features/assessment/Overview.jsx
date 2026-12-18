@@ -5,7 +5,8 @@ import { useQuery } from '../../lib/hooks';
 import { Button } from '../../ui/Button';
 import { Panel, PanelHeader } from '../../ui/Panel';
 import { cn } from '../../ui/cn';
-import { Analytics, Impact, threatDays } from './Impact';
+import { Analytics, Impact } from './Impact';
+import { IncidentTimeline } from './Incident';
 import { SectionCards } from './Sections';
 import { IpChip, Pill, SEV_ORDER, SevTag, ago, n, sevOf, short, ts, useCaseNav } from './caseKit';
 
@@ -13,10 +14,10 @@ import { IpChip, Pill, SEV_ORDER, SevTag, ago, n, sevOf, short, ts, useCaseNav }
 const RAIL = { critical: 'before:bg-sev-critical', high: 'before:bg-sev-high', medium: 'before:bg-sev-medium', low: 'before:bg-sev-low' };
 
 /*
- * Overview: where the case stands (analysis status), what the attack cost
- * (Impact), the case in charts (Analytics), then the logs themselves. The
- * attack stories have their own tab. Every number is counted from the case's
- * rows, so it matches the Findings, Identities, Events and Files tabs.
+ * Overview, in the order someone handling the incident reads it: the verdict
+ * and what it cost, the timeline, what happened step by step and what to
+ * contain, the blast radius, then charts, the tabs and the logs themselves.
+ * Every number is counted from the case's rows, so it matches the tabs.
  */
 export function Overview({ a, s, job, onRerun }) {
   const { caseId, rev } = useCaseNav();
@@ -24,15 +25,18 @@ export function Overview({ a, s, job, onRerun }) {
   const iq = useQuery((signal) => fetchIdentities(caseId, signal), [caseId, rev]);
   const findings = fq.data?.findings;
   const identities = iq.data?.identities;
-  const threat = useMemo(() => threatDays(findings, a.stories), [findings, a.stories]);
   return (
     <div className="flex flex-col gap-4">
       <StatusStrip a={a} job={job} onRerun={onRerun} />
       {job?.state === 'running' && <Job job={job} />}
-      <SectionCards a={a} s={s} />
-      <Impact a={a} findings={findings} identities={identities} />
+      <Impact a={a} findings={findings} identities={identities} timeline={findings && identities ? <IncidentTimeline a={a} s={s} findings={findings} /> : null} />
       <Analytics s={s} findings={findings} identities={identities} />
-      <Daily s={s} threat={threat} />
+      <section aria-labelledby="explore-h" className="flex flex-col gap-2">
+        <h2 id="explore-h" className="text-[11px] font-semibold tracking-[0.07em] text-ink-3 uppercase">
+          Explore the case
+        </h2>
+        <SectionCards a={a} s={s} />
+      </section>
       <LogData s={s} a={a} />
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <CoverageCard c={a.coverage} />
@@ -342,87 +346,6 @@ function LogData({ s, a }) {
         ))}
       </div>
     </section>
-  );
-}
-
-/* ── Events per day ────────────────────────────────────────────────────── */
-function Daily({ s, threat = {} }) {
-  const { go } = useCaseNav();
-  const [table, setTable] = useState(false);
-  const peak = Math.max(1, ...s.daily.map((d) => d.n));
-  const h = (v) => (v ? Math.max(3, (Math.log10(v + 1) / Math.log10(peak + 1)) * 100) : 0);
-  const step = Math.ceil(s.daily.length / 8);
-  const openDay = (day) => go('events', { from: day, to: day });
-  return (
-    <Panel>
-      <PanelHeader
-        prominence="quiet"
-        title={Object.keys(threat).length ? 'Attack timeline: events per day (UTC)' : 'Events per day (UTC)'}
-        subtitle="Bar height on a log scale, so quiet days stay visible next to bursts. Click a day to open its events."
-        actions={
-          <Button size="sm" variant="ghost" onClick={() => setTable((x) => !x)}>
-            {table ? 'Show as chart' : 'Show as table'}
-          </Button>
-        }
-      />
-      {table ? (
-        <div className="mt-3 max-h-[320px] overflow-auto rounded-[8px] border border-line">
-          <table className="w-full text-[12px]">
-            <thead>
-              <tr className="text-left text-[11px] text-ink-3">
-                <th className="sticky top-0 bg-surface-2 px-3 py-1.5 font-medium">Day</th>
-                <th className="sticky top-0 bg-surface-2 px-3 py-1.5 text-right font-medium">Events</th>
-              </tr>
-            </thead>
-            <tbody>
-              {s.daily.map((d) => (
-                <tr key={d.day} className="border-t border-line/70 hover:bg-surface-2/60">
-                  <td className="px-3 py-1">
-                    <button type="button" className="font-mono hover:text-aws-link hover:underline" onClick={() => openDay(d.day)}>
-                      {d.day}
-                    </button>
-                    {!d.n && <span className="ml-2 text-medium">no events</span>}
-                  </td>
-                  <td className="px-3 py-1 text-right" data-numeric="">
-                    {n(d.n)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className="mt-4">
-          <div className="flex h-28 items-end gap-[2px] border-b border-line" role="img" aria-label={`Events per day over ${s.daily.length} days`}>
-            {s.daily.map((d) => (
-              <button key={d.day} type="button" onClick={() => openDay(d.day)} title={`${d.day}: ${n(d.n)} events${threat[d.day] ? ` · attacker active (${threat[d.day]})` : ''}${d.n ? '' : ' (no events: a gap in the logs)'}`} className="group flex h-full min-w-0 flex-1 flex-col justify-end">
-                {d.n ? <span className={cn('rounded-t-[2px] group-hover:opacity-100', threat[d.day] ? cn(sevOf(threat[d.day]).bar, 'opacity-90') : 'bg-aws-chart/75 group-hover:bg-aws-chart')} style={{ height: `${h(d.n)}%` }} /> : <span className="h-2 rounded-t-[1px] bg-medium/70" />}
-              </button>
-            ))}
-          </div>
-          <div className="mt-1 flex gap-[2px] text-[10.5px] text-ink-3">
-            {s.daily.map((d, i) => (
-              <span key={d.day} className="min-w-0 flex-1 overflow-visible whitespace-nowrap">
-                {i % step === 0 ? d.day.slice(5) : ''}
-              </span>
-            ))}
-          </div>
-          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-ink-3">
-            <span className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2 rounded-[2px] bg-aws-chart/75" /> Events
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2 rounded-[2px] bg-medium/70" /> No events (gap)
-            </span>
-            {Object.keys(threat).length > 0 && (
-              <span className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="size-2 rounded-[2px] bg-sev-critical" /> Attacker active (critical or high finding that day)
-              </span>
-            )}
-          </p>
-        </div>
-      )}
-    </Panel>
   );
 }
 

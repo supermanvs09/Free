@@ -716,6 +716,8 @@ func (h *Handler) Identities(w http.ResponseWriter, r *http.Request) {
 var evField = map[string]string{
 	"actor": "actor", "ip": "source_ip", "key": "access_key_id", "source": "event_source", "region": "aws_region",
 	"type": "ui_type", "error": "error_code", "account": "recipient_account", "event_name": "event_name", "session": "session_name",
+	// Time buckets for the overview timeline (event_time is ISO text: YYYY-MM-DDTHH).
+	"hour": "substr(event_time, 1, 13)", "day": "substr(event_time, 1, 10)",
 }
 
 var evSort = map[string]string{
