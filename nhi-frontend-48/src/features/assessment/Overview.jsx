@@ -5,7 +5,7 @@ import { useQuery } from '../../lib/hooks';
 import { Button } from '../../ui/Button';
 import { Panel, PanelHeader } from '../../ui/Panel';
 import { cn } from '../../ui/cn';
-import { Analytics, Impact, STAGE, stageOf, threatDays } from './Impact';
+import { Analytics, Impact, threatDays } from './Impact';
 import { SectionCards } from './Sections';
 import { IpChip, Pill, SEV_ORDER, SevTag, ago, n, sevOf, short, ts, useCaseNav } from './caseKit';
 
@@ -119,10 +119,9 @@ function Job({ job }) {
 }
 
 /* ── Attack stories: their own tab ─────────────────────────────────────── */
-const depth = (st) => Math.max(-1, ...st.tactics.map(stageOf));
 export function StoriesTab({ a }) {
   const { go } = useCaseNav();
-  const stories = [...a.stories].sort((x, y) => depth(y) - depth(x) || SEV_ORDER.indexOf(x.severity) - SEV_ORDER.indexOf(y.severity));
+  const stories = [...a.stories].sort((x, y) => SEV_ORDER.indexOf(x.severity) - SEV_ORDER.indexOf(y.severity) || String(x.first).localeCompare(String(y.first)));
   if (!stories.length) {
     return (
       <Panel className="flex flex-col items-center gap-2 py-12 text-center">
@@ -135,18 +134,26 @@ export function StoriesTab({ a }) {
       </Panel>
     );
   }
-  const far = STAGE[depth(stories[0])];
   const confirmed = stories.filter((st) => st.label === 'Confirmed').length;
+  const first = stories.map((st) => st.first).filter(Boolean).sort()[0];
+  const last = stories.map((st) => st.last ?? st.first).filter(Boolean).sort().at(-1);
+  const ips = new Set(stories.flatMap((st) => st.ips.map((x) => x.ip))).size;
+  const actors = new Set(stories.flatMap((st) => st.actors ?? [])).size;
   return (
     <div className="flex flex-col gap-3">
-      <Panel className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <div>
-          <p className="text-[12px] font-medium text-ink-3">How far did they get?</p>
-          <p className="text-[20px] leading-tight font-semibold tracking-[-0.02em] text-ink">{far ? `As far as ${far}` : 'No stage reached'}</p>
-        </div>
-        <p className="min-w-0 flex-1 text-[12.5px] text-ink-2">
-          {n(stories.length)} attack {stories.length === 1 ? 'story' : 'stories'}, deepest first. {confirmed ? `${confirmed} confirmed.` : `${stories.length === 1 ? 'It is not' : 'None is'} confirmed: ${stories.length === 1 ? 'it' : 'they'} may be benign.`} Each step opens its finding; the time range opens its events.
-        </p>
+      <Panel flush className="grid grid-cols-2 gap-px overflow-hidden bg-line sm:grid-cols-4">
+        {[
+          ['Attack stories', n(stories.length), `${n(confirmed)} confirmed`],
+          ['Time span', first ? ts(first, { date: true }).slice(0, 10) : '-', last ? `to ${ts(last)} UTC` : ''],
+          ['Source IPs', n(ips), 'across the stories'],
+          ['Identities', n(actors), 'across the stories'],
+        ].map(([k, v, sub]) => (
+          <div key={k} className="bg-surface px-4 py-3">
+            <p className="text-[11.5px] font-medium text-ink-3">{k}</p>
+            <p className="mt-0.5 text-[20px] leading-tight font-semibold tracking-[-0.02em] text-ink tabular-nums">{v}</p>
+            <p className="truncate text-[11.5px] text-ink-3">{sub}</p>
+          </div>
+        ))}
       </Panel>
       {stories.map((st) => (
         <Story key={st.id} s={st} />

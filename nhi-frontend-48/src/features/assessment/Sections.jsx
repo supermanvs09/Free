@@ -10,7 +10,7 @@ import { SEV, SEV_ORDER, n, short, useCaseNav } from './caseKit';
  */
 export const SECTIONS = {
   overview: { label: 'Overview', icon: LayoutDashboard, about: '' },
-  stories: { label: 'Attack stories', icon: Swords, about: 'Findings that link up into one attack, deepest first: each step, when, from where and by whom.' },
+  stories: { label: 'Attack stories', icon: Swords, about: 'Findings that link up into one attack, most severe first: each step, when, from where and by whom.' },
   findings: { label: 'Findings', icon: ShieldAlert, about: 'Every detection in this case, worst first. Pick one to read what it means, what to do and the events behind it.' },
   identities: { label: 'Identities', icon: Fingerprint, about: 'Every user, role and service that appears in the logs, and what each one did.' },
   events: { label: 'Events', icon: ScrollText, about: 'Every log record in the case. Filter by identity, IP, action or error.' },

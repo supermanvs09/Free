@@ -8,17 +8,16 @@ import { cn } from '../../ui/cn';
 import { SEV, SevTag, n, sevOf, short, ts, useCaseNav } from './caseKit';
 
 /*
- * What the attack cost, from the case's own rows: the findings (open ones,
- * reviews applied), the identities, and the write actions of the identities
- * the attack used. Shown when there is a critical or high finding or an
- * attack story; otherwise a short "no sign of an attacker".
+ * What the attack cost, from the case's own rows only: open findings (reviews
+ * applied), attack stories, identities, and event counts from the events
+ * table. Nothing here is a label the analysis did not store; the page only
+ * counts, sorts and draws those rows.
  */
-export const STAGE = ['Initial access', 'Execution', 'Persistence', 'Privilege escalation', 'Defense evasion', 'Credential access', 'Discovery', 'Lateral movement', 'Collection', 'Command and control', 'Exfiltration', 'Impact'];
-export const stageOf = (t) => STAGE.findIndex((x) => x.toLowerCase() === String(t ?? '').toLowerCase());
 const RANK = { critical: 4, high: 3, medium: 2, low: 1, info: 0 };
 const worse = (x, y) => ((RANK[y] ?? -1) > (RANK[x] ?? -1) ? y : x);
 const isThreat = (f) => f.severity === 'critical' || f.severity === 'high';
 const STROKE = { critical: 'stroke-sev-critical', high: 'stroke-sev-high', medium: 'stroke-sev-medium', low: 'stroke-sev-low', info: 'stroke-line-strong' };
+const plural = (v, w) => `${n(v)} ${w}${v === 1 ? '' : 's'}`;
 const FILL = { critical: 'bg-sev-critical', high: 'bg-sev-high', medium: 'bg-sev-medium', low: 'bg-sev-low', info: 'bg-line-strong' };
 
 export function duration(ms) {
@@ -30,7 +29,7 @@ export function duration(ms) {
   return `${Math.floor(h / 24)} days ${h % 24} h`;
 }
 
-/* Days (YYYY-MM-DD) each critical/high finding was active on, with the worst severity that day. */
+/* Days (YYYY-MM-DD) with a critical/high finding or story step, with the worst severity that day. */
 export function threatDays(findings, stories) {
   const out = {};
   /* Story steps keep reviewed findings too, so a day stays marked after its finding is cleared. */
@@ -56,20 +55,25 @@ export function threatDays(findings, stories) {
 export function Impact({ a, findings, identities }) {
   const { caseId, go, rev } = useCaseNav();
   const threat = useMemo(() => (findings ?? []).filter(isThreat), [findings]);
-  const taken = useMemo(
+  const flagged = useMemo(
     () => (identities ?? []).filter((x) => x.max_severity === 'critical' || x.max_severity === 'high').sort((x, y) => (RANK[y.max_severity] ?? 0) - (RANK[x.max_severity] ?? 0) || y.findings - x.findings),
     [identities],
   );
-  const actors = taken.slice(0, 5).map((x) => x.actor);
-  /* What those identities changed: their write actions, by name. */
-  const writes = useQuery(
+  const actors = flagged.slice(0, 5).map((x) => x.actor);
+  /* Per flagged identity, from the events table: its write calls by name and the IPs it called from. */
+  const ev = useQuery(
     async (signal) => {
-      const lists = await Promise.all(actors.map((actor) => fetchEventValues(caseId, 'event_name', { actor, writes: '1' }, signal)));
+      const per = await Promise.all(
+        actors.map((actor) => Promise.all([fetchEventValues(caseId, 'event_name', { actor, writes: '1' }, signal), fetchEventValues(caseId, 'ip', { actor }, signal)])),
+      );
       const sum = {};
-      for (const l of lists) for (const v of l?.values ?? []) sum[v.value] = (sum[v.value] ?? 0) + v.count;
-      return Object.entries(sum)
-        .map(([value, count]) => ({ value, count }))
-        .sort((x, y) => y.count - x.count);
+      for (const [w] of per) for (const v of w?.values ?? []) sum[v.value] = (sum[v.value] ?? 0) + v.count;
+      return {
+        changes: Object.entries(sum)
+          .map(([value, count]) => ({ value, count }))
+          .sort((x, y) => y.count - x.count),
+        ips: Object.fromEntries(actors.map((actor, i) => [actor, per[i][1]?.values ?? []])),
+      };
     },
     [caseId, actors.join('|'), rev],
     { enabled: actors.length > 0 },
@@ -77,10 +81,10 @@ export function Impact({ a, findings, identities }) {
   if (!findings || !identities) return <Panel className="h-40 animate-pulse" aria-busy="true" />;
   if (!threat.length && !a.stories.length) return <AllClear a={a} findings={findings} />;
 
-  /* Dwell spans both open threat findings and attack stories (a story can hold reviewed findings). */
+  /* The window spans open threat findings and attack stories (a story can hold reviewed findings). */
   const first = [...threat.map((f) => f.first), ...a.stories.map((st) => st.first)].filter(Boolean).sort()[0];
   const last = [...threat.map((f) => f.last ?? f.first), ...a.stories.map((st) => st.last ?? st.first)].filter(Boolean).sort().at(-1);
-  const ips = [...new Set(a.stories.flatMap((st) => st.ips.map((x) => x.ip)))];
+  const storyIps = [...new Set(a.stories.flatMap((st) => st.ips.map((x) => x.ip)))];
   const targets = Object.values(
     threat.reduce((m, f) => {
       if (!f.target) return m;
@@ -91,78 +95,93 @@ export function Impact({ a, findings, identities }) {
       return m;
     }, {}),
   ).sort((x, y) => RANK[y.severity] - RANK[x.severity] || y.findings - x.findings);
-  const changes = writes.data ?? [];
+  const changes = ev.data?.changes ?? [];
   const changeTotal = changes.reduce((s, x) => s + x.count, 0);
-  const worst = threat.some((f) => f.severity === 'critical') ? 'critical' : 'high';
+  const worst = threat.some((f) => f.severity === 'critical') || a.stories.some((st) => st.severity === 'critical') ? 'critical' : 'high';
+  const crit = threat.filter((f) => f.severity === 'critical').length;
   return (
-    <section aria-labelledby="impact-h" className={cn('overflow-hidden rounded-[10px] border bg-surface shadow-[var(--t-shadow-sm)]', worst === 'critical' ? 'border-sev-critical/50' : 'border-sev-high/50')}>
-      <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5', worst === 'critical' ? 'bg-sev-critical-soft' : 'bg-sev-high-soft')}>
-        <AlertOctagon aria-hidden="true" className={cn('size-5 shrink-0', SEV[worst].text)} />
-        <div className="min-w-0 flex-1">
-          <h2 id="impact-h" className={cn('text-[15px] font-semibold', SEV[worst].text)}>
-            Attack impact
-          </h2>
-          <p className="text-[12.5px] text-ink-2">
-            {a.verdict === 'Compromised' ? 'An attacker reached their goal in this account. Here is what they had, how long, and what they changed.' : 'High-severity activity in these logs. If it was not your team, this is what an attacker had and changed.'}
-          </p>
+    <>
+      <section aria-labelledby="impact-h" className={cn('overflow-hidden rounded-[10px] border bg-surface shadow-[var(--t-shadow-sm)]', worst === 'critical' ? 'border-sev-critical/50' : 'border-sev-high/50')}>
+        <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5', worst === 'critical' ? 'bg-sev-critical-soft' : 'bg-sev-high-soft')}>
+          <AlertOctagon aria-hidden="true" className={cn('size-5 shrink-0', SEV[worst].text)} />
+          <div className="min-w-0 flex-1">
+            <h2 id="impact-h" className={cn('text-[15px] font-semibold', SEV[worst].text)}>
+              Attack impact{a.verdict ? ` · ${a.verdict}` : ''}
+            </h2>
+            <p className="text-[12.5px] text-ink-2">
+              {n(crit)} critical and {n(threat.length - crit)} high open finding{threat.length - crit === 1 ? '' : 's'}
+              {a.stories.length ? `, linked into ${n(a.stories.length)} attack ${a.stories.length === 1 ? 'story' : 'stories'}` : ''}
+              {first ? `, ${ts(first)} → ${ts(last)} UTC.` : '.'}
+            </p>
+          </div>
+          {a.stories.length > 0 && (
+            <Button size="sm" variant="secondary" icon={ArrowRight} onClick={() => go('stories')}>
+              {a.stories.length} attack {a.stories.length === 1 ? 'story' : 'stories'}
+            </Button>
+          )}
         </div>
-        {a.stories.length > 0 && (
-          <Button size="sm" variant="secondary" icon={ArrowRight} onClick={() => go('stories')}>
-            {a.stories.length} attack {a.stories.length === 1 ? 'story' : 'stories'}
-          </Button>
-        )}
-      </div>
 
-      <div className="grid grid-cols-2 gap-px border-b border-line bg-line sm:grid-cols-3 xl:grid-cols-5">
-        <Kpi icon={Fingerprint} label="Identities taken over" value={n(taken.length)} sub={`of ${n(identities.length)} in the logs`} tone={worst} onClick={() => go('identities')} />
-        <Kpi icon={KeyRound} label="Resources hit" value={n(targets.length)} sub="named in high-severity findings" tone={worst} onClick={() => go('findings', { min: 'high' })} />
-        <Kpi icon={Globe2} label="Attacker IPs" value={ips.length ? n(ips.length) : '-'} sub={ips.length ? ips.slice(0, 2).join(', ') + (ips.length > 2 ? ', …' : '') : 'none tied to an attack story'} tone={ips.length ? worst : null} />
-        <Kpi icon={Timer} label="Attacker active for" value={first ? duration(new Date(last) - new Date(first)) : '-'} sub={first ? `${ts(first, { date: true })} → ${ts(last)} UTC` : ''} tone={worst} onClick={first ? () => go('events', { from: first, to: last }) : undefined} />
-        <Kpi icon={PencilLine} label="Changes they made" value={writes.status === 'loading' ? '…' : n(changeTotal)} sub={actors.length ? `write actions by ${actors.length === 1 ? 'that identity' : `those ${actors.length} identities`}` : 'no identity taken over'} tone={changeTotal ? worst : null} />
-      </div>
+        <div className="grid grid-cols-2 gap-px border-b border-line bg-line sm:grid-cols-3 xl:grid-cols-5">
+          <Kpi icon={Fingerprint} label="Flagged identities" value={n(flagged.length)} sub={`critical or high findings · of ${n(identities.length)}`} tone={flagged.length ? worst : null} onClick={() => go('identities')} />
+          <Kpi icon={KeyRound} label="Resources named" value={n(targets.length)} sub="targets of critical or high findings" tone={targets.length ? worst : null} onClick={() => go('findings', { min: 'high' })} />
+          <Kpi icon={Globe2} label="Attack story IPs" value={storyIps.length ? n(storyIps.length) : '-'} sub={storyIps.length ? storyIps.slice(0, 2).join(', ') + (storyIps.length > 2 ? ', …' : '') : 'none in an attack story'} tone={storyIps.length ? worst : null} />
+          <Kpi icon={Timer} label="Attack window" value={first ? duration(new Date(last) - new Date(first)) : '-'} sub={first ? `${ts(first, { date: true })} → ${ts(last)} UTC` : ''} tone={worst} onClick={first ? () => go('events', { from: first, to: last }) : undefined} />
+          <Kpi icon={PencilLine} label="Write calls" value={ev.status === 'loading' ? '…' : n(changeTotal)} sub={actors.length ? `by the ${actors.length === 1 ? 'flagged identity' : `${actors.length} flagged identities`}` : 'no flagged identity'} tone={changeTotal ? worst : null} />
+        </div>
 
-      <KillChain findings={findings} stories={a.stories} />
+        <Tactics findings={findings} stories={a.stories} />
 
-      <div className="grid gap-px bg-line lg:grid-cols-3">
-        <Block title="Identities taken over" empty="No identity has a critical or high finding.">
-          {taken.slice(0, 6).map((x) => (
-            <Row key={x.actor} onClick={() => go('events', { actor: x.actor })} title={`Open the events of ${x.actor}`}>
-              <SevTag value={x.max_severity} />
-              <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-ink" title={x.actor}>
-                {short(x.actor)}
-              </span>
-              <span className="shrink-0 text-[11.5px] text-ink-3 tabular-nums">
-                {n(x.findings)} findings · {n(x.events)} events
-              </span>
-            </Row>
-          ))}
-        </Block>
-        <Block title="What they changed" empty={writes.status === 'loading' ? 'Counting…' : 'No write actions by those identities.'}>
-          {changes.slice(0, 7).map((x) => (
-            <Row key={x.value} onClick={() => go('events', { event_name: x.value, writes: '1' })} title={`Open the ${x.value} events`}>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-mono text-[12px] text-ink">{x.value}</span>
-                <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-surface-3">
-                  <span className={cn('block h-full rounded-full', FILL[worst])} style={{ width: `${(x.count / changes[0].count) * 100}%` }} />
+        <div className="grid gap-px bg-line lg:grid-cols-3">
+          <Block title="Flagged identities" empty="No identity has a critical or high finding.">
+            {flagged.slice(0, 6).map((x) => (
+              <Row key={x.actor} onClick={() => go('events', { actor: x.actor })} title={`Open the events of ${x.actor}`}>
+                <SevTag value={x.max_severity} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-mono text-[12px] text-ink" title={x.actor}>
+                    {short(x.actor)}
+                  </span>
+                  <span className="block truncate text-[11px] text-ink-3 tabular-nums">
+                    {plural(x.events, 'event')} · {n(x.errors)} failed · {plural(x.ips, 'IP')} · {plural(x.keys, 'key')}
+                  </span>
                 </span>
-              </span>
-              <span className="shrink-0 text-[12px] font-semibold text-ink tabular-nums">{n(x.count)}</span>
-            </Row>
-          ))}
-        </Block>
-        <Block title="What was hit" empty="No resource is named in the high-severity findings.">
-          {targets.slice(0, 6).map((x) => (
-            <Row key={x.target} onClick={() => go('findings', { q: x.target })} title={[...x.titles].join('\n')}>
-              <SevTag value={x.severity} />
-              <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-ink">{x.target}</span>
-              <span className="shrink-0 text-[11.5px] text-ink-3">
-                {x.findings} finding{x.findings === 1 ? '' : 's'}
-              </span>
-            </Row>
-          ))}
-        </Block>
+                <span className="shrink-0 text-[11.5px] text-ink-3 tabular-nums">
+                  {n(x.findings)} finding{x.findings === 1 ? '' : 's'}
+                </span>
+              </Row>
+            ))}
+          </Block>
+          <Block title="Write calls by name" empty={ev.status === 'loading' ? 'Counting…' : 'No write calls by the flagged identities.'}>
+            {changes.slice(0, 7).map((x) => (
+              <Row key={x.value} onClick={() => go('events', { event_name: x.value, writes: '1' })} title={`Open the ${x.value} events`}>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-mono text-[12px] text-ink">{x.value}</span>
+                  <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-surface-3">
+                    <span className={cn('block h-full rounded-full', FILL[worst])} style={{ width: `${(x.count / changes[0].count) * 100}%` }} />
+                  </span>
+                </span>
+                <span className="shrink-0 text-[12px] font-semibold text-ink tabular-nums">{n(x.count)}</span>
+              </Row>
+            ))}
+          </Block>
+          <Block title="Resources named" empty="No resource is named in the critical or high findings.">
+            {targets.slice(0, 6).map((x) => (
+              <Row key={x.target} onClick={() => go('findings', { q: x.target })} title={[...x.titles].join('\n')}>
+                <SevTag value={x.severity} />
+                <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-ink">{x.target}</span>
+                <span className="shrink-0 text-[11.5px] text-ink-3">
+                  {x.findings} finding{x.findings === 1 ? '' : 's'}
+                </span>
+              </Row>
+            ))}
+          </Block>
+        </div>
+      </section>
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <AttackFlow flagged={flagged.slice(0, 5)} ipsBy={ev.data?.ips} loading={ev.status === 'loading'} threat={threat} storyIps={storyIps} />
+        <FindingTimeline findings={findings} />
       </div>
-    </section>
+    </>
   );
 }
 
@@ -202,54 +221,195 @@ function Row({ onClick, title, children }) {
   );
 }
 
-/* The twelve MITRE ATT&CK stages; the ones these findings reached are lit. */
-function KillChain({ findings, stories }) {
+/* Tactics as the findings and stories name them, in the order each first appears in time. */
+function Tactics({ findings, stories }) {
   const { go } = useCaseNav();
   const by = {};
-  for (const f of findings) {
-    const i = stageOf(f.tactic);
-    if (i < 0) continue;
-    by[i] ??= { n: 0, sev: 'info' };
-    by[i].n += 1;
-    by[i].sev = worse(by[i].sev, f.severity);
-  }
-  for (const st of stories)
-    for (const t of st.tactics ?? []) {
-      const i = stageOf(t);
-      if (i < 0) continue;
-      by[i] ??= { n: 0, sev: 'info' };
-      by[i].sev = worse(by[i].sev, st.severity);
-    }
-  const far = Math.max(-1, ...Object.keys(by).map(Number).filter((i) => RANK[by[i].sev] >= 3));
+  const add = (name, at, sev, count) => {
+    if (!name) return;
+    const t = (by[name.toLowerCase()] ??= { name, at, sev: 'info', n: 0 });
+    if (at && (!t.at || at < t.at)) t.at = at;
+    t.sev = worse(t.sev, sev);
+    t.n += count;
+  };
+  for (const f of findings) add(f.tactic, f.first, f.severity, 1);
+  for (const st of stories) for (const t of st.tactics ?? []) add(t, st.first, st.severity, 0);
+  const list = Object.values(by).sort((x, y) => (x.at ?? '~').localeCompare(y.at ?? '~'));
+  if (!list.length) return null;
   return (
     <div className="border-b border-line px-5 py-3.5">
       <p className="mb-2 text-[12px] font-semibold text-ink-2">
-        How far they got{far >= 0 ? <span className="font-normal text-ink-3"> · as far as {STAGE[far]}</span> : null}
+        Tactics seen <span className="font-normal text-ink-3">· in the order they first appear</span>
       </p>
-      <ol className="flex flex-wrap items-center gap-1" aria-label="Attack stages reached">
-        {STAGE.map((name, i) => {
-          const hit = by[i];
-          return (
-            <li key={name} className="flex items-center gap-1">
-              {i > 0 && <ChevronRight aria-hidden="true" className={cn('size-3', hit ? 'text-ink-2' : 'text-line-strong')} />}
-              <button
-                type="button"
-                disabled={!hit}
-                onClick={() => (hit.n ? go('findings', { q: name, min: 'low' }) : go('stories'))}
-                title={!hit ? `Nothing seen in ${name}` : hit.n ? `${hit.n} open finding${hit.n === 1 ? '' : 's'} in ${name}` : `${name} is part of an attack story`}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium',
-                  hit ? cn(sevOf(hit.sev).soft, sevOf(hit.sev).border, 'hover:brightness-95') : 'border-dashed border-line text-ink-3',
-                )}
-              >
-                {name}
-                {hit?.n > 0 && <span className="tabular-nums">{hit.n}</span>}
-              </button>
-            </li>
-          );
-        })}
+      <ol className="flex flex-wrap items-center gap-1" aria-label="Tactics seen, in time order">
+        {list.map((t, i) => (
+          <li key={t.name} className="flex items-center gap-1">
+            {i > 0 && <ChevronRight aria-hidden="true" className="size-3 text-ink-3" />}
+            <button
+              type="button"
+              onClick={() => (t.n ? go('findings', { q: t.name, min: 'low' }) : go('stories'))}
+              title={`${t.at ? `First seen ${ts(t.at)} UTC. ` : ''}${t.n ? `${t.n} open finding${t.n === 1 ? '' : 's'}` : 'In an attack story'}`}
+              className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium hover:brightness-95', sevOf(t.sev).soft, sevOf(t.sev).border)}
+            >
+              {t.name}
+              {t.n > 0 && <span className="tabular-nums">{t.n}</span>}
+            </button>
+          </li>
+        ))}
       </ol>
     </div>
+  );
+}
+
+/* ── Attack flow: source IP → identity → resource ─────────────────────── */
+/* Links are rows, not guesses: IP → identity is the event count for that pair
+   (events table); identity → resource is the events the findings matched. */
+const VAR = { critical: 'var(--color-sev-critical)', high: 'var(--color-sev-high)', medium: 'var(--color-sev-medium)', low: 'var(--color-sev-low)' };
+function buildFlow(flagged, ipsBy, threat, storyIps) {
+  const cols = [[], [], []];
+  const links = [];
+  const node = (c, key, label, sev, on, sub) => {
+    let x = cols[c].find((m) => m.key === key);
+    if (!x) cols[c].push((x = { key, col: c, label, sev, on, sub }));
+    x.sev = worse(x.sev, sev);
+    return x;
+  };
+  for (const id of flagged) {
+    const mid = node(1, id.actor, short(id.actor), id.max_severity, ['events', { actor: id.actor }], plural(id.events, 'event'));
+    for (const ip of (ipsBy?.[id.actor] ?? []).slice(0, 3)) {
+      const hot = storyIps.includes(ip.value);
+      const src = node(0, ip.value, ip.value, hot ? id.max_severity : 'info', ['events', { ip: ip.value }], hot ? 'in an attack story' : '');
+      links.push({ a: src, b: mid, v: ip.count, sev: hot ? id.max_severity : 'info', tip: `${ip.value} → ${id.actor}: ${n(ip.count)} events` });
+    }
+    const hits = {};
+    for (const f of threat) if (f.actor === id.actor && f.target) (hits[f.target] ??= []).push(f);
+    for (const [target, fs] of Object.entries(hits)) {
+      const sev = fs.reduce((s, f) => worse(s, f.severity), 'info');
+      const dst = node(2, target, target, sev, ['findings', { q: target }], `${fs.length} finding${fs.length === 1 ? '' : 's'}`);
+      const v = fs.reduce((s, f) => s + (f.count || 1), 0);
+      links.push({ a: mid, b: dst, v, sev, tip: `${id.actor} → ${target}: ${fs.map((f) => f.title).join(', ')}` });
+    }
+  }
+  return { cols, links };
+}
+
+function AttackFlow({ flagged, ipsBy, loading, threat, storyIps }) {
+  const { go } = useCaseNav();
+  const { cols, links } = useMemo(() => buildFlow(flagged, ipsBy, threat, storyIps), [flagged, ipsBy, threat, storyIps]);
+  if (!flagged.length) return null;
+  const ROW = 50;
+  const H = Math.max(...cols.map((c) => c.length), 1) * ROW + 8;
+  const W = 600;
+  const NW = 172;
+  const X = [0, (W - NW) / 2, W - NW];
+  const placed = cols.flatMap((c, ci) => c.map((m, i) => ({ ...m, x: X[ci], y: (H - c.length * ROW) / 2 + i * ROW + 4 })));
+  const at = (m) => placed.find((p) => p === m || (p.key === m.key && p.col === m.col));
+  const max = Math.max(...links.map((l) => l.v), 1);
+  const width = (v) => 1.5 + 8 * (Math.log1p(v) / Math.log1p(max));
+  return (
+    <Panel>
+      <PanelHeader prominence="quiet" title="Attack flow" subtitle="Source IP → flagged identity → resource named in its findings. Line width: events. Red IPs are in an attack story." />
+      {loading && !ipsBy ? (
+        <div className="mt-3 h-40 animate-pulse rounded-[8px] bg-surface-2" aria-busy="true" />
+      ) : (
+        <div className="mt-3 overflow-x-auto">
+          <svg viewBox={`0 0 ${W} ${H}`} className="block w-full min-w-[560px]" role="img" aria-label="Attack flow from source IPs to identities to resources">
+            {links.map((l, i) => {
+              const A = at(l.a);
+              const B = at(l.b);
+              const x1 = A.x + NW;
+              const y1 = A.y + 20;
+              const x2 = B.x;
+              const y2 = B.y + 20;
+              const mx = (x1 + x2) / 2;
+              return (
+                <path key={i} d={`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`} fill="none" stroke={VAR[l.sev] ?? 'var(--color-line-strong)'} strokeOpacity={l.sev === 'info' ? 0.6 : 0.45} strokeWidth={width(l.v)}>
+                  <title>{l.tip}</title>
+                </path>
+              );
+            })}
+            {placed.map((m) => (
+              <g key={`${m.x}-${m.key}`} role="button" tabIndex={0} onClick={() => go(...m.on)} onKeyDown={(e) => e.key === 'Enter' && go(...m.on)} className="cursor-pointer outline-none [&:focus-visible>rect]:stroke-aws-link [&:hover>rect]:fill-surface-3">
+                <title>{m.key}</title>
+                <rect x={m.x} y={m.y} width={NW} height={40} rx={8} className="fill-surface-2" stroke={VAR[m.sev] ?? 'var(--color-line-strong)'} strokeWidth={m.sev === 'info' ? 1 : 1.5} />
+                <rect x={m.x} y={m.y + 8} width={3} height={24} rx={1.5} fill={VAR[m.sev] ?? 'var(--color-line-strong)'} />
+                <text x={m.x + 11} y={m.y + (m.sub ? 17 : 24)} className="fill-ink font-mono text-[12px]">
+                  {m.label.length > 21 ? m.label.slice(0, 20) + '…' : m.label}
+                </text>
+                {m.sub && (
+                  <text x={m.x + 11} y={m.y + 32} className="fill-ink-3 text-[10.5px]">
+                    {m.sub}
+                  </text>
+                )}
+              </g>
+            ))}
+          </svg>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+/* ── Findings on a time axis, one row per identity ────────────────────── */
+function FindingTimeline({ findings }) {
+  const { openFinding } = useCaseNav();
+  const timed = findings.filter((f) => f.first && f.actor);
+  if (!timed.length) return null;
+  const rows = Object.values(
+    timed.reduce((m, f) => {
+      const r = (m[f.actor] ??= { actor: f.actor, sev: 'info', fs: [] });
+      r.sev = worse(r.sev, f.severity);
+      r.fs.push(f);
+      return m;
+    }, {}),
+  )
+    .sort((x, y) => RANK[y.sev] - RANK[x.sev] || y.fs.length - x.fs.length)
+    .slice(0, 8);
+  const shown = rows.flatMap((r) => r.fs);
+  let t0 = Math.min(...shown.map((f) => Date.parse(f.first)));
+  let t1 = Math.max(...shown.map((f) => Date.parse(f.last ?? f.first)));
+  if (t1 - t0 < 3600000) [t0, t1] = [t0 - 1800000, t1 + 1800000];
+  const pct = (t) => ((t - t0) / (t1 - t0)) * 100;
+  const ticks = [0, 1 / 3, 2 / 3, 1].map((k) => new Date(t0 + k * (t1 - t0)).toISOString());
+  return (
+    <Panel>
+      <PanelHeader prominence="quiet" title="Findings over time" subtitle="Each bar runs from a finding's first to last event. Click one to open it." />
+      <div className="mt-3 flex flex-col gap-1.5">
+        {rows.map((r) => (
+          <div key={r.actor} className="flex items-center gap-3">
+            <span className="w-32 shrink-0 truncate font-mono text-[11.5px] text-ink-2 sm:w-40" title={r.actor}>
+              {short(r.actor)}
+            </span>
+            <div className="relative h-6 min-w-0 flex-1 rounded-[4px] bg-surface-2">
+              {r.fs.map((f) => {
+                const l = pct(Date.parse(f.first));
+                const w = pct(Date.parse(f.last ?? f.first)) - l;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => openFinding(f.id)}
+                    title={`${sevOf(f.severity).label}: ${f.title}\n${ts(f.first)} → ${ts(f.last ?? f.first)} UTC`}
+                    className={cn('absolute top-1 h-4 min-w-2.5 rounded-[3px] opacity-90 ring-surface hover:opacity-100 hover:ring-2', FILL[f.severity] ?? FILL.info)}
+                    style={{ left: `min(${l}%, calc(100% - 10px))`, width: `${w}%` }}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        <div className="flex gap-3">
+          <span className="w-32 shrink-0 sm:w-40" />
+          <div className="flex min-w-0 flex-1 justify-between font-mono text-[10.5px] text-ink-3">
+            {ticks.map((t, i) => (
+              <span key={i} className={cn(i === 1 || i === 2 ? 'max-sm:hidden' : '')}>
+                {ts(t).slice(5)}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Panel>
   );
 }
 
